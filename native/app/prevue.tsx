@@ -120,7 +120,7 @@ export default function Prevue() {
         couleur={couleur}
         sport={prevue.sport}
         titre={nom}
-        nomSport={competition ? `${nomSport} · compétition` : nomSport}
+        nomSport={nomSport}
         date={date}
         onModifier={modifier}
         heros={profilEnGrand ? <GrapheSeancePrevue blocs={blocs} couleur={couleur} reference={reference} sport={prevue.sport} /> : competition && Number.isFinite(jours) && jours >= 0 ? <AnneauJourJ jours={jours} couleur={couleur} /> : undefined}
