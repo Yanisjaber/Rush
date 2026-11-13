@@ -29,8 +29,8 @@ import { usePalette } from '@/theme/usePalette';
 // Le crayon du haut ouvre le formulaire (modifier, supprimer). On y arrive depuis le détail d'un jour du calendrier.
 // Les dix tuiles de la page 2, toujours là dans cet ordre (un « - » quand la séance n'a pas la donnée) ; les autres chiffres (puissance, cardio, énergie…) suivent, seulement s'ils existent
 const TUILES_FIXES = ['duree', 'distance', 'allure', 'dplus', 'charge', 'effort', 'if', 'kcal', 'glucides', 'hydratation'];
-const TUILES_COMPETITION = ['cible', 'distance', 'allure', 'dplus', 'charge', 'effort', 'priorite', 'federation', 'niveau', 'format'];
-const LIBELLE_FIXE: Record<string, string> = { duree: 'Durée', distance: 'Distance', allure: 'Allure', charge: 'Charge', effort: 'Effort', if: 'Intensité', kcal: 'Calories', glucides: 'Glucides', hydratation: 'Hydratation', dplus: 'D+', cible: 'Objectif', priorite: 'Priorité', federation: 'Fédération', niveau: 'Niveau', format: 'Format' };
+const TUILES_COMPETITION = ['cible', 'distance', 'allure', 'dplus', 'charge', 'effort', 'priorite'];
+const LIBELLE_FIXE: Record<string, string> = { duree: 'Durée', distance: 'Distance', allure: 'Allure', charge: 'Charge', effort: 'Effort', if: 'Intensité', kcal: 'Calories', glucides: 'Glucides', hydratation: 'Hydratation', dplus: 'D+', cible: 'Objectif', priorite: 'Priorité' };
 
 // Le libellé d'une tuile : « Allure prévue » → « Allure », « Vitesse prévue » → « Vitesse »…
 const libelleTuile = (l: string): string =>
