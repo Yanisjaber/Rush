@@ -71,6 +71,7 @@ export function chiffresPrevue(p: PrevueComplete, estim: EstimationBlocs | null 
     const allure = allureMoyenne(p.sport, km, cible);
     const a = separerUnite(allure?.valeur);
     ajout('allure', allure ? allure.libelle.replace('moy.', 'cible') : '', a.valeur, a.unite);
+    ajout('priorite', 'Priorité', p.priority === 'A' || p.priority === 'B' ? p.priority : null);
     ajout('federation', 'Fédération', p.federation);
     ajout('niveau', 'Niveau', p.race_level);
     ajout('format', 'Format', p.tri_format);

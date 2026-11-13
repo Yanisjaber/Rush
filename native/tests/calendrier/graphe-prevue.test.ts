@@ -141,3 +141,11 @@ test('estimationDeBlocs : extrêmes, temps d\'effort et de récupération d\'une
   assert.ok(e.kmEffort! > 2);
   assert.equal(estimationDeBlocs([], ref, 'Run'), null);
 });
+
+test('avancementPreparation : 0 au-delà de 12 semaines, la moitié à 6 semaines, 1 le jour J', async () => {
+  const { avancementPreparation } = await import('../../src/data/calendrier/competition.ts');
+  assert.equal(avancementPreparation(120), 0);
+  assert.equal(avancementPreparation(42), 0.5);
+  assert.equal(avancementPreparation(0), 1);
+  assert.equal(avancementPreparation(Number.NaN), 0);
+});

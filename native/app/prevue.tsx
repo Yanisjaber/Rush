@@ -5,6 +5,7 @@ import { VueSortie } from '@/components/graphes/VueSortie';
 import { ProfilSeance } from '@/components/graphes/ProfilSeance';
 import { GrapheSeancePrevue } from '@/components/graphes/GrapheSeancePrevue';
 import { TempsParZone } from '@/components/graphes/TempsParZone';
+import { AnneauJourJ } from '@/components/graphes/AnneauJourJ';
 import { minutesParZone } from '@/data/calendrier/graphe-prevue';
 import { StatCle } from '@/components/ui/StatCle';
 import { apercuDeGpx } from '@/data/calendrier/apercu-import';
@@ -28,7 +29,8 @@ import { usePalette } from '@/theme/usePalette';
 // Le crayon du haut ouvre le formulaire (modifier, supprimer). On y arrive depuis le détail d'un jour du calendrier.
 // Les dix tuiles de la page 2, toujours là dans cet ordre (un « - » quand la séance n'a pas la donnée) ; les autres chiffres (puissance, cardio, énergie…) suivent, seulement s'ils existent
 const TUILES_FIXES = ['duree', 'distance', 'allure', 'dplus', 'charge', 'effort', 'if', 'kcal', 'glucides', 'hydratation'];
-const LIBELLE_FIXE: Record<string, string> = { duree: 'Durée', distance: 'Distance', allure: 'Allure', charge: 'Charge', effort: 'Effort', if: 'Intensité', kcal: 'Calories', glucides: 'Glucides', hydratation: 'Hydratation', dplus: 'D+' };
+const TUILES_COMPETITION = ['cible', 'distance', 'allure', 'dplus', 'charge', 'effort', 'priorite', 'federation', 'niveau', 'format'];
+const LIBELLE_FIXE: Record<string, string> = { duree: 'Durée', distance: 'Distance', allure: 'Allure', charge: 'Charge', effort: 'Effort', if: 'Intensité', kcal: 'Calories', glucides: 'Glucides', hydratation: 'Hydratation', dplus: 'D+', cible: 'Objectif', priorite: 'Priorité', federation: 'Fédération', niveau: 'Niveau', format: 'Format' };
 
 // Le libellé d'une tuile : « Allure prévue » → « Allure », « Vitesse prévue » → « Vitesse »…
 const libelleTuile = (l: string): string =>
@@ -90,7 +92,8 @@ export default function Prevue() {
   // « J−25 » à côté de la date d'une compétition à venir ; « Aujourd'hui » le jour même
   const jours = Math.round((Date.parse(`${prevue.date}T00:00:00Z`) - Date.parse(`${dateIsoLocale(new Date())}T00:00:00Z`)) / 86_400_000);
   const decompte = competition && Number.isFinite(jours) && jours >= 0 ? (jours === 0 ? "AUJOURD'HUI" : `J−${jours}`) : '';
-  const date = `${formatDateCourte(prevue.date).replace(/\./g, '')}${heure ? ` · ${heure}` : ''}${decompte ? ` · ${decompte}` : ''}`.toUpperCase();
+  // Le compte à rebours est dans l'anneau de la page 1 : la date ne le répète pas (sauf si l'anneau n'est pas affiché, avec des blocs)
+  const date = `${formatDateCourte(prevue.date).replace(/\./g, '')}${heure ? ` · ${heure}` : ''}${decompte && blocs.length ? ` · ${decompte}` : ''}`.toUpperCase();
 
   const modifier = () => router.push({ pathname: competition ? '/ajout-competition' : '/ajout-seance', params: { id: prevue.id } });
 
@@ -102,9 +105,8 @@ export default function Prevue() {
   const profilEnGrand = blocs.length > 0;
   const minutes = minutesParZone(blocs, reference, prevue.sport);
   // La page 2 : les dix tuiles fixes (une ligne de 4, deux de 3, vide = « - »), puis les autres chiffres éventuels de la compétition
-  const tuilesPage2 = competition ? chiffres : [
-    ...TUILES_FIXES.map((cle) => chiffres.find((c) => c.cle === cle) ?? { cle, libelle: cle === 'allure' && !['Run', 'TrailRun', 'Walk', 'Hike', 'Swim'].includes(prevue.sport) ? 'Vitesse' : LIBELLE_FIXE[cle], valeur: '-', unite: undefined }),
-  ];
+  const tuileOuTiret = (cle: string) => chiffres.find((c) => c.cle === cle) ?? { cle, libelle: cle === 'allure' && !['Run', 'TrailRun', 'Walk', 'Hike', 'Swim'].includes(prevue.sport) ? 'Vitesse' : LIBELLE_FIXE[cle], valeur: '-', unite: undefined };
+  const tuilesPage2 = (competition ? TUILES_COMPETITION : TUILES_FIXES).map(tuileOuTiret);
   const autres = tuilesPage2;
 
   return (
@@ -121,7 +123,7 @@ export default function Prevue() {
         nomSport={competition ? `${nomSport} · compétition` : nomSport}
         date={date}
         onModifier={modifier}
-        heros={profilEnGrand ? <GrapheSeancePrevue blocs={blocs} couleur={couleur} reference={reference} sport={prevue.sport} /> : undefined}
+        heros={profilEnGrand ? <GrapheSeancePrevue blocs={blocs} couleur={couleur} reference={reference} sport={prevue.sport} /> : competition && Number.isFinite(jours) && jours >= 0 ? <AnneauJourJ jours={jours} couleur={couleur} /> : undefined}
         avecPageCourbes={false}
         chiffres={
           <>
@@ -139,7 +141,7 @@ export default function Prevue() {
             <TempsParZone minutes={minutes} />
             {autres.length ? (
               <View style={{ gap: espace.e2 }}>
-                {rangeesDeTuiles(tuilesPage2, !competition).map((rangee, r) => (
+                {rangeesDeTuiles(tuilesPage2, true).map((rangee, r) => (
                   <View key={r} style={styles.tuiles}>
                     {Array.from({ length: rangee.taille }, (_, k) => {
                       const c = rangee.tuiles[k];

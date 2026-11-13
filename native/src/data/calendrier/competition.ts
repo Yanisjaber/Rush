@@ -80,3 +80,10 @@ export function allureMoyenne(type: string, km: number | null, minutes: number |
   if (type === 'Swim') return { libelle: 'Allure moy.', valeur: `${formatAllure100m((minutes * 60) / (km * 10))}` };
   return { libelle: 'Vitesse moy.', valeur: `${formatKm(km / (minutes / 60))} km/h` };
 }
+
+/** L'avancement de la préparation d'une compétition, de 0 à 1 : la préparation est comptée sur les 12 semaines avant le jour J (au-delà, 0 ; le jour J, 1). `jours` = jours restants. */
+export function avancementPreparation(jours: number, semaines = 12): number {
+  const total = semaines * 7;
+  if (!Number.isFinite(jours)) return 0;
+  return Math.min(1, Math.max(0, (total - jours) / total));
+}

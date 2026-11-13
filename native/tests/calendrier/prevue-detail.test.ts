@@ -34,7 +34,7 @@ test('chiffresPrevue : une compétition donne son temps cible, son allure cible 
   assert.ok(r.ok);
   if (!r.ok) return;
   const c = chiffresPrevue(prevueDepuisLigne(id, r.ligne));
-  assert.deepEqual(libelles(c), ['Temps cible', 'Distance', 'Allure cible', 'Fédération', 'Niveau', 'Tours', 'Charge estimée', 'Effort estimé']);
+  assert.deepEqual(libelles(c), ['Temps cible', 'Distance', 'Allure cible', 'Priorité', 'Fédération', 'Niveau', 'Tours', 'Charge estimée', 'Effort estimé']);
   assert.equal(c[0].valeur, '1h35');
 });
 
