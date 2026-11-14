@@ -29,6 +29,10 @@ import { usePalette } from '@/theme/usePalette';
 // Le crayon du haut ouvre le formulaire (modifier, supprimer). On y arrive depuis le détail d'un jour du calendrier.
 // Les dix tuiles de la page 2, toujours là dans cet ordre (un « - » quand la séance n'a pas la donnée) ; les autres chiffres (puissance, cardio, énergie…) suivent, seulement s'ils existent
 const TUILES_FIXES = ['duree', 'distance', 'allure', 'dplus', 'charge', 'effort', 'if', 'kcal', 'glucides', 'hydratation'];
+// Les sports de salle (muscu, Hyrox…) n'ont ni distance, ni allure, ni dénivelé : quatre tuiles seulement
+const SPORTS_SALLE = ['WeightTraining', 'Hyrox', 'Workout', 'Crossfit'];
+const TUILES_SALLE = ['duree', 'charge', 'effort', 'kcal'];
+const TUILES_COMPETITION_SALLE = ['cible', 'charge', 'effort', 'priorite'];
 const TUILES_COMPETITION = ['cible', 'distance', 'allure', 'dplus', 'charge', 'effort', 'priorite'];
 const LIBELLE_FIXE: Record<string, string> = { duree: 'Durée', distance: 'Distance', allure: 'Allure', charge: 'Charge', effort: 'Effort', if: 'Intensité', kcal: 'Calories', glucides: 'Glucides', hydratation: 'Hydratation', dplus: 'D+', cible: 'Objectif', priorite: 'Priorité' };
 
@@ -106,7 +110,8 @@ export default function Prevue() {
   const minutes = minutesParZone(blocs, reference, prevue.sport);
   // La page 2 : les dix tuiles fixes (une ligne de 4, deux de 3, vide = « - »), puis les autres chiffres éventuels de la compétition
   const tuileOuTiret = (cle: string) => chiffres.find((c) => c.cle === cle) ?? { cle, libelle: cle === 'allure' && !['Run', 'TrailRun', 'Walk', 'Hike', 'Swim'].includes(prevue.sport) ? 'Vitesse' : LIBELLE_FIXE[cle], valeur: '-', unite: undefined };
-  const tuilesPage2 = (competition ? TUILES_COMPETITION : TUILES_FIXES).map(tuileOuTiret);
+  const salle = SPORTS_SALLE.includes(prevue.sport);
+  const tuilesPage2 = (competition ? (salle ? TUILES_COMPETITION_SALLE : TUILES_COMPETITION) : salle ? TUILES_SALLE : TUILES_FIXES).map(tuileOuTiret);
   const autres = tuilesPage2;
 
   return (

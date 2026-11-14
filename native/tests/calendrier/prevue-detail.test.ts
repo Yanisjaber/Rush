@@ -129,3 +129,17 @@ test('chiffresPrevue : un vélo sans watts ni blocs estime ses calories avec la 
   assert.ok(sansEffort.ok);
   if (sansEffort.ok) assert.ok(!chiffresPrevue(prevueDepuisLigne(id, sansEffort.ligne)).some((x) => x.cle === 'kcal'));
 });
+
+test('chiffresPrevue : muscu et Hyrox estiment leurs calories avec le poids, la durée et un équivalent métabolique', () => {
+  const faire = (type: string) => {
+    const r = validerSeance({ ...formulaireSeanceVide(), type, duree: '60', rpe: 6 }, '2026-10-29', 'Séance');
+    assert.ok(r.ok);
+    return r.ok ? chiffresPrevue(prevueDepuisLigne(id, r.ligne), null, { poidsKg: 70 }) : [];
+  };
+  const kcal = (c: ReturnType<typeof faire>) => Number(String(c.find((x) => x.cle === 'kcal')?.valeur).replace(/\s/g, ''));
+  assert.equal(kcal(faire('WeightTraining')), 350); // 5 × 70 kg × 1 h
+  assert.equal(kcal(faire('Hyrox')), 560); // 8 × 70 kg × 1 h
+  const sansPoids = validerSeance({ ...formulaireSeanceVide(), type: 'WeightTraining', duree: '60', rpe: 6 }, '2026-10-29', 'Séance');
+  assert.ok(sansPoids.ok);
+  if (sansPoids.ok) assert.ok(!chiffresPrevue(prevueDepuisLigne(id, sansPoids.ligne)).some((x) => x.cle === 'kcal'));
+});
