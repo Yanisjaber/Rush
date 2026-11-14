@@ -11,6 +11,7 @@ import { MenuDeroulantSport } from '@/components/menus/MenuDeroulantSport';
 import { ChampDate } from '@/components/champs/ChampDate';
 import { pucesEcart } from '@/data/calendrier/donnees-ecartees';
 import { couleurSport } from '@/theme/sports';
+import { aUnDenivele, aUneDistance } from '@/data/sports/capacites';
 import { chargeEstimeeSortie, distanceEnMetres, formulaireDepuisSortie, formulaireSortieVide, ligneDeModification, sortieSupprimable, SPORTS_AJOUT, validerSortie } from '@/data/calendrier/ajouts';
 import { champsValides } from '@/data/calendrier/import-activite';
 import { dateIsoLocale } from '@/data/outils/format';
@@ -104,7 +105,7 @@ function FormulaireSortie({ seance, basculerDonnee }: { seance: Seance | null; b
       <View style={styles.ligne}>
         <View style={{ flex: 1.4, gap: 6 }}>
           {etiquette('Sport')}
-          <MenuDeroulantSport parType valeur={f.type} avecTous={false} onChoisir={(type) => change({ ...f, type: type ?? 'Run' })} />
+          <MenuDeroulantSport parType valeur={f.type} avecTous={false} onChoisir={(type) => { const t = type ?? 'Run'; change({ ...f, type: t, distance: aUneDistance(t) ? f.distance : '', dplus: aUnDenivele(t) ? f.dplus : '' }); }} />
         </View>
         <View style={{ flex: 1 }}>
           <ChampHeure valeur={f.heure} onChange={(h) => change({ ...f, heure: h })} />
@@ -134,12 +135,16 @@ function FormulaireSortie({ seance, basculerDonnee }: { seance: Seance | null; b
         </View>
       </View>
       <View style={styles.ligne}>
+        {aUneDistance(f.type) ? (
         <View style={{ flex: 1 }}>
           <ChampTexte etiquette={distanceEnMetres(f.type) ? 'Distance (m)' : 'Distance (km)'} value={f.distance} onChangeText={(t) => change({ ...f, distance: t })} keyboardType="decimal-pad" maxLength={8} accessibilityLabel={distanceEnMetres(f.type) ? 'Distance en mètres' : 'Distance en kilomètres'} />
         </View>
+        ) : null}
+        {aUnDenivele(f.type) ? (
         <View style={{ flex: 1 }}>
           <ChampTexte etiquette="Dénivelé (m)" value={f.dplus} onChangeText={(t) => change({ ...f, dplus: t })} keyboardType="number-pad" maxLength={5} accessibilityLabel="Dénivelé positif en mètres" />
         </View>
+        ) : null}
         <View style={{ flex: 1 }}>
           <ChampTexte etiquette="FC moy." value={f.fc} onChangeText={(t) => change({ ...f, fc: t })} keyboardType="number-pad" maxLength={3} accessibilityLabel="Fréquence cardiaque moyenne" />
         </View>

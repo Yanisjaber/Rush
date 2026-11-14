@@ -16,6 +16,7 @@ import type { PrevueComplete } from '@/data/types';
 import { blocsDePrevue, champDistanceDepuisKm, chargeEstimee, distanceEnMetres, formulaireDepuisSeance, formulaireSeanceVide, parcoursDePrevue, validerSeance } from '@/data/calendrier/ajouts';
 import { deplacerBloc, nomDuBloc, peutAjouterBloc } from '@/data/calendrier/blocs-formulaire';
 import { resumerGpx, type ResumeGpx } from '@/data/outils/gpx';
+import { aUnDenivele, aUneDistance, aUnParcours } from '@/data/sports/capacites';
 import { COULEURS_ZONE, indiceZone, metriquesDuSport, milieu, NOM_TYPE, resume, sportAvecStructure, texteCible, texteDuree, tousSegments, type Bloc } from '@/data/calendrier/structure';
 import { heureDepuisDuree, heuresMinutesDepuis, minutesDepuisHeure, texteDureeSaisie } from '@/data/outils/heure';
 import { useAjouts } from '@/hooks/useAjouts';
@@ -68,7 +69,9 @@ function FormulaireSeance({ prevue }: { prevue: PrevueComplete | null }) {
 
   // Changer de sport : sans structure (muscu, Hyrox…) les blocs disparaissent ; sinon leur mesure s'adapte au sport (watts → allure en passant du vélo à la course)
   function changerSport(type: string) {
-    change({ ...f, type });
+    // Une distance, un dénivelé ou un parcours qui n'ont pas de sens pour le nouveau sport sont retirés
+    change({ ...f, type, distance: aUneDistance(type) ? f.distance : '', dplus: aUnDenivele(type) ? f.dplus : '' });
+    if (!aUnParcours(type)) setParcours(null);
     if (!sportAvecStructure(type)) return setBlocs([]);
     const permises = metriquesDuSport(type);
     setBlocs((liste) => liste.map((b) => (permises.includes(b.metric) ? b : { ...b, metric: permises[0], unit: b.unit })));
@@ -186,46 +189,55 @@ function FormulaireSeance({ prevue }: { prevue: PrevueComplete | null }) {
           </View>
         ) : null}
 
-        {/* Avec des blocs, la durée et la charge viennent des blocs : distance et dénivelé tiennent côte à côte sur une ligne */}
-        {calcul ? (
-          <View style={styles.ligne}>
-            <View style={{ flex: 1 }}>
+        {/* Les champs dépendent du sport : une distance et un dénivelé seulement s'ils ont un sens (pas pour la muscu ni le foot). Avec des blocs, la durée et la charge viennent des blocs. */}
+        {(() => {
+          const champDuree = (
+            <View key="duree" style={{ flex: 1 }}>
+              {/* Comme « Activité déjà faite » : la durée se choisit sur les roues d'Apple (heures et minutes) */}
+              <ChampHeure
+                etiquette="Durée"
+                valeur={heureDepuisDuree(dureeSaisie.heures, dureeSaisie.minutes)}
+                affichage={texteDureeSaisie(dureeSaisie.heures, dureeSaisie.minutes)}
+                onChange={(h) => change({ ...f, duree: minutesDepuisHeure(h) })}
+              />
+            </View>
+          );
+          const champDistance = (
+            <View key="distance" style={{ flex: 1 }}>
               <ChampTexte etiquette={distanceEnMetres(f.type) ? 'Distance (m)' : 'Distance (km)'} value={f.distance} onChangeText={(t) => change({ ...f, distance: t })} keyboardType="decimal-pad" maxLength={8} accessibilityLabel={distanceEnMetres(f.type) ? 'Distance en mètres' : 'Distance en kilomètres'} />
             </View>
-            <View style={{ flex: 1 }}>
+          );
+          const champDenivele = (
+            <View key="denivele" style={{ flex: 1 }}>
               <ChampTexte etiquette="Dénivelé + (m)" value={f.dplus} onChangeText={(t) => change({ ...f, dplus: t })} keyboardType="number-pad" maxLength={5} accessibilityLabel="Dénivelé positif en mètres" />
             </View>
-          </View>
-        ) : (
-          <>
-            <View style={styles.ligne}>
-              <View style={{ flex: 1 }}>
-                {/* Comme « Activité déjà faite » : la durée se choisit sur les roues d'Apple (heures et minutes) */}
-                <ChampHeure
-                  etiquette="Durée"
-                  valeur={heureDepuisDuree(dureeSaisie.heures, dureeSaisie.minutes)}
-                  affichage={texteDureeSaisie(dureeSaisie.heures, dureeSaisie.minutes)}
-                  onChange={(h) => change({ ...f, duree: minutesDepuisHeure(h) })}
-                />
-              </View>
-              <View style={{ flex: 1 }}>
-                <ChampTexte etiquette={distanceEnMetres(f.type) ? 'Distance (m)' : 'Distance (km)'} value={f.distance} onChangeText={(t) => change({ ...f, distance: t })} keyboardType="decimal-pad" maxLength={8} accessibilityLabel={distanceEnMetres(f.type) ? 'Distance en mètres' : 'Distance en kilomètres'} />
-              </View>
+          );
+          const champCharge = (
+            <View key="charge" style={{ flex: 1 }}>
+              <ChampTexte etiquette="Charge (pts)" value={f.tss} onChangeText={(t) => change({ ...f, tss: t })} keyboardType="number-pad" maxLength={4} placeholder={charge != null ? `≈ ${charge}` : ''} accessibilityLabel="Charge en points (laisse vide pour l'estimation)" />
             </View>
-            <View style={styles.ligne}>
-              <View style={{ flex: 1 }}>
-                <ChampTexte etiquette="Dénivelé + (m)" value={f.dplus} onChangeText={(t) => change({ ...f, dplus: t })} keyboardType="number-pad" maxLength={5} accessibilityLabel="Dénivelé positif en mètres" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <ChampTexte etiquette="Charge (pts)" value={f.tss} onChangeText={(t) => change({ ...f, tss: t })} keyboardType="number-pad" maxLength={4} placeholder={charge != null ? `≈ ${charge}` : ''} accessibilityLabel="Charge en points (laisse vide pour l'estimation)" />
-              </View>
+          );
+          const vide = <View key="vide" style={{ flex: 1 }} />;
+          const avecDistance = aUneDistance(f.type);
+          const avecDenivele = aUnDenivele(f.type);
+          // Les champs de la ligne : durée et charge ne sont saisies que sans blocs ; distance et dénivelé selon le sport
+          const champs = [!calcul ? champDuree : null, avecDistance ? champDistance : null, avecDenivele ? champDenivele : null, !calcul ? champCharge : null].filter(Boolean);
+          // Deux par ligne ; un champ seul garde sa demi-largeur
+          const lignes: (typeof champs)[] = [];
+          for (let i = 0; i < champs.length; i += 2) lignes.push(champs.slice(i, i + 2));
+          return lignes.map((ligne, i) => (
+            <View key={i} style={styles.ligne}>
+              {ligne}
+              {ligne.length === 1 ? vide : null}
             </View>
-          </>
-        )}
+          ));
+        })()}
         <ChoixEffort valeur={f.rpe} onChange={(v) => change({ ...f, rpe: v })} etiquette="Effort estimé (facultatif)" />
-        <View style={{ gap: 6 }}>
-          <ChampParcoursGpx etiquette="Parcours GPX (facultatif)" parcours={parcours} onChange={choisirParcours} onErreur={setErreur} onReprendre={utiliserParcours} />
-        </View>
+        {aUnParcours(f.type) ? (
+          <View style={{ gap: 6 }}>
+            <ChampParcoursGpx etiquette="Parcours GPX (facultatif)" parcours={parcours} onChange={choisirParcours} onErreur={setErreur} onReprendre={utiliserParcours} />
+          </View>
+        ) : null}
         <ChampTexte etiquette="Notes (facultatif)" value={f.notes} onChangeText={(t) => change({ ...f, notes: t })} maxLength={2000} multiline />
       </EcranAjout>
       <FeuilleBloc
