@@ -104,9 +104,6 @@ export interface PrevueComplete extends Prevue {
   type: string | null;
   target: string | null;
   laps: number | null;
-  federation: string | null;
-  race_level: string | null;
-  tri_format: string | null;
 }
 
 /** Un objectif de compétition. */

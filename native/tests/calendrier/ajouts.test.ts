@@ -252,7 +252,7 @@ test('activité déjà faite : la charge estimée suit la durée et l\'effort, e
 
 test('validerCompetition : tous les champs de l\'ancien site, bornés', () => {
   const date = '2027-04-18';
-  const complete = { ...formulaireCompetitionVide(), nom: 'Marathon de Toulouse', type: 'Run', epreuve: 'Route', distance: '42,2', heure: '09:30', federation: 'FFA', niveau: 'SE', cible: '3h45', dplus: '120', tours: '1', tss: '310', rpe: 8, notes: ' Partir prudent ' };
+  const complete = { ...formulaireCompetitionVide(), nom: 'Marathon de Toulouse', type: 'Run', epreuve: 'Route', distance: '42,2', heure: '09:30', cible: '3h45', dplus: '120', tours: '1', tss: '310', rpe: 8, notes: ' Partir prudent ' };
   const r = validerCompetition(complete, date, { nom: 'trace.gpx', contenu: '<gpx></gpx>' });
   assert.ok(r.ok);
   if (r.ok) {
@@ -260,9 +260,6 @@ test('validerCompetition : tous les champs de l\'ancien site, bornés', () => {
     assert.equal(r.ligne.duration, 225); // le temps cible est stocké dans `duration` (minutes) : la colonne `target` n'existe plus
     assert.equal(r.ligne.d_plus, 120);
     assert.equal(r.ligne.laps, 1);
-    assert.equal(r.ligne.federation, 'FFA');
-    assert.equal(r.ligne.race_level, 'SE');
-    assert.equal(r.ligne.tri_format, null);
     assert.equal(r.ligne.tss, 310);
     assert.equal(r.ligne.rpe, 8);
     assert.equal(r.ligne.notes, 'Partir prudent');
@@ -272,11 +269,8 @@ test('validerCompetition : tous les champs de l\'ancien site, bornés', () => {
   assert.ok(vide.ok);
   if (vide.ok) {
     assert.equal(vide.ligne.duration, null);
-    assert.equal(vide.ligne.federation, null);
     assert.equal('gpx_name' in vide.ligne, false); // sans parcours, aucune colonne GPX n'est écrite
   }
-  const tri = validerCompetition({ ...formulaireCompetitionVide(), nom: 'x', type: 'Triathlon', federation: 'FFTri', format: 'M' }, date);
-  assert.ok(tri.ok && tri.ligne.tri_format === 'M' && tri.ligne.federation === 'FFTri');
 });
 
 test('validerCompetition : refus des valeurs incohérentes', () => {
@@ -284,16 +278,12 @@ test('validerCompetition : refus des valeurs incohérentes', () => {
   const date = '2027-04-18';
   for (const [nom, f] of Object.entries({
     'heure': { heure: '25:00' },
-    'fédération d\'un autre sport': { federation: 'FFC' },
-    'format hors triathlon': { format: 'M' },
-    'format inconnu': { type: 'Triathlon', format: 'XXL' },
     'temps cible illisible': { cible: 'bientôt' },
     'dénivelé négatif': { dplus: '-5' },
     'dénivelé décimal': { dplus: '12,5' },
     'tours à zéro': { tours: '0' },
     'charge trop haute': { tss: '1001' },
     'effort hors échelle': { rpe: 11 },
-    'niveau trop long': { niveau: 'n'.repeat(61) },
     'notes trop longues': { notes: 'n'.repeat(2001) },
   })) assert.equal(validerCompetition({ ...base, ...f } as typeof base, date).ok, false, nom);
   assert.equal(validerCompetition(base, date, { nom: 'x.gpx', contenu: 'pas un gpx' }).ok, false); // GPX invalide
@@ -366,7 +356,7 @@ test('blocsDePrevue : les blocs reviennent tels qu\'ils ont été écrits, et un
 
 test('formulaireDepuisCompetition : une compétition rouverte puis réenregistrée donne la même ligne', () => {
   const depart = validerCompetition({
-    ...formulaireCompetitionVide(), nom: 'Semi de Paris', type: 'Run', priorite: 'B', epreuve: 'Route', distance: '21,1', heure: '09:30', federation: 'FFA', niveau: 'Senior', cible: '1h35', dplus: '85', tours: '1', tss: '140', rpe: 9, notes: 'Partir prudent',
+    ...formulaireCompetitionVide(), nom: 'Semi de Paris', type: 'Run', priorite: 'B', epreuve: 'Route', distance: '21,1', heure: '09:30', cible: '1h35', dplus: '85', tours: '1', tss: '140', rpe: 9, notes: 'Partir prudent',
   }, '2027-03-07', { nom: 'semi.gpx', contenu: '<gpx></gpx>' });
   assert.ok(depart.ok);
   if (!depart.ok) return;

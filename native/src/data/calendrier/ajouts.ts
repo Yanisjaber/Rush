@@ -5,7 +5,7 @@
 import { CATALOGUE } from '../sports/catalogue-sports.ts';
 import { verifierParcours, type ParcoursGpx } from '../outils/gpx.ts';
 import { verifierDonneesImport, type DonneesImport } from './import-activite.ts';
-import { aUnFormat, FORMATS_TRI, federationsDuSport, lireTempsCible, texteTempsCible } from './competition.ts';
+import { lireTempsCible, texteTempsCible } from './competition.ts';
 import { nettoyerDetails, type DetailsNote, type TypeNote } from '../sante/sante-notes.ts';
 import { metriquesDuSport, normaliser, resume, sportAvecStructure, type Bloc, type Reference } from './structure.ts';
 import type { PrevueComplete } from '../types.ts';
@@ -120,11 +120,8 @@ export interface LignePrevue {
   /** Le parcours GPX joint (nom et contenu du fichier), absent sans parcours. */
   gpx_name?: string | null;
   gpx_content?: string | null;
-  /** Compétition seulement : le temps cible (en minutes, écrit en texte comme sur le site), le nombre de tours, la fédération, le niveau et le format de triathlon. */
+  /** Compétition seulement : le temps cible (en minutes, écrit en texte comme sur le site) et le nombre de tours. */
   laps?: number | null;
-  federation?: string | null;
-  race_level?: string | null;
-  tri_format?: string | null;
 }
 
 /**
@@ -183,9 +180,6 @@ export interface FormulaireCompetition {
   epreuve: string; // « Route, trail, cyclosportive… » (facultatif)
   distance: string;
   heure: string; // HH:MM, l'heure de départ
-  federation: string; // vide = non précisée
-  niveau: string; // catégorie ou niveau (facultatif)
-  format: string; // XS à XL, triathlon et duathlon seulement
   cible: string; // le temps cible, comme « 3h45 » (facultatif)
   dplus: string;
   tours: string;
@@ -195,7 +189,7 @@ export interface FormulaireCompetition {
 }
 
 export const formulaireCompetitionVide = (filtre?: string, familles?: string[]): FormulaireCompetition => ({
-  nom: '', type: typeInitial(filtre, familles), priorite: 'A', epreuve: '', distance: '', heure: '09:00', federation: '', niveau: '', format: '', cible: '', dplus: '', tours: '', tss: '', rpe: null, notes: '',
+  nom: '', type: typeInitial(filtre, familles), priorite: 'A', epreuve: '', distance: '', heure: '09:00', cible: '', dplus: '', tours: '', tss: '', rpe: null, notes: '',
 });
 
 /** Vérifie une compétition pour la date donnée (9 h par défaut : on ne demande pas l'heure). */
@@ -211,12 +205,6 @@ export function validerCompetition(f: FormulaireCompetition, date: string, parco
   const km = distanceEnKm(f.distance, f.type);
   if (km != null && !(km >= 0 && km <= 5000)) return { ok: false, erreur: 'La distance doit être entre 0 et 5000 km.' };
   if (!HEURE.test(String(f.heure ?? ''))) return { ok: false, erreur: "L'heure de départ n'est pas valide (par exemple 09:00)." };
-  const federation = String(f.federation ?? '').trim();
-  if (federation && !federationsDuSport(f.type).includes(federation)) return { ok: false, erreur: 'Cette fédération ne correspond pas au sport choisi.' };
-  const niveau = String(f.niveau ?? '').trim().replace(/\s+/g, ' ');
-  if (niveau.length > 60) return { ok: false, erreur: 'Le niveau est trop long (60 caractères au plus).' };
-  const format = String(f.format ?? '').trim();
-  if (format && !(aUnFormat(f.type) && FORMATS_TRI.includes(format))) return { ok: false, erreur: 'Ce format ne correspond pas au sport choisi.' };
   const cible = lireTempsCible(f.cible);
   if (!cible.ok) return { ok: false, erreur: 'Le temps cible doit s\'écrire comme 3h45, 3:45 ou 45 min (1 minute à 72 heures).' };
   const dplus = nombreOuNull(f.dplus);
@@ -248,9 +236,6 @@ export function validerCompetition(f: FormulaireCompetition, date: string, parco
       rpe: f.rpe,
       notes: notes || null,
       laps: tours,
-      federation: federation || null,
-      race_level: niveau || null,
-      tri_format: format || null,
       ...(parcours ? { gpx_name: parcours.nom, gpx_content: parcours.contenu } : {}),
     },
   };
@@ -280,7 +265,6 @@ export const prevueDepuisLigne = (id: string, l: LignePrevue): PrevueComplete =>
   est_watts: l.est_watts ?? null, est_bpm: l.est_bpm ?? null, est_kj: l.est_kj ?? null, est_if: l.est_if ?? null,
   gpx_name: l.gpx_name ?? null, gpx_content: l.gpx_content ?? null,
   priority: l.priority ?? null, type: l.type ?? null, target: tempsCibleDepuisDuree(l.category, l.duration), laps: l.laps ?? null,
-  federation: l.federation ?? null, race_level: l.race_level ?? null, tri_format: l.tri_format ?? null,
 });
 
 /** Le parcours GPX joint à une ligne, ou null. */
@@ -324,9 +308,6 @@ export function formulaireDepuisCompetition(p: PrevueComplete): FormulaireCompet
     epreuve: textOuVide(p.type),
     distance: distanceEcrite(p.km, p.sport),
     heure: heureDe(p.start_date_local, '09:00'),
-    federation: textOuVide(p.federation),
-    niveau: textOuVide(p.race_level),
-    format: textOuVide(p.tri_format),
     cible: Number.isFinite(cible) && cible > 0 ? texteTempsCible(cible) : '',
     dplus: p.d_plus != null ? String(p.d_plus) : '',
     tours: p.laps != null ? String(p.laps) : '',

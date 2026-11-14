@@ -59,7 +59,7 @@ export async function creerPrevue(userId: string, ligne: LignePrevue): Promise<R
   return resultat(r, ligne.category === 'competition' ? "Impossible d'enregistrer cette compétition." : "Impossible d'enregistrer cette séance.");
 }
 
-const COLONNES_PREVUE_COMPLETE = `${COLONNES_PLANIFIEE},est_watts,est_bpm,est_kj,est_if,gpx_content,priority,type,laps,federation,race_level,tri_format`;
+const COLONNES_PREVUE_COMPLETE = `${COLONNES_PLANIFIEE},est_watts,est_bpm,est_kj,est_if,gpx_content,priority,type,laps`;
 
 /** Une séance prévue ou une compétition de l'utilisateur avec toutes ses colonnes. Un identifiant qui n'est pas un UUID n'existe pas (pas de requête). */
 export async function chargerPrevue(userId: string, id: string): Promise<Resultat<PrevueComplete | null>> {

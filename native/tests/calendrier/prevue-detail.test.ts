@@ -30,11 +30,11 @@ test('chiffresPrevue : seuls les chiffres renseignés sont montrés, la natation
 });
 
 test('chiffresPrevue : une compétition donne son temps cible, son allure cible et ses infos d\'épreuve', () => {
-  const r = validerCompetition({ ...formulaireCompetitionVide(), nom: 'Semi', type: 'Run', distance: '21,1', cible: '1h35', federation: 'FFA', niveau: 'Senior', tours: '1', rpe: 9, tss: '140' }, '2027-03-07');
+  const r = validerCompetition({ ...formulaireCompetitionVide(), nom: 'Semi', type: 'Run', distance: '21,1', cible: '1h35', tours: '1', rpe: 9, tss: '140' }, '2027-03-07');
   assert.ok(r.ok);
   if (!r.ok) return;
   const c = chiffresPrevue(prevueDepuisLigne(id, r.ligne));
-  assert.deepEqual(libelles(c), ['Temps cible', 'Distance', 'Allure cible', 'Priorité', 'Fédération', 'Niveau', 'Tours', 'Charge estimée', 'Effort estimé']);
+  assert.deepEqual(libelles(c), ['Temps cible', 'Distance', 'Allure cible', 'Priorité', 'Tours', 'Charge estimée', 'Effort estimé']);
   assert.equal(c[0].valeur, '1h35');
 });
 

@@ -72,9 +72,6 @@ export function chiffresPrevue(p: PrevueComplete, estim: EstimationBlocs | null 
     const a = separerUnite(allure?.valeur);
     ajout('allure', allure ? allure.libelle.replace('moy.', 'cible') : '', a.valeur, a.unite);
     ajout('priorite', 'Priorité', p.priority === 'A' || p.priority === 'B' ? p.priority : null);
-    ajout('federation', 'Fédération', p.federation);
-    ajout('niveau', 'Niveau', p.race_level);
-    ajout('format', 'Format', p.tri_format);
     ajout('tours', 'Tours', positif(p.laps) != null ? String(p.laps) : null);
     ajout('charge', 'Charge estimée', tss != null ? formatNombre(tss) : null, 'pts');
     ajout('effort', 'Effort estimé', rpe != null ? String(rpe) : null, '/10');

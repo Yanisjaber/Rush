@@ -17,7 +17,7 @@ import { OngletsSegment } from '@/components/menus/OngletsSegment';
 import { champDistanceDepuisKm, distanceEnMetres, formulaireCompetitionVide, formulaireDepuisCompetition, parcoursDePrevue, validerCompetition } from '@/data/calendrier/ajouts';
 import { resumerGpx } from '@/data/outils/gpx';
 import type { PrevueComplete } from '@/data/types';
-import { aUnFormat, allureMoyenne, champNiveau, federationsDuSport, FORMATS_TRI, lireTempsCible, TYPES_EPREUVE_VELO } from '@/data/calendrier/competition';
+import { allureMoyenne, lireTempsCible, TYPES_EPREUVE_VELO } from '@/data/calendrier/competition';
 import { formatDateCourte, formatJoursAvant, joursAvant } from '@/data/outils/format';
 import { useAjouts } from '@/hooks/useAjouts';
 import { useDateAjout } from '@/hooks/useDateAjout';
@@ -64,10 +64,9 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
     setErreur('');
   };
 
-  // Changer de sport : une fédération, un format ou un niveau qui n'existent pas pour le nouveau sport sont retirés
+  // Changer de sport : des tours ou un type d'épreuve qui n'existent pas pour le nouveau sport sont retirés
   function changerSport(type: string) {
-    const federation = federationsDuSport(type).includes(f.federation) ? f.federation : '';
-    change({ ...f, type, federation, niveau: federation === f.federation ? f.niveau : '', format: aUnFormat(type) ? f.format : '', tours: type === 'Ride' ? f.tours : '', epreuve: (type === 'Ride') === TYPES_EPREUVE_VELO.includes(f.epreuve) ? f.epreuve : '' }); // en vélo : un des trois types ; ailleurs : un texte libre
+    change({ ...f, type, tours: type === 'Ride' ? f.tours : '', epreuve: (type === 'Ride') === TYPES_EPREUVE_VELO.includes(f.epreuve) ? f.epreuve : '' }); // en vélo : un des trois types ; ailleurs : un texte libre
   }
 
   async function enregistrer() {
@@ -81,12 +80,10 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
     router.back();
   }
 
-  // Le dossard du haut : nom, jour et heure, sport, fédération, type d'épreuve, distance, et le compte à rebours
+  // Le dossard du haut : nom, jour et heure, sport, type d'épreuve, distance, et le compte à rebours
   const distance = f.distance.trim() ? `${f.distance.trim()} ${distanceEnMetres(f.type) ? 'm' : 'km'}` : '';
-  const detail = [`${formatDateCourte(date)} · ${f.heure}`, nomDuType(f.type), f.federation, f.epreuve.trim(), distance].filter(Boolean).join(' · ');
+  const detail = [`${formatDateCourte(date)} · ${f.heure}`, nomDuType(f.type), f.epreuve.trim(), distance].filter(Boolean).join(' · ');
 
-  const federations = federationsDuSport(f.type);
-  const niveau = champNiveau(f.federation);
   const cible = lireTempsCible(f.cible);
   const km = Number(f.distance.replace(',', '.'));
   const allure = cible.ok ? allureMoyenne(f.type, distanceEnMetres(f.type) ? km / 1000 : km, cible.minutes) : null;
@@ -151,21 +148,6 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
                 )}
               </View>
             </View>
-            {federations.length ? (
-              <View style={styles.ligne}>
-                <View style={{ flex: 1 }}>
-                  <MenuDeroulantChoix etiquette="Fédération" valeur={f.federation} options={federations.map((x) => ({ cle: x, nom: x }))} onChoisir={(x) => change({ ...f, federation: x, niveau: '' })} />
-                </View>
-                <View style={{ flex: 1.3 }}>
-                  {niveau.liste ? (
-                    <MenuDeroulantChoix etiquette="Catégorie" valeur={f.niveau} options={niveau.liste.map(([code, nom]) => ({ cle: code, nom }))} onChoisir={(x) => change({ ...f, niveau: x })} />
-                  ) : (
-                    <ChampTexte etiquette="Niveau" value={f.niveau} onChangeText={(t) => change({ ...f, niveau: t })} maxLength={60} placeholder={niveau.exemple} />
-                  )}
-                </View>
-              </View>
-            ) : null}
-            {aUnFormat(f.type) ? <MenuDeroulantChoix etiquette="Format" valeur={f.format} options={FORMATS_TRI.map((x) => ({ cle: x, nom: x }))} onChoisir={(x) => change({ ...f, format: x })} /> : null}
           </>
         ) : null}
 
