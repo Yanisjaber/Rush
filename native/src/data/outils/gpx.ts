@@ -35,6 +35,50 @@ const nettoyer = (t: unknown, max = 120): string =>
 export const nomDeFichier = (nom: unknown): string => nettoyer(String(nom ?? '').split(/[\\/]/).pop() || 'parcours.gpx');
 
 /**
+ * Parcourt les éléments `<balise …>…</balise>` d'un texte, dans l'ordre, en un seul passage (temps proportionnel à la taille du fichier).
+ * Remplace une expression régulière à `[\s\S]*?` : sur un fichier piégé (des milliers de balises ouvertes jamais fermées), celle-ci relisait tout le
+ * fichier à chaque balise et bloquait l'app. Comme avant, une balise ouverte sans fermeture est ignorée.
+ * `autoFermante` : `<balise …/>` est alors rendu tel quel (contenu null). La recherche ignore la casse (ASCII seulement : la longueur du texte ne change pas).
+ */
+export function* elementsBalise(texte: string, balise: string, autoFermante = false): Generator<{ attrs: string; contenu: string | null }> {
+  const bas = texte.replace(/[A-Z]/g, (c) => c.toLowerCase());
+  const nom = balise.toLowerCase();
+  const ouverture = `<${nom}`;
+  const fermeture = `</${nom}>`;
+  let pos = 0;
+  let plusDeFermeture = false; // une fois qu'aucune fermeture n'existe plus plus loin, inutile de la chercher à chaque balise
+  for (;;) {
+    const i = bas.indexOf(ouverture, pos);
+    if (i < 0) return;
+    const apresNom = i + ouverture.length;
+    if (/\w/.test(bas.charAt(apresNom))) { // « <trkptx » n'est pas « <trkpt » (limite de mot)
+      pos = apresNom;
+      continue;
+    }
+    const chevron = bas.indexOf('>', apresNom);
+    if (chevron < 0) return; // plus aucune balise complète plus loin
+    const attrs = texte.slice(apresNom, chevron);
+    if (autoFermante && attrs.endsWith('/')) {
+      yield { attrs: attrs.slice(0, -1), contenu: null };
+      pos = chevron + 1;
+      continue;
+    }
+    if (plusDeFermeture) {
+      pos = chevron + 1;
+      continue;
+    }
+    const f = bas.indexOf(fermeture, chevron + 1);
+    if (f < 0) {
+      plusDeFermeture = true;
+      pos = chevron + 1;
+      continue;
+    }
+    yield { attrs, contenu: texte.slice(chevron + 1, f) };
+    pos = f + fermeture.length;
+  }
+}
+
+/**
  * Lit un fichier GPX (texte). Renvoie { points, nom, erreur }. `ele` vaut null si le point n'a pas d'altitude.
  * Cherche les points de trace (trkpt), sinon de route (rtept), sinon de repère (wpt).
  */
@@ -46,12 +90,11 @@ export function lireGpx(texte: unknown): { points: PointGpx[]; nom: string; erre
 
   const lire = (balise: string): PointGpx[] | null => {
     const points: PointGpx[] = [];
-    const motif = new RegExp(`<${balise}\\b([^>]*?)(?:/>|>([\\s\\S]*?)</${balise}>)`, 'gi');
-    for (const m of brut.matchAll(motif)) {
-      const lat = nombre((/\blat\s*=\s*["']([^"']+)["']/i.exec(m[1]) || [])[1]);
-      const lon = nombre((/\blon\s*=\s*["']([^"']+)["']/i.exec(m[1]) || [])[1]);
+    for (const el of elementsBalise(brut, balise, true)) {
+      const lat = nombre((/\blat\s*=\s*["']([^"']+)["']/i.exec(el.attrs) || [])[1]);
+      const lon = nombre((/\blon\s*=\s*["']([^"']+)["']/i.exec(el.attrs) || [])[1]);
       if (!(lat >= -90 && lat <= 90) || !(lon >= -180 && lon <= 180)) continue;
-      const e = m[2] ? /<ele>([^<]*)<\/ele>/i.exec(m[2]) : null;
+      const e = el.contenu ? /<ele>([^<]*)<\/ele>/i.exec(el.contenu) : null;
       const ele = e ? nombre(e[1]) : NaN;
       points.push({ lat, lon, ele: Number.isFinite(ele) && ele > -500 && ele < 9000 ? ele : null });
       if (points.length > POINTS_MAX) return null;

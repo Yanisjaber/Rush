@@ -3,7 +3,7 @@
 // Le fichier vient de l'utilisateur : on le traite comme non fiable. Taille limitée, aucune interprétation XML complète (motifs simples et bornés, comme gpx.ts), le FIT est lu
 // octet par octet avec des bornes partout. Rien n'est inséré comme HTML ; le résultat ne sert qu'à préremplir le formulaire « Activité déjà faite », que l'utilisateur relit.
 import { gzipSync } from 'fflate';
-import { denivelePositif, distanceKm, lireGpx, TAILLE_MAX_GPX } from '../outils/gpx.ts';
+import { denivelePositif, distanceKm, elementsBalise, lireGpx, TAILLE_MAX_GPX } from '../outils/gpx.ts';
 
 export const TAILLE_MAX_IMPORT = TAILLE_MAX_GPX; // 5 Mo
 const POINTS_MAX = 300000;
@@ -126,19 +126,19 @@ function lireActiviteGpx(texte: string, maintenant: number): LectureActivite {
   const points: PointFlux[] = [];
   let metres = 0;
   let vus = 0;
-  for (const m of texte.matchAll(/<trkpt\b([^>]*)>([\s\S]*?)<\/trkpt>/gi)) {
+  for (const m of elementsBalise(texte, 'trkpt')) {
     if (++vus > POINTS_MAX) break;
-    const t = /<time>([^<]*)<\/time>/i.exec(m[2]);
+    const t = /<time>([^<]*)<\/time>/i.exec(m.contenu ?? '');
     const d = t ? dateIso(t[1], maintenant) : null;
     if (d) heures.push(d.getTime());
-    const h = /<(?:[\w-]+:)?hr>\s*(\d{2,3})\s*<\//i.exec(m[2]);
+    const h = /<(?:[\w-]+:)?hr>\s*(\d{2,3})\s*<\//i.exec(m.contenu ?? '');
     const fcPoint = h && nombre(h[1]) >= 30 && nombre(h[1]) <= 250 ? nombre(h[1]) : null;
     if (fcPoint != null) fcs.push(fcPoint);
     // Le point pour les flux : position vérifiée, altitude plausible, distance cumulée
-    const lat = nombre((/\blat\s*=\s*["']([^"']+)["']/i.exec(m[1]) || [])[1]);
-    const lon = nombre((/\blon\s*=\s*["']([^"']+)["']/i.exec(m[1]) || [])[1]);
+    const lat = nombre((/\blat\s*=\s*["']([^"']+)["']/i.exec(m.attrs) || [])[1]);
+    const lon = nombre((/\blon\s*=\s*["']([^"']+)["']/i.exec(m.attrs) || [])[1]);
     if (!(lat >= -90 && lat <= 90) || !(lon >= -180 && lon <= 180)) continue;
-    const e = /<ele>([^<]*)<\/ele>/i.exec(m[2]);
+    const e = /<ele>([^<]*)<\/ele>/i.exec(m.contenu ?? '');
     const ele = e ? nombre(e[1]) : NaN;
     const p = pointVide(d ? d.getTime() / 1000 : NaN);
     p.lat = lat;
@@ -175,14 +175,14 @@ function lireActiviteTcx(texte: string, maintenant: number): LectureActivite {
   let temps = 0;
   let metres = 0;
   let tours = 0;
-  for (const m of texte.matchAll(/<Lap\b([^>]*)>([\s\S]*?)<\/Lap>/gi)) {
+  for (const m of elementsBalise(texte, 'Lap')) {
     if (++tours > 5000) break;
     if (!a.debut) {
-      const s = /\bStartTime\s*=\s*["']([^"']+)["']/i.exec(m[1]);
+      const s = /\bStartTime\s*=\s*["']([^"']+)["']/i.exec(m.attrs);
       a.debut = s ? dateIso(s[1], maintenant) : null;
     }
-    const t = nombre((/<TotalTimeSeconds>([^<]*)</i.exec(m[2]) || [])[1]);
-    const d = nombre((/<DistanceMeters>([^<]*)</i.exec(m[2]) || [])[1]);
+    const t = nombre((/<TotalTimeSeconds>([^<]*)</i.exec(m.contenu ?? '') || [])[1]);
+    const d = nombre((/<DistanceMeters>([^<]*)</i.exec(m.contenu ?? '') || [])[1]);
     if (t > 0) temps += t;
     if (d > 0) metres += d;
   }
@@ -193,19 +193,19 @@ function lireActiviteTcx(texte: string, maintenant: number): LectureActivite {
   const pointsFlux: PointFlux[] = [];
   let derniere = 0;
   let points = 0;
-  for (const m of texte.matchAll(/<Trackpoint\b[^>]*>([\s\S]*?)<\/Trackpoint>/gi)) {
+  for (const m of elementsBalise(texte, 'Trackpoint')) {
     if (++points > POINTS_MAX) break;
-    const alt = nombre((/<AltitudeMeters>([^<]*)</i.exec(m[1]) || [])[1]);
+    const alt = nombre((/<AltitudeMeters>([^<]*)</i.exec(m.contenu ?? '') || [])[1]);
     if (alt > -500 && alt < 9000) altitudes.push(alt);
-    const hr = nombre((/<HeartRateBpm\b[^>]*>\s*<Value>([^<]*)</i.exec(m[1]) || [])[1]);
+    const hr = nombre((/<HeartRateBpm\b[^>]*>\s*<Value>([^<]*)</i.exec(m.contenu ?? '') || [])[1]);
     if (hr >= 30 && hr <= 250) fcs.push(hr);
-    const dist = nombre((/<DistanceMeters>([^<]*)</i.exec(m[1]) || [])[1]);
+    const dist = nombre((/<DistanceMeters>([^<]*)</i.exec(m.contenu ?? '') || [])[1]);
     if (dist > derniere) derniere = dist;
     // Le point pour les flux (le temps est obligatoire dans un TCX : sans heure, on passe)
-    const quand = dateIso((/<Time>([^<]*)</i.exec(m[1]) || [])[1], maintenant);
+    const quand = dateIso((/<Time>([^<]*)</i.exec(m.contenu ?? '') || [])[1], maintenant);
     if (!quand) continue;
-    const lat = nombre((/<LatitudeDegrees>([^<]*)</i.exec(m[1]) || [])[1]);
-    const lon = nombre((/<LongitudeDegrees>([^<]*)</i.exec(m[1]) || [])[1]);
+    const lat = nombre((/<LatitudeDegrees>([^<]*)</i.exec(m.contenu ?? '') || [])[1]);
+    const lon = nombre((/<LongitudeDegrees>([^<]*)</i.exec(m.contenu ?? '') || [])[1]);
     const p = pointVide(quand.getTime() / 1000);
     if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
       p.lat = lat;

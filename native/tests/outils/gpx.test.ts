@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { denivelePositif, distanceKm, lireGpx, nomDeFichier, resumerGpx, TAILLE_MAX_GPX, verifierParcours } from '../../src/data/outils/gpx.ts';
+import { denivelePositif, distanceKm, elementsBalise, lireGpx, nomDeFichier, resumerGpx, TAILLE_MAX_GPX, verifierParcours } from '../../src/data/outils/gpx.ts';
 
 const pt = (lat: number, lon: number, ele?: number) => `<trkpt lat="${lat}" lon="${lon}">${ele == null ? '' : `<ele>${ele}</ele>`}</trkpt>`;
 const gpx = (points: string, nom = 'Boucle du lac') => `<?xml version="1.0"?><gpx version="1.1"><trk><name>${nom}</name><trkseg>${points}</trkseg></trk></gpx>`;
@@ -67,4 +67,23 @@ test('verifierParcours et nomDeFichier : taille, type et nom', () => {
   assert.equal(nomDeFichier('C:\\temp\\course.gpx'), 'course.gpx');
   assert.equal(nomDeFichier(''), 'parcours.gpx');
   assert.ok(!/[<>]/.test(nomDeFichier('<img src=x onerror=1>.gpx')));
+});
+
+test('elementsBalise : balises fermées, auto-fermantes, casse, limite de mot', () => {
+  const t = '<GPX><TrkPt lat="1" lon="2"><ele>5</ele></TRKPT><trkpt lat="3" lon="4"/><trkptx lat="9"></trkptx><trkpt a="b">x</trkpt></GPX>';
+  const avec = [...elementsBalise(t, 'trkpt', true)];
+  assert.deepEqual(avec.map((e) => e.attrs.trim()), ['lat="1" lon="2"', 'lat="3" lon="4"', 'a="b"']);
+  assert.equal(avec[0].contenu, '<ele>5</ele>');
+  assert.equal(avec[1].contenu, null);
+  const sans = [...elementsBalise(t, 'trkpt')]; // sans auto-fermante : « <trkpt …/> » avale le contenu jusqu'à la prochaine fermeture
+  assert.equal(sans.length, 2);
+});
+
+test('GPX piégé : des milliers de balises ouvertes jamais fermées ne bloquent pas la lecture (temps linéaire)', () => {
+  const debut = Date.now();
+  const piege = '<gpx><trk><trkseg>' + '<trkpt lat="1" lon="1">'.repeat(200_000); // ~4,6 Mo, aucune fermeture
+  const r = lireGpx(piege);
+  assert.notEqual(r.erreur, ''); // aucun point exploitable
+  assert.equal(r.points.length, 0);
+  assert.ok(Date.now() - debut < 2000, `lecture trop lente : ${Date.now() - debut} ms`); // avant la correction : plus de 30 s
 });
