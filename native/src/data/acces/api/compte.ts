@@ -1,5 +1,6 @@
 import { SUPABASE_URL } from '@/config';
 import { sb } from '../supabase';
+import { RETOUR_APP_STRAVA, urlAutorisationStrava } from '../strava-oauth';
 import { supprimerCompteAvec, type AppelFonction, type Progres, type ResultatSuppression } from '../suppression-compte';
 import type { Resultat } from './commun';
 
@@ -92,4 +93,24 @@ export async function changerMotDePasse(email: string, ancien: string, nouveau: 
     return { data: null, erreur: 'Impossible de changer le mot de passe. Réessaie dans un instant.' };
   }
   return { data: true, erreur: '' };
+}
+
+/** Prépare la connexion Strava : demande un « state » à usage unique au serveur (oauth-start), puis renvoie l'adresse d'autorisation à ouvrir. */
+export async function preparerConnexionStrava(): Promise<Resultat<string>> {
+  const echec = { data: null, erreur: 'Impossible de démarrer la connexion Strava. Réessaie dans un instant.' };
+  const { data: s } = await sb.auth.getSession();
+  const jeton = s.session?.access_token;
+  if (!jeton) return echec;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/oauth-start`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${jeton}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider: 'strava', returnUrl: RETOUR_APP_STRAVA }),
+    });
+    const corps = (await res.json().catch(() => null)) as { state?: string } | null;
+    if (!res.ok || !corps?.state) return echec;
+    return { data: urlAutorisationStrava(`${SUPABASE_URL}/functions/v1/strava-oauth-callback`, corps.state), erreur: '' };
+  } catch {
+    return echec;
+  }
 }

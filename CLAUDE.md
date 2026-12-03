@@ -48,7 +48,7 @@ Guide pour Claude Code (claude.ai/code) dans ce dépôt. Les `.md` détaillés s
 - Même compte et même base que le site (RLS identique), session dans SecureStore.
 - **Calculs en double** (`app/src/lib/data/*.js` et `native/src/data/*.ts`) : comme `app/` est gelé, on corrige **côté `native/` seulement**, sans synchroniser le web.
 - `bundleIdentifier` (iOS) et `package` (Android) dans `native/app.json` : `fr.yanisjaber.rush`.
-- Pas de connexion Strava depuis le téléphone : on passe par le site.
+- Connexion Strava depuis le téléphone : bouton dans Connexions, Safari/Strava puis retour par le lien profond `rush://strava` (liste blanche d'`oauth-start`).
 
 ## `app/` (gelé, pour mémoire)
 

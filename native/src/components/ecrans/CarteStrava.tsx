@@ -1,18 +1,18 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path, SvgXml } from 'react-native-svg';
 import { POWERED_BY_STRAVA_BLANC, POWERED_BY_STRAVA_ORANGE } from '@/components/ecrans/strava-logos';
 import { Bouton } from '@/components/ui/Bouton';
-import { deconnecterStrava, type ConnexionStrava } from '@/data/acces/api';
+import { deconnecterStrava, preparerConnexionStrava, type ConnexionStrava } from '@/data/acces/api';
+import { lireRetourStrava, messageErreurStrava } from '@/data/acces/strava-oauth';
 import { espace, rayon, sombre } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // La carte Strava des Connexions, la même que sur le site (app/src/lib/parametres/Connexions.svelte) : le bandeau orange avec le logo Strava, le nom et une pastille d'état,
 // une ligne de détail (compte, activités, dernière synchro), « Re-synchroniser » et « Déconnecter », et la mention « Powered by Strava » de la charte Strava.
-// Re-synchroniser ouvre l'écran de synchro (le calcul des flux et des courbes). La connexion à Strava passe encore par le site.
-const ADRESSE_SITE = 'https://yanisjaber.github.io/Rush/';
+// Re-synchroniser ouvre l'écran de synchro (le calcul des flux et des courbes). La connexion à Strava se fait ici : on ouvre Strava, puis le lien profond rush://strava ramène dans l'app.
 const ORANGE_STRAVA = '#fc4c02';
 // Le tracé du logo Strava (Simple Icons), le même que sur le site
 const TRACE_STRAVA = 'M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169';
@@ -46,6 +46,46 @@ export function CarteStrava({ strava, nbActivites, onChange }: Props) {
   const [enCours, setEnCours] = useState(false);
   const [info, setInfo] = useState('');
   const [erreur, setErreur] = useState('');
+
+  // onChange change à chaque rendu de l'écran : on le garde dans une référence pour n'abonner le lien profond qu'une fois (sinon le lien de lancement serait relu en boucle)
+  const surChangement = useRef(onChange);
+  surChangement.current = onChange;
+  // Retour de Strava par le lien profond (rush://strava?strava_connected=1 ou ?strava_error=…), app déjà ouverte ou relancée par le lien
+  useEffect(() => {
+    const traiter = (url: string | null | undefined) => {
+      const r = lireRetourStrava(url);
+      if (!r) return;
+      setEnCours(false);
+      if (r.connecte) {
+        setErreur('');
+        setInfo('Strava est connecté. Lance la synchro pour importer tes activités.');
+        surChangement.current();
+      } else if (r.erreur) {
+        setInfo('');
+        setErreur(messageErreurStrava(r.erreur));
+      }
+    };
+    const abonnement = Linking.addEventListener('url', ({ url }) => traiter(url));
+    void Linking.getInitialURL().then(traiter);
+    return () => abonnement.remove();
+  }, []);
+
+  const connecter = async () => {
+    setErreur('');
+    setInfo('');
+    setEnCours(true);
+    const r = await preparerConnexionStrava();
+    if (!r.data) {
+      setEnCours(false);
+      return setErreur(r.erreur);
+    }
+    try {
+      await Linking.openURL(r.data);
+    } catch {
+      setErreur("Impossible d'ouvrir Strava.");
+    }
+    setEnCours(false);
+  };
 
   const enErreur = strava?.last_sync_status === 'error';
   const pastille = !strava ? { mot: 'Non connecté', couleur: p.texteDoux } : enErreur ? { mot: 'Erreur de synchro', couleur: p.danger } : { mot: 'Connecté', couleur: p.ok };
@@ -111,13 +151,13 @@ export function CarteStrava({ strava, nbActivites, onChange }: Props) {
             {strava ? (
               <>
                 <Bouton onPress={() => router.push('/parametres/synchro')}>Re-synchroniser</Bouton>
-                {enErreur ? <Bouton variante="discret" onPress={() => void Linking.openURL(ADRESSE_SITE)}>Reconnecter depuis le site</Bouton> : null}
+                {enErreur ? <Bouton variante="discret" disabled={enCours} onPress={() => void connecter()}>Reconnecter Strava</Bouton> : null}
                 <Pressable accessibilityRole="button" onPress={() => setChoix(true)} style={styles.texte}>
                   <Text style={[typo.corpsFort, { color: p.texteDoux }]}>Déconnecter</Text>
                 </Pressable>
               </>
             ) : (
-              <Bouton variante="discret" onPress={() => void Linking.openURL(ADRESSE_SITE)}>Connecter depuis le site</Bouton>
+              <Bouton variante="discret" disabled={enCours} onPress={() => void connecter()}>Connecter Strava</Bouton>
             )}
           </View>
         )}
