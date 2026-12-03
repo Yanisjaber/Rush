@@ -10,7 +10,7 @@ import { espace, rayon } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// Supprimer mon compte : la suppression se fait ici, comme sur le site. Mot de passe et export passent par le site, depuis la liste Mon compte.
+// Supprimer mon compte : la suppression se fait ici, comme sur le site.
 export default function MonCompte() {
   const p = usePalette();
   const [ouvert, setOuvert] = useState(false);

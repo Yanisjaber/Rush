@@ -79,3 +79,17 @@ export async function aUneConnexion(userId: string): Promise<boolean | null> {
   }
   return (r.data ?? []).length > 0;
 }
+
+/** Change le mot de passe : on revérifie d'abord l'ancien (une session volée ne doit pas suffire), puis on met le nouveau. */
+export async function changerMotDePasse(email: string, ancien: string, nouveau: string): Promise<Resultat<true>> {
+  const verif = await sb.auth.signInWithPassword({ email, password: ancien });
+  if (verif.error) return { data: null, erreur: "L'ancien mot de passe n'est pas le bon." };
+  const r = await sb.auth.updateUser({ password: nouveau });
+  if (r.error) {
+    console.error('[app/api] mot de passe', r.error.code || '');
+    if (r.error.code === 'same_password') return { data: null, erreur: "Choisis un mot de passe différent de l'ancien." };
+    if (r.error.code === 'weak_password') return { data: null, erreur: 'Ce mot de passe est trop faible. Allonge-le ou ajoute un chiffre.' };
+    return { data: null, erreur: 'Impossible de changer le mot de passe. Réessaie dans un instant.' };
+  }
+  return { data: true, erreur: '' };
+}

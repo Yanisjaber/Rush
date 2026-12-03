@@ -1,7 +1,7 @@
 import { FondDegrade } from '@/components/ui/FondDegrade';
 import { useRouter, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Bouton } from '@/components/ui/Bouton';
@@ -16,12 +16,8 @@ import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-const ADRESSE_SITE = 'https://yanisjaber.github.io/Rush/';
-
-const ouvrirSite = (chemin: string) => void Linking.openURL(`${ADRESSE_SITE}${chemin}`).catch(() => {});
-
 // Mon compte : un en-tête (initiale, titre, e-mail), puis des menus en lignes groupés (profil, connexions, préférences, sécurité, session).
-// Les réglages détaillés s'ouvrent dans leur propre écran ; mot de passe et export passent par le site (même compte) ; la confidentialité s'ouvre dans l'app.
+// Les réglages détaillés s'ouvrent dans leur propre écran ; tout se fait dans l'app (mot de passe, export, confidentialité, suppression).
 export default function Parametres() {
   const p = usePalette();
   const insets = useSafeAreaInsets();
@@ -77,8 +73,8 @@ export default function Parametres() {
         </Groupe>
 
         <Groupe titre="Sécurité et données">
-          <Ligne icone="mdp" titre="Changer mon mot de passe" externe onPress={() => ouvrirSite('#/mot-de-passe')} />
-          <Ligne icone="exporter" titre="Exporter mes données" externe onPress={() => ouvrirSite('#/parametres/general')} />
+          <Ligne icone="mdp" titre="Changer mon mot de passe" onPress={() => aller('/parametres/mot-de-passe')} />
+          <Ligne icone="exporter" titre="Exporter mes données" onPress={() => aller('/parametres/export')} />
           <Ligne icone="confidentialite" titre="Confidentialité" onPress={() => aller('/parametres/confidentialite')} />
         </Groupe>
 

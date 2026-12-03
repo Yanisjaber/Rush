@@ -25,6 +25,8 @@ export default function ParametresLayout() {
       <Stack.Screen name="connexions" options={{ title: 'Connexions' }} />
       <Stack.Screen name="synchro" options={{ title: 'Synchro Strava' }} />
       <Stack.Screen name="compte" options={{ title: 'Mon compte' }} />
+      <Stack.Screen name="mot-de-passe" options={{ title: 'Mot de passe' }} />
+      <Stack.Screen name="export" options={{ title: 'Exporter mes données' }} />
       <Stack.Screen name="confidentialite" options={{ title: 'Confidentialité' }} />
       <Stack.Screen name="widgets" options={{ title: 'Catalogue des widgets' }} />
     </Stack>
