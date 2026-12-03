@@ -14,6 +14,8 @@ interface Props {
   /** Phrase lue par VoiceOver. */
   etiquette?: string;
   legendes?: boolean;
+  /** Toucher un muscle travaillé : son identifiant (slug du dessin) et l'endroit touché à l'écran. Absent, le dessin n'est pas tactile. */
+  onMuscle?: (slug: string, point: { pageX: number; pageY: number }) => void;
 }
 
 // Les épaules : l'avant du deltoïde se lit de face et l'arrière de dos (le faisceau latéral se lit dans le détail)
@@ -21,7 +23,7 @@ const FAISCEAU_DE_LA_VUE: Record<string, string> = { Face: 'avant', Dos: 'arrier
 // Les tracés du dessin portent le nom d'un muscle ; les tibias sont rattachés aux mollets, le reste (tête, mains, pieds…) ne compte pas.
 const ALIAS: Record<string, string> = { tibialis: 'calves' };
 
-export function SilhouetteCorps({ muscles, etiquette = 'Corps humain', legendes = true }: Props) {
+export function SilhouetteCorps({ muscles, etiquette = 'Corps humain', legendes = true, onMuscle }: Props) {
   const p = usePalette();
 
   // Du gris (jamais travaillé) au corail de la muscu (130 % de la zone visée ou plus)
@@ -50,7 +52,7 @@ export function SilhouetteCorps({ muscles, etiquette = 'Corps humain', legendes 
             {v.pieces
               .filter((z) => muscles[z.muscle])
               .map((z) => (
-                <Path key={z.slug} d={z.d} fill={teinte(pctPiece(z.muscle, v.nom))} stroke={p.surface2} strokeWidth={3} strokeLinejoin="round" />
+                <Path key={z.slug} d={z.d} fill={teinte(pctPiece(z.muscle, v.nom))} stroke={p.surface2} strokeWidth={3} strokeLinejoin="round" onPress={onMuscle ? (e) => onMuscle(z.muscle, { pageX: e.nativeEvent.pageX, pageY: e.nativeEvent.pageY }) : undefined} />
               ))}
           </Svg>
           {legendes ? <Text style={[typo.micro, styles.legende, { color: p.texteMuet }]}>{v.nom}</Text> : null}

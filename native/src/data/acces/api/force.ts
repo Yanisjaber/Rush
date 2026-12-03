@@ -6,10 +6,10 @@ import { resultat, type Resultat } from './commun';
 const COLONNES_SERIE = 'id,activity_id,date,exercise_key,exercise_name,muscle_group,position,set_no,reps,weight_kg';
 const COLONNES_PROGRAMME = 'id,name,exercises,notes,created_at';
 
-// La colonne « rir » (répétitions en réserve) vient d'une migration : tant qu'elle n'est pas en base, on lit sans elle.
+// Les colonnes « rir » (répétitions en réserve) et « rest_s » (repos avant la série) viennent de migrations : tant qu'elles ne sont pas en base, on lit sans elles.
 let rirDisponible = true;
-const colonnesSerie = () => COLONNES_SERIE + (rirDisponible ? ',rir' : '');
-const colonneRirAbsente = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42703' || e.code === 'PGRST204' || /\brir\b/i.test(String(e.message || '')));
+const colonnesSerie = () => COLONNES_SERIE + (rirDisponible ? ',rir,rest_s' : '');
+const colonneRirAbsente = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42703' || e.code === 'PGRST204' || /\b(rir|rest_s)\b/i.test(String(e.message || '')));
 
 /**
  * Séries des N derniers jours (les plus récentes d'abord), 10 ans par défaut : les records se cherchent dans tout l'historique.
@@ -53,4 +53,36 @@ export async function chargerProgrammes(userId: string): Promise<Resultat<Progra
 export async function chargerSeriesPeriode(userId: string, debutIso: string, finIso: string): Promise<Resultat<{ date: string }[]>> {
   const r = await sb.from('strength_sets').select('date').eq('user_id', userId).gte('date', debutIso).lte('date', finIso).limit(3000);
   return resultat(r, 'Impossible de charger tes séries de force.');
+}
+
+/** Séries explicitement rattachées à cette activité. */
+export async function chargerSeriesSeance(userId: string, activityId: string): Promise<Resultat<SerieForce[]>> {
+  const lire = () => sb.from('strength_sets').select(colonnesSerie()).eq('user_id', userId).eq('activity_id', activityId).order('position').order('set_no').order('id');
+  let r = await lire();
+  if (r.error && rirDisponible && colonneRirAbsente(r.error)) {
+    rirDisponible = false;
+    r = await lire();
+  }
+  return resultat(r, 'Impossible de charger les séries de cette activité.');
+}
+
+/** Toutes les séries du carnet pour une liste d'exercices (pour comparer une séance à ce que tu avais fait avant), par pages comme `chargerSeriesForce`. */
+export async function chargerHistoriqueExercices(userId: string, cles: string[], limite = 5000): Promise<Resultat<SerieForce[]>> {
+  if (!cles.length) return { data: [], erreur: '' };
+  const PAGE = 1000;
+  const lignes: SerieForce[] = [];
+  const lirePage = (debut: number) =>
+    sb.from('strength_sets').select(colonnesSerie()).eq('user_id', userId).in('exercise_key', cles).order('date', { ascending: false }).order('id', { ascending: true }).range(debut, Math.min(debut + PAGE, limite) - 1);
+  for (let debut = 0; debut < limite; debut += PAGE) {
+    let r = await lirePage(debut);
+    if (r.error && rirDisponible && colonneRirAbsente(r.error)) {
+      rirDisponible = false;
+      r = await lirePage(debut);
+    }
+    if (r.error) return resultat(r, "Impossible de charger l'historique de ces exercices.");
+    const page = (r.data as unknown as SerieForce[]) || [];
+    lignes.push(...page);
+    if (page.length < PAGE) break;
+  }
+  return { data: lignes, erreur: '' };
 }

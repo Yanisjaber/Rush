@@ -123,6 +123,19 @@ export default function RootLayout() {
               headerShadowVisible: false,
             }}
           />
+          {/* Le détail d'un exercice de musculation : records, évolution et historique (on y arrive en touchant sa carte dans une séance) */}
+          <Stack.Screen
+            name="exercice"
+            options={{
+              headerShown: true,
+              title: 'Exercice',
+              headerStyle: { backgroundColor: palette.fond },
+              headerTintColor: palette.texte,
+              headerTitleStyle: { fontFamily: 'BricolageGrotesque_700Bold' },
+              headerBackButtonDisplayMode: 'minimal',
+              headerShadowVisible: false,
+            }}
+          />
           {/* Une séance prévue ou une compétition en lecture, avec Modifier et Supprimer */}
           <Stack.Screen
             name="prevue"

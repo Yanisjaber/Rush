@@ -41,6 +41,8 @@ interface Props {
   nomSport?: string;
   /** Les trois chiffres clés de la première page. */
   chiffres: ReactNode;
+  /** Contenu de la première page à la place de la carte (le mannequin de la muscu) : il remplit la place libre, avec le sport, la date et les chiffres en bas. */
+  contenuPrincipal?: ReactNode;
   /** Sans carte : à la place de la silhouette du sport, un contenu héros dans la zone libre du haut (le profil des blocs d'une séance prévue). */
   heros?: ReactNode;
   /** La seconde page, sans carte : toutes les infos de la sortie (on y va en balayant vers la gauche). */
@@ -57,6 +59,10 @@ interface Props {
   carteEnPage?: ParcoursSortie | null;
   /** Faux quand il n'y a ni courbes, ni zones, ni tours : la page 3 n'existe pas (sinon elle serait vide). */
   avecPageCourbes?: boolean;
+  /** Du contenu en tête de la page 3 (la muscu y met « Effort, Cœur, Énergie… », les notes et la suppression) : la page 3 existe alors même sans courbes. */
+  tableau?: ReactNode;
+  /** Le nom de la page 3 dans les pastilles (« Courbes » par défaut). */
+  nomPageCourbes?: string;
   /** Le nom de la dernière page dans les pastilles (« Comparaison et coach » par défaut ; « Notes » pour une séance prévue). */
   nomPageCoach?: string;
   onModifier?: () => void;
@@ -65,9 +71,9 @@ interface Props {
 const HAUTEUR_PROFIL = 166; // la hauteur du profil (courbe et repères de distance)
 const HAUT_PASTILLES = 36; // la place gardée en bas des pages pour que les pastilles volantes ne cachent rien
 
-export function VueSortie({ parcours, chargementCarte, km, couleur, sport, titre, date, nomSport, chiffres, heros, pageDetails, pageCoach, graphesHaut, repartitions, tours, avecPageCourbes = true, carteEnPage = null, nomPageCoach = 'Comparaison et coach', onModifier }: Props) {
+export function VueSortie({ parcours, chargementCarte, km, couleur, sport, titre, date, nomSport, chiffres, contenuPrincipal, heros, pageDetails, pageCoach, graphesHaut, repartitions, tours, avecPageCourbes = true, tableau, nomPageCourbes = 'Courbes', carteEnPage = null, nomPageCoach = 'Comparaison et coach', onModifier }: Props) {
   const p = usePalette();
-  const NOMS_PAGES = ['Carte et profil', 'Toutes les infos', ...(carteEnPage ? ['Carte du parcours'] : []), ...(avecPageCourbes ? ['Courbes'] : []), ...(pageCoach ? [nomPageCoach] : [])];
+  const NOMS_PAGES = ['Carte et profil', 'Toutes les infos', ...(carteEnPage ? ['Carte du parcours'] : []), ...(avecPageCourbes || tableau ? [nomPageCourbes] : []), ...(pageCoach ? [nomPageCoach] : [])];
   const { top: haut, bottom: bas } = useSafeAreaInsets();
   const { width: largeur, height: hauteur } = useWindowDimensions();
   const avecCarte = !!parcours?.region && parcours.trace.length > 1;
@@ -162,6 +168,16 @@ export function VueSortie({ parcours, chargementCarte, km, couleur, sport, titre
         style={{ flex: 1 }}
       >
         <View style={{ width: largeur, height: hauteur }}>
+          {contenuPrincipal ? (
+            // Page 1 sans carte (la muscu) : le contenu prend toute la place libre en haut, puis le sport et la date, puis les chiffres tout en bas
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: p.fond, paddingTop: haut + HAUT_ENTETE + espace.e2, paddingHorizontal: espace.e4, paddingBottom: bas + espace.e3 + HAUT_PASTILLES, gap: espace.e3 }]}>
+              <View style={{ flex: 1, minHeight: 0 }}>{contenuPrincipal}</View>
+              <View style={{ gap: espace.e2 }}>
+                {ligneDate}
+                {chiffres}
+              </View>
+            </View>
+          ) : <>
           {avecCarte && parcours && parcours.region ? (
             <CarteTrace plein trace={parcours.trace} region={parcours.region} couleur={couleur} curseur={curseur} marges={marges} />
           ) : (
@@ -192,6 +208,7 @@ export function VueSortie({ parcours, chargementCarte, km, couleur, sport, titre
               </View>
             ) : null}
           </View>
+          </>}
         </View>
 
         {/* Page 2 : toutes les données en chiffres */}
@@ -214,12 +231,13 @@ export function VueSortie({ parcours, chargementCarte, km, couleur, sport, titre
           </View>
         ) : null}
 
-        {avecPageCourbes ? (
+        {avecPageCourbes || tableau ? (
           <>
         {/* Page 3 : les courbes et les répartitions par zones */}
         <View style={{ width: largeur, height: hauteur, backgroundColor: p.fond }}>
           <ScrollView contentContainerStyle={pageDefilante} showsVerticalScrollIndicator={false}>
             {ligneDate}
+            {tableau}
             {graphesHaut ? <View style={{ height: hautCourbes, marginTop: -espace.e2 }}>{graphesHaut(hautCourbes, setSurCourbe)}</View> : null}
             {repartitions}
             {tours}

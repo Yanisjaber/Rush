@@ -114,7 +114,7 @@ function FormulaireSortie({ seance, basculerDonnee }: { seance: Seance | null; b
       <ChampTexte etiquette="Nom (facultatif)" value={f.nom} onChangeText={(t) => change({ ...f, nom: t })} maxLength={120} placeholder={nomSport(f.type)} returnKeyType="done" />
       {/* La durée se choisit sur les roues d'Apple (heures et minutes), comme l'heure ; le champ montre « 4 h 37 min ». À côté, la charge : vide = estimée (le gris donne l'estimation) */}
       <View style={styles.ligne}>
-        <View style={{ flex: 1.4 }}>
+        <View style={{ flex: 1 }}>
           <ChampHeure
             etiquette="Durée"
             valeur={heureDepuisDuree(f.heures, f.minutes)}
@@ -133,6 +133,9 @@ function FormulaireSortie({ seance, basculerDonnee }: { seance: Seance | null; b
             accessibilityLabel="Charge en points (laisse vide pour l'estimation)"
           />
         </View>
+        <View style={{ flex: 1 }}>
+          <ChampTexte etiquette="FC moy." value={f.fc} onChangeText={(t) => change({ ...f, fc: t })} keyboardType="number-pad" maxLength={3} accessibilityLabel="Fréquence cardiaque moyenne" />
+        </View>
       </View>
       <View style={styles.ligne}>
         {aUneDistance(f.type) ? (
@@ -145,9 +148,7 @@ function FormulaireSortie({ seance, basculerDonnee }: { seance: Seance | null; b
           <ChampTexte etiquette="Dénivelé (m)" value={f.dplus} onChangeText={(t) => change({ ...f, dplus: t })} keyboardType="number-pad" maxLength={5} accessibilityLabel="Dénivelé positif en mètres" />
         </View>
         ) : null}
-        <View style={{ flex: 1 }}>
-          <ChampTexte etiquette="FC moy." value={f.fc} onChangeText={(t) => change({ ...f, fc: t })} keyboardType="number-pad" maxLength={3} accessibilityLabel="Fréquence cardiaque moyenne" />
-        </View>
+
       </View>
       <ChoixEffort valeur={f.rpe} onChange={(v) => change({ ...f, rpe: v })} etiquette="Effort ressenti (facultatif)" />
       <ChampTexte etiquette="Notes (facultatif)" value={f.notes} onChangeText={(t) => change({ ...f, notes: t })} maxLength={2000} multiline placeholder="Un mot sur l'activité…" />

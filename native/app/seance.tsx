@@ -1,6 +1,10 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ExercicesMuscu } from '@/components/graphes/ExercicesMuscu';
+import { MannequinsSeance } from '@/components/graphes/MannequinsSeance';
+import { useHistoriqueExercices } from '@/hooks/useHistoriqueExercices';
+import { useSeriesSeance } from '@/hooks/useSeriesSeance';
 import { GraphesSynchro } from '@/components/graphes/GraphesSynchro';
 import { PageAnalyseSortie } from '@/components/graphes/PageAnalyseSortie';
 import { PageDetailsSortie } from '@/components/graphes/PageDetailsSortie';
@@ -51,6 +55,8 @@ export default function Seance() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { seance, tours, trace, courbes, chargement, chargementTours, chargementTrace, erreur, erreurTours } = useSeance(String(id ?? ''));
+  const force = useSeriesSeance(String(id ?? ''), !!seance && familleAffichage(seance.sport) === 'muscu');
+  const historiqueForce = useHistoriqueExercices(force.series.map((x) => x.exercise_key)).series;
   const { ligne: profil } = useProfilSection('physiologie');
   const { supprimerSortie } = useAjouts();
   const liee = usePrevueLiee(seance);
@@ -114,7 +120,14 @@ export default function Seance() {
   ];
   const chiffres = [...chiffresBase, ...supplements];
 
-  const quatre = quatreChiffres(chiffres, seance.sport);
+  const chiffresForce = force.series.length ? [
+    { cle: 'exercices', libelle: 'Exercices', valeur: String(new Set(force.series.map((s) => `${s.position}:${s.exercise_key}`)).size) },
+    { cle: 'series', libelle: 'Séries', valeur: String(force.series.length) },
+    { cle: 'tonnage', libelle: 'Tonnage', valeur: formatNombre(Math.round(force.series.reduce((n, s) => n + (Number(s.weight_kg) || 0) * (Number(s.reps) || 0), 0))), unite: 'kg' },
+  ] : [];
+  const quatre = familleSortie === 'muscu' && chiffresForce.length
+    ? [...chiffres.filter((c) => c.cle === 'duree'), ...chiffresForce].slice(0, 4)
+    : quatreChiffres(chiffres, seance.sport);
   // Les chiffres de la page 1 ne sont pas répétés sur la page 2
   const dejaVus = quatre.map((c) => c.cle);
   const lignes = tours ? lignesTours(tours, seance.sport) : [];
@@ -190,6 +203,46 @@ export default function Seance() {
       },
     ]);
 
+  // Le tableau des chiffres (Effort, Cœur, Énergie…), les records et ce qui suit (journal de ski, notes, suppression) : page 2 de la plupart des sorties, page 3 de la muscu
+  const detailsSortie = (
+      <PageDetailsSortie
+        chiffres={chiffres}
+        dejaVus={dejaVus}
+        ecarte={(cle) => chiffreEcarte(seance, cle)}
+        altitude={trace && trace.altitudeMin != null && trace.altitudeMax != null ? { min: trace.altitudeMin, max: trace.altitudeMax } : null}
+        couleur={couleur}
+        records={familleSortie === 'course' || familleSortie === 'velo' ? <RecordsSortie brut={courbes?.brut} famille={familleSortie} iso={String(seance.start_date_local).slice(0, 10)} couleur={couleur} /> : undefined}
+      >
+        {etapesSki && etapesSki.some((e) => e.type === 'descente') ? <JournalSki etapes={etapesSki} couleur={couleur} departMin={heureLue && heureLue !== '00:00' ? Number(heureLue.slice(0, 2)) * 60 + Number(heureLue.slice(3, 5)) : null} /> : null}
+        {notes ? (
+          <View style={[styles.notes, { backgroundColor: p.surface }]}>
+            <Text style={[typo.micro, { color: p.texteDoux }]}>NOTES</Text>
+            <Text style={[typo.corps, { color: p.texte }]}>{notes}</Text>
+          </View>
+        ) : (
+          <Text style={[typo.corps, { color: p.texteMuet }]}>Pas de note sur cette sortie.</Text>
+        )}
+        {supprimable ? (
+          <View style={{ gap: espace.e2 }}>
+            {erreurSuppression ? (
+              <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>
+                {erreurSuppression}
+              </Text>
+            ) : null}
+            <Pressable
+              onPress={confirmerSuppression}
+              disabled={enCours}
+              accessibilityRole="button"
+              accessibilityLabel="Supprimer l'activité"
+              style={({ pressed }) => [styles.supprimer, { borderColor: p.danger, opacity: pressed || enCours ? 0.6 : 1 }]}
+            >
+              <Text style={[typo.corpsFort, { color: p.danger }]}>{enCours ? 'Suppression…' : 'Supprimer cette activité'}</Text>
+            </Pressable>
+          </View>
+        ) : null}
+      </PageDetailsSortie>
+  );
+
   return (
     <View style={styles.page}>
       {/* Retour par balayage depuis le bord gauche seulement (pas plein écran) : glisser le doigt sur la courbe du profil ne ferme pas l'écran */}
@@ -213,6 +266,7 @@ export default function Seance() {
             </View>
           ) : null
         }
+        contenuPrincipal={familleSortie === 'muscu' ? <MannequinsSeance series={force.series} chargement={force.chargement} erreur={force.erreur} /> : undefined}
         tours={
           <View style={{ gap: espace.e2 }}>
             <Text style={[typo.micro, { color: p.texteDoux }]}>TOURS</Text>
@@ -221,46 +275,18 @@ export default function Seance() {
           </View>
         }
         avecPageCourbes={!!courbes || mesuresZones.length > 0 || !!(tours && tours.length > 0)}
+        // Muscu : la page 2 ne garde que les exercices ; « Effort, Cœur, Énergie… », les notes et la suppression sont sur la page 3, qui existe alors même sans courbes
+        tableau={familleSortie === 'muscu' ? detailsSortie : undefined}
+        nomPageCourbes={familleSortie === 'muscu' ? (courbes || mesuresZones.length > 0 ? 'Chiffres et courbes' : 'Chiffres') : undefined}
         repartitions={mesuresZones.length ? <RepartitionSortie mesures={mesuresZones} couleur={couleur} /> : undefined}
         graphesHaut={courbes ? (hauteur, onGlisse) => <GraphesSynchro courbes={courbes} km={seance.distance_km ?? null} rythme={familleAffichage(seance.sport) === 'velo' ? 'vitesse' : 'allure'} couleur={couleur} dureeS={seance.moving_time ?? null} hauteur={hauteur} bandes={bandesZones} onGlisse={onGlisse} /> : undefined}
         pageCoach={avecPageCoach && analyse ? <PageAnalyseSortie couleur={couleur} analyse={analyse} nomPlan={liee.prevue ? liee.prevue.name || 'séance du calendrier' : null} /> : undefined}
         pageDetails={(onGlisse) => (
-          <PageDetailsSortie
-            chiffres={chiffres}
-            dejaVus={dejaVus}
-            ecarte={(cle) => chiffreEcarte(seance, cle)}
-            altitude={trace && trace.altitudeMin != null && trace.altitudeMax != null ? { min: trace.altitudeMin, max: trace.altitudeMax } : null}
-            couleur={couleur}
-            records={familleSortie === 'course' || familleSortie === 'velo' ? <RecordsSortie brut={courbes?.brut} famille={familleSortie} iso={String(seance.start_date_local).slice(0, 10)} couleur={couleur} /> : undefined}
-          >
-            {etapesSki && etapesSki.some((e) => e.type === 'descente') ? <JournalSki etapes={etapesSki} couleur={couleur} departMin={heureLue && heureLue !== '00:00' ? Number(heureLue.slice(0, 2)) * 60 + Number(heureLue.slice(3, 5)) : null} /> : null}
-            {notes ? (
-              <View style={[styles.notes, { backgroundColor: p.surface }]}>
-                <Text style={[typo.micro, { color: p.texteDoux }]}>NOTES</Text>
-                <Text style={[typo.corps, { color: p.texte }]}>{notes}</Text>
-              </View>
-            ) : (
-              <Text style={[typo.corps, { color: p.texteMuet }]}>Pas de note sur cette sortie.</Text>
-            )}
-            {supprimable ? (
-              <View style={{ gap: espace.e2 }}>
-                {erreurSuppression ? (
-                  <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>
-                    {erreurSuppression}
-                  </Text>
-                ) : null}
-                <Pressable
-                  onPress={confirmerSuppression}
-                  disabled={enCours}
-                  accessibilityRole="button"
-                  accessibilityLabel="Supprimer l'activité"
-                  style={({ pressed }) => [styles.supprimer, { borderColor: p.danger, opacity: pressed || enCours ? 0.6 : 1 }]}
-                >
-                  <Text style={[typo.corpsFort, { color: p.danger }]}>{enCours ? 'Suppression…' : 'Supprimer cette activité'}</Text>
-                </Pressable>
-              </View>
-            ) : null}
-          </PageDetailsSortie>
+          <>
+          {/* Muscu : le carnet de la séance (une carte par exercice) ouvre la page 2, avant le tableau des autres chiffres */}
+          {familleSortie === 'muscu' ? <ExercicesMuscu series={force.series} chargement={force.chargement} erreur={force.erreur} couleur={couleur} historique={historiqueForce} idSeance={seance.id} isoSeance={String(seance.start_date_local).slice(0, 10)} /> : null}
+          {familleSortie === 'muscu' ? null : detailsSortie}
+          </>
         )}
       />
     </View>

@@ -24,6 +24,8 @@ export interface Palette {
   sportHybride: string;
   sportHybrideTexte: string;
   sportNeutre: string;
+  /** L'or des records : un record battu, la série qui l'a fait. Pas une couleur de sport : jamais pour désigner un sport. En thème clair, réservé aux aplats, aux traits et aux gros chiffres (contraste de 4:1 sur le fond). */
+  record: string;
   ok: string;
   alerte: string;
   danger: string;
@@ -49,6 +51,7 @@ export const sombre: Palette = {
   sportHybride: '#ffd60a',
   sportHybrideTexte: '#ffd60a',
   sportNeutre: '#a2a7b3',
+  record: '#f2c14e',
   ok: '#4ade80',
   alerte: '#ff7a33',
   danger: '#ff5a4f',
@@ -74,6 +77,7 @@ export const clair: Palette = {
   sportHybride: '#c99a00',
   sportHybrideTexte: '#7d5e00',
   sportNeutre: '#5b606c',
+  record: '#9a7200',
   ok: '#127336',
   alerte: '#a8420a',
   danger: '#b91c1c',
