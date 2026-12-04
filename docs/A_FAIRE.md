@@ -17,9 +17,9 @@ Chaque tâche porte une étiquette : `**importance/10 · durée en jours**`.
 
 Mise à jour : **4 décembre 2026**. Rythme supposé : 5 jours de travail par semaine.
 
-- **Version de sortie** (tâches ≥ 7/10) : **62 jours** restants (17,4 j déjà faits).
-- **Sortie estimée : 28 février 2027** si tout se passe bien.
-- **Fourchette prudente : 27 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
+- **Version de sortie** (tâches ≥ 7/10) : **60 jours** restants (17,4 j déjà faits).
+- **Sortie estimée : 26 février 2027** si tout se passe bien.
+- **Fourchette prudente : 23 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
 - Le reste (tâches < 7/10) : 63,4 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
 - Tâches : 74 restantes, 19 faites.
 
@@ -33,9 +33,9 @@ Où part le temps de la version de sortie :
 | 9. Sources d'activités | 8 j |
 | 3. Coach IA | 7,5 j |
 | 10. Qualité | 5 j |
-| 2. Compte et sécurité | 3 j |
 | 1. Publication et légal | 1,5 j |
 | 5. Calendrier | 1,5 j |
+| 2. Compte et sécurité | 1 j |
 | 7. Bilan et zones | 0,5 j |
 
 Historique (une ligne par recalcul) :
@@ -43,7 +43,7 @@ Historique (une ligne par recalcul) :
 | Date | Sortie : jours restants | Tout : jours restants | Sortie estimée | Fourchette prudente |
 |---|---|---|---|---|
 | 2026-11-13 | 66 j | 129,4 j | 14 février 2027 | 15 avril 2027 |
-| 2026-12-04 | 62 j | 125,4 j | 28 février 2027 | 27 avril 2027 |
+| 2026-12-04 | 60 j | 123,4 j | 26 février 2027 | 23 avril 2027 |
 <!-- ESTIMATION:FIN -->
 
 ## 1. Publication et légal
@@ -62,7 +62,7 @@ Historique (une ligne par recalcul) :
 - [x] **10/10 · 0,1 j** **(toi)** Révoquer la clé Anthropic collée dans le chat, en recréer une, mettre une limite de dépense
 - [x] **10/10 · 0,1 j** **(toi)** Révoquer les jetons Strava et Whoop restés dans l'historique git (4 déc.)
 - [ ] **6/10 · 0,3 j** Coach : remettre un plafond de dépense mensuel et un plafond de messages par jour avant d'ouvrir l'app à d'autres que les testeurs (supprimés le 8 nov. ; le commentaire de `coach-chat/stockage.ts` dit encore le contraire). Réglages existants : `COACH_BUDGET_MICRO_USD`, `COACH_MESSAGES_PAR_JOUR`
-- [ ] **9/10 · 3 j** Passer toute l'app en ultra sécurisé : audit complet avant la sortie (RLS de chaque table, Edge Functions, stockage des jetons et de la session sur le téléphone, validation des entrées, dépendances, secrets, fuites dans les logs, accès du Coach IA aux données), puis corriger tout ce qu'on trouve. À cadrer : audit par moi seul ou aussi par un outil/une personne extérieure **4 déc. : fait pour la base (RLS testée avec 2 comptes, 0 faille sur 30 tables), les Edge Functions, les secrets (2 inutiles supprimés), les fichiers importés (bug GPX/TCX corrigé). Reste : ce que peut lire le Coach IA, les logs des fonctions, un regard extérieur.**
+- [ ] **9/10 · 1 j** Passer toute l'app en ultra sécurisé : **fait le 4 déc.** : RLS testée avec 2 comptes sur la vraie base (0 faille sur 30 tables), Edge Functions, secrets (2 inutiles supprimés), jetons révoqués, fichiers importés (bug GPX/TCX corrigé). **Reste** : (1) Coach IA : relire ce que chaque outil peut lire et les arguments que le modèle peut y mettre (premier regard : les lectures passent par la clé de l'utilisateur, donc la RLS s'applique ; la clé admin ne sert qu'à écrire la conversation et les compteurs) ; (2) logs des fonctions : `strava-ingest` écrit une ligne d'activité entière en cas d'erreur, `strava-webhook` écrit le nom des activités et l'identifiant des comptes, `oauth-start` écrit l'objet d'erreur entier : à réduire à des codes ; (3) corriger ce qu'on a trouvé (plafond du Coach, `npm audit fix`, voir plus bas) ; (4) regard extérieur, facultatif (à cadrer : outil ou personne)
 - [x] **9/10 · 2 j** Créer son compte directement dans l'app : l'écran de connexion renvoie encore vers le site (« Pas encore de compte ? Crée-le sur le site… / Ouvrir le site »). Inscription, confirmation par e-mail et retour dans l'app, sans navigateur. Écran neuf : 8 maquettes
 - [x] **9/10 · 2,5 j** Section « Sécurité et données » des Paramètres : mot de passe (ancien revérifié, jauge et règles) et export (cases à cocher, fichier JSON + feuille de partage iOS) sont faits dans l'app, comme la confidentialité et la suppression de compte (maquette 4 choisie le 4 déc.)
 - [x] **7/10 · 1 j** Base presque pleine (404/500 Mo) : trouver de la place (14 nov. : `daily_metrics` pesait 98 Mo pour 1 Mo de données, à cause de 2,1 millions de réécritures ; VACUUM FULL puis migration qui ne réécrit que les jours qui changent : base à 311 Mo). Reste surveillé : `activities` fait 293 Mo (streams)
