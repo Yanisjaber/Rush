@@ -29,3 +29,13 @@ export function messageErreurStrava(code: string): string {
   if (code === 'invalid_state') return 'La demande de connexion a expiré. Relance la connexion.';
   return `La connexion à Strava a échoué (${code}).`;
 }
+
+export const ECRAN_CONNEXIONS = '/parametres/connexions';
+
+/**
+ * Le lien de retour rush://strava n'est pas une page de l'app : sans cette règle, le routeur cherche l'écran « /strava », ne le trouve pas et affiche « écran introuvable »
+ * (la connexion est pourtant enregistrée côté serveur). On l'envoie sur l'écran Connexions, où le retour est lu (CarteStrava). Tout autre lien reste tel quel.
+ */
+export function routeDuLienProfond(chemin: string): string {
+  return /^(rush:\/\/|\/)strava(?=[/?#]|$)/i.test(chemin) ? ECRAN_CONNEXIONS : chemin;
+}

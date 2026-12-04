@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { lireRetourStrava, messageErreurStrava, urlAutorisationStrava } from '../../src/data/acces/strava-oauth.ts';
+import { ECRAN_CONNEXIONS, lireRetourStrava, messageErreurStrava, routeDuLienProfond, urlAutorisationStrava } from '../../src/data/acces/strava-oauth.ts';
 
 test("l'adresse d'autorisation porte le state, les droits et le retour serveur", () => {
   const u = new URL(urlAutorisationStrava('https://x.supabase.co/functions/v1/strava-oauth-callback', 'abc123'));
@@ -23,4 +23,13 @@ test("l'erreur du lien est nettoyée avant affichage", () => {
   assert.equal(r?.erreur, 'imgsrcx_ok');
   assert.match(messageErreurStrava('access_denied'), /refusé/);
   assert.match(messageErreurStrava('db_insert_failed'), /db_insert_failed/);
+});
+
+test("le lien de retour Strava est envoyé sur l'écran Connexions, les autres liens ne bougent pas", () => {
+  for (const lien of ['rush://strava?strava_connected=1', 'rush://strava?strava_error=access_denied', 'rush://strava', '/strava', '/strava?strava_connected=1', 'RUSH://Strava?x=1']) {
+    assert.equal(routeDuLienProfond(lien), ECRAN_CONNEXIONS, lien);
+  }
+  for (const lien of ['/', '/parametres/connexions', '/seance?id=3', 'rush://seance?id=3', '/stravaX', 'rush://stravamania', 'https://evil.fr/strava']) {
+    assert.equal(routeDuLienProfond(lien), lien, lien);
+  }
 });
