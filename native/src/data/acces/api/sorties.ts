@@ -11,6 +11,17 @@ export async function creerSortie(userId: string, ligne: LigneSortie): Promise<R
 }
 
 /**
+ * Cette activité existe-t-elle encore sur ton compte ? `true` ou `false` ; en cas d'erreur réseau on répond `true` (dans le doute, on ne jette pas une séance en cours).
+ * Sert à l'enregistreur : une séance gardée sur le téléphone peut avoir été supprimée depuis.
+ */
+export async function sortieExiste(userId: string, id: string): Promise<boolean> {
+  if (!UUID.test(String(id))) return false;
+  const r = await sb.from('activities').select('id').eq('user_id', userId).eq('id', id).maybeSingle();
+  if (r.error) return true;
+  return !!r.data;
+}
+
+/**
  * Modifie une activité réalisée (ligne validée par validerSortie), de n'importe quelle source : la source et la catégorie d'origine ne sont jamais écrasées (retirées de la ligne ci-dessous).
  * Une activité Strava modifiée ici peut être réécrite par la synchro Strava suivante.
  */

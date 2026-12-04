@@ -64,7 +64,7 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
         ) : null}
       </View>
       <View style={[styles.ligne, styles.interne]}>
-        <Text style={[typo.micro, styles.cSerie, { color: p.texteDoux }]}>Série</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[typo.micro, styles.cSerie, { color: p.texteDoux }]}>Série</Text>
         <Text style={[typo.micro, styles.cReps, { color: p.texteDoux }]}>Rép.</Text>
         <Text style={[typo.micro, styles.cPoids, { color: p.texteDoux }]}>Poids</Text>
         <Text style={[typo.micro, styles.cRir, { color: p.texteDoux }]}>RIR</Text>
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   ligne: { flexDirection: 'row', alignItems: 'center', minHeight: 40 },
   centre: { alignItems: 'center', justifyContent: 'center' },
   poubelle: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  cSerie: { flex: 0.7, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  cSerie: { flex: 0.9, textAlign: 'center', fontVariant: ['tabular-nums'] },
   cReps: { flex: 1, textAlign: 'center' },
   cPoids: { flex: 1.2, textAlign: 'center' },
   cRir: { flex: 0.8, textAlign: 'center' },

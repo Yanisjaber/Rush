@@ -9,7 +9,7 @@ import { FeuilleExercices } from '@/components/feuilles/FeuilleExercices';
 import { FeuilleFin } from '@/components/feuilles/FeuilleFin';
 import { BoutonNatif } from '@/components/ui/BoutonNatif';
 import { ChiffresSeance } from '@/components/ui/ChiffresSeance';
-import { creerSortie, majDureeSortie, modifierSortie, supprimerSortie } from '@/data/acces/api';
+import { creerSortie, majDureeSortie, modifierSortie, sortieExiste, supprimerSortie } from '@/data/acces/api';
 import { dateIsoLocale, formatNombre } from '@/data/outils/format';
 import { prochainNumero, reposMesure, validerSerie, type BrutSerie } from '@/data/sports/edition-serie';
 import type { Exercice } from '@/data/sports/exercices';
@@ -66,6 +66,9 @@ export default function Enregistreur() {
     let actif = true;
     (async () => {
       await chargerSeanceEnCours();
+      // Une séance gardée sur le téléphone a pu être supprimée depuis : on ne reprend que celle qui existe encore en base
+      const gardee = lireSeanceEnCours();
+      if (gardee && gardee.userId === userId && !(await sortieExiste(userId, gardee.id))) terminerSeance();
       if (actif) setStoreCharge(true);
     })();
     return () => { actif = false; };
@@ -228,7 +231,16 @@ export default function Enregistreur() {
       { reps: v.reps, weight_kg: v.weight_kg, rir: v.rir, rest_s: null },
     );
     setEnCours(false);
-    if (r.erreur || !r.serie) return Alert.alert('Série non ajoutée', r.erreur || "Impossible d'ajouter la série.");
+    if (r.erreur || !r.serie) {
+      // La séance a-t-elle disparu de ton compte (supprimée ailleurs) ? Alors on en recommence une, au lieu de bloquer chaque série
+      if (!(await sortieExiste(userId, seance.id))) {
+        terminerSeance();
+        lance.current = false;
+        void demarrer([]);
+        return Alert.alert('Séance recommencée', "Cette séance n'existait plus sur ton compte : une nouvelle séance vient de démarrer. Refais ta série.");
+      }
+      return Alert.alert('Série non ajoutée', r.erreur || "Impossible d'ajouter la série.");
+    }
     noterValidation(r.serie.id, Date.now());
     retirerLigne(k, 1); // la ligne validée disparaît ; il en reste toujours une à faire (la suite proposée)
     majDureeSortie(userId, seance.id, dureeSeance(seance.debutMs, Date.now())).catch(() => {}); // pour qu'une séance interrompue garde une durée juste
