@@ -106,10 +106,11 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
             />
           </View>
           <Valeur colonne={styles.cRecup} couleurTexte={p.texteMuet}>—</Valeur>
+          {/* La croix : retire une ligne à faire (il en reste toujours une) */}
           <View style={[styles.cAction, styles.centre]}>
-            <Pressable onPress={() => onRetirerSerie(k)} accessibilityRole="button" accessibilityLabel={`Retirer la série prévue ${v.numero}`} hitSlop={4} style={({ pressed }) => [styles.poubelle, pressed && { opacity: 0.6 }]}>
+            {aVenir.length > 1 ? <Pressable onPress={() => onRetirerSerie(k)} accessibilityRole="button" accessibilityLabel={`Retirer la série prévue ${v.numero}`} hitSlop={4} style={({ pressed }) => [styles.poubelle, pressed && { opacity: 0.6 }]}>
               <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M6 6l12 12M18 6L6 18" stroke={p.texteDoux} strokeWidth={2.4} strokeLinecap="round" /></Svg>
-            </Pressable>
+            </Pressable> : null}
           </View>
         </View>
       ))}

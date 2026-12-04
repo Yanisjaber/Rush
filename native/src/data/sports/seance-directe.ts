@@ -109,3 +109,18 @@ export function programmePrevuAujourdhui(planifiees: Prevue[] | null | undefined
 
 /** Les exercices d'un programme, dans l'ordre, tels que l'enregistreur les garde. */
 export const exercicesDuProgramme = (prog: ProgrammeForce): ExerciceSeance[] => prog.exercises.map((e) => ({ cle: e.key, nom: e.name, groupe: e.group }));
+
+/**
+ * Les lignes à faire d'un exercice : retire la ligne `k` (validée ou supprimée). Les lignes suivantes, et ce qu'on y avait saisi (clés « exercice#indice »), remontent d'un cran.
+ * `nb` = combien de lignes à faire il y avait (1 par défaut) ; `minimum` = combien il en reste au moins (1 après une validation : la suite est proposée ; 0 si on retire une ligne).
+ */
+export function retirerLigneAVenir<T>(brouillons: Record<string, T>, nb: number | undefined, cle: string, k: number, minimum: number): { brouillons: Record<string, T>; nb: number } {
+  const suite: Record<string, T> = {};
+  for (const [c, v] of Object.entries(brouillons)) {
+    const m = /^(.*)#(\d+)$/.exec(c);
+    if (!m || m[1] !== cle) suite[c] = v;
+    else if (Number(m[2]) < k) suite[c] = v;
+    else if (Number(m[2]) > k) suite[`${cle}#${Number(m[2]) - 1}`] = v;
+  }
+  return { brouillons: suite, nb: Math.max(minimum, (nb ?? 1) - 1) };
+}

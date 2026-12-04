@@ -14,7 +14,7 @@ import { dateIsoLocale, formatNombre } from '@/data/outils/format';
 import { prochainNumero, reposMesure, validerSerie, type BrutSerie } from '@/data/sports/edition-serie';
 import type { Exercice } from '@/data/sports/exercices';
 import { resumeProgramme } from '@/data/sports/force';
-import { chronoSeance, dureeSeance, etatExercice, exercicesDuProgramme, ligneDemarrage, ligneFin, programmePrevuAujourdhui, resumeSeance, serieProposee, type ExerciceSeance } from '@/data/sports/seance-directe';
+import { chronoSeance, dureeSeance, etatExercice, exercicesDuProgramme, ligneDemarrage, ligneFin, programmePrevuAujourdhui, resumeSeance, retirerLigneAVenir, serieProposee, type ExerciceSeance } from '@/data/sports/seance-directe';
 import { useDonneesAccueil } from '@/hooks/useDonneesAccueil';
 import { useHistoriqueExercices } from '@/hooks/useHistoriqueExercices';
 import { useSeriesSeance } from '@/hooks/useSeriesSeance';
@@ -179,7 +179,8 @@ export default function Enregistreur() {
 
   // Les lignes à faire de l'exercice courant : valeurs proposées (même numéro de série à la dernière séance), corrigées par ce que tu as saisi
   const restantes = numeroSuivant == null ? 0 : 61 - numeroSuivant; // combien de séries on peut encore ajouter (60 au plus)
-  const nbLignes = courant ? Math.min(nbAVenir[courant.cle] ?? 1, restantes) : 0;
+  // Toujours au moins une ligne à faire (la suite proposée) : valider une série en fait apparaître une nouvelle, sauf aux 60 séries
+  const nbLignes = courant ? Math.min(Math.max(1, nbAVenir[courant.cle] ?? 1), restantes) : 0;
   const cleLigne = (k: number) => `${courant?.cle ?? ''}#${k}`;
   const brouillonDe = (k: number): BrutSerie => ({ ...serieProposee(lignesCourant, historique, numeroSuivant != null ? numeroSuivant + k : undefined), ...brouillons[cleLigne(k)] });
   const aVenir = courant && numeroSuivant != null
@@ -190,17 +191,8 @@ export default function Enregistreur() {
   const retirerLigne = (k: number, minimum: number) => {
     if (!courant) return;
     const cle = courant.cle;
-    setBrouillons((b) => {
-      const suite: Record<string, Partial<BrutSerie>> = {};
-      for (const [c, v] of Object.entries(b)) {
-        const m = /^(.*)#(\d+)$/.exec(c);
-        if (!m || m[1] !== cle) suite[c] = v;
-        else if (Number(m[2]) < k) suite[c] = v;
-        else if (Number(m[2]) > k) suite[`${cle}#${Number(m[2]) - 1}`] = v;
-      }
-      return suite;
-    });
-    setNbAVenir((n) => ({ ...n, [cle]: Math.max(minimum, (n[cle] ?? 1) - 1) }));
+    setBrouillons((b) => retirerLigneAVenir(b, nbAVenir[cle], cle, k, minimum).brouillons);
+    setNbAVenir((n) => ({ ...n, [cle]: retirerLigneAVenir({}, n[cle], cle, k, minimum).nb }));
   };
 
   const corrigerBrouillon = (k: number, champ: ChampSerie, saisie: string): string => {
@@ -312,7 +304,7 @@ export default function Enregistreur() {
                       onBrouillon={corrigerBrouillon}
                       onValider={(k) => void serieFaite(k)}
                       onAjouterSerie={() => courant && setNbAVenir((n) => ({ ...n, [courant.cle]: (n[courant.cle] ?? 1) + 1 }))}
-                      onRetirerSerie={(k) => retirerLigne(k, 0)}
+                      onRetirerSerie={(k) => retirerLigne(k, 1)}
                       peutAjouter={nbLignes < restantes}
                       enCours={enCours}
                       recup={recup}

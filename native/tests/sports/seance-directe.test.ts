@@ -117,3 +117,19 @@ test('serieProposee : avec le numéro, reprend la série du même numéro de la 
   assert.deepEqual(serieProposee([...faites, { reps: 6, weight_kg: 30 }], hist, 4), { reps: '6', poids: '30', rir: '', repos: '' });
   assert.deepEqual(serieProposee(faites, [], 3), { reps: '7', poids: '32', rir: '', repos: '' });
 });
+
+import { retirerLigneAVenir } from '../../src/data/sports/seance-directe.ts';
+
+test('retirerLigneAVenir : valider l\'unique ligne en laisse une nouvelle (la suite proposée)', () => {
+  assert.deepEqual(retirerLigneAVenir({}, undefined, 'dc', 0, 1), { brouillons: {}, nb: 1 });
+  assert.deepEqual(retirerLigneAVenir({ 'dc#0': { reps: '9' } }, 1, 'dc', 0, 1), { brouillons: {}, nb: 1 });
+});
+
+test('retirerLigneAVenir : les lignes suivantes et leurs saisies remontent, les autres exercices ne bougent pas', () => {
+  const r = retirerLigneAVenir({ 'dc#0': { a: 1 }, 'dc#1': { a: 2 }, 'dc#2': { a: 3 }, 'dips#1': { a: 9 } }, 3, 'dc', 1, 1);
+  assert.deepEqual(r, { brouillons: { 'dc#0': { a: 1 }, 'dc#1': { a: 3 }, 'dips#1': { a: 9 } }, nb: 2 });
+});
+
+test('retirerLigneAVenir : retirer (croix) la dernière ligne n\'en laisse aucune', () => {
+  assert.equal(retirerLigneAVenir({}, 1, 'dc', 0, 0).nb, 0);
+});
