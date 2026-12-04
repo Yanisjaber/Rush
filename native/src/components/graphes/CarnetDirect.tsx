@@ -12,26 +12,33 @@ import { usePalette } from '@/theme/usePalette';
 import { Valeur, ValeurEditable, type ChampSerie } from './PastillesCarnet';
 import { ValeurRepos } from './ValeurRepos';
 
-// Le tableau de l'exercice en cours dans l'enregistreur : les séries déjà faites (toutes modifiables en touchant leur pastille, avec la poubelle) puis,
-// en dernière ligne, la série prévue : celle que le gros bouton « Série faite » va enregistrer. Ses pastilles se corrigent avant de valider.
+// Le tableau de l'exercice en cours dans l'enregistreur : les séries déjà faites (toutes modifiables en touchant leur pastille, avec la poubelle) puis
+// les lignes à faire (une ou plusieurs, valeurs proposées en gris). La coche, à gauche de la récupération, valide une ligne ; « + Ajouter une série » en ajoute une.
 interface Props {
   exercice: ExerciceSeance;
   lignes: SerieForce[];
   couleur: string;
-  brouillon: BrutSerie;
-  /** Corrige une pastille de la série prévue ; renvoie '' si la valeur est bonne, sinon l'erreur. */
-  onBrouillon: (champ: ChampSerie, saisie: string) => string;
-  /** Le numéro de la série prévue ; null si l'exercice a déjà 60 séries. */
-  numeroSuivant: number | null;
-  /** Les champs que tu as déjà touchés sur la série à faire : les autres sont des valeurs proposées (celles de la dernière séance), affichées en gris. */
-  saisis: ChampSerie[];
+  /** Les lignes à faire (une ou plusieurs) : leur numéro, leurs valeurs proposées et les champs que tu as déjà touchés (les autres restent en gris). */
+  aVenir: { numero: number; brouillon: BrutSerie; saisis: ChampSerie[] }[];
+  /** Corrige une pastille d'une ligne à faire ; renvoie '' si la valeur est bonne, sinon l'erreur. */
+  onBrouillon: (indice: number, champ: ChampSerie, saisie: string) => string;
+  /** La coche : valide la ligne à faire (elle devient une série faite). */
+  onValider: (indice: number) => void;
+  /** « + Ajouter une série » : une ligne à faire de plus. */
+  onAjouterSerie: () => void;
+  /** Retire une ligne à faire (rien n'est enregistré). */
+  onRetirerSerie: (indice: number) => void;
+  /** Faux quand l'exercice a déjà 60 séries. */
+  peutAjouter: boolean;
+  /** Une série s'enregistre : les coches sont grisées. */
+  enCours: boolean;
   /** La récupération qui court, en secondes (null avant la première série). */
   recup: number | null;
   onModifier: (id: string, v: ValeursSerieBase) => Promise<string>;
   onSupprimer: (id: string) => Promise<string>;
 }
 
-export function CarnetDirect({ exercice, lignes, couleur, brouillon, onBrouillon, numeroSuivant, saisis, recup, onModifier, onSupprimer }: Props) {
+export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, onValider, onAjouterSerie, onRetirerSerie, peutAjouter, enCours, recup, onModifier, onSupprimer }: Props) {
   const p = usePalette();
   const enregistrer = (s: SerieForce, champ: ChampSerie) => async (saisie: string): Promise<string> => {
     const r = validerSerie({ ...brutDe(s), [champ]: saisie });
@@ -44,8 +51,7 @@ export function CarnetDirect({ exercice, lignes, couleur, brouillon, onBrouillon
       { text: 'Supprimer', style: 'destructive', onPress: async () => { const msg = await onSupprimer(s.id); if (msg) Alert.alert('Série non supprimée', msg); } },
     ]);
   // Une valeur proposée (pas encore touchée) est en gris ; dès qu'on la corrige, elle devient du texte normal
-  const teinte = (champ: ChampSerie) => (saisis.includes(champ) ? p.texte : p.texteDoux);
-  const brutPrevu = validerSerie({ ...brouillon, repos: '' });
+  const teinte = (saisis: ChampSerie[], champ: ChampSerie) => (saisis.includes(champ) ? p.texte : p.texteDoux);
   return (
     <View style={[styles.carte, { borderColor: p.trait, backgroundColor: p.surface }]}>
       <View style={styles.entete}>
@@ -62,6 +68,7 @@ export function CarnetDirect({ exercice, lignes, couleur, brouillon, onBrouillon
         <Text style={[typo.micro, styles.cReps, { color: p.texteDoux }]}>Rép.</Text>
         <Text style={[typo.micro, styles.cPoids, { color: p.texteDoux }]}>Poids</Text>
         <Text style={[typo.micro, styles.cRir, { color: p.texteDoux }]}>RIR</Text>
+        <View style={styles.cCoche} />
         <Text style={[typo.micro, styles.cRecup, { color: p.texteDoux }]}>Récup.</Text>
         <View style={styles.cAction} />
       </View>
@@ -71,6 +78,9 @@ export function CarnetDirect({ exercice, lignes, couleur, brouillon, onBrouillon
           <ValeurEditable colonne={styles.cReps} couleurTexte={p.texte} texte={String(s.reps)} brut={brutDe(s).reps} etiquette={`Répétitions de la série ${i + 1}`} couleur={couleur} onEnregistrer={enregistrer(s, 'reps')} />
           <ValeurEditable colonne={styles.cPoids} couleurTexte={p.texte} texte={`${formatNombre(s.weight_kg)} kg`} brut={brutDe(s).poids} etiquette={`Poids de la série ${i + 1}, en kilos`} couleur={couleur} onEnregistrer={enregistrer(s, 'poids')} />
           <ValeurEditable colonne={styles.cRir} couleurTexte={p.texte} texte={String(s.rir ?? '—')} brut={brutDe(s).rir} etiquette={`Répétitions en réserve de la série ${i + 1}`} couleur={couleur} onEnregistrer={enregistrer(s, 'rir')} />
+          <View style={[styles.cCoche, styles.centre]} accessible accessibilityLabel={`Série ${i + 1} faite`}>
+            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 12.5l4.5 4.5L19 7.5" stroke={p.ok} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+          </View>
           <ValeurRepos colonne={styles.cRecup} couleurTexte={p.texteDoux} texte={texteRepos(s.rest_s) ?? '—'} reposS={s.rest_s} numero={i + 1} couleur={couleur} onEnregistrer={enregistrer(s, 'repos')} />
           <View style={[styles.cAction, styles.centre]}>
             <Pressable onPress={() => supprimer(s, i + 1)} accessibilityRole="button" accessibilityLabel={`Supprimer la série ${i + 1}`} hitSlop={4} style={({ pressed }) => [styles.poubelle, pressed && { opacity: 0.6 }]}>
@@ -79,19 +89,43 @@ export function CarnetDirect({ exercice, lignes, couleur, brouillon, onBrouillon
           </View>
         </View>
       ))}
-      {numeroSuivant != null ? (
-        <View style={[styles.ligne, styles.interne, styles.encours, { backgroundColor: p.surface2 }]}>
-          <Text style={[typo.corpsFort, styles.cSerie, { color: couleur, fontVariant: ['tabular-nums'] }]}>{numeroSuivant}</Text>
-          <ValeurEditable colonne={styles.cReps} couleurTexte={teinte('reps')} texte={brouillon.reps || '—'} brut={brouillon.reps} etiquette={`Répétitions de la série prévue ${numeroSuivant}`} couleur={couleur} onEnregistrer={async (t) => onBrouillon('reps', t)} />
-          <ValeurEditable colonne={styles.cPoids} couleurTexte={teinte('poids')} texte={`${brouillon.poids || '0'} kg`} brut={brouillon.poids} etiquette={`Poids de la série prévue ${numeroSuivant}, en kilos`} couleur={couleur} onEnregistrer={async (t) => onBrouillon('poids', t)} />
-          <ValeurEditable colonne={styles.cRir} couleurTexte={teinte('rir')} texte={brouillon.rir || '—'} brut={brouillon.rir} etiquette={`Répétitions en réserve de la série prévue ${numeroSuivant}`} couleur={couleur} onEnregistrer={async (t) => onBrouillon('rir', t)} />
+      {aVenir.map((v, k) => (
+        <View key={`avenir-${k}`} style={[styles.ligne, styles.interne, styles.encours, { backgroundColor: p.surface2 }]}>
+          <Text style={[typo.corpsFort, styles.cSerie, { color: couleur, fontVariant: ['tabular-nums'] }]}>{v.numero}</Text>
+          <ValeurEditable colonne={styles.cReps} couleurTexte={teinte(v.saisis, 'reps')} texte={v.brouillon.reps || '—'} brut={v.brouillon.reps} etiquette={`Répétitions de la série prévue ${v.numero}`} couleur={couleur} onEnregistrer={async (t) => onBrouillon(k, 'reps', t)} />
+          <ValeurEditable colonne={styles.cPoids} couleurTexte={teinte(v.saisis, 'poids')} texte={`${v.brouillon.poids || '0'} kg`} brut={v.brouillon.poids} etiquette={`Poids de la série prévue ${v.numero}, en kilos`} couleur={couleur} onEnregistrer={async (t) => onBrouillon(k, 'poids', t)} />
+          <ValeurEditable colonne={styles.cRir} couleurTexte={teinte(v.saisis, 'rir')} texte={v.brouillon.rir || '—'} brut={v.brouillon.rir} etiquette={`Répétitions en réserve de la série prévue ${v.numero}`} couleur={couleur} onEnregistrer={async (t) => onBrouillon(k, 'rir', t)} />
+          {/* La coche : valide la série (à gauche de la récupération) */}
+          <View style={[styles.cCoche, styles.centre]}>
+            <Pressable
+              onPress={() => onValider(k)}
+              disabled={enCours}
+              accessibilityRole="button"
+              accessibilityLabel={`Valider la série ${v.numero}`}
+              style={({ pressed }) => [styles.coche, { borderColor: couleur, opacity: enCours ? 0.4 : pressed ? 0.6 : 1 }]}
+            />
+          </View>
           <Valeur colonne={styles.cRecup} couleurTexte={p.texteMuet}>—</Valeur>
-          <View style={styles.cAction} />
+          <View style={[styles.cAction, styles.centre]}>
+            <Pressable onPress={() => onRetirerSerie(k)} accessibilityRole="button" accessibilityLabel={`Retirer la série prévue ${v.numero}`} hitSlop={4} style={({ pressed }) => [styles.poubelle, pressed && { opacity: 0.6 }]}>
+              <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M6 6l12 12M18 6L6 18" stroke={p.texteDoux} strokeWidth={2.4} strokeLinecap="round" /></Svg>
+            </Pressable>
+          </View>
         </View>
+      ))}
+      {peutAjouter ? (
+        <Pressable onPress={onAjouterSerie} accessibilityRole="button" accessibilityLabel="Ajouter une série" style={({ pressed }) => [styles.ajouterSerie, pressed && { opacity: 0.6 }]}>
+          <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M12 5v14M5 12h14" stroke={couleur} strokeWidth={2.6} strokeLinecap="round" /></Svg>
+          <Text style={[typo.petit, { color: couleur, fontWeight: '600' }]}>Ajouter une série</Text>
+        </Pressable>
       ) : (
         <Text style={[typo.petit, { color: p.texteMuet, padding: espace.e3 }]}>60 séries au maximum pour un exercice.</Text>
       )}
-      {numeroSuivant != null && !brutPrevu.ok ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger, paddingHorizontal: espace.e3, paddingBottom: espace.e2 }]}>{brutPrevu.erreur}</Text> : null}
+      {aVenir.map((v, k) => (!validerSerie({ ...v.brouillon, repos: '' }).ok ? (
+        <Text key={`erreur-${k}`} accessibilityRole="alert" style={[typo.petit, { color: p.danger, paddingHorizontal: espace.e3, paddingBottom: espace.e2 }]}>
+          Série {v.numero} : {(validerSerie({ ...v.brouillon, repos: '' }) as { ok: false; erreur: string }).erreur}
+        </Text>
+      ) : null))}
     </View>
   );
 }
@@ -113,5 +147,9 @@ const styles = StyleSheet.create({
   cPoids: { flex: 1.2, textAlign: 'center' },
   cRir: { flex: 0.8, textAlign: 'center' },
   cRecup: { flex: 1.1, textAlign: 'center' },
+  // La colonne de la coche, à gauche de la récupération
+  cCoche: { flex: 0.8, alignItems: 'center' },
+  coche: { width: 28, height: 28, borderRadius: 14, borderWidth: 2 },
+  ajouterSerie: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 48 },
   cAction: { flex: 0.9 },
 });

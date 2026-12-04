@@ -43,7 +43,10 @@ export default function Enregistreur() {
   const [picker, setPicker] = useState(false);
   const [fin, setFin] = useState(false);
   const [maintenant, setMaintenant] = useState(() => Date.now());
-  const [brouillons, setBrouillons] = useState<Record<string, BrutSerie>>({});
+  // Ce que tu as touché sur chaque ligne à faire : clé « exercice#indice » ; seuls les champs corrigés y sont (les autres restent des valeurs proposées)
+  const [brouillons, setBrouillons] = useState<Record<string, Partial<BrutSerie>>>({});
+  // Combien de lignes à faire par exercice (une par défaut ; « Ajouter une série » en ajoute)
+  const [nbAVenir, setNbAVenir] = useState<Record<string, number>>({});
   const [enCours, setEnCours] = useState(false);
 
   // La séance prévue aujourd'hui, si elle est reliée à un programme : alors on attend le « Commencer la séance » (le chrono ne part pas tout seul)
@@ -169,22 +172,46 @@ export default function Enregistreur() {
   const seriesDe = (cle: string) => series.filter((s) => s.exercise_key === cle);
   const lignesCourant = courant ? seriesDe(courant.cle) : [];
   const numeroSuivant = prochainNumero(lignesCourant);
-  const proposee = courant ? serieProposee(lignesCourant, historique, numeroSuivant ?? undefined) : null;
-  const brouillon: BrutSerie | null = courant && proposee ? { ...proposee, ...brouillons[courant.cle] } : null;
   const recup = seance.dernierTopMs != null ? reposMesure(seance.dernierTopMs, maintenant) : null;
 
-  const corrigerBrouillon = (champ: ChampSerie, saisie: string): string => {
-    if (!courant || !brouillon) return '';
-    const suite = { ...brouillon, [champ]: saisie };
-    const r = validerSerie({ ...suite, repos: '' });
+  // Les lignes à faire de l'exercice courant : valeurs proposées (même numéro de série à la dernière séance), corrigées par ce que tu as saisi
+  const restantes = numeroSuivant == null ? 0 : 61 - numeroSuivant; // combien de séries on peut encore ajouter (60 au plus)
+  const nbLignes = courant ? Math.min(nbAVenir[courant.cle] ?? 1, restantes) : 0;
+  const cleLigne = (k: number) => `${courant?.cle ?? ''}#${k}`;
+  const brouillonDe = (k: number): BrutSerie => ({ ...serieProposee(lignesCourant, historique, numeroSuivant != null ? numeroSuivant + k : undefined), ...brouillons[cleLigne(k)] });
+  const aVenir = courant && numeroSuivant != null
+    ? Array.from({ length: nbLignes }, (_, k) => ({ numero: numeroSuivant + k, brouillon: brouillonDe(k), saisis: Object.keys(brouillons[cleLigne(k)] ?? {}) as ChampSerie[] }))
+    : [];
+
+  // Retire la ligne k (validée ou supprimée) : les lignes suivantes (et ce que tu y avais saisi) remontent d'un cran
+  const retirerLigne = (k: number, minimum: number) => {
+    if (!courant) return;
+    const cle = courant.cle;
+    setBrouillons((b) => {
+      const suite: Record<string, Partial<BrutSerie>> = {};
+      for (const [c, v] of Object.entries(b)) {
+        const m = /^(.*)#(\d+)$/.exec(c);
+        if (!m || m[1] !== cle) suite[c] = v;
+        else if (Number(m[2]) < k) suite[c] = v;
+        else if (Number(m[2]) > k) suite[`${cle}#${Number(m[2]) - 1}`] = v;
+      }
+      return suite;
+    });
+    setNbAVenir((n) => ({ ...n, [cle]: Math.max(minimum, (n[cle] ?? 1) - 1) }));
+  };
+
+  const corrigerBrouillon = (k: number, champ: ChampSerie, saisie: string): string => {
+    if (!courant) return '';
+    const r = validerSerie({ ...brouillonDe(k), [champ]: saisie, repos: '' });
     if (!r.ok) return r.erreur;
-    setBrouillons((b) => ({ ...b, [courant.cle]: suite }));
+    setBrouillons((b) => ({ ...b, [cleLigne(k)]: { ...b[cleLigne(k)], [champ]: saisie } }));
     return '';
   };
 
-  const serieFaite = async () => {
-    if (!courant || !brouillon || enCours) return;
-    const v = validerSerie({ ...brouillon, repos: '' });
+  // La coche d'une ligne : la série devient « faite » (numérotée à la suite des séries faites) et la récupération repart
+  const serieFaite = async (k: number) => {
+    if (!courant || enCours || k >= nbLignes) return;
+    const v = validerSerie({ ...brouillonDe(k), repos: '' });
     if (!v.ok) return Alert.alert('Série non ajoutée', v.erreur);
     if (numeroSuivant == null) return Alert.alert('Série non ajoutée', '60 séries au maximum pour un exercice.');
     setEnCours(true);
@@ -203,10 +230,7 @@ export default function Enregistreur() {
     setEnCours(false);
     if (r.erreur || !r.serie) return Alert.alert('Série non ajoutée', r.erreur || "Impossible d'ajouter la série.");
     noterValidation(r.serie.id, Date.now());
-    setBrouillons((b) => {
-      const { [courant.cle]: _retiree, ...reste } = b; // la série prévue repart de celle qu'on vient de faire
-      return reste;
-    });
+    retirerLigne(k, 1); // la ligne validée disparaît ; il en reste toujours une à faire (la suite proposée)
     majDureeSortie(userId, seance.id, dureeSeance(seance.debutMs, Date.now())).catch(() => {}); // pour qu'une séance interrompue garde une durée juste
   };
 
@@ -267,15 +291,18 @@ export default function Enregistreur() {
                   <View style={[styles.trait, { backgroundColor: p.traitFort }]} />
                 </View>
                 <View style={styles.jalonContenu}>
-                  {etat === 'courant' && brouillon ? (
+                  {etat === 'courant' ? (
                     <CarnetDirect
                       exercice={e}
                       lignes={lignes}
                       couleur={couleur}
-                      brouillon={brouillon}
+                      aVenir={aVenir}
                       onBrouillon={corrigerBrouillon}
-                      numeroSuivant={numeroSuivant}
-                      saisis={Object.keys(brouillons[e.cle] ?? {}) as ChampSerie[]}
+                      onValider={(k) => void serieFaite(k)}
+                      onAjouterSerie={() => courant && setNbAVenir((n) => ({ ...n, [courant.cle]: (n[courant.cle] ?? 1) + 1 }))}
+                      onRetirerSerie={(k) => retirerLigne(k, 0)}
+                      peutAjouter={nbLignes < restantes}
+                      enCours={enCours}
                       recup={recup}
                       onModifier={force.modifier}
                       onSupprimer={force.supprimer}
@@ -299,41 +326,12 @@ export default function Enregistreur() {
               </View>
             );
           })}
-          {/* Le prochain point : ajouter un exercice */}
-          <View style={styles.jalon}>
-            <View style={styles.rail}>
-              <View style={[styles.point, { borderColor: p.traitFort, backgroundColor: p.fond }]} />
-            </View>
-            <View style={styles.jalonContenu}>
-              <Pressable
-                onPress={() => setPicker(true)}
-                accessibilityRole="button"
-                accessibilityLabel="Ajouter un exercice"
-                style={({ pressed }) => [styles.ajouter, { borderColor: p.contourChamp }, pressed && { opacity: 0.6 }]}
-              >
-                <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M12 5v14M5 12h14" stroke={p.texte} strokeWidth={2.4} strokeLinecap="round" /></Svg>
-                <Text style={[typo.petit, { color: p.texte, fontWeight: '600' }]}>Ajouter un exercice</Text>
-              </Pressable>
-            </View>
-          </View>
         </View>
       </ScrollView>
 
-      {/* Le gros bouton : il valide la série prévue et lance la récupération */}
+      {/* Le gros bouton du bas : ajouter un exercice (les séries se valident avec la coche de leur ligne) */}
       <View style={[styles.bas, { paddingBottom: Math.max(insets.bottom, espace.e3) }]}>
-        {courant ? (
-          <BoutonNatif
-            taille="grand"
-            libelle="Série faite"
-            accessibilityLabel="Série faite : enregistrer la série prévue et lancer la récupération"
-            onPress={serieFaite}
-            desactive={numeroSuivant == null}
-            enCours={enCours}
-            teinte={couleur}
-          />
-        ) : (
-          <BoutonNatif taille="grand" libelle="Choisir un exercice" accessibilityLabel="Ajouter un exercice" onPress={() => setPicker(true)} teinte={couleur} />
-        )}
+        <BoutonNatif taille="grand" libelle="Ajouter un exercice" onPress={() => setPicker(true)} teinte={couleur} />
       </View>
 
       <FeuilleExercices ouvert={picker} onFermer={() => setPicker(false)} onChoisir={choisir} deja={seance.exercices.map((e) => e.cle)} couleur={couleur} />
