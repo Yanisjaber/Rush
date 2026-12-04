@@ -350,8 +350,8 @@ const styles = StyleSheet.create({
   point: { width: 16, height: 16, borderRadius: 8, borderWidth: 2 },
   trait: { flex: 1, width: 2, marginTop: 2 },
   jalonContenu: { flex: 1, paddingBottom: espace.e3 },
-  replie: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 56, borderWidth: 1, borderRadius: rayon.base, padding: espace.e3 },
+  replie: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 56, borderWidth: 1, borderRadius: rayon.carte, padding: espace.e3 },
   accent: { width: 4, height: 22, borderRadius: 2 },
-  ajouter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 48, borderWidth: 1, borderStyle: 'dashed', borderRadius: rayon.base },
+  ajouter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 48, borderWidth: 1, borderStyle: 'dashed', borderRadius: rayon.carte },
   bas: { paddingHorizontal: espace.e4, paddingTop: espace.e3 },
 });

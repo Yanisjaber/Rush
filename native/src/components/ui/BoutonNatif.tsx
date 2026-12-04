@@ -37,6 +37,6 @@ export function BoutonNatif({ libelle, onPress, teinte, taille = 'moyen', access
 
 const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center' },
-  moyen: { minHeight: 44, paddingHorizontal: espace.e4, borderRadius: rayon.base },
-  grand: { minHeight: 64, alignSelf: 'stretch', borderRadius: rayon.base },
+  moyen: { minHeight: 44, paddingHorizontal: espace.e4, borderRadius: rayon.rond },
+  grand: { minHeight: 64, alignSelf: 'stretch', borderRadius: rayon.carte },
 });

@@ -93,7 +93,7 @@ export function CarnetDirect({ exercice, lignes, couleur, brouillon, onBrouillon
 }
 
 const styles = StyleSheet.create({
-  carte: { borderRadius: rayon.base, borderWidth: 1, overflow: 'hidden' },
+  carte: { borderRadius: rayon.carte, borderWidth: 1, overflow: 'hidden' },
   entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, padding: espace.e3 },
   accent: { width: 4, height: 22, borderRadius: 2 },
   pastille: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
