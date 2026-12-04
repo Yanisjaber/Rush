@@ -42,6 +42,8 @@ export interface Champ {
   exemple?: string;
   options?: [string, string][];
   colonne?: boolean;
+  /** Champ de texte court : va par deux sur une ligne (prénom / nom, pays / ville). */
+  court?: boolean;
   requis?: boolean;
   lire?: (ligne: LigneProfil | null | undefined, extras: Extras) => unknown;
 }
@@ -62,12 +64,12 @@ export const SECTIONS: Section[] = [
     groupes: [
       {
         champs: [
-          { ...t('first_name', 'Prénom', 60, 'Ton prénom'), requis: true, lire: lirePrenom },
-          { ...t('last_name', 'Nom', 60, 'Ton nom'), lire: lireNom },
+          { ...t('first_name', 'Prénom', 60, 'Ton prénom'), requis: true, lire: lirePrenom, court: true },
+          { ...t('last_name', 'Nom', 60, 'Ton nom'), lire: lireNom, court: true },
+          { ...t('country', 'Pays', 60, 'France'), court: true },
+          { ...t('city', 'Ville', 80, 'Paris'), court: true },
           { cle: 'birth_date', label: 'Date de naissance', type: 'date' },
-          choix('sex', 'Sexe', [['M', 'Homme'], ['F', 'Femme'], ['O', 'Autre / non précisé']]),
-          t('country', 'Pays', 60, 'France'),
-          t('city', 'Ville', 80, 'Paris'),
+          choix('sex', 'Sexe', [['M', 'Homme'], ['F', 'Femme'], ['O', 'Autre']]),
           n('height', 'Taille', 120, 230, 1, 'cm'),
           colonne(n('weight', 'Poids', 20, 250, 0.1, 'kg')),
         ],

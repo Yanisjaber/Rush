@@ -1,9 +1,7 @@
 import { usePreventRemove } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Bloc } from '@/components/feuilles/Bloc';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Bouton } from '@/components/ui/Bouton';
-import { Pastille } from '@/components/ui/Pastille';
 import type { Champ } from '@/data/reglages/profil';
 import { useProfilSection } from '@/hooks/useProfilSection';
 import { espace, rayon } from '@/theme/couleurs';
@@ -54,16 +52,14 @@ export function FormulaireSection({ id }: { id: string }) {
         </View>
       ) : null}
       {f.section.groupes.map((g, i) => (
-        <Bloc key={g.titre ?? i} titre={g.titre}>
-          <View style={styles.champs}>
-            {g.champs.map((c) => (
-              // Les champs courts (nombre, date, temps) vont par deux ; les textes longs et les choix prennent toute la largeur
-              <View key={c.cle} style={c.type === 'nombre' || c.type === 'temps' || c.type === 'date' ? styles.demi : styles.plein}>
-                <ChampSaisie champ={c} valeur={f.valeurs[c.cle]} erreur={f.erreurs[c.cle]} onChange={(v) => f.modifier(c.cle, v)} />
-              </View>
-            ))}
-          </View>
-        </Bloc>
+        <View key={g.titre ?? i} style={styles.champs}>
+          {g.champs.map((c) => (
+            // Les champs courts (texte court, nombre, temps) vont par deux ; la date et le choix prennent toute la largeur
+            <View key={c.cle} style={c.court || c.type === 'nombre' || c.type === 'temps' ? styles.demi : styles.plein}>
+              <ChampSaisie champ={c} valeur={f.valeurs[c.cle]} erreur={f.erreurs[c.cle]} onChange={(v) => f.modifier(c.cle, v)} />
+            </View>
+          ))}
+        </View>
       ))}
       {Object.keys(f.erreurs).length ? (
         // Le champ en erreur peut être hors de l'écran : on le dit près du bouton
@@ -87,18 +83,31 @@ function ChampSaisie({ champ, valeur, erreur, onChange }: { champ: Champ; valeur
   const etiquette = champ.unite ? `${champ.label} (${champ.unite})` : champ.label;
   return (
     <View style={{ marginTop: espace.e3 }}>
-      <Text style={[typo.micro, { color: p.texteDoux }]}>{etiquette}</Text>
+      <Text style={[typo.micro, { color: p.texteDoux, marginBottom: 6 }]}>{etiquette}</Text>
       {champ.type === 'choix' ? (
-        <View style={styles.choix}>
-          {(champ.options ?? []).map(([cle, nom]) => (
-            <Pastille key={cle} nom={nom} actif={texte === cle} onPress={() => onChange(texte === cle ? '' : cle)} />
-          ))}
+        // Choix unique en contrôle segmenté : le segment choisi est en clair neutre (la couleur est réservée au sport). Retoucher l'efface.
+        <View accessibilityRole="radiogroup" style={[styles.segments, { backgroundColor: p.surface2 }]}>
+          {(champ.options ?? []).map(([cle, nom]) => {
+            const actif = texte === cle;
+            return (
+              <Pressable
+                key={cle}
+                onPress={() => onChange(actif ? '' : cle)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: actif }}
+                accessibilityLabel={nom}
+                style={[styles.segment, { backgroundColor: actif ? p.dossardFond : 'transparent' }]}
+              >
+                <Text style={[typo.corpsFort, { color: actif ? p.dossardTexte : p.texte }]}>{nom}</Text>
+              </Pressable>
+            );
+          })}
         </View>
       ) : (
         <TextInput
           value={texte}
           onChangeText={onChange}
-          style={[styles.champ, typo.corps, { color: p.texte, backgroundColor: p.surface2, borderColor: erreur ? p.danger : p.contourChamp }]}
+          style={[styles.champ, typo.corps, { color: p.texte, backgroundColor: 'transparent', borderColor: erreur ? p.danger : p.contourChamp }]}
           placeholder={champ.type === 'date' ? 'AAAA-MM-JJ' : champ.exemple ?? ''}
           placeholderTextColor={p.texteMuet}
           keyboardType={champ.type === 'nombre' ? 'decimal-pad' : champ.type === 'date' || champ.type === 'temps' ? 'numbers-and-punctuation' : 'default'}
@@ -119,8 +128,9 @@ function ChampSaisie({ champ, valeur, erreur, onChange }: { champ: Champ; valeur
 const styles = StyleSheet.create({
   attente: { alignItems: 'center', paddingVertical: espace.e7 },
   avis: { borderRadius: rayon.base, borderLeftWidth: 4, paddingHorizontal: 14, paddingVertical: 12 },
-  champ: { marginTop: espace.e1, minHeight: 48, borderWidth: 1.5, borderRadius: rayon.base, paddingHorizontal: espace.e3 },
-  choix: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: espace.e1 },
+  champ: { minHeight: 48, borderWidth: 1, borderRadius: rayon.base, paddingHorizontal: espace.e3 },
+  segments: { flexDirection: 'row', borderRadius: rayon.l, padding: 3 },
+  segment: { flex: 1, minHeight: 42, borderRadius: rayon.base, alignItems: 'center', justifyContent: 'center' },
   champs: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12 },
   demi: { width: '47%', flexGrow: 1 },
   plein: { width: '100%' },
