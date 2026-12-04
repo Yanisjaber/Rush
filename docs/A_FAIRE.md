@@ -17,11 +17,11 @@ Chaque tâche porte une étiquette : `**importance/10 · durée en jours**`.
 
 Mise à jour : **4 décembre 2026**. Rythme supposé : 5 jours de travail par semaine.
 
-- **Version de sortie** (tâches ≥ 7/10) : **64 jours** restants (15,4 j déjà faits).
-- **Sortie estimée : 3 mars 2027** si tout se passe bien.
-- **Fourchette prudente : 1 mai 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
-- Le reste (tâches < 7/10) : 63,9 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
-- Tâches : 76 restantes, 17 faites.
+- **Version de sortie** (tâches ≥ 7/10) : **62 jours** restants (17,4 j déjà faits).
+- **Sortie estimée : 28 février 2027** si tout se passe bien.
+- **Fourchette prudente : 27 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
+- Le reste (tâches < 7/10) : 63,4 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
+- Tâches : 74 restantes, 19 faites.
 
 Où part le temps de la version de sortie :
 
@@ -29,7 +29,7 @@ Où part le temps de la version de sortie :
 |---|---|
 | 6. Écran d'une sortie | 15 j |
 | 4. Accueil et widgets | 11 j |
-| 8. Profil, Paramètres et Santé | 11 j |
+| 8. Profil, Paramètres et Santé | 9 j |
 | 9. Sources d'activités | 8 j |
 | 3. Coach IA | 7,5 j |
 | 10. Qualité | 5 j |
@@ -43,7 +43,7 @@ Historique (une ligne par recalcul) :
 | Date | Sortie : jours restants | Tout : jours restants | Sortie estimée | Fourchette prudente |
 |---|---|---|---|---|
 | 2026-11-13 | 66 j | 129,4 j | 14 février 2027 | 15 avril 2027 |
-| 2026-12-04 | 64 j | 127,9 j | 3 mars 2027 | 1 mai 2027 |
+| 2026-12-04 | 62 j | 125,4 j | 28 février 2027 | 27 avril 2027 |
 <!-- ESTIMATION:FIN -->
 
 ## 1. Publication et légal
@@ -144,7 +144,7 @@ Historique (une ligne par recalcul) :
 
 ## 8. Profil, Paramètres et Santé
 
-- [ ] **8/10 · 2 j** Remettre un moyen de modifier l'identité et la photo (prénom, poids…) : 8 maquettes
+- [x] **8/10 · 2 j** Remettre un moyen de modifier l'identité et la photo (prénom, poids…) : 8 maquettes
 - [ ] **7/10 · 4 j** Faire la page Santé (pas encore faite) : à cadrer ensemble (sommeil, FC repos, HRV, blessures ?), puis 8 maquettes
 - [ ] **7/10 · 2 j** Dans les Paramètres : finaliser la page Profil à la perfection
 - [ ] **7/10 · 3 j** Finaliser à la perfection chaque page des Paramètres, comme le Profil : Physio, Zones, Mes sports, Connexions, et toutes les autres (repasser l'écran en entier pour n'en oublier aucune)
@@ -161,7 +161,7 @@ Historique (une ligne par recalcul) :
 - [ ] **8/10 · 1,5 j** Premier lancement : écran pour quelqu'un qui n'a aucune donnée (la démo est retirée, cet état vide compte beaucoup) ; 8 maquettes
 - [ ] **7/10 · 1,5 j** Mode hors ligne : vérifier ce que l'app affiche sans réseau et le gérer proprement
 - [ ] **7/10 · 2 j** Accessibilité : contrastes, texte agrandi, lecteur d'écran (VoiceOver), cibles ≥ 44 px
-- [ ] **6/10 · 0,5 j** Voir la muscu sur de vraies données (jamais vue à l'écran)
+- [x] **6/10 · 0,5 j** Voir la muscu sur de vraies données (jamais vue à l'écran)
 - [ ] **5/10 · 2 j** Notifications : rappel de séance, message du coach. À cadrer ; 8 maquettes pour les réglages
 
 ## 11. Android
