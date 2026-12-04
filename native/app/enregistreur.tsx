@@ -7,6 +7,7 @@ import { CarnetDirect } from '@/components/graphes/CarnetDirect';
 import type { ChampSerie } from '@/components/graphes/PastillesCarnet';
 import { FeuilleExercices } from '@/components/feuilles/FeuilleExercices';
 import { FeuilleFin } from '@/components/feuilles/FeuilleFin';
+import { BoutonNatif } from '@/components/ui/BoutonNatif';
 import { ChiffresSeance } from '@/components/ui/ChiffresSeance';
 import { creerSortie, majDureeSortie, modifierSortie, supprimerSortie } from '@/data/acces/api';
 import { dateIsoLocale, formatNombre } from '@/data/outils/format';
@@ -147,10 +148,7 @@ export default function Enregistreur() {
           ))}
         </ScrollView>
         <View style={[styles.bas, { backgroundColor: p.surface2, borderTopColor: p.traitFort, paddingBottom: Math.max(insets.bottom, espace.e3) }]}>
-          <Pressable onPress={() => void demarrer(exercicesDuProgramme(programme))} accessibilityRole="button" accessibilityLabel="Commencer la séance : le chrono démarre" style={({ pressed }) => [styles.serieFaite, { backgroundColor: couleur }, pressed && { opacity: 0.85 }]}>
-            <Text style={[typo.titre3, { color: p.encreSurCouleur }]}>Commencer la séance</Text>
-            <Text style={[typo.petit, { color: p.encreSurCouleur }]}>le chrono démarre</Text>
-          </Pressable>
+          <BoutonNatif taille="grand" libelle="Commencer la séance" accessibilityLabel="Commencer la séance : le chrono démarre" onPress={() => void demarrer(exercicesDuProgramme(programme))} teinte={couleur} />
         </View>
       </View>
     );
@@ -246,9 +244,7 @@ export default function Enregistreur() {
           <Text accessibilityRole="header" style={[typo.titre3, { color: p.texte }]}>Séance en cours</Text>
           <Text style={[typo.petit, { color: p.texteDoux, fontVariant: ['tabular-nums'] }]}>Muscu · {chronoSeance(duree)}</Text>
         </View>
-        <Pressable onPress={() => setFin(true)} accessibilityRole="button" accessibilityLabel="Terminer la séance" style={({ pressed }) => [styles.terminer, { backgroundColor: couleur }, pressed && { opacity: 0.8 }]}>
-          <Text style={[typo.petit, { color: p.encreSurCouleur, fontWeight: '600' }]}>Terminer</Text>
-        </Pressable>
+        <BoutonNatif libelle="Terminer" accessibilityLabel="Terminer la séance" onPress={() => setFin(true)} teinte={couleur} />
       </View>
 
       <ScrollView contentContainerStyle={{ padding: espace.e4, paddingBottom: espace.e5, gap: espace.e3 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
@@ -323,24 +319,17 @@ export default function Enregistreur() {
       {/* Le gros bouton : il valide la série prévue et lance la récupération */}
       <View style={[styles.bas, { backgroundColor: p.surface2, borderTopColor: p.traitFort, paddingBottom: Math.max(insets.bottom, espace.e3) }]}>
         {courant ? (
-          <Pressable
-            onPress={serieFaite}
-            disabled={enCours || numeroSuivant == null}
-            accessibilityRole="button"
+          <BoutonNatif
+            taille="grand"
+            libelle="Série faite"
             accessibilityLabel="Série faite : enregistrer la série prévue et lancer la récupération"
-            style={({ pressed }) => [styles.serieFaite, { backgroundColor: couleur, opacity: enCours ? 0.6 : pressed ? 0.85 : 1 }]}
-          >
-            {enCours ? <ActivityIndicator color={p.encreSurCouleur} /> : (
-              <>
-                <Text style={[typo.titre3, { color: p.encreSurCouleur }]}>Série faite</Text>
-                <Text style={[typo.petit, { color: p.encreSurCouleur }]}>lance la récupération</Text>
-              </>
-            )}
-          </Pressable>
+            onPress={serieFaite}
+            desactive={numeroSuivant == null}
+            enCours={enCours}
+            teinte={couleur}
+          />
         ) : (
-          <Pressable onPress={() => setPicker(true)} accessibilityRole="button" accessibilityLabel="Ajouter un exercice" style={({ pressed }) => [styles.serieFaite, { backgroundColor: couleur }, pressed && { opacity: 0.85 }]}>
-            <Text style={[typo.titre3, { color: p.encreSurCouleur }]}>Choisir un exercice</Text>
-          </Pressable>
+          <BoutonNatif taille="grand" libelle="Choisir un exercice" accessibilityLabel="Ajouter un exercice" onPress={() => setPicker(true)} teinte={couleur} />
         )}
       </View>
 
@@ -356,7 +345,6 @@ const styles = StyleSheet.create({
   lienRetour: { minHeight: 44, paddingHorizontal: espace.e4, alignItems: 'center', justifyContent: 'center' },
   haut: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e2, paddingVertical: espace.e2 },
   reduire: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  terminer: { minHeight: 44, paddingHorizontal: espace.e4, borderRadius: rayon.base, alignItems: 'center', justifyContent: 'center' },
   jalon: { flexDirection: 'row', gap: espace.e3 },
   rail: { width: 16, alignItems: 'center', paddingTop: 18 },
   point: { width: 16, height: 16, borderRadius: 8, borderWidth: 2 },
@@ -366,5 +354,4 @@ const styles = StyleSheet.create({
   accent: { width: 4, height: 22, borderRadius: 2 },
   ajouter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 48, borderWidth: 1, borderStyle: 'dashed', borderRadius: rayon.base },
   bas: { borderTopWidth: 1, paddingHorizontal: espace.e4, paddingTop: espace.e3 },
-  serieFaite: { minHeight: 76, borderRadius: rayon.base, alignItems: 'center', justifyContent: 'center' },
 });
