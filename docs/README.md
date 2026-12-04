@@ -21,6 +21,7 @@ Tous les `.md` du projet sont ici, rangés par thème. Exceptions : `CLAUDE.md` 
 - `DEPLOY_EDGE_FUNCTION.md` : connexion Strava (`oauth-start` et `strava-oauth-callback`).
 - `SETUP_STRAVA_WEBHOOK.md` : recevoir les activités Strava en temps réel.
 - `SOURCES_ACTIVITES.md` : dossier sur les autres sources (Apple Santé, Polar, Garmin, Coros, Suunto, Wahoo) : accès, délais, doublons.
+- `MAIL_STRAVA_EXTENDED_ACCESS.md` : brouillon (non envoyé) de la demande d'Extended Access à Strava.
 
 ## `ia/` — le coach IA
 - [ia/ANALYSE_SORTIE.md](ia/ANALYSE_SORTIE.md) : la page 4 de la sortie, le retour du coach écrit par l'IA
