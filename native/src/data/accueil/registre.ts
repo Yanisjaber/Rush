@@ -24,7 +24,7 @@ export interface DefinitionWidget {
 
 export const WIDGETS = {
   objectif: {
-    nom: "Dossard d'objectif",
+    nom: "Objectif",
     description: "Le compte à rebours de ta prochaine compétition.",
     categorie: "Objectifs",
     sports: 'tous',
@@ -265,7 +265,7 @@ export const WIDGETS = {
   },
   seancedujour: {
     nom: "Séance de force du jour",
-    description: "Le dossard de ta prochaine séance de force, avec un bouton pour la démarrer.",
+    description: "Ta prochaine séance de force, avec un bouton pour la démarrer.",
     categorie: "Musculation",
     sports: ['muscu'],
     tailles: ['xs', 's', 'm', 'l'],
@@ -312,7 +312,7 @@ export const WIDGETS = {
     taille: 'm',
   },
   hyroxdossard: {
-    nom: "Dossard Hyrox",
+    nom: "Objectif Hyrox",
     description: "Compte à rebours de ta compétition Hyrox, avec ton dernier test et ton objectif de temps.",
     categorie: "Hyrox",
     sports: ['hyrox'],

@@ -16,7 +16,7 @@ export function LegendeCalendrier() {
 
   const plein = <View style={[styles.point, { backgroundColor: couleur }]} />;
   const contour = <View style={[styles.point, { borderColor: couleur, borderWidth: 1.5 }]} />;
-  const carre = <View style={[styles.carre, { backgroundColor: p.dossardFond, borderColor: p.texte }]} />;
+  const carre = <View style={[styles.carre, { backgroundColor: p.texte, borderColor: p.texte }]} />;
 
   const cases = (fond: string | undefined, contour?: string) => (
     <View style={[styles.mini, fond ? { backgroundColor: fond } : null, contour ? { borderColor: contour, borderWidth: 1.5 } : null]} />

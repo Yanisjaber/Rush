@@ -98,9 +98,9 @@ function ChampSaisie({ champ, valeur, erreur, onChange }: { champ: Champ; valeur
                 accessibilityRole="radio"
                 accessibilityState={{ checked: actif }}
                 accessibilityLabel={nom}
-                style={[styles.segment, { backgroundColor: actif ? p.dossardFond : 'transparent' }]}
+                style={[styles.segment, { backgroundColor: actif ? p.surface : 'transparent', borderWidth: 1, borderColor: actif ? p.contourChamp : 'transparent' }]}
               >
-                <Text style={[typo.corpsFort, { color: actif ? p.dossardTexte : p.texte }]}>{nom}</Text>
+                <Text style={[typo.corpsFort, { color: p.texte }]}>{nom}</Text>
               </Pressable>
             );
           })}

@@ -353,7 +353,7 @@ function Case({ jour, choisi, onPress }: { jour: JourGrille; choisi: boolean; on
           ) : m.type === 'prevu' ? (
             <View key={m.cle} style={[styles.point, { borderColor: couleurSport(p, m.couleur), borderWidth: 1.5 }]} />
           ) : (
-            <View key={m.cle} style={[styles.carre, { backgroundColor: p.dossardFond, borderColor: p.texte }]} />
+            <View key={m.cle} style={[styles.carre, { backgroundColor: p.texte, borderColor: p.texte }]} />
           ),
         )}
         {jour.repos && !marques.length ? <LuneRepos taille={12} couleur={p.texteDoux} /> : null}
@@ -545,9 +545,9 @@ function Detail({ jour }: { jour: JourGrille }) {
               onPress={() => router.push({ pathname: '/prevue', params: { id: o.id, competition: '1' } })}
               accessibilityRole="button"
               accessibilityLabel={`Compétition : ${o.name}. Voir le détail`}
-              style={[styles.objectif, { backgroundColor: p.dossardFond, marginTop: 8 }]}
+              style={[styles.objectif, { backgroundColor: p.surface2, borderWidth: 1, borderColor: p.traitFort, marginTop: 8 }]}
             >
-              <Text numberOfLines={1} style={[styles.objectifTexte, { color: p.dossardTexte }]}>
+              <Text numberOfLines={1} style={[styles.objectifTexte, { color: p.texte }]}>
                 {o.name}
               </Text>
             </Pressable>

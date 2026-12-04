@@ -19,7 +19,7 @@ Tout le reste (fonds, textes, traits) est neutre, pour que la couleur de sport s
 
 ## 3. Le bloc héros : une carte comme les autres
 
-> **Décision du 4 déc. : plus de dossard dans l'app** (ni bloc clair, ni points d'attache, ni liseré), et plus aucune carte « spéciale » : le premier widget d'une page et les blocs au grand chiffre ont **exactement la même carte que tous les widgets**. Le composant `Dossard.tsx` garde son nom dans le code ; les noms visibles « Dossard d'objectif » et « Dossard Hyrox » (registre des widgets) sont à renommer. Le numéro de dossard de l'inscription et l'intégration Open Dossard n'ont rien à voir avec l'aspect : ils restent.
+> **Décision du 4 déc. : plus de dossard dans l'app** (ni bloc clair, ni points d'attache, ni liseré), et plus aucune carte « spéciale » : le premier widget d'une page et les blocs au grand chiffre ont **exactement la même carte que tous les widgets**. Le composant `Dossard.tsx` garde son nom dans le code. Les widgets s'appellent « Objectif » et « Objectif Hyrox » (leurs identifiants `objectif` et `hyroxdossard` ne changent pas : ils sont enregistrés dans les accueils des utilisateurs). Les couleurs `dossardFond` et `dossardTexte` et les boutons `sur-dossard` n'existent plus. Le numéro de dossard de l'inscription et l'intégration Open Dossard n'ont rien à voir avec l'aspect : ils restent.
 
 - Fond : `fondCarte(palette)` (`couleurs.ts`) : la surface à 78 % d'opacité. Pas de filet, pas de reflet, pas d'ombre.
 - Rayon : 20 px (`rayon.bloc`). Titre d'un widget : pastille ovale en micro-capitales (`TitreWidget`).

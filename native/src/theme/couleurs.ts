@@ -15,8 +15,6 @@ export interface Palette {
   texteDoux: string;
   texteMuet: string;
   encreSurCouleur: string;
-  dossardFond: string;
-  dossardTexte: string;
   sportCourse: string;
   sportVelo: string;
   sportNatation: string;
@@ -42,8 +40,6 @@ export const sombre: Palette = {
   texteDoux: '#a2a7b3',
   texteMuet: '#868c9a',
   encreSurCouleur: '#0c0d10',
-  dossardFond: '#f3f2ee',
-  dossardTexte: '#0c0d10',
   sportCourse: '#ff7a33',
   sportVelo: '#4f8cff',
   sportNatation: '#22d3ee',
@@ -68,8 +64,6 @@ export const clair: Palette = {
   texteDoux: '#5b606c',
   texteMuet: '#656a76',
   encreSurCouleur: '#000000',
-  dossardFond: '#14151a',
-  dossardTexte: '#f3f2ee',
   sportCourse: '#e85d0c',
   sportVelo: '#2f6fe8',
   sportNatation: '#0788a0',

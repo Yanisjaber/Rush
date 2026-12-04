@@ -155,10 +155,10 @@ export function ProfilCurseur({ profil, min, max, km, couleur, hauteur = 120, on
           <View
             pointerEvents="none"
             onLayout={(e: LayoutChangeEvent) => setLargeurBulle(e.nativeEvent.layout.width)}
-            style={[styles.bulle, { left: place.left, top: place.top, backgroundColor: p.dossardFond }]}
+            style={[styles.bulle, { left: place.left, top: place.top, backgroundColor: p.surface2, borderWidth: 1, borderColor: p.traitFort }]}
           >
             <View style={[styles.pointBulle, { backgroundColor: couleur }]} />
-            <Text style={[typo.corpsFort, { color: p.dossardTexte, fontSize: 13 }]}>{texteBulle}</Text>
+            <Text style={[typo.corpsFort, { color: p.texte, fontSize: 13 }]}>{texteBulle}</Text>
           </View>
         ) : null}
       </View>
