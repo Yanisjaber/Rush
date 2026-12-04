@@ -78,3 +78,28 @@ test('ligneFin : nom vide = nom par défaut, durée d\'une minute au moins, effo
   assert.equal(ligneFin('2026-12-04T18:30:00', 3000, { nom: 'x', rpe: 11 }).ok, false);
   assert.equal(ligneFin('2026-12-04T18:30:00', 3000, { nom: 'x'.repeat(121), rpe: null }).ok, false);
 });
+
+// --- Programme prévu aujourd'hui ---
+import { exercicesDuProgramme, programmePrevuAujourdhui } from '../../src/data/sports/seance-directe.ts';
+import type { Prevue, ProgrammeForce } from '../../src/data/types.ts';
+
+const prog = (id: string, n = 2): ProgrammeForce => ({ id, name: 'PUSH', created_at: '2026-01-01', notes: null, exercises: Array.from({ length: n }, (_, i) => ({ key: `ex${i}`, name: `Exo ${i}`, group: 'Pecs', sets: 3, reps: 8, weight: 20 })) });
+const prevue = (reste: Partial<Prevue> = {}): Prevue => ({ id: 'p1', name: null, date: '2026-12-04', sport: 'WeightTraining', duration: 60, tss: null, category: 'entrainement', km: null, programme_id: 'g1', ...reste });
+
+test('programmePrevuAujourdhui : séance de muscu prévue aujourd\'hui avec programme relié', () => {
+  assert.equal(programmePrevuAujourdhui([prevue()], [prog('g1')], '2026-12-04')?.id, 'g1');
+});
+
+test('programmePrevuAujourdhui : null sans programme relié, un autre jour, un autre sport, une compétition ou un programme vide', () => {
+  assert.equal(programmePrevuAujourdhui([prevue({ programme_id: undefined })], [prog('g1')], '2026-12-04'), null);
+  assert.equal(programmePrevuAujourdhui([prevue({ date: '2026-12-05' })], [prog('g1')], '2026-12-04'), null);
+  assert.equal(programmePrevuAujourdhui([prevue({ sport: 'Run' })], [prog('g1')], '2026-12-04'), null);
+  assert.equal(programmePrevuAujourdhui([prevue({ category: 'competition' })], [prog('g1')], '2026-12-04'), null);
+  assert.equal(programmePrevuAujourdhui([prevue()], [prog('g1', 0)], '2026-12-04'), null);
+  assert.equal(programmePrevuAujourdhui([prevue()], [], '2026-12-04'), null);
+  assert.equal(programmePrevuAujourdhui(null, null, '2026-12-04'), null);
+});
+
+test('exercicesDuProgramme : garde l\'ordre du programme', () => {
+  assert.deepEqual(exercicesDuProgramme(prog('g1', 2)), [{ cle: 'ex0', nom: 'Exo 0', groupe: 'Pecs' }, { cle: 'ex1', nom: 'Exo 1', groupe: 'Pecs' }]);
+});

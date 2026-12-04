@@ -7,12 +7,14 @@ import { CarnetDirect } from '@/components/graphes/CarnetDirect';
 import type { ChampSerie } from '@/components/graphes/PastillesCarnet';
 import { FeuilleExercices } from '@/components/feuilles/FeuilleExercices';
 import { FeuilleFin } from '@/components/feuilles/FeuilleFin';
-import { CarteChiffre } from '@/components/ui/CarteChiffre';
+import { ChiffresSeance } from '@/components/ui/ChiffresSeance';
 import { creerSortie, majDureeSortie, modifierSortie, supprimerSortie } from '@/data/acces/api';
-import { formatNombre } from '@/data/outils/format';
+import { dateIsoLocale, formatNombre } from '@/data/outils/format';
 import { prochainNumero, reposMesure, validerSerie, type BrutSerie } from '@/data/sports/edition-serie';
 import type { Exercice } from '@/data/sports/exercices';
-import { chronoSeance, dureeSeance, etatExercice, ligneDemarrage, ligneFin, resumeSeance, serieProposee } from '@/data/sports/seance-directe';
+import { resumeProgramme } from '@/data/sports/force';
+import { chronoSeance, dureeSeance, etatExercice, exercicesDuProgramme, ligneDemarrage, ligneFin, programmePrevuAujourdhui, resumeSeance, serieProposee, type ExerciceSeance } from '@/data/sports/seance-directe';
+import { useDonneesAccueil } from '@/hooks/useDonneesAccueil';
 import { useHistoriqueExercices } from '@/hooks/useHistoriqueExercices';
 import { useSeriesSeance } from '@/hooks/useSeriesSeance';
 import { ajoutsChanges } from '@/stores/ajouts';
@@ -43,30 +45,58 @@ export default function Enregistreur() {
   const [brouillons, setBrouillons] = useState<Record<string, BrutSerie>>({});
   const [enCours, setEnCours] = useState(false);
 
-  // Au premier affichage sans séance en cours : on en crée une en base (après avoir relu celle gardée sur le téléphone, pour ne pas en créer deux)
+  // La séance prévue aujourd'hui, si elle est reliée à un programme : alors on attend le « Commencer la séance » (le chrono ne part pas tout seul)
+  const { donnees } = useDonneesAccueil();
+  const [storeCharge, setStoreCharge] = useState(false);
+  const [creation, setCreation] = useState(false);
+  const programme = donnees ? programmePrevuAujourdhui(donnees.planifiees, donnees.force.programmes, dateIsoLocale()) : null;
+  const monte = useRef(true);
+  useEffect(() => {
+    monte.current = true;
+    return () => { monte.current = false; };
+  }, []);
+
+  // On relit d'abord la séance gardée sur le téléphone (pour ne pas en créer deux)
   useEffect(() => {
     if (!userId) return;
     let actif = true;
     (async () => {
       await chargerSeanceEnCours();
-      if (!actif || lance.current) return;
-      const deja = lireSeanceEnCours();
-      if (deja && deja.userId === userId) return;
-      lance.current = true;
-      const debut = new Date();
-      const ligne = ligneDemarrage(debut);
-      const r = await creerSortie(userId, ligne);
-      if (!actif) return;
-      if (r.erreur || !r.data) {
-        lance.current = false;
-        return setErreurDemarrage(r.erreur || "Impossible de démarrer la séance.");
-      }
-      demarrerSeance({ userId, id: r.data.id, debutMs: debut.getTime(), debutIso: ligne.start_date_local });
-      ajoutsChanges();
-      setPicker(true); // une séance vide commence par le choix d'un exercice
+      if (actif) setStoreCharge(true);
     })();
     return () => { actif = false; };
   }, [userId]);
+
+  // Crée la séance en base et la démarre (le chrono part de là), avec les exercices donnés (ceux du programme, ou aucun)
+  const demarrer = async (exercices: ExerciceSeance[]) => {
+    if (!userId || lance.current) return;
+    lance.current = true;
+    setCreation(true);
+    const debut = new Date();
+    const ligne = ligneDemarrage(debut);
+    const r = await creerSortie(userId, ligne);
+    if (r.erreur || !r.data) {
+      lance.current = false;
+      if (monte.current) {
+        setCreation(false);
+        setErreurDemarrage(r.erreur || "Impossible de démarrer la séance.");
+      }
+      return;
+    }
+    demarrerSeance({ userId, id: r.data.id, debutMs: debut.getTime(), debutIso: ligne.start_date_local });
+    for (const e of exercices) ajouterExercice(e);
+    if (exercices[0]) choisirExercice(exercices[0].cle); // on commence par le premier exercice du programme
+    ajoutsChanges();
+  };
+
+  // Séance libre : démarrage immédiat, sans choix imposé (l'écran propose « Ajouter un exercice »)
+  useEffect(() => {
+    if (!userId || !storeCharge || !donnees || programme) return;
+    const deja = lireSeanceEnCours();
+    if (deja && deja.userId === userId) return;
+    void demarrer([]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, storeCharge, donnees, programme]);
 
   // Le temps qui court
   useEffect(() => {
@@ -86,6 +116,42 @@ export default function Enregistreur() {
         <Pressable onPress={() => router.back()} accessibilityRole="button" style={({ pressed }) => [styles.lienRetour, pressed && { opacity: 0.6 }]}>
           <Text style={[typo.corpsFort, { color: p.texte }]}>Retour</Text>
         </Pressable>
+      </View>
+    );
+  }
+  // Séance prévue avec un programme : on montre le programme, le chrono est à zéro jusqu'au « Commencer la séance »
+  if (!seance && userId && storeCharge && programme && !creation) {
+    const resumeProg = resumeProgramme(programme);
+    return (
+      <View style={[styles.page, { backgroundColor: p.fond, paddingTop: insets.top }]}>
+        <View style={styles.haut}>
+          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Fermer" style={({ pressed }) => [styles.reduire, pressed && { opacity: 0.6 }]}>
+            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M6 9l6 6 6-6" stroke={p.texte} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+          </Pressable>
+          <View style={{ flex: 1 }}>
+            <Text accessibilityRole="header" style={[typo.titre3, { color: p.texte }]}>{programme.name}</Text>
+            <Text style={[typo.petit, { color: p.texteDoux }]}>Muscu · prévue aujourd'hui</Text>
+          </View>
+        </View>
+        <ScrollView contentContainerStyle={{ padding: espace.e4, paddingBottom: espace.e5, gap: espace.e3 }}>
+          <ChiffresSeance etiquette="PRÊT À COMMENCER" duree="0:00" series="0" tonnage="0" />
+          <Text style={[typo.petit, { color: p.texteDoux }]}>{resumeProg.exercices} exercice{resumeProg.exercices > 1 ? 's' : ''} · {resumeProg.series} séries prévues</Text>
+          {programme.exercises.map((e) => (
+            <View key={e.key} style={[styles.replie, { borderColor: p.trait, backgroundColor: p.surface }]}>
+              <View style={[styles.accent, { backgroundColor: p.traitFort }]} />
+              <View style={{ flex: 1 }}>
+                <Text style={[typo.corpsFort, { color: p.texte }]}>{e.name}</Text>
+                <Text style={[typo.petit, { color: p.texteDoux }]}>{e.sets} × {e.reps}{Number(e.weight) > 0 ? ` · ${formatNombre(Number(e.weight))} kg` : ''}</Text>
+              </View>
+            </View>
+          ))}
+        </ScrollView>
+        <View style={[styles.bas, { backgroundColor: p.surface2, borderTopColor: p.traitFort, paddingBottom: Math.max(insets.bottom, espace.e3) }]}>
+          <Pressable onPress={() => void demarrer(exercicesDuProgramme(programme))} accessibilityRole="button" accessibilityLabel="Commencer la séance : le chrono démarre" style={({ pressed }) => [styles.serieFaite, { backgroundColor: couleur }, pressed && { opacity: 0.85 }]}>
+            <Text style={[typo.titre3, { color: p.encreSurCouleur }]}>Commencer la séance</Text>
+            <Text style={[typo.petit, { color: p.encreSurCouleur }]}>le chrono démarre</Text>
+          </Pressable>
+        </View>
       </View>
     );
   }
@@ -187,13 +253,7 @@ export default function Enregistreur() {
 
       <ScrollView contentContainerStyle={{ padding: espace.e4, paddingBottom: espace.e5, gap: espace.e3 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         {/* Le bloc de séance */}
-        <CarteChiffre
-          sport="muscu"
-          etiquette="SÉANCE EN COURS · MUSCU"
-          valeur={chronoSeance(duree)}
-          detail={`${resume.series} série${resume.series > 1 ? 's' : ''} · ${formatNombre(resume.volume)} kg · ${resume.exercices} exercice${resume.exercices > 1 ? 's' : ''}`}
-          chiffreMax={64}
-        />
+        <ChiffresSeance etiquette="SÉANCE EN COURS · MUSCU" duree={chronoSeance(duree)} series={String(resume.series)} tonnage={formatNombre(resume.volume)} />
 
         {/* Le fil de la séance */}
         <View>

@@ -3,7 +3,8 @@ import type { LigneSortie } from '../calendrier/ajouts.ts';
 import type { Exercice } from './exercices.ts';
 import { estimerTss } from '../calendrier/ajouts.ts';
 import type { BrutSerie } from './edition-serie.ts';
-import type { SerieForce } from '../types.ts';
+import type { Prevue, ProgrammeForce, SerieForce } from '../types.ts';
+import { familleAffichage } from './familles.ts';
 
 /** Un exercice de la séance en cours, dans l'ordre où on l'a ajouté. */
 export type ExerciceSeance = Pick<Exercice, 'cle' | 'nom' | 'groupe'>;
@@ -91,3 +92,17 @@ export function ligneFin(debut: string, dureeS: number, fin: FinSeance): { ok: t
     ligne: { ...ligneDemarrage(new Date(0)), name: nom, start_date_local: debut, moving_time: secondes, rpe: fin.rpe, tss: estimerTss(Math.max(1, Math.round(secondes / 60)), fin.rpe ?? 5) },
   };
 }
+
+/**
+ * Le programme relié à la séance de muscu PRÉVUE aujourd'hui (ni compétition, ni autre sport), ou null.
+ * Sans programme relié, la séance est libre : le chrono part tout de suite.
+ */
+export function programmePrevuAujourdhui(planifiees: Prevue[] | null | undefined, programmes: ProgrammeForce[] | null | undefined, jourIso: string): ProgrammeForce | null {
+  const prevue = (planifiees ?? []).find((x) => String(x.date).slice(0, 10) === jourIso && x.category !== 'competition' && familleAffichage(x.sport) === 'muscu' && !!x.programme_id);
+  if (!prevue) return null;
+  const prog = (programmes ?? []).find((x) => x.id === prevue.programme_id) ?? null;
+  return prog && Array.isArray(prog.exercises) && prog.exercises.length > 0 ? prog : null;
+}
+
+/** Les exercices d'un programme, dans l'ordre, tels que l'enregistreur les garde. */
+export const exercicesDuProgramme = (prog: ProgrammeForce): ExerciceSeance[] => prog.exercises.map((e) => ({ cle: e.key, nom: e.name, groupe: e.group }));
