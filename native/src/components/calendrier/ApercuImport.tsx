@@ -2,7 +2,7 @@ import { Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bouton } from '@/components/ui/Bouton';
 import { CarteTrace } from '@/components/graphes/CarteTrace';
-import { Dossard } from '@/components/ui/Dossard';
+import { CarteChiffre } from '@/components/ui/CarteChiffre';
 import { IconeSport } from '@/components/ui/IconeSport';
 import { ProfilAltitude } from '@/components/graphes/ProfilAltitude';
 import { StatCle } from '@/components/ui/StatCle';
@@ -41,7 +41,7 @@ export function ApercuImport({ ouvert, apercu, sport, nomSport, quand, km, enCou
       <View style={[styles.voile, { paddingTop: top + espace.e4, paddingBottom: bottom + espace.e4 }]}>
         <View accessibilityViewIsModal style={[styles.carte, { backgroundColor: p.surface, borderColor: p.traitFort, maxHeight: hauteurEcran - top - bottom - espace.e6 }]}>
           <ScrollView contentContainerStyle={styles.contenu} showsVerticalScrollIndicator={false}>
-            <Dossard taille="m" sport={sport} etiquette="Activité importée" nom={nomSport} detail={quand} icone={<IconeSport sport={sport} taille={sport === 'velo' ? 84 : 60} epais />} />
+            <CarteChiffre taille="m" sport={sport} etiquette="Activité importée" nom={nomSport} detail={quand} icone={<IconeSport sport={sport} taille={sport === 'velo' ? 84 : 60} epais />} />
             {apercu.region && apercu.trace.length > 1 ? <CarteTrace trace={apercu.trace} region={apercu.region} couleur={couleur} hauteur={150} /> : null}
             {apercu.profil.length > 1 && apercu.altitudeMin != null && apercu.altitudeMax != null ? (
               <ProfilAltitude profil={apercu.profil} min={apercu.altitudeMin} max={apercu.altitudeMax} km={km} couleur={couleur} hauteur={56} />

@@ -9,7 +9,7 @@ import { usePalette } from '@/theme/usePalette';
 
 // Le gabarit des écrans d'ajout du « + » : les champs, l'erreur éventuelle et le bouton d'enregistrement (le titre est celui de l'en-tête de l'écran). Le clavier ne cache jamais les champs
 // (on peut faire défiler, et toucher en dehors d'un champ le ferme).
-// `entete` : un bandeau fixe au-dessus de la zone qui défile (le dossard et les onglets de la compétition restent en vue pendant la saisie).
+// `entete` : un bandeau fixe au-dessus de la zone qui défile (la carte du haut et les onglets de la compétition restent en vue pendant la saisie).
 // `supprimer` : en modification, un bouton « Supprimer » sous celui d'enregistrement, avec une confirmation ; une fois supprimé, on revient deux écrans en arrière (le formulaire et la fiche
 // de l'élément supprimé). `onConfirmer` renvoie un message d'erreur, vide si tout s'est bien passé.
 export interface Suppression {

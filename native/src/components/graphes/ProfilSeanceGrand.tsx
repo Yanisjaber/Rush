@@ -7,7 +7,7 @@ import { usePalette } from '@/theme/usePalette';
 
 // Le profil d'intensité d'une séance prévue, EN GRAND : le héros de la première page quand la séance a des blocs et pas de parcours (maquette 2 du 14 nov.).
 // Une barre par segment, plus large quand il est long, plus haute et plus chaude quand la zone est forte ; dessous, les zones qu'on y trouve (Z2 Endurance…) et la durée totale.
-// Un bandeau à la couleur du sport en haut, comme les dossards.
+// Un bandeau à la couleur du sport en haut.
 export function ProfilSeanceGrand({ blocs, couleur }: { blocs: Bloc[]; couleur: string }) {
   const p = usePalette();
   const segments = profilStructure(blocs);

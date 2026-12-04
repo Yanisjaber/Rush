@@ -7,7 +7,7 @@ import { ProgresCourse } from '@/components/graphes/ProgresCourse';
 import { ProgresVelo } from '@/components/graphes/ProgresVelo';
 import { OngletsSegment } from '@/components/menus/OngletsSegment';
 import { Bouton } from '@/components/ui/Bouton';
-import { Dossard } from '@/components/ui/Dossard';
+import { CarteChiffre } from '@/components/ui/CarteChiffre';
 import { IconeSport } from '@/components/ui/IconeSport';
 import type { DureeRecord, RecordsAnnee, SerieNiveau } from '@/data/bilan/niveau-annees';
 import { serieRecord } from '@/data/bilan/niveau-annees';
@@ -19,7 +19,7 @@ import { couleurSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// L'onglet Progrès du vélo et de la course : le niveau année après année (maquette 1 de « Progrès par année »). Le dossard donne le score de l'année (100 = ton meilleur niveau mesuré),
+// L'onglet Progrès du vélo et de la course : le niveau année après année (maquette 1 de « Progrès par année »). La carte du haut donne le score de l'année (100 = ton meilleur niveau mesuré),
 // la courbe montre le niveau trimestre par trimestre avec sa marge d'erreur, et la liste donne chaque année. Sous la courbe du vélo, un sélecteur change la courbe pour tes records
 // (5, 20, 60 minutes : une valeur par année). Le bouton « Comment c'est calculé » ouvre la preuve : les 12 derniers mois contre les 12 mois d'avant (verdict, fourchette, nuage, cascade).
 // Calculs : data/bilan/niveau-annees.ts et docs/native/PROGRESSION_NIVEAU.md.
@@ -55,7 +55,7 @@ interface Props {
   jours: PeriodeProgression;
   /** Vrai quand la page qui l'affiche a déjà son en-tête (le titre du sport) : la carte « Détail par durée » du niveau global. */
   sansEntete?: boolean;
-  /** Seulement le sélecteur et la courbe (page Progrès du vélo) : ni en-tête, ni dossard, ni liste par année, ni calcul. */
+  /** Seulement le sélecteur et la courbe (page Progrès du vélo) : ni en-tête, ni carte du score, ni liste par année, ni calcul. */
   courbeSeule?: boolean;
   /** La courbe s'arrête à cette année (l'année choisie en haut du Bilan) ; sans valeur, à la dernière année mesurée. */
   jusquAn?: number;
@@ -112,7 +112,7 @@ export function ProgresNiveau({ famille, serie, records, preuve, jours, sansEnte
       ) : null}
 
       {courbeSeule ? null : (
-        <Dossard
+        <CarteChiffre
           sport={famille}
           etiquette={`${choisie ? NOMS_RECORD[choisie.duree] : 'Niveau'} en ${actuelle.actuel.an}`}
           valeur={String(Math.round(actuelle.actuel.score))}

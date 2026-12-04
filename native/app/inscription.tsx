@@ -4,7 +4,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChampTexte } from '@/components/champs/ChampTexte';
 import { Bouton } from '@/components/ui/Bouton';
-import { Dossard } from '@/components/ui/Dossard';
+import { CarteChiffre } from '@/components/ui/CarteChiffre';
 import { FondDegrade } from '@/components/ui/FondDegrade';
 import { evaluerMotDePasse } from '@/data/acces/mot-de-passe';
 import { inscription, LONGUEUR_CODE, renvoyerCode, terminerBienvenue, verifierCode } from '@/stores/auth';
@@ -299,7 +299,7 @@ export default function Inscription() {
 
         {etape === 'bienvenue' ? (
           <View style={{ gap: espace.e5 }}>
-            <Dossard etiquette="Bienvenue, dossard n°" valeur={numero != null ? String(numero).padStart(4, '0') : 'Rush'} detail="Compte activé" />
+            <CarteChiffre etiquette="Bienvenue, dossard n°" valeur={numero != null ? String(numero).padStart(4, '0') : 'Rush'} detail="Compte activé" />
             <Text style={[typo.corps, { color: p.texteDoux, textAlign: 'center' }]}>Ton compte est prêt. Ensuite, on règle ton profil et tes sports.</Text>
             <Bouton variante="principal" onPress={terminerBienvenue}>
               Commencer

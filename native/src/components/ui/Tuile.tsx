@@ -36,7 +36,7 @@ export function Tuile({ titre, valeur, unite, note, gros, large, children }: Pro
 // Une note ne se coupe pas après une barre oblique (« 5'05"/km » restait coupé en « 5'05"/ » puis « km »)
 const sansCoupure = (texte: string) => texte.replace(/\/(?=\S)/g, '/\u2060');
 
-// Dans un composant à part : il lit la palette fournie par le cadre (inversée quand le widget est en look dossard)
+// Dans un composant à part : il lit la palette fournie par le cadre (la palette du widget)
 function Contenu({ titre, valeur, unite, note, gros, large, children }: Props) {
   const p = usePalette();
   const taille = useContext(ContexteTaille);

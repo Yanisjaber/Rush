@@ -489,7 +489,7 @@ export const LISTES_PAR_DEFAUT: Record<string, readonly WidgetPlace[]> = {
 /** Tailles par défaut d'un onglet (quand l'utilisateur n'a rien personnalisé) : elles passent avant celles de l'onglet « Tous ». Muscu : la disposition de Yanis ; Hyrox : une disposition pensée pour l'usage. */
 export const TAILLES_ONGLET: Record<string, Readonly<Record<string, Taille>>> = {
   muscu: { seancedujour: 'm', programmes: 'xs', tonnage: 's', regularite: 's', dernieres: 'xs', records: 'm', groupes: 's', chargemuscu: 's' },
-  // Hyrox : le dossard en héros, une bande fine, deux paires de tuiles (progression et effort, puis runs et dérive), le test en grand
+  // Hyrox : l'objectif en héros, une bande fine, deux paires de tuiles (progression et effort, puis runs et dérive), le test en grand
   hyrox: { hyroxdossard: 'm', semaine: 'xs', hyroxevolution: 's', hyroxhebdo: 's', hyroxtest: 'l', hyroxrunsstations: 's', hyroxderive: 's', hyroxallure: 'm', hyroxgains: 'm', chargeforce: 'xs', dernieres: 'm' },
 };
 
@@ -617,7 +617,7 @@ export function composerOnglet(widgets: WidgetPlace[], sport: string, onglets: O
   }
   const pertinents = widgets.filter((w) => estPertinent(w.id, [sport]));
   const universels = pertinents.filter((w) => definition(w.id).sports === 'tous');
-  // Le dossard d'objectif reste toujours en premier ; viennent ensuite les widgets du sport, puis les autres.
+  // Le widget Objectif reste toujours en premier ; viennent ensuite les widgets du sport, puis les autres.
   return [
     ...universels.filter((w) => w.id === 'objectif'),
     ...pertinents.filter((w) => definition(w.id).sports !== 'tous'),

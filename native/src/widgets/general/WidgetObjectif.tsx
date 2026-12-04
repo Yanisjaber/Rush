@@ -7,7 +7,7 @@ import type { WidgetProps } from '@/data/types';
 
 // Le compte à rebours de la prochaine compétition : « J-54 » en gros, son nom et sa date.
 //  - XS : le compte à rebours et le nom ; S : + la date ; M : + la date, la distance et le temps visé en liste ; L : le grand format.
-// S'il est le premier de la page, le cadre lui donne le look dossard.
+// Il a la même carte que les autres widgets, même en première place.
 export function WidgetObjectif({ contexte, taille = 'm' }: WidgetProps) {
   const objectif = contexte.objectifs[0] ?? null;
   const jours = objectif ? `J-${joursAvant(objectif.date)}` : '—';

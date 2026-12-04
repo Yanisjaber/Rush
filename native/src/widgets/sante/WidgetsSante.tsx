@@ -10,7 +10,7 @@ import { usePalette } from '@/theme/usePalette';
 
 // Le widget de l'écran principal de Santé : l'état du jour, en une image. Un anneau qui se remplit, l'indice au centre, un mot, la variation depuis hier,
 // et de petits points pour la précision. Aucune phrase : la forme et la couleur disent l'essentiel. Même cadre que les widgets de l'Accueil
-// (CadreWidget) ; comme premier bloc de la page, il prend le look dossard.
+// (CadreWidget) ; comme premier bloc de la page, il a la même carte que les autres.
 export interface PropsSante {
   /** L'état de forme jour par jour (de la plus ancienne à la plus récente), voir forme-sante.ts. */
   serie: PointForme[];
@@ -37,7 +37,7 @@ export function WidgetEtatDuJour({ serie: brute, tuile = false }: PropsSante) {
   );
 }
 
-// Dans un composant à part : il doit lire la palette du cadre (inversée quand le widget est en look dossard), pas celle de l'écran
+// Dans un composant à part : il doit lire la palette du cadre (celle du widget), pas celle de l'écran
 function ContenuAnneau({ point, veille }: { point: PointForme | null; veille: number | null }) {
   const p = usePalette();
   const l = lecture(point);

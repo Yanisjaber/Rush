@@ -16,7 +16,7 @@ import { OngletRecordsMuscu } from '@/components/bilan/OngletRecordsMuscu';
 import { OngletRecordsNatation } from '@/components/bilan/OngletRecordsNatation';
 import { OngletRecordsVelo } from '@/components/bilan/OngletRecordsVelo';
 import { RegulariteMois } from '@/components/graphes/RegulariteMois';
-import { Dossard } from '@/components/ui/Dossard';
+import { CarteChiffre } from '@/components/ui/CarteChiffre';
 import { Bloc } from '@/components/feuilles/Bloc';
 import { Bouton } from '@/components/ui/Bouton';
 import { MenuMesure } from '@/components/menus/MenuMesure';
@@ -387,11 +387,11 @@ export default function Bilan() {
             {pret && onglet === 'resume' ? (
               <>
                 {grand ? (
-                  <Dossard etiquette={enCours ? 'Depuis janvier' : `En ${annee}`} valeur={grand.val} uniteValeur={grand.unite} sport={filtre !== 'tout' ? filtre : undefined} chiffreMax={44}>
+                  <CarteChiffre etiquette={enCours ? 'Depuis janvier' : `En ${annee}`} valeur={grand.val} uniteValeur={grand.unite} sport={filtre !== 'tout' ? filtre : undefined} chiffreMax={44}>
                     {colonnes.length ? (
-                      <View style={styles.separateurDossard}>
+                      <View style={styles.separateurChiffre}>
                         <TraitTirets couleur={avecAlpha(p.texte, 0.28)} epaisseur={1.5} />
-                        <View style={styles.colonnesDossard}>
+                        <View style={styles.colonnesChiffre}>
                           {colonnes.map((c) => (
                             <View key={c.cle} accessible style={{ width: `${100 / colonnes.length}%`, gap: 2 }}>
                               <Text style={[typo.micro, { color: p.texteDoux }]}>{c.libelle}</Text>
@@ -404,7 +404,7 @@ export default function Bilan() {
                         </View>
                       </View>
                     ) : null}
-                  </Dossard>
+                  </CarteChiffre>
                 ) : (
                   <Text style={[typo.titre2, { color: p.texte }]}>Pas encore d'activité en {annee}.</Text>
                 )}
@@ -777,8 +777,8 @@ const styles = StyleSheet.create({
   contenu: { paddingHorizontal: espace.e4, paddingTop: espace.e4, gap: espace.e4 },
   attente: { alignItems: 'center', paddingVertical: espace.e7 },
   avis: { gap: espace.e2, borderRadius: rayon.base, borderLeftWidth: 4, paddingHorizontal: 14, paddingVertical: 12 },
-  separateurDossard: { marginTop: -espace.e2 },
-  colonnesDossard: { flexDirection: 'row', paddingTop: espace.e2 },
+  separateurChiffre: { marginTop: -espace.e2 },
+  colonnesChiffre: { flexDirection: 'row', paddingTop: espace.e2 },
   valeurColonne: { fontFamily: police.titre700, fontSize: 24, lineHeight: 28, fontVariant: ['tabular-nums'] },
   pistes: { marginTop: espace.e3 },
   caseObjectif: { paddingVertical: espace.e3, minHeight: 44 },

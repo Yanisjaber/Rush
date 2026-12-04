@@ -183,7 +183,7 @@ export function ProfilCurseur({ profil, min, max, km, couleur, hauteur = 120, on
 const styles = StyleSheet.create({
   axe: { marginTop: 4, height: 14 },
   repere: { position: 'absolute', top: 0, fontSize: 11, lineHeight: 14 },
-  // La pastille claire du dossard (maquette 2 « claire, point orange ») : le point a la couleur du sport
+  // La pastille du curseur (maquette 2 « point orange ») : le point a la couleur du sport
   bulle: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
   pointBulle: { width: 7, height: 7, borderRadius: 3.5 },
 });

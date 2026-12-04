@@ -14,7 +14,7 @@ import type { WidgetProps } from '@/data/types';
 //  2. sinon le programme qui suit celui de ta dernière séance (PUSH, PULL, LEGS, PUSH…) ;
 //  3. sinon on propose d'enregistrer une séance.
 // Comme tous les widgets, il prend la forme que lui donne sa taille (XS, S, M : tuile ; L : le grand format) ; s'il est le premier de la page,
-// le cadre lui donne le look dossard. Les écrans « démarrer une séance » et « voir » arrivent plus tard : les boutons le disent pour l'instant.
+// le cadre est le même que celui des autres widgets. Les écrans « démarrer une séance » et « voir » arrivent plus tard : les boutons le disent pour l'instant.
 export function WidgetSeanceDuJour({ contexte, taille = 'm', tuile = false }: WidgetProps) {
   const aujourdhui = dateIsoLocale();
 

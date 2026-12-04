@@ -7,7 +7,7 @@ import { CarnetDirect } from '@/components/graphes/CarnetDirect';
 import type { ChampSerie } from '@/components/graphes/PastillesCarnet';
 import { FeuilleExercices } from '@/components/feuilles/FeuilleExercices';
 import { FeuilleFin } from '@/components/feuilles/FeuilleFin';
-import { Dossard } from '@/components/ui/Dossard';
+import { CarteChiffre } from '@/components/ui/CarteChiffre';
 import { creerSortie, majDureeSortie, modifierSortie, supprimerSortie } from '@/data/acces/api';
 import { formatNombre } from '@/data/outils/format';
 import { prochainNumero, reposMesure, validerSerie, type BrutSerie } from '@/data/sports/edition-serie';
@@ -24,7 +24,7 @@ import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // L'enregistreur de séance de muscu (maquettes 4 + 5 + 6 de la planche « L'enregistreur de séance ») :
-//  - le dossard de séance : le temps qui court, les séries et le volume en direct ;
+//  - le bloc de séance : le temps qui court, les séries et le volume en direct ;
 //  - le fil de la séance : un point par exercice (fait, en cours, à venir), l'exercice en cours déplié avec son tableau ;
 //  - le gros bouton « Série faite » : il enregistre la série prévue (copie de la précédente, modifiable) et lance la récupération.
 // La séance existe en base dès le démarrage et chaque série y est écrite quand on la valide : rien ne se perd si l'app se ferme (on reprend depuis le « + » du calendrier).
@@ -186,8 +186,8 @@ export default function Enregistreur() {
       </View>
 
       <ScrollView contentContainerStyle={{ padding: espace.e4, paddingBottom: espace.e5, gap: espace.e3 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-        {/* Le dossard de séance */}
-        <Dossard
+        {/* Le bloc de séance */}
+        <CarteChiffre
           sport="muscu"
           etiquette="SÉANCE EN COURS · MUSCU"
           valeur={chronoSeance(duree)}

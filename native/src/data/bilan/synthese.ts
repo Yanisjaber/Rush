@@ -19,7 +19,7 @@ export function chargeSeance(s: Pick<Seance, 'tss' | 'moving_time' | 'avg_heartr
 
 /**
  * Les prochaines séances prévues (aujourd'hui compris), de la plus proche à la plus lointaine.
- * Les compétitions n'en font pas partie : elles ont leur dossard d'objectif.
+ * Les compétitions n'en font pas partie : elles ont leur widget Objectif.
  */
 export function prochainesPrevues(planifiees: Prevue[] | null | undefined, aujourdhui: Date = new Date(), limite = 3): Prevue[] {
   const aujIso = dateIsoLocale(aujourdhui);

@@ -9,7 +9,7 @@ import { ChampHeure } from '@/components/champs/ChampHeure';
 import { ChampParcoursGpx, type ParcoursChoisi } from '@/components/champs/ChampParcoursGpx';
 import { ChampTexte } from '@/components/champs/ChampTexte';
 import { ChoixEffort } from '@/components/champs/ChoixEffort';
-import { Dossard } from '@/components/ui/Dossard';
+import { CarteChiffre } from '@/components/ui/CarteChiffre';
 import { EcranAjout } from '@/components/ecrans/EcranAjout';
 import { MenuDeroulantChoix } from '@/components/menus/MenuDeroulantChoix';
 import { MenuDeroulantSport } from '@/components/menus/MenuDeroulantSport';
@@ -28,7 +28,7 @@ import { espace } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// Ajouter une compétition (une ligne de activity_planned, catégorie « competition »). Le dossard en haut se remplit pendant la saisie ; dessous, trois onglets :
+// Ajouter une compétition (une ligne de activity_planned, catégorie « competition »). La carte du haut se remplit pendant la saisie ; dessous, trois onglets :
 // Épreuve (nom, sport, priorité, date, heure, type, fédération, niveau, format), Parcours (temps cible, distance, dénivelé, tours, GPX) et Objectif (charge, effort, notes).
 type Onglet = 'epreuve' | 'parcours' | 'objectif';
 const ONGLETS: { cle: Onglet; nom: string }[] = [
@@ -81,7 +81,7 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
     router.back();
   }
 
-  // Le dossard du haut : nom, jour et heure, sport, type d'épreuve, distance, et le compte à rebours
+  // La carte du haut : nom, jour et heure, sport, type d'épreuve, distance, et le compte à rebours
   const distance = f.distance.trim() ? `${f.distance.trim()} ${distanceEnMetres(f.type) ? 'm' : 'km'}` : '';
   const detail = [`${formatDateCourte(date)} · ${f.heure}`, nomDuType(f.type), f.epreuve.trim(), distance].filter(Boolean).join(' · ');
 
@@ -97,7 +97,7 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
 
   const entete = (
     <>
-      <Dossard
+      <CarteChiffre
         taille="m"
         sport={f.type}
         etiquette={f.priorite === 'A' ? 'Compétition · Objectif' : 'Compétition · Préparation'}

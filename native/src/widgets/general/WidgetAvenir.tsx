@@ -11,7 +11,7 @@ import { couleurSport } from '@/theme/sports';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// Les prochaines séances que tu as prévues (les compétitions sont dans le dossard d'objectif).
+// Les prochaines séances que tu as prévues (les compétitions sont dans le widget Objectif).
 function detail(p: Prevue): string {
   const morceaux = [formatDateCourte(p.date)];
   if (p.duration) morceaux.push(formatDuree(p.duration * 60));

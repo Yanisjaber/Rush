@@ -3,7 +3,7 @@ import { Bloc } from '@/components/feuilles/Bloc';
 import { CascadeCourse } from '@/components/graphes/CascadeCourse';
 import { FourchetteProgres } from '@/components/graphes/FourchetteProgres';
 import { NuageCourse } from '@/components/graphes/NuageCourse';
-import { Dossard } from '@/components/ui/Dossard';
+import { CarteChiffre } from '@/components/ui/CarteChiffre';
 import { IconeSport } from '@/components/ui/IconeSport';
 import { PERIODES_PROGRESSION, type PeriodeProgression, type Progression } from '@/data/bilan/progression';
 import { MOT, formatPct } from '@/data/bilan/progression-texte';
@@ -13,7 +13,7 @@ import { couleurSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// L'onglet Progrès de la course : la même page que celle du vélo (le verdict, puis la preuve). Le dossard donne le verdict, puis on montre comment l'algorithme y arrive :
+// L'onglet Progrès de la course : la même page que celle du vélo (le verdict, puis la preuve). La carte du haut donne le verdict, puis on montre comment l'algorithme y arrive :
 // la fourchette, le nuage de courses avec les deux droites, la cascade de l'écart brut à l'écart à cardio égal, et les courses retenues.
 // Le détail du calcul vient de `progression.detailCourse` (voir data/bilan/progression-course.ts).
 const SORTIES_AFFICHEES = 5;
@@ -41,7 +41,7 @@ export function ProgresCourse({ progression, jours }: { progression: Progression
         </View>
       </View>
 
-      <Dossard
+      <CarteChiffre
         sport="course"
         etiquette={`${periode.court} vs ${periode.court} d'avant`}
         valeur={formatPct(progression.variationPct!)}

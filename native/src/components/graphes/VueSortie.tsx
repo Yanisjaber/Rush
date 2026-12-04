@@ -12,7 +12,7 @@ import { espace, rayon, sombre } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// L'écran d'une sortie réalisée (maquette 3 « Pages qu'on balaie ») : la carte en plein fond (ou, sans GPS, un dossard avec le chiffre principal),
+// L'écran d'une sortie réalisée (maquette 3 « Pages qu'on balaie ») : la carte en plein fond (ou, sans GPS, une carte avec le chiffre principal),
 // le retour, le titre et le crayon flottants, et une feuille en bas avec les trois chiffres clés et le profil d'altitude. Balayer vers la gauche ouvre la page 2 (toutes les données en chiffres), puis la page 3 (les courbes et les zones).
 // Sur le profil, on glisse le doigt sur la courbe : un point suit sur la carte (et le balayage des pages est suspendu).
 // Les pastilles de pagination sont volantes : elles s'effacent au toucher d'une page et reviennent quand la page glisse ; elles se touchent aussi.
@@ -32,7 +32,7 @@ interface Props {
   /** La distance enregistrée sur la sortie, pour l'axe quand la trace n'a pas sa propre longueur. */
   km: number | null;
   couleur: string;
-  /** Clé de sport, pour la couleur du dossard sans GPS. */
+  /** Clé de sport, pour la couleur de la carte sans GPS. */
   sport: string;
   titre: string;
   /** La date et l'heure, en petit au-dessus des chiffres (« MER 4 NOV · 20:19 »), après l'icône et le nom du sport. */

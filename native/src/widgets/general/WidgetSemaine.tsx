@@ -49,7 +49,7 @@ export function WidgetSemaine({ contexte, taille, tuile = false }: WidgetProps) 
 
 // Version large (héros de l'accueil « Tous ») : le chiffre de la semaine en gros (séances, durée), puis les sept jours en une
 // ligne serrée : le jour, puis un carré par séance (plein : faite, contour : prévue).
-// Dans un composant à part : il lit la palette fournie par le cadre (inversée quand le widget est en look dossard).
+// Dans un composant à part : il lit la palette fournie par le cadre (la palette du widget).
 // grand (L, 320 pt de haut) : chaque jour est une colonne où les séances s'empilent en pastilles de la couleur du sport avec leur durée.
 function CorpsHero({ jours, grand = false }: { jours: ReturnType<typeof semaineCourante>; grand?: boolean }) {
   const p = usePalette();
