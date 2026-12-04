@@ -17,11 +17,11 @@ Chaque tâche porte une étiquette : `**importance/10 · durée en jours**`.
 
 Mise à jour : **4 décembre 2026**. Rythme supposé : 5 jours de travail par semaine.
 
-- **Version de sortie** (tâches ≥ 7/10) : **60 jours** restants (17,4 j déjà faits).
-- **Sortie estimée : 26 février 2027** si tout se passe bien.
-- **Fourchette prudente : 23 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
+- **Version de sortie** (tâches ≥ 7/10) : **59,8 jours** restants (17,6 j déjà faits).
+- **Sortie estimée : 25 février 2027** si tout se passe bien.
+- **Fourchette prudente : 22 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
 - Le reste (tâches < 7/10) : 63 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
-- Tâches : 74 restantes, 20 faites.
+- Tâches : 73 restantes, 21 faites.
 
 Où part le temps de la version de sortie :
 
@@ -33,8 +33,8 @@ Où part le temps de la version de sortie :
 | 9. Sources d'activités | 8 j |
 | 3. Coach IA | 7,5 j |
 | 10. Qualité | 5 j |
-| 1. Publication et légal | 1,5 j |
 | 5. Calendrier | 1,5 j |
+| 1. Publication et légal | 1,3 j |
 | 2. Compte et sécurité | 1 j |
 | 7. Bilan et zones | 0,5 j |
 
@@ -43,7 +43,7 @@ Historique (une ligne par recalcul) :
 | Date | Sortie : jours restants | Tout : jours restants | Sortie estimée | Fourchette prudente |
 |---|---|---|---|---|
 | 2026-11-13 | 66 j | 129,4 j | 14 février 2027 | 15 avril 2027 |
-| 2026-12-04 | 60 j | 123 j | 26 février 2027 | 23 avril 2027 |
+| 2026-12-04 | 59,8 j | 122,8 j | 25 février 2027 | 22 avril 2027 |
 <!-- ESTIMATION:FIN -->
 
 ## 1. Publication et légal
@@ -55,7 +55,7 @@ Historique (une ligne par recalcul) :
 - [ ] **7/10 · 0,5 j** Suivi des plantages : savoir quand l'app plante chez un utilisateur
 - [x] **10/10 · 0,5 j** Première build TestFlight (4 déc.) : compte Apple Developer, EAS (`@yanisjaber/rush`, `eas.json`), certificats, envoi à App Store Connect, app installée sur l'iPhone de Yanis
 - [ ] **9/10 · 0,3 j** Deuxième build TestFlight : correctif du retour Strava (`rush://strava`), enregistreur de muscu, Profil sans avatar 3D ; puis tout retester sur l'iPhone (Strava, import GPX, mot de passe, export, muscu)
-- [ ] **7/10 · 0,2 j** Historique git : effacer `.strava_tokens.json` et `.whoop_tokens.json` des 55 commits publiés (jetons révoqués le 4 déc.). Réécriture déjà faite et vérifiée dans une copie isolée ; il faut le mot `yallah`, les autres sessions arrêtées, puis recaler les branches locales
+- [x] **7/10 · 0,2 j** Historique git : `.strava_tokens.json` et `.whoop_tokens.json` effacés de tout l'historique publié (4 déc., après `yala`). Une copie neuve de GitHub n'en contient plus aucune trace (0 commit, 0 fichier). Contenu de `main` et de `claude/ia-coach` identique à avant, dépôt local recalé, anciens objets et sauvegardes supprimés. Reste seulement, si on veut une purge complète : demander au support GitHub d'effacer les anciens commits gardés par leur identifiant (`c1d15baf`, `ef4647ab`, `16859a3f`) ; 0 fork et 0 pull request, risque minime, jetons déjà révoqués
 
 ## 2. Compte et sécurité
 
