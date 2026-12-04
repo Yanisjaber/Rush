@@ -17,20 +17,20 @@ Chaque tâche porte une étiquette : `**importance/10 · durée en jours**`.
 
 Mise à jour : **4 décembre 2026**. Rythme supposé : 5 jours de travail par semaine.
 
-- **Version de sortie** (tâches ≥ 7/10) : **61,3 jours** restants (17,6 j déjà faits).
-- **Sortie estimée : 27 février 2027** si tout se passe bien.
-- **Fourchette prudente : 25 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
+- **Version de sortie** (tâches ≥ 7/10) : **58,3 jours** restants (20,6 j déjà faits).
+- **Sortie estimée : 24 février 2027** si tout se passe bien.
+- **Fourchette prudente : 20 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
 - Le reste (tâches < 7/10) : 63,2 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
-- Tâches : 76 restantes, 21 faites.
+- Tâches : 75 restantes, 22 faites.
 
 Où part le temps de la version de sortie :
 
 | Thème | Jours restants (≥ 7/10) |
 |---|---|
 | 6. Écran d'une sortie | 15 j |
-| 4. Accueil et widgets | 11 j |
 | 9. Sources d'activités | 9,5 j |
 | 8. Profil, Paramètres et Santé | 9 j |
+| 4. Accueil et widgets | 8 j |
 | 3. Coach IA | 7,5 j |
 | 10. Qualité | 5 j |
 | 5. Calendrier | 1,5 j |
@@ -43,7 +43,7 @@ Historique (une ligne par recalcul) :
 | Date | Sortie : jours restants | Tout : jours restants | Sortie estimée | Fourchette prudente |
 |---|---|---|---|---|
 | 2026-11-13 | 66 j | 129,4 j | 14 février 2027 | 15 avril 2027 |
-| 2026-12-04 | 61,3 j | 124,5 j | 27 février 2027 | 25 avril 2027 |
+| 2026-12-04 | 58,3 j | 121,5 j | 24 février 2027 | 20 avril 2027 |
 <!-- ESTIMATION:FIN -->
 
 ## 1. Publication et légal
@@ -95,7 +95,7 @@ Historique (une ligne par recalcul) :
 
 ## 4. Accueil et widgets
 
-- [ ] **8/10 · 3 j** Refaire l'affichage des écrans d'accueil (la mise en page globale, pas seulement les widgets) : 8 maquettes
+- [x] **8/10 · 3 j** Refaire l'affichage des écrans d'accueil (la mise en page globale, pas seulement les widgets) : 8 maquettes. Décision du 4 déc. : maquettes faites, on garde l'affichage de base, rien ne change
 - [ ] **8/10 · 4 j** Refaire les widgets avec précision pour qu'ils soient beaux et pertinents (chacun dit quelque chose d'utile au sportif). Widget par widget, tailles XS/S/M/L, 8 maquettes par refonte d'aspect
 - [ ] **7/10 · 4 j** Donner de la profondeur aux widgets : chacun mène quelque part, soit un lien direct vers l'écran de ses données, soit une page de détail créée pour lui. Choisir l'option pour chaque widget ; 8 maquettes par page de détail neuve
 
