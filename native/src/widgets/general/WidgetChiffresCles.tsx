@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { CourbeLissee } from '@/components/graphes/CourbeLissee';
 import { StatCle } from '@/components/ui/StatCle';
 import { CadreWidget } from '@/components/widgets/CadreWidget';
+import { elementsDuJour, infosDuJour, seancesDuJour } from '@/data/accueil/aujourdhui';
 import { formatHeuresMinutes } from '@/data/outils/format';
 import { jusquAuDernierIndice, lecture, serieEtatDeForme } from '@/data/sante/forme-sante';
 import { triees } from '@/data/sante/sommeil';
@@ -29,11 +30,18 @@ function useChiffres(contexte: Contexte) {
     return {
       forme: dernier?.indice != null ? String(Math.round(dernier.indice)) : TIRET,
       formeMot: lecture(dernier)?.mot ?? 'Pas encore de données',
+      verdict: lecture(dernier)?.libelle ?? 'Ta journée',
+      phrase: lecture(dernier)?.phrase ?? "Pas encore assez de données pour lire ta forme.",
+      jour: (() => {
+        const restantes = elementsDuJour(seancesDuJour(contexte.planifiees, contexte.toutesSeances)).filter((e) => !e.fait);
+        const e = restantes[0];
+        return e ? `Aujourd'hui : ${e.nom ?? 'séance prévue'}${infosDuJour(e) ? ` · ${infosDuJour(e)}` : ''}` : "Aujourd'hui : rien à faire";
+      })(),
       courbe: serie.slice(-30).flatMap((pt) => (pt.indice != null ? [pt.indice] : [])),
       sommeil: nuit ? formatHeuresMinutes(nuit.total_sec) : TIRET,
       charge: contexte.metriques.length ? String(Math.round(tss7)) : TIRET,
     };
-  }, [nuits, mesures, contexte.metriques]);
+  }, [nuits, mesures, contexte.metriques, contexte.planifiees, contexte.toutesSeances]);
 }
 
 export function WidgetChiffresCles({ contexte, taille = 'xs' }: WidgetProps) {
@@ -84,7 +92,9 @@ export function WidgetChiffresCles({ contexte, taille = 'xs' }: WidgetProps) {
   }
 
   return (
-    <CadreWidget titre="Chiffres clés">
+    <CadreWidget titre="Ma journée">
+      <Text style={[typo.titre3, { color: p.texte }]}>{c.verdict}</Text>
+      <Text style={[typo.petit, styles.phrase, { color: p.texteDoux }]}>{c.phrase}</Text>
       <View style={styles.trois}>
         {lignes.map((l) => (
           <View key={l.cle} style={styles.stat}>
@@ -92,6 +102,7 @@ export function WidgetChiffresCles({ contexte, taille = 'xs' }: WidgetProps) {
           </View>
         ))}
       </View>
+      <Text style={[typo.corpsFort, styles.jour, { color: p.texte }]}>{c.jour}</Text>
       {taille === 'l' && c.courbe.length >= 2 ? (
         <View style={styles.courbe}>
           <CourbeLissee valeurs={c.courbe} couleur={p.texte} largeur={320} hauteur={96} min={0} max={100} etiquette="Ton état de forme sur les 30 derniers jours" />
@@ -113,4 +124,6 @@ const styles = StyleSheet.create({
   trois: { flexDirection: 'row', justifyContent: 'space-between' },
   stat: { flex: 1 },
   courbe: { marginTop: 12, gap: 4 },
+  phrase: { marginTop: 2, marginBottom: 12 },
+  jour: { marginTop: 12 },
 });
