@@ -191,8 +191,8 @@ export default function Enregistreur() {
 
   // Les lignes à faire de l'exercice courant : valeurs proposées (même numéro de série à la dernière séance), corrigées par ce que tu as saisi
   const restantes = numeroSuivant == null ? 0 : 61 - numeroSuivant; // combien de séries on peut encore ajouter (60 au plus)
-  // Toujours au moins une ligne à faire (la suite proposée) : valider une série en fait apparaître une nouvelle, sauf aux 60 séries
-  const nbLignes = courant ? Math.min(Math.max(1, nbAVenir[courant.cle] ?? 1), restantes) : 0;
+  // Une ligne à faire à l'arrivée sur l'exercice ; ensuite seulement celles que tu ajoutes (valider une série n'en crée pas de nouvelle)
+  const nbLignes = courant ? Math.min(nbAVenir[courant.cle] ?? 1, restantes) : 0;
   const cleLigne = (k: number) => `${courant?.cle ?? ''}#${k}`;
   const brouillonDe = (k: number): BrutSerie => ({ ...serieProposee(lignesCourant, historique, numeroSuivant != null ? numeroSuivant + k : undefined), ...brouillons[cleLigne(k)] });
   const aVenir = courant && numeroSuivant != null
@@ -246,7 +246,7 @@ export default function Enregistreur() {
       return Alert.alert('Série non ajoutée', r.erreur || "Impossible d'ajouter la série.");
     }
     noterValidation(r.serie.id, Date.now());
-    retirerLigne(k, 1); // la ligne validée disparaît ; il en reste toujours une à faire (la suite proposée)
+    retirerLigne(k, 0); // la ligne validée devient une série faite ; une nouvelle ligne seulement si tu appuies sur « Ajouter une série »
     majDureeSortie(userId, seance.id, dureeSeance(seance.debutMs, Date.now())).catch(() => {}); // pour qu'une séance interrompue garde une durée juste
   };
 
@@ -319,7 +319,7 @@ export default function Enregistreur() {
                       onBrouillon={corrigerBrouillon}
                       onValider={(k) => void serieFaite(k)}
                       onAjouterSerie={() => courant && setNbAVenir((n) => ({ ...n, [courant.cle]: (n[courant.cle] ?? 1) + 1 }))}
-                      onRetirerSerie={(k) => retirerLigne(k, 1)}
+                      onRetirerSerie={(k) => retirerLigne(k, 0)}
                       peutAjouter={nbLignes < restantes}
                       enCours={enCours}
                       recup={recup}
