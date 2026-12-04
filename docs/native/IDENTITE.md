@@ -19,6 +19,8 @@ Tout le reste (fonds, textes, traits) est neutre, pour que la couleur de sport s
 
 ## 3. Signature visuelle : le dossard
 
+> **Décision du 4 déc. : le premier widget d'une page n'est plus un dossard.** Son cadre (`CadreWidget`) est une **surface relevée** : fond `surface2` (un ton au-dessus des autres cartes), filet `trait` de 1 px, reflet clair sur le bord haut, rayon 20 px, aucun point d'attache, aucun liseré, pas d'inversion de palette (le titre et les puces échangent `surface` et `surface2`). Le composant `Dossard` (ci-dessous) reste utilisé ailleurs, en attendant la décision de Yanis sur le reste de l'app.
+
 Le dossard est un bloc clair avec quatre points d'attache. Il porte **la donnée héros** d'un écran ou d'un widget (une distance, un temps, une charge).
 
 - Fond : `dossardFond` (clair en thème sombre, inversé en thème clair). Texte : `dossardTexte`.
