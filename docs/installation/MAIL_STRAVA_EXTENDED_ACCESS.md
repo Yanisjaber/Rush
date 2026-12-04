@@ -1,31 +1,29 @@
-# Brouillon : demande d'Extended Access à Strava
+# Brouillon : question à Strava sur l'IA et la conservation des données
 
-Brouillon du 4 déc. 2026, **pas envoyé**. Adapté d'un mail de la marque de montres Kieslect (qui demandait le même passage du palier « Developer », limité à 10 000 athlètes, au palier « Extended Access »). À remplir : les `[…]`.
+Brouillon du 4 déc. 2026, **pas envoyé**. Il remplace le premier brouillon (demande d'Extended Access, adaptée d'un mail de la marque Kieslect), jugé dangereux : il décrivait un « AI coaching assistant » alors que la Politique API de Strava (en vigueur le 1er juin 2026) interdit l'IA sur les données de l'API (section 5.3, voir `SOURCES_ACTIVITES.md` et la tâche « Conformité Strava » de `A_FAIRE.md`).
+
+**Ordre** : poser d'abord cette question, **ne rien dire d'autre** tant que la réponse n'est pas là. La demande d'Extended Access vient après.
 
 Avant l'envoi :
-- Relire les conditions d'API actuelles de Strava, surtout sur l'usage des données par une IA (la phrase sur le coach IA en dépend).
-- Vérifier que ce qui est dit sur le stockage (jetons chiffrés, suppression à la déconnexion et à la suppression du compte) est exact.
-- Avoir une adresse publique pour la politique de confidentialité (`docs/POLITIQUE_CONFIDENTIALITE.md` n'est pas encore en ligne).
-- Le nombre de testeurs : à compter dans la base si besoin.
-
-Voir aussi `SOURCES_ACTIVITES.md`.
+- Relire toi-même la Politique API (https://www.strava.com/legal/api_policy), surtout 3.5, 5.3, 5.5, 5.10, 6.2 et 7.4.
+- Vérifier que tout ce que dit le mail est vrai de l'app telle qu'elle est (ce que le Coach lit, ce qu'on stocke).
+- Le brouillon est en anglais ; le mettre à jour si les faits changent.
+- Compléter les `[…]`. Vérifier l'adresse de contact de Strava pour les développeurs avant d'envoyer.
 
 ---
 
-**Objet** : Extended Access request for Rush (API application, client ID [client ID])
+**Subject**: Question on AI-assistant and data retention rules for Strava API app (client ID [client ID])
 
 Dear Strava Developer Support Team,
 
-I am the developer of Rush, a mobile training and recovery app for endurance and strength athletes (running, cycling, swimming, strength, Hyrox, triathlon). Users connect their Strava account through OAuth, and Rush imports their activities to compute training load, personal records and progress, and to power an AI coaching assistant.
+I am the developer of Rush, a mobile training app for endurance and strength athletes. Users connect their own Strava account through OAuth. The app is in closed testing on iOS with [nombre] testers, and I want to be compliant with the API Policy (effective June 1, 2026) before any wider release.
 
-Rush is currently in closed testing on iOS (TestFlight) with [nombre] testers. We are preparing a public release and would like to understand the requirements for Extended Access before launch:
+Two points of the Policy are unclear to me, and I would like your guidance:
 
-1. What are the eligibility requirements for Extended Access?
-2. What documentation do you need (privacy policy, screenshots, brand-guideline compliance)?
-3. Can our existing application be upgraded, or should we create a new one?
-4. What is the typical review timeline?
+1. **AI features.** Rush includes an optional training assistant that discusses an athlete's training with that same athlete. Section 5.3 prohibits the use of API data in connection with the operation of an AI Application, and 5.10 prohibits disclosing it to AI providers. Is such an assistant, for the user's own data and with their consent, permitted in any tier? If not, we will keep Strava data out of it entirely and use only data the athlete enters or imports from other sources. Could you confirm that approach is compliant?
+2. **Storage.** Section 6.2 limits caching to seven days. Rush shows an athlete their own history (progress, personal records). Is storing an athlete's own activities for as long as their account stays connected permitted, with deletion on disconnection, revocation or account deletion (7.4), or must the data be re-fetched from the API?
 
-We store Strava tokens encrypted, only read the data the user authorizes, and delete it when a user disconnects or deletes their account. We are happy to share more about our architecture and data handling.
+We would also like to know whether an application can be moved to Extended Access, and the typical timeline, but only once these two points are clear.
 
 Thank you for your time.
 
