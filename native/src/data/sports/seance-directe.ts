@@ -30,15 +30,18 @@ export function resumeSeance(series: Pick<SerieForce, 'reps' | 'weight_kg' | 'ex
 const texteNombre = (n: number) => String(n).replace('.', ',');
 
 /**
- * La série proposée pour un exercice : la même que la dernière faite pendant cette séance ; sinon celle qui a fini la séance précédente
- * (`historique` = séries passées de l'exercice, les plus récentes d'abord) ; sinon 10 répétitions à vide.
+ * La série proposée pour un exercice. Avec `numero` (le numéro de la série à faire) : celle du MÊME numéro à la séance précédente, si elle existe
+ * (la série 3 d'aujourd'hui se compare à la série 3 de la dernière fois). Sinon la même que la dernière faite pendant cette séance ;
+ * sinon celle qui a fini la séance précédente (`historique` = séries passées de l'exercice, les plus récentes d'abord) ; sinon 10 répétitions à vide.
  */
-export function serieProposee(deLaSeance: Pick<SerieForce, 'reps' | 'weight_kg'>[], historique: Pick<SerieForce, 'reps' | 'weight_kg' | 'date' | 'set_no'>[] = []): BrutSerie {
+export function serieProposee(deLaSeance: Pick<SerieForce, 'reps' | 'weight_kg'>[], historique: Pick<SerieForce, 'reps' | 'weight_kg' | 'date' | 'set_no'>[] = [], numero?: number): BrutSerie {
   const derniere = deLaSeance[deLaSeance.length - 1];
+  const dernierJour = historique.length ? historique.reduce((m, s) => (String(s.date) > m ? String(s.date) : m), '') : '';
+  const jour = historique.filter((s) => String(s.date) === dernierJour);
+  const memeNumero = numero != null ? jour.find((s) => Number(s.set_no) === numero) : undefined;
+  if (memeNumero) return { reps: String(memeNumero.reps), poids: texteNombre(Number(memeNumero.weight_kg)), rir: '', repos: '' };
   if (derniere) return { reps: String(derniere.reps), poids: texteNombre(Number(derniere.weight_kg)), rir: '', repos: '' };
-  if (historique.length) {
-    const dernierJour = historique.reduce((m, s) => (String(s.date) > m ? String(s.date) : m), '');
-    const jour = historique.filter((s) => String(s.date) === dernierJour);
+  if (jour.length) {
     const fin = jour.reduce((a, b) => (Number(b.set_no) >= Number(a.set_no) ? b : a));
     return { reps: String(fin.reps), poids: texteNombre(Number(fin.weight_kg)), rir: '', repos: '' };
   }

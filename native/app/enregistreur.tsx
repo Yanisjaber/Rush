@@ -108,7 +108,9 @@ export default function Enregistreur() {
   const force = useSeriesSeance(seance?.id ?? '', !!seance);
   const courantCle = seance?.courant ?? null;
   const courant = seance?.exercices.find((e) => e.cle === courantCle) ?? null;
-  const historique = useHistoriqueExercices(courantCle ? [courantCle] : []).series;
+  // Les séries des séances PASSÉES seulement (celles d'aujourd'hui, déjà écrites en base, ne servent pas de référence)
+  const historiqueBrut = useHistoriqueExercices(courantCle ? [courantCle] : []).series;
+  const historique = historiqueBrut.filter((s) => s.activity_id !== seance?.id);
 
   if (erreurDemarrage) {
     return (
@@ -167,7 +169,7 @@ export default function Enregistreur() {
   const seriesDe = (cle: string) => series.filter((s) => s.exercise_key === cle);
   const lignesCourant = courant ? seriesDe(courant.cle) : [];
   const numeroSuivant = prochainNumero(lignesCourant);
-  const proposee = courant ? serieProposee(lignesCourant, historique) : null;
+  const proposee = courant ? serieProposee(lignesCourant, historique, numeroSuivant ?? undefined) : null;
   const brouillon: BrutSerie | null = courant && proposee ? { ...proposee, ...brouillons[courant.cle] } : null;
   const recup = seance.dernierTopMs != null ? reposMesure(seance.dernierTopMs, maintenant) : null;
 
@@ -273,6 +275,7 @@ export default function Enregistreur() {
                       brouillon={brouillon}
                       onBrouillon={corrigerBrouillon}
                       numeroSuivant={numeroSuivant}
+                      saisis={Object.keys(brouillons[e.cle] ?? {}) as ChampSerie[]}
                       recup={recup}
                       onModifier={force.modifier}
                       onSupprimer={force.supprimer}

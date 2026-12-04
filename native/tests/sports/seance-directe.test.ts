@@ -103,3 +103,17 @@ test('programmePrevuAujourdhui : null sans programme relié, un autre jour, un a
 test('exercicesDuProgramme : garde l\'ordre du programme', () => {
   assert.deepEqual(exercicesDuProgramme(prog('g1', 2)), [{ cle: 'ex0', nom: 'Exo 0', groupe: 'Pecs' }, { cle: 'ex1', nom: 'Exo 1', groupe: 'Pecs' }]);
 });
+
+test('serieProposee : avec le numéro, reprend la série du même numéro de la dernière séance', () => {
+  const hist = [
+    { reps: 8, weight_kg: 30, date: '2026-11-28', set_no: 1 },
+    { reps: 8, weight_kg: 30, date: '2026-11-28', set_no: 2 },
+    { reps: 6, weight_kg: 30, date: '2026-11-28', set_no: 3 },
+    { reps: 12, weight_kg: 20, date: '2026-11-01', set_no: 3 },
+  ];
+  const faites = [{ reps: 8, weight_kg: 32 }, { reps: 7, weight_kg: 32 }];
+  assert.deepEqual(serieProposee(faites, hist, 3), { reps: '6', poids: '30', rir: '', repos: '' });
+  // Pas de série 4 la dernière fois : on retombe sur la dernière série de cette séance
+  assert.deepEqual(serieProposee([...faites, { reps: 6, weight_kg: 30 }], hist, 4), { reps: '6', poids: '30', rir: '', repos: '' });
+  assert.deepEqual(serieProposee(faites, [], 3), { reps: '7', poids: '32', rir: '', repos: '' });
+});

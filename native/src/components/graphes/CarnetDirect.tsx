@@ -23,13 +23,15 @@ interface Props {
   onBrouillon: (champ: ChampSerie, saisie: string) => string;
   /** Le numéro de la série prévue ; null si l'exercice a déjà 60 séries. */
   numeroSuivant: number | null;
+  /** Les champs que tu as déjà touchés sur la série à faire : les autres sont des valeurs proposées (celles de la dernière séance), affichées en gris. */
+  saisis: ChampSerie[];
   /** La récupération qui court, en secondes (null avant la première série). */
   recup: number | null;
   onModifier: (id: string, v: ValeursSerieBase) => Promise<string>;
   onSupprimer: (id: string) => Promise<string>;
 }
 
-export function CarnetDirect({ exercice, lignes, couleur, brouillon, onBrouillon, numeroSuivant, recup, onModifier, onSupprimer }: Props) {
+export function CarnetDirect({ exercice, lignes, couleur, brouillon, onBrouillon, numeroSuivant, saisis, recup, onModifier, onSupprimer }: Props) {
   const p = usePalette();
   const enregistrer = (s: SerieForce, champ: ChampSerie) => async (saisie: string): Promise<string> => {
     const r = validerSerie({ ...brutDe(s), [champ]: saisie });
@@ -41,6 +43,8 @@ export function CarnetDirect({ exercice, lignes, couleur, brouillon, onBrouillon
       { text: 'Annuler', style: 'cancel' },
       { text: 'Supprimer', style: 'destructive', onPress: async () => { const msg = await onSupprimer(s.id); if (msg) Alert.alert('Série non supprimée', msg); } },
     ]);
+  // Une valeur proposée (pas encore touchée) est en gris ; dès qu'on la corrige, elle devient du texte normal
+  const teinte = (champ: ChampSerie) => (saisis.includes(champ) ? p.texte : p.texteDoux);
   const brutPrevu = validerSerie({ ...brouillon, repos: '' });
   return (
     <View style={[styles.carte, { borderColor: p.trait, backgroundColor: p.surface }]}>
@@ -78,9 +82,9 @@ export function CarnetDirect({ exercice, lignes, couleur, brouillon, onBrouillon
       {numeroSuivant != null ? (
         <View style={[styles.ligne, styles.interne, styles.encours, { backgroundColor: p.surface2 }]}>
           <Text style={[typo.corpsFort, styles.cSerie, { color: couleur, fontVariant: ['tabular-nums'] }]}>{numeroSuivant}</Text>
-          <ValeurEditable colonne={styles.cReps} couleurTexte={p.texte} texte={brouillon.reps || '—'} brut={brouillon.reps} etiquette={`Répétitions de la série prévue ${numeroSuivant}`} couleur={couleur} onEnregistrer={async (t) => onBrouillon('reps', t)} />
-          <ValeurEditable colonne={styles.cPoids} couleurTexte={p.texte} texte={`${brouillon.poids || '0'} kg`} brut={brouillon.poids} etiquette={`Poids de la série prévue ${numeroSuivant}, en kilos`} couleur={couleur} onEnregistrer={async (t) => onBrouillon('poids', t)} />
-          <ValeurEditable colonne={styles.cRir} couleurTexte={p.texte} texte={brouillon.rir || '—'} brut={brouillon.rir} etiquette={`Répétitions en réserve de la série prévue ${numeroSuivant}`} couleur={couleur} onEnregistrer={async (t) => onBrouillon('rir', t)} />
+          <ValeurEditable colonne={styles.cReps} couleurTexte={teinte('reps')} texte={brouillon.reps || '—'} brut={brouillon.reps} etiquette={`Répétitions de la série prévue ${numeroSuivant}`} couleur={couleur} onEnregistrer={async (t) => onBrouillon('reps', t)} />
+          <ValeurEditable colonne={styles.cPoids} couleurTexte={teinte('poids')} texte={`${brouillon.poids || '0'} kg`} brut={brouillon.poids} etiquette={`Poids de la série prévue ${numeroSuivant}, en kilos`} couleur={couleur} onEnregistrer={async (t) => onBrouillon('poids', t)} />
+          <ValeurEditable colonne={styles.cRir} couleurTexte={teinte('rir')} texte={brouillon.rir || '—'} brut={brouillon.rir} etiquette={`Répétitions en réserve de la série prévue ${numeroSuivant}`} couleur={couleur} onEnregistrer={async (t) => onBrouillon('rir', t)} />
           <Valeur colonne={styles.cRecup} couleurTexte={p.texteMuet}>—</Valeur>
           <View style={styles.cAction} />
         </View>
