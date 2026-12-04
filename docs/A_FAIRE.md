@@ -15,13 +15,13 @@ Chaque tâche porte une étiquette : `**importance/10 · durée en jours**`.
 <!-- ESTIMATION:DEBUT -->
 ## Estimation de la sortie (calculée par `node docs/estimer-a-faire.mjs`)
 
-Mise à jour : **14 novembre 2026**. Rythme supposé : 5 jours de travail par semaine.
+Mise à jour : **4 décembre 2026**. Rythme supposé : 5 jours de travail par semaine.
 
-- **Version de sortie** (tâches ≥ 7/10) : **66 jours** restants (12,3 j déjà faits).
-- **Sortie estimée : 14 février 2027** si tout se passe bien.
-- **Fourchette prudente : 15 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
-- Le reste (tâches < 7/10) : 63,4 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 16 jours.
-- Tâches : 72 restantes, 14 faites.
+- **Version de sortie** (tâches ≥ 7/10) : **64 jours** restants (15,4 j déjà faits).
+- **Sortie estimée : 3 mars 2027** si tout se passe bien.
+- **Fourchette prudente : 1 mai 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
+- Le reste (tâches < 7/10) : 63,9 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
+- Tâches : 76 restantes, 17 faites.
 
 Où part le temps de la version de sortie :
 
@@ -32,10 +32,10 @@ Où part le temps de la version de sortie :
 | 8. Profil, Paramètres et Santé | 11 j |
 | 9. Sources d'activités | 8 j |
 | 3. Coach IA | 7,5 j |
-| 2. Compte et sécurité | 5,5 j |
 | 10. Qualité | 5 j |
+| 2. Compte et sécurité | 3 j |
+| 1. Publication et légal | 1,5 j |
 | 5. Calendrier | 1,5 j |
-| 1. Publication et légal | 1 j |
 | 7. Bilan et zones | 0,5 j |
 
 Historique (une ligne par recalcul) :
@@ -43,6 +43,7 @@ Historique (une ligne par recalcul) :
 | Date | Sortie : jours restants | Tout : jours restants | Sortie estimée | Fourchette prudente |
 |---|---|---|---|---|
 | 2026-11-13 | 66 j | 129,4 j | 14 février 2027 | 15 avril 2027 |
+| 2026-12-04 | 64 j | 127,9 j | 3 mars 2027 | 1 mai 2027 |
 <!-- ESTIMATION:FIN -->
 
 ## 1. Publication et légal
@@ -52,15 +53,21 @@ Historique (une ligne par recalcul) :
 - [x] **9/10 · 0,5 j** Faire un point avant de pousser : plusieurs chantiers sont mergés en local sans push (Bilan par sport, Hyrox, natation, coach, avatar…), à sauvegarder sur GitHub (mot `yallah` requis)
 - [ ] **8/10 · 0,5 j** E-mails de confirmation : avec un expéditeur Gmail ils finissent souvent en spams. Prendre un domaine à toi pour l'expéditeur (SMTP Brevo, SPF/DKIM)
 - [ ] **7/10 · 0,5 j** Suivi des plantages : savoir quand l'app plante chez un utilisateur
+- [x] **10/10 · 0,5 j** Première build TestFlight (4 déc.) : compte Apple Developer, EAS (`@yanisjaber/rush`, `eas.json`), certificats, envoi à App Store Connect, app installée sur l'iPhone de Yanis
+- [ ] **9/10 · 0,3 j** Deuxième build TestFlight : correctif du retour Strava (`rush://strava`), enregistreur de muscu, Profil sans avatar 3D ; puis tout retester sur l'iPhone (Strava, import GPX, mot de passe, export, muscu)
+- [ ] **7/10 · 0,2 j** Historique git : effacer `.strava_tokens.json` et `.whoop_tokens.json` des 55 commits publiés (jetons révoqués le 4 déc.). Réécriture déjà faite et vérifiée dans une copie isolée ; il faut le mot `yallah`, les autres sessions arrêtées, puis recaler les branches locales
 
 ## 2. Compte et sécurité
 
 - [x] **10/10 · 0,1 j** **(toi)** Révoquer la clé Anthropic collée dans le chat, en recréer une, mettre une limite de dépense
-- [ ] **9/10 · 3 j** Passer toute l'app en ultra sécurisé : audit complet avant la sortie (RLS de chaque table, Edge Functions, stockage des jetons et de la session sur le téléphone, validation des entrées, dépendances, secrets, fuites dans les logs, accès du Coach IA aux données), puis corriger tout ce qu'on trouve. À cadrer : audit par moi seul ou aussi par un outil/une personne extérieure
+- [x] **10/10 · 0,1 j** **(toi)** Révoquer les jetons Strava et Whoop restés dans l'historique git (4 déc.)
+- [ ] **6/10 · 0,3 j** Coach : remettre un plafond de dépense mensuel et un plafond de messages par jour avant d'ouvrir l'app à d'autres que les testeurs (supprimés le 8 nov. ; le commentaire de `coach-chat/stockage.ts` dit encore le contraire). Réglages existants : `COACH_BUDGET_MICRO_USD`, `COACH_MESSAGES_PAR_JOUR`
+- [ ] **9/10 · 3 j** Passer toute l'app en ultra sécurisé : audit complet avant la sortie (RLS de chaque table, Edge Functions, stockage des jetons et de la session sur le téléphone, validation des entrées, dépendances, secrets, fuites dans les logs, accès du Coach IA aux données), puis corriger tout ce qu'on trouve. À cadrer : audit par moi seul ou aussi par un outil/une personne extérieure **4 déc. : fait pour la base (RLS testée avec 2 comptes, 0 faille sur 30 tables), les Edge Functions, les secrets (2 inutiles supprimés), les fichiers importés (bug GPX/TCX corrigé). Reste : ce que peut lire le Coach IA, les logs des fonctions, un regard extérieur.**
 - [x] **9/10 · 2 j** Créer son compte directement dans l'app : l'écran de connexion renvoie encore vers le site (« Pas encore de compte ? Crée-le sur le site… / Ouvrir le site »). Inscription, confirmation par e-mail et retour dans l'app, sans navigateur. Écran neuf : 8 maquettes
 - [x] **9/10 · 2,5 j** Section « Sécurité et données » des Paramètres : mot de passe (ancien revérifié, jauge et règles) et export (cases à cocher, fichier JSON + feuille de partage iOS) sont faits dans l'app, comme la confidentialité et la suppression de compte (maquette 4 choisie le 4 déc.)
 - [x] **7/10 · 1 j** Base presque pleine (404/500 Mo) : trouver de la place (14 nov. : `daily_metrics` pesait 98 Mo pour 1 Mo de données, à cause de 2,1 millions de réécritures ; VACUUM FULL puis migration qui ne réécrit que les jours qui changent : base à 311 Mo). Reste surveillé : `activities` fait 293 Mo (streams)
-- [ ] **6/10 · 0,5 j** `npm audit` de `native/` : refaire le dry-run et décider
+- [ ] **6/10 · 0,5 j** `npm audit` de `native/` : refaire le dry-run et décider **4 déc. : retrait de l'avatar 3D = 13 failles ramenées à 6 (aucune n'affecte l'iPhone). `npm audit fix` règle les 3 sans changement majeur (`cross-spawn`, `ws`, `terser`) ; le reste vient de `expo` (outils de build). À faire dans un commit à part.**
+- [ ] **3/10 · 0,2 j** Même bug de lecture GPX/TCX lente dans `app/` (gelé) : corrigé côté `native/` le 4 déc. (`elementsBalise`), à reporter si le site rouvre
 
 ## 3. Coach IA
 
@@ -166,3 +173,4 @@ Historique (une ligne par recalcul) :
 
 - [ ] **9/10 · 6 j** **En dernier** : créer l'écran et les fonctions de paiement d'abonnement (offres, achat, gestion et résiliation, accès selon l'offre). À cadrer le moment venu (achats intégrés Apple/Google ou autre, prix, ce qui reste gratuit) ; 8 maquettes
 - [ ] **2/10 · 10 j** Plus tard : classement entre utilisateurs, durabilité, FC repos/HRV/VO2max par Apple Santé, chaussures de l'avatar
+- [ ] **5/10 · 10 j** Site web à l'image de l'app, pour analyser les séances sur grand écran : version web de `native/` (test du 4 déc. : l'app se construit et s'affiche sur le web ; reste à durcir le stockage de session, vérifier cartes et courbes, penser la mise en page grand écran). `app/` reste gelé jusqu'à la bascule ; 8 maquettes
