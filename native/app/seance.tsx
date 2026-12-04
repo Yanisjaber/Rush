@@ -284,7 +284,7 @@ export default function Seance() {
         pageDetails={(onGlisse) => (
           <>
           {/* Muscu : le carnet de la séance (une carte par exercice) ouvre la page 2, avant le tableau des autres chiffres */}
-          {familleSortie === 'muscu' ? <ExercicesMuscu series={force.series} chargement={force.chargement} erreur={force.erreur} couleur={couleur} historique={historiqueForce} idSeance={seance.id} isoSeance={String(seance.start_date_local).slice(0, 10)} /> : null}
+          {familleSortie === 'muscu' ? <ExercicesMuscu series={force.series} chargement={force.chargement} erreur={force.erreur} couleur={couleur} historique={historiqueForce} idSeance={seance.id} isoSeance={String(seance.start_date_local).slice(0, 10)} edition={{ ajouter: force.ajouter, modifier: force.modifier, supprimer: force.supprimer }} /> : null}
           {familleSortie === 'muscu' ? null : detailsSortie}
           </>
         )}

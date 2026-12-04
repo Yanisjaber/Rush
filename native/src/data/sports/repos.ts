@@ -27,3 +27,9 @@ export function reposMoyen(series: Pick<SerieForce, 'rest_s'>[]): number | null 
   if (!valeurs.length) return null;
   return Math.round(valeurs.reduce((a, b) => a + b, 0) / valeurs.length);
 }
+
+/** Le chrono d'un repos qui court : « 0:45 », « 1:23 ». */
+export function chronoRepos(secondes: number): string {
+  const s = Math.max(0, Math.round(secondes));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}

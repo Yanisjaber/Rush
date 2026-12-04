@@ -1,7 +1,7 @@
 import { dateIsoLocale } from '../../outils/format';
 import { sb } from '../supabase';
 import type { ProgrammeForce, SerieForce } from '../../types';
-import { resultat, type Resultat } from './commun';
+import { resultat, UUID, type Resultat } from './commun';
 
 const COLONNES_SERIE = 'id,activity_id,date,exercise_key,exercise_name,muscle_group,position,set_no,reps,weight_kg';
 const COLONNES_PROGRAMME = 'id,name,exercises,notes,created_at';
@@ -85,4 +85,42 @@ export async function chargerHistoriqueExercices(userId: string, cles: string[],
     if (page.length < PAGE) break;
   }
   return { data: lignes, erreur: '' };
+}
+
+/** Ce qui identifie l'exercice et la séance d'une nouvelle série (le reste vient de la saisie). */
+export interface BaseSerie {
+  activity_id: string;
+  date: string;
+  exercise_key: string;
+  exercise_name: string;
+  muscle_group: string;
+  position: number;
+  set_no: number;
+}
+
+export interface ValeursSerieBase {
+  reps: number;
+  weight_kg: number;
+  rir: number | null;
+  rest_s: number | null;
+}
+
+/** Ajoute une série à une séance (la base vérifie par RLS que la séance est bien à toi) et renvoie la ligne créée. */
+export async function ajouterSerie(userId: string, base: BaseSerie, v: ValeursSerieBase): Promise<Resultat<SerieForce>> {
+  if (!UUID.test(base.activity_id)) return { data: null, erreur: 'Séance introuvable.' };
+  const r = await sb.from('strength_sets').insert({ ...base, ...v, user_id: userId }).select(colonnesSerie()).single();
+  return resultat(r, "Impossible d'ajouter la série.");
+}
+
+/** Modifie les répétitions, le poids, le RIR et le repos d'une série. */
+export async function modifierSerie(userId: string, id: string, v: ValeursSerieBase): Promise<Resultat<SerieForce>> {
+  if (!UUID.test(id)) return { data: null, erreur: 'Série introuvable.' };
+  const r = await sb.from('strength_sets').update(v).eq('id', id).eq('user_id', userId).select(colonnesSerie()).single();
+  return resultat(r, 'Impossible de modifier la série.');
+}
+
+export async function supprimerSerie(userId: string, id: string): Promise<Resultat<null>> {
+  if (!UUID.test(id)) return { data: null, erreur: 'Série introuvable.' };
+  const r = await sb.from('strength_sets').delete().eq('id', id).eq('user_id', userId);
+  return r.error ? resultat(r, 'Impossible de supprimer la série.') : { data: null, erreur: '' };
 }
