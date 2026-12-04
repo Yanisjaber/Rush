@@ -56,7 +56,7 @@ export function BoutonNatif(props: PropsBoutonNatif) {
       {/* Un bouton d'Apple « regular » fait environ 34 pt de haut : la marge autour (qui déclenche aussi l'action) ramène la zone de toucher à 44 pt */}
       <Pressable onPress={inactif ? undefined : declencher} accessible={false} style={{ paddingVertical: grand ? 0 : 5, justifyContent: 'center' }}>
         {/* Le thème de l'app (clair ou sombre) s'impose au bouton, pas celui du téléphone */}
-        <Host matchContents={grand ? { vertical: true } : true} colorScheme={p.fond === clair.fond ? 'light' : 'dark'} style={grand ? { alignSelf: 'stretch' } : undefined}>
+        <Host matchContents={grand ? false : true} colorScheme={p.fond === clair.fond ? 'light' : 'dark'} style={grand ? { width: '100%', height: 64 } : undefined}>
           <Button onPress={declencher} label={props.enCours ? 'Enregistrement…' : props.libelle} modifiers={modifiers} />
         </Host>
         {props.enCours ? <ActivityIndicator color={p.encreSurCouleur} style={{ position: 'absolute', alignSelf: 'center' }} /> : null}

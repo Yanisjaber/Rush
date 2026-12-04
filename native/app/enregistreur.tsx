@@ -147,7 +147,7 @@ export default function Enregistreur() {
             </View>
           ))}
         </ScrollView>
-        <View style={[styles.bas, { backgroundColor: p.surface2, borderTopColor: p.traitFort, paddingBottom: Math.max(insets.bottom, espace.e3) }]}>
+        <View style={[styles.bas, { paddingBottom: Math.max(insets.bottom, espace.e3) }]}>
           <BoutonNatif taille="grand" libelle="Commencer la séance" accessibilityLabel="Commencer la séance : le chrono démarre" onPress={() => void demarrer(exercicesDuProgramme(programme))} teinte={couleur} />
         </View>
       </View>
@@ -317,7 +317,7 @@ export default function Enregistreur() {
       </ScrollView>
 
       {/* Le gros bouton : il valide la série prévue et lance la récupération */}
-      <View style={[styles.bas, { backgroundColor: p.surface2, borderTopColor: p.traitFort, paddingBottom: Math.max(insets.bottom, espace.e3) }]}>
+      <View style={[styles.bas, { paddingBottom: Math.max(insets.bottom, espace.e3) }]}>
         {courant ? (
           <BoutonNatif
             taille="grand"
@@ -353,5 +353,5 @@ const styles = StyleSheet.create({
   replie: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 56, borderWidth: 1, borderRadius: rayon.base, padding: espace.e3 },
   accent: { width: 4, height: 22, borderRadius: 2 },
   ajouter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 48, borderWidth: 1, borderStyle: 'dashed', borderRadius: rayon.base },
-  bas: { borderTopWidth: 1, paddingHorizontal: espace.e4, paddingTop: espace.e3 },
+  bas: { paddingHorizontal: espace.e4, paddingTop: espace.e3 },
 });
