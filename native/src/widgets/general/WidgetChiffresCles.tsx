@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { CourbeLissee } from '@/components/graphes/CourbeLissee';
+import { StatCle } from '@/components/ui/StatCle';
 import { CadreWidget } from '@/components/widgets/CadreWidget';
 import { elementsDuJour, infosDuJour, seancesDuJour } from '@/data/accueil/aujourdhui';
-import { formatDateLongue, formatHeuresMinutes, formatJoursAvant, formatKm, joursAvant } from '@/data/outils/format';
-import { scoreNuit } from '@/data/sante/score-sommeil';
+import { formatHeuresMinutes } from '@/data/outils/format';
 import { jusquAuDernierIndice, lecture, serieEtatDeForme } from '@/data/sante/forme-sante';
 import { triees } from '@/data/sante/sommeil';
 import type { Contexte, WidgetProps } from '@/data/types';
@@ -15,7 +15,7 @@ import { usePalette } from '@/theme/usePalette';
 
 // Les chiffres clés : la forme du jour, la dernière nuit et la charge des 7 derniers jours, d'un coup d'œil.
 //  - XS : trois valeurs en une ligne ;  S : trois lignes (nom à gauche, valeur à droite) ;
-//  - M : « Aujourd'hui » (date, forme, sommeil + score de la nuit, cap : J- de l'objectif, séance prévue) ;  L : + la courbe de forme sur 30 jours.
+//  - M : trois chiffres avec leur note ;  L : + la courbe de l'état de forme sur 30 jours.
 // La forme et la nuit sont celles de l'écran Santé (même calcul) ; la charge est la somme du TSS des 7 derniers jours de la courbe de charge.
 const TIRET = '—';
 
@@ -30,29 +30,18 @@ function useChiffres(contexte: Contexte) {
     return {
       forme: dernier?.indice != null ? String(Math.round(dernier.indice)) : TIRET,
       formeMot: lecture(dernier)?.mot ?? 'Pas encore de données',
-      courbe: serie.slice(-30).flatMap((pt) => (pt.indice != null ? [pt.indice] : [])),
-      date: formatDateLongue(new Date().toISOString()),
+      verdict: lecture(dernier)?.libelle ?? 'Ta journée',
+      phrase: lecture(dernier)?.phrase ?? "Pas encore assez de données pour lire ta forme.",
       jour: (() => {
-        const tous = elementsDuJour(seancesDuJour(contexte.planifiees, contexte.toutesSeances));
-        const e = tous.find((x) => !x.fait) ?? tous[0];
-        if (!e) return 'Repos';
-        const infos = infosDuJour(e);
-        return `${e.fait ? 'Faite : ' : ''}${e.nom ?? 'Séance'}${infos ? ` · ${infos}` : ''}`;
+        const restantes = elementsDuJour(seancesDuJour(contexte.planifiees, contexte.toutesSeances)).filter((e) => !e.fait);
+        const e = restantes[0];
+        return e ? `Aujourd'hui : ${e.nom ?? 'séance prévue'}${infosDuJour(e) ? ` · ${infosDuJour(e)}` : ''}` : "Aujourd'hui : rien à faire";
       })(),
-      scoreNuit: nuit ? (scoreNuit(nuit)?.total ?? null) : null,
-      // L'info qui parle le plus : le compte à rebours de l'objectif, sinon le temps depuis la dernière séance
-      repere: (() => {
-        const o = contexte.objectifs[0];
-        if (o && joursAvant(o.date) >= 0) return { grand: formatJoursAvant(joursAvant(o.date)), texte: `${o.name}${o.km ? ` · ${formatKm(o.km, 2)} km` : ''}` };
-        const d = contexte.dernieres[0];
-        if (!d) return null;
-        const jours = Math.max(0, -joursAvant(String(d.start_date_local)));
-        return { grand: jours === 0 ? "Aujourd'hui" : `${jours} j`, texte: jours === 0 ? 'Dernière séance' : 'depuis ta dernière séance' };
-      })(),
+      courbe: serie.slice(-30).flatMap((pt) => (pt.indice != null ? [pt.indice] : [])),
       sommeil: nuit ? formatHeuresMinutes(nuit.total_sec) : TIRET,
       charge: contexte.metriques.length ? String(Math.round(tss7)) : TIRET,
     };
-  }, [nuits, mesures, contexte.metriques, contexte.planifiees, contexte.toutesSeances, contexte.objectifs, contexte.dernieres]);
+  }, [nuits, mesures, contexte.metriques, contexte.planifiees, contexte.toutesSeances]);
 }
 
 export function WidgetChiffresCles({ contexte, taille = 'xs' }: WidgetProps) {
@@ -103,28 +92,15 @@ export function WidgetChiffresCles({ contexte, taille = 'xs' }: WidgetProps) {
   }
 
   return (
-    <CadreWidget titre="Aujourd'hui">
-      <Text style={[typo.petit, { color: p.texteDoux }]}>{c.date}</Text>
-      <View style={styles.haut}>
-        <View accessible accessibilityLabel={`Forme ${c.forme}, ${c.formeMot}`} style={styles.bloc}>
-          <Text style={[typo.micro, { color: p.texteDoux }]}>Forme</Text>
-          <Text style={[styles.grand, { color: p.texte }]}>{c.forme}</Text>
-          <Text numberOfLines={1} style={[typo.petit, { color: p.texteDoux }]}>{c.formeMot}</Text>
-        </View>
-        {c.sommeil !== TIRET ? (
-          <View accessible accessibilityLabel={`Sommeil ${c.sommeil}${c.scoreNuit != null ? `, score ${c.scoreNuit} sur 100` : ''}`} style={styles.bloc}>
-            <Text style={[typo.micro, { color: p.texteDoux }]}>Sommeil</Text>
-            <Text style={[styles.grand, { color: p.texte }]}>{c.sommeil}</Text>
-            <Text numberOfLines={1} style={[typo.petit, { color: p.texteDoux }]}>{c.scoreNuit != null ? `score ${c.scoreNuit}/100` : 'dernière nuit'}</Text>
+    <CadreWidget titre="Ma journée">
+      <Text style={[typo.titre3, { color: p.texte }]}>{c.verdict}</Text>
+      <Text style={[typo.petit, styles.phrase, { color: p.texteDoux }]}>{c.phrase}</Text>
+      <View style={styles.trois}>
+        {lignes.map((l) => (
+          <View key={l.cle} style={styles.stat}>
+            <StatCle etiquette={l.nom} valeur={l.valeur} note={l.note} petit />
           </View>
-        ) : null}
-        {c.repere ? (
-          <View accessible accessibilityLabel={`${c.repere.grand}, ${c.repere.texte}`} style={styles.bloc}>
-            <Text style={[typo.micro, { color: p.texteDoux }]}>Cap</Text>
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[styles.grand, { color: p.texte }]}>{c.repere.grand}</Text>
-            <Text numberOfLines={1} style={[typo.petit, { color: p.texteDoux }]}>{c.repere.texte}</Text>
-          </View>
-        ) : null}
+        ))}
       </View>
       <Text style={[typo.corpsFort, styles.jour, { color: p.texte }]}>{c.jour}</Text>
       {taille === 'l' && c.courbe.length >= 2 ? (
@@ -145,9 +121,9 @@ const styles = StyleSheet.create({
   ligne: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   nomLigne: { flexShrink: 1 },
   valeurLigne: { fontFamily: police.titre800, fontSize: 22, lineHeight: 26, fontVariant: ['tabular-nums'], maxWidth: '60%' },
+  trois: { flexDirection: 'row', justifyContent: 'space-between' },
+  stat: { flex: 1 },
   courbe: { marginTop: 12, gap: 4 },
-  haut: { flexDirection: 'row', gap: 12, marginTop: 12 },
-  bloc: { flex: 1 },
-  grand: { fontFamily: police.titre800, fontSize: 28, lineHeight: 32, fontVariant: ['tabular-nums'] },
+  phrase: { marginTop: 2, marginBottom: 12 },
   jour: { marginTop: 12 },
 });
