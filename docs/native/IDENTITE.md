@@ -26,10 +26,6 @@ Tout le reste (fonds, textes, traits) est neutre, pour que la couleur de sport s
 - Bloc au grand chiffre (`CarteChiffre.tsx`) : étiquette en micro-capitales, chiffre héros en Bricolage 800 (`display`), unité en `petit`. **Couleur de sport** : une pastille de 8 px devant l'étiquette. Dans un widget, la couleur de sport vit dans le contenu (courbes, jours, chiffres).
 - Règle d'usage : **un bloc au grand chiffre par widget au maximum**, jamais dans un autre.
 
-### L'accueil en sections
-
-Les widgets de l'accueil sont rangés par sujet, dans un ordre fixe : Chiffres clés (sans titre), Aujourd'hui et à venir, Cette semaine, Performance, Forme et charge. Chaque section a un titre (`typo.titre3`) et un lien discret vers son écran (Calendrier, Bilan, Santé). Un titre coupe la ligne : une tuile S seule dans sa section est centrée. Le mode édition n'affiche pas les titres, mais garde le même ordre. Code : `native/src/data/accueil/sections.ts`.
-
 ## 4. Couleurs
 
 Valeurs dans `src/theme/couleurs.ts` (copie de `tokens.css`). Contrastes mesurés (WCAG, ratio texte/fond) :

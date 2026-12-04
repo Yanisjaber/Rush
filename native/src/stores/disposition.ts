@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { chargerLayout, enregistrerLayout } from '@/data/acces/api';
 import { ajouterA, retirerDe, taillerDans } from '@/data/accueil/disposition-edition';
-import { regrouper } from '@/data/accueil/sections';
 import { deplacerVers } from '@/data/sports/glisse';
 import { compositionAuto, composerOnglet, normaliser, ONGLETS_PERSONNALISABLES, type Disposition, type WidgetPlace } from '@/data/accueil/registre';
 import type { Taille } from '@/data/types';
@@ -51,11 +50,10 @@ export const useDisposition = (): EtatDisposition => useSyncExternalStore(abonne
 
 function appliquer(layout: Disposition | null, garderOnglets = false) {
   const personnalisee = !!layout && !layout.auto;
-  // Toute liste est rangée par section (voir sections.ts) : une disposition enregistrée avant les sections se range ici, sans rien perdre
-  const widgets = personnalisee ? regrouper(copie(layout.widgets)) : compositionAuto(familles);
+  const widgets = personnalisee ? copie(layout.widgets) : compositionAuto(familles);
   // Les compositions des onglets (Muscu, Hyrox, Course…) sont lues dès qu'une disposition existe, même si l'onglet « Tout » est automatique
   const onglets = garderOnglets ? etat.onglets : ongletsVides();
-  if (!garderOnglets) for (const sport of ONGLETS_PERSONNALISABLES) onglets[sport] = layout?.onglets?.[sport] ? regrouper(copie(layout.onglets[sport])) : null;
+  if (!garderOnglets) for (const sport of ONGLETS_PERSONNALISABLES) onglets[sport] = layout?.onglets?.[sport] ? copie(layout.onglets[sport]) : null;
   changer({ auto: !personnalisee, widgets, onglets, pret: true });
 }
 
@@ -107,10 +105,8 @@ export function listeEnEdition(e: EtatDisposition = etat): WidgetPlace[] {
 
 function remplacerListe(liste: WidgetPlace[]) {
   const o = etat.ongletEdition;
-  // Un widget glissé hors de sa section retombe dans sa section : la liste enregistrée est toujours rangée (ce qu'on règle est ce qu'on voit)
-  const rangee = regrouper(liste);
-  if (estOngletRiche(o) && etat.onglets[o]) changer({ onglets: { ...etat.onglets, [o]: rangee } });
-  else changer({ widgets: rangee });
+  if (estOngletRiche(o) && etat.onglets[o]) changer({ onglets: { ...etat.onglets, [o]: liste } });
+  else changer({ widgets: liste });
 }
 
 /** Une modification de l'onglet « Tout » rend l'accueil « personnalisé » ; celle d'un onglet riche ne touche pas à l'onglet « Tout ». */
