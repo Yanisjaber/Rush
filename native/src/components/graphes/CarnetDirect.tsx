@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import type { ValeursSerieBase } from '@/data/acces/api';
@@ -34,11 +35,16 @@ interface Props {
   enCours: boolean;
   /** La récupération qui court, en secondes (null avant la première série). */
   recup: number | null;
+  /** La série après laquelle la récupération court (la dernière validée), ou null. */
+  serieEnRepos: string | null;
+  /** Le repos visé (secondes) : le minuteur décompte depuis la coche. */
+  cibleRepos: number;
+  onCible: (secondes: number) => void;
   onModifier: (id: string, v: ValeursSerieBase) => Promise<string>;
   onSupprimer: (id: string) => Promise<string>;
 }
 
-export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, onValider, onAjouterSerie, onRetirerSerie, peutAjouter, enCours, recup, onModifier, onSupprimer }: Props) {
+export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, onValider, onAjouterSerie, onRetirerSerie, peutAjouter, enCours, recup, serieEnRepos, cibleRepos, onCible, onModifier, onSupprimer }: Props) {
   const p = usePalette();
   const enregistrer = (s: SerieForce, champ: ChampSerie) => async (saisie: string): Promise<string> => {
     const r = validerSerie({ ...brutDe(s), [champ]: saisie });
@@ -57,11 +63,6 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
       <View style={styles.entete}>
         <View style={[styles.accent, { backgroundColor: couleur }]} />
         <Text style={[typo.corpsFort, { color: p.texte, flex: 1 }]}>{exercice.nom}</Text>
-        {recup != null ? (
-          <View accessible accessibilityLabel={`Récupération en cours : ${Math.floor(recup / 60)} minutes ${recup % 60} secondes`} style={[styles.pastille, { backgroundColor: p.surface2 }]}>
-            <Text style={[typo.petit, { color: p.texteDoux, fontVariant: ['tabular-nums'] }]}>récup {chronoRepos(recup)}</Text>
-          </View>
-        ) : null}
       </View>
       <View style={[styles.ligne, styles.interne]}>
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[typo.micro, styles.cSerie, { color: p.texteDoux }]}>Série</Text>
@@ -69,11 +70,11 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
         <Text style={[typo.micro, styles.cPoids, { color: p.texteDoux }]}>Poids</Text>
         <Text style={[typo.micro, styles.cRir, { color: p.texteDoux }]}>RIR</Text>
         <View style={styles.cCoche} />
-        <Text style={[typo.micro, styles.cRecup, { color: p.texteDoux }]}>Récup.</Text>
         <View style={styles.cAction} />
       </View>
       {lignes.map((s, i) => (
-        <View key={s.id} style={[styles.ligne, styles.interne, { minHeight: 52 }]}>
+        <Fragment key={s.id}>
+        <View style={[styles.ligne, styles.interne, { minHeight: 52 }]}>
           <Text style={[typo.corpsFort, styles.cSerie, { color: p.ok, fontVariant: ['tabular-nums'] }]}>{i + 1}</Text>
           <ValeurEditable colonne={styles.cReps} couleurTexte={p.texte} texte={String(s.reps)} brut={brutDe(s).reps} etiquette={`Répétitions de la série ${i + 1}`} couleur={couleur} onEnregistrer={enregistrer(s, 'reps')} />
           <ValeurEditable colonne={styles.cPoids} couleurTexte={p.texte} texte={`${formatNombre(s.weight_kg)} kg`} brut={brutDe(s).poids} etiquette={`Poids de la série ${i + 1}, en kilos`} couleur={couleur} onEnregistrer={enregistrer(s, 'poids')} />
@@ -81,13 +82,26 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
           <View style={[styles.cCoche, styles.centre]} accessible accessibilityLabel={`Série ${i + 1} faite`}>
             <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 12.5l4.5 4.5L19 7.5" stroke={p.ok} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" /></Svg>
           </View>
-          <ValeurRepos colonne={styles.cRecup} couleurTexte={p.texteDoux} texte={texteRepos(s.rest_s) ?? '—'} reposS={s.rest_s} numero={i + 1} couleur={couleur} onEnregistrer={enregistrer(s, 'repos')} />
           <View style={[styles.cAction, styles.centre]}>
             <Pressable onPress={() => supprimer(s, i + 1)} accessibilityRole="button" accessibilityLabel={`Supprimer la série ${i + 1}`} hitSlop={4} style={({ pressed }) => [styles.poubelle, pressed && { opacity: 0.6 }]}>
               <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" stroke={p.danger} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
             </Pressable>
           </View>
         </View>
+        {/* Entre les séries : le repos pris (touche pour le corriger) ; sous la dernière série validée, le minuteur qui décompte */}
+        {s.id === serieEnRepos && recup != null && s.rest_s == null ? (
+          <View style={styles.repos}>
+            <Text style={[typo.micro, { color: p.texteDoux }]}>RÉCUP</Text>
+            <ValeurRepos colonne={styles.reposVal} couleurTexte={recup >= cibleRepos ? p.ok : p.texte} texte={recup >= cibleRepos ? `+${chronoRepos(recup - cibleRepos)} · repars` : chronoRepos(cibleRepos - recup)} reposS={cibleRepos} numero={i + 1} couleur={couleur} onEnregistrer={async (t) => { const n = Number(t); if (t !== '' && Number.isFinite(n) && n > 0) onCible(n); return ''; }} />
+            <Text style={[typo.micro, { color: p.texteMuet }]}>visé {chronoRepos(cibleRepos)}</Text>
+          </View>
+        ) : s.rest_s != null ? (
+          <View style={styles.repos}>
+            <Text style={[typo.micro, { color: p.texteDoux }]}>RÉCUP</Text>
+            <ValeurRepos colonne={styles.reposVal} couleurTexte={p.texteDoux} texte={texteRepos(s.rest_s) ?? '—'} reposS={s.rest_s} numero={i + 1} couleur={couleur} onEnregistrer={enregistrer(s, 'repos')} />
+          </View>
+        ) : null}
+        </Fragment>
       ))}
       {aVenir.map((v, k) => (
         <View key={`avenir-${k}`} style={[styles.ligne, styles.interne, styles.encours, { backgroundColor: p.surface2 }]}>
@@ -105,7 +119,6 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
               style={({ pressed }) => [styles.coche, { borderColor: couleur, opacity: enCours ? 0.4 : pressed ? 0.6 : 1 }]}
             />
           </View>
-          <Valeur colonne={styles.cRecup} couleurTexte={p.texteMuet}>—</Valeur>
           {/* La croix : retire une ligne à faire (il en reste toujours une) */}
           <View style={[styles.cAction, styles.centre]}>
             {aVenir.length > 1 ? <Pressable onPress={() => onRetirerSerie(k)} accessibilityRole="button" accessibilityLabel={`Retirer la série prévue ${v.numero}`} hitSlop={4} style={({ pressed }) => [styles.poubelle, pressed && { opacity: 0.6 }]}>
@@ -144,10 +157,11 @@ const styles = StyleSheet.create({
   centre: { alignItems: 'center', justifyContent: 'center' },
   poubelle: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   cSerie: { flex: 0.9, textAlign: 'center', fontVariant: ['tabular-nums'] },
-  cReps: { flex: 1, textAlign: 'center' },
-  cPoids: { flex: 1.2, textAlign: 'center' },
-  cRir: { flex: 0.8, textAlign: 'center' },
-  cRecup: { flex: 1.1, textAlign: 'center' },
+  cReps: { flex: 1.2, textAlign: 'center' },
+  cPoids: { flex: 1.4, textAlign: 'center' },
+  cRir: { flex: 1, textAlign: 'center' },
+  repos: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espace.e2, marginHorizontal: espace.e2, minHeight: 32 },
+  reposVal: { alignItems: 'center', justifyContent: 'center' },
   // La colonne de la coche, à gauche de la récupération
   cCoche: { flex: 0.8, alignItems: 'center' },
   coche: { width: 28, height: 28, borderRadius: 14, borderWidth: 2 },

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CarnetDirect } from '@/components/graphes/CarnetDirect';
@@ -42,6 +42,8 @@ export default function Enregistreur() {
   const lance = useRef(false);
   const [picker, setPicker] = useState(false);
   const [fin, setFin] = useState(false);
+  const [cibleRepos, setCibleRepos] = useState(120); // le repos visé (2 min par défaut) : le minuteur décompte depuis la coche
+  const topVibre = useRef<number | null>(null); // la validation pour laquelle on a déjà vibré
   const [maintenant, setMaintenant] = useState(() => Date.now());
   // Ce que tu as touché sur chaque ligne à faire : clé « exercice#indice » ; seuls les champs corrigés y sont (les autres restent des valeurs proposées)
   const [brouillons, setBrouillons] = useState<Record<string, Partial<BrutSerie>>>({});
@@ -106,6 +108,15 @@ export default function Enregistreur() {
   }, [userId, storeCharge, donnees, programme]);
 
   // Le temps qui court
+  // Le repos visé est atteint : une vibration, une seule fois par série
+  const topMs = seance?.dernierTopMs ?? null;
+  useEffect(() => {
+    if (topMs != null && maintenant - topMs >= cibleRepos * 1000 && topVibre.current !== topMs) {
+      topVibre.current = topMs;
+      Vibration.vibrate();
+    }
+  }, [maintenant, topMs, cibleRepos]);
+
   useEffect(() => {
     const t = setInterval(() => setMaintenant(Date.now()), 1000);
     return () => clearInterval(t);
@@ -308,6 +319,9 @@ export default function Enregistreur() {
                       peutAjouter={nbLignes < restantes}
                       enCours={enCours}
                       recup={recup}
+                      serieEnRepos={seance.derniereSerieId}
+                      cibleRepos={cibleRepos}
+                      onCible={setCibleRepos}
                       onModifier={force.modifier}
                       onSupprimer={force.supprimer}
                     />
