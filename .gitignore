@@ -40,3 +40,6 @@ node_modules/
 
 # Copies de travail des sessions Claude en parallèle (git worktree)
 .claude/worktrees/
+
+# Dossier de l'éditeur (JetBrains)
+.idea/
