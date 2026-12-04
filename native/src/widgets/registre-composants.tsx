@@ -17,6 +17,7 @@ import { WidgetEfficacite } from './course/WidgetEfficacite';
 import { WidgetProgression } from './general/WidgetProgression';
 import { WidgetFtp } from './velo/WidgetFtp';
 import { WidgetForme } from './general/WidgetForme';
+import { WidgetChiffresCles } from './general/WidgetChiffresCles';
 import { WidgetGroupes } from './muscu/WidgetGroupes';
 import { WidgetHyroxAllure } from './hyrox/WidgetHyroxAllure';
 import { WidgetHyroxDossard } from './hyrox/WidgetHyroxDossard';
@@ -61,6 +62,7 @@ export const COMPOSANTS: Record<string, ComponentType<WidgetProps>> = {
   objectif: WidgetObjectif,
   charge: WidgetCharge,
   forme: WidgetForme,
+  chiffrescles: WidgetChiffresCles,
   volume: WidgetVolume,
   semaine: WidgetSemaine,
   avenir: WidgetAvenir,

@@ -32,3 +32,7 @@ test('Onglets : stats vers le Bilan, semaine vers le Calendrier ; widget inconnu
   for (const id of ['semaine', 'avenir']) assert.deepEqual(destinationWidget(id, contexte()), { type: 'onglet', chemin: '/calendrier' });
   assert.equal(destinationWidget('kmhebdo', contexte()), null);
 });
+
+test('Chiffres clés : ouvrent l\'onglet Santé', () => {
+  assert.deepEqual(destinationWidget('chiffrescles', contexte()), { type: 'onglet', chemin: '/sante' });
+});

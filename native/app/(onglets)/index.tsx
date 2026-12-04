@@ -12,7 +12,8 @@ import { EtatVide } from '@/components/ecrans/EtatVide';
 import { FeuilleWidget } from '@/components/feuilles/FeuilleWidget';
 import { Boite, Emplacement, GrilleWidgets } from '@/components/widgets/GrilleWidgets';
 import { destinationWidget } from '@/data/accueil/destinations';
-import { solitaires } from '@/data/accueil/grille';
+import { decouper, regrouper, sectionDe } from '@/data/accueil/sections';
+import { EnteteSection } from '@/components/widgets/EnteteSection';
 import { ListeTriable } from '@/components/ui/ListeTriable';
 import { Onboarding } from '@/components/ecrans/Onboarding';
 import { construireContexte } from '@/data/accueil/contexte';
@@ -85,7 +86,8 @@ export default function Accueil() {
     // sinon, ce que l'utilisateur a choisi, filtré pour ce sport
     // Plusieurs sports cochés : la composition automatique de ces sports ensemble (on ne personnalise que « Tous » et un sport seul)
     const liste = filtre === 'tout' ? base : estMultiple(filtre) ? compositionSport(famillesDuFiltre(filtre) ?? []) : disp.auto && !ONGLETS_PERSONNALISABLES.includes(filtre) ? compositionSport([filtre]) : composerOnglet(base, filtre, disp.onglets);
-    return liste;
+    // Toujours rangé par section (voir sections.ts) : même ordre à l'accueil et en édition
+    return regrouper(liste);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [disp, base, filtre, enEdition]);
   // Onglet qu'on modifie : Muscu ou Hyrox ont leur propre composition ; ailleurs on modifie l'onglet « Tout »
@@ -105,8 +107,8 @@ export default function Accueil() {
 
   const nomPersonnaliser = ONGLETS_PERSONNALISABLES.includes(filtre) ? `Personnaliser l'onglet ${SPORTS[filtre as CleSport]?.court ?? filtre}` : "Personnaliser l'accueil";
 
-  // Un S seul sur sa ligne est centré (voir solitaires)
-  const seuls = solitaires(widgets.map((w) => w.taille));
+  // Les widgets par section, avec pour chacune les S seuls sur leur ligne (centrés : voir solitaires)
+  const sections = useMemo(() => decouper(widgets), [widgets]);
 
   const rendre = (w: WidgetPlace) => {
     if (!contexte) return null;
@@ -174,17 +176,25 @@ export default function Accueil() {
                 nom={(id) => WIDGETS[id as IdWidget]?.nom ?? id}
                 taille={(id) => widgets.find((w) => w.id === id)?.taille ?? 'm'}
                 rendre={(id) => rendre(widgets.find((w) => w.id === id) as WidgetPlace)}
+                section={sectionDe}
               />
             ) : null}
             {compteVide && !enEdition ? <EtatVide hauteur={hauteurEcran * 0.62} /> : null}
             {enEdition || compteVide ? null : (
-              <GrilleWidgets>
-                {widgets.map((w, i) => (
-                  <Emplacement key={w.id} taille={w.taille} seul={seuls[i]}>
-                    {rendre(w)}
-                  </Emplacement>
+              <View style={styles.sections}>
+                {sections.map((s) => (
+                  <View key={s.section.cle} style={styles.section}>
+                    <EnteteSection section={s.section} onOuvrir={(chemin) => router.navigate(chemin)} />
+                    <GrilleWidgets>
+                      {s.widgets.map((w, i) => (
+                        <Emplacement key={w.id} taille={w.taille} seul={s.seuls[i]}>
+                          {rendre(w)}
+                        </Emplacement>
+                      ))}
+                    </GrilleWidgets>
+                  </View>
                 ))}
-              </GrilleWidgets>
+              </View>
             )}
             {enEdition ? <BibliothequeWidgets ids={aAjouter} onAjouter={ajouter} /> : null}
             {!enEdition && !compteVide && disp.pret ? (
@@ -229,6 +239,9 @@ const styles = StyleSheet.create({
   page: { flex: 1 },
   bas: { position: 'absolute', left: 12, right: 12, gap: 8 },
   contenu: { paddingHorizontal: espace.e4, paddingTop: espace.e4, gap: espace.e4 },
+  // Les sections se suivent avec de l'air ; un titre est tout près de ses widgets
+  sections: { gap: espace.e5 },
+  section: { gap: espace.e1 },
   titreInvisible: { position: 'absolute', width: 1, height: 1, opacity: 0 },
   attente: { alignItems: 'center', gap: espace.e3, paddingVertical: espace.e7 },
   avis: { borderRadius: rayon.base, borderLeftWidth: 4, paddingHorizontal: 14, paddingVertical: 12 },

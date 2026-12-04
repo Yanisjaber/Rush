@@ -37,6 +37,8 @@ interface Props {
   nom: (id: string) => string;
   taille: (id: string) => Taille;
   rendre: (id: string) => ReactNode;
+  /** La section d'un élément : un changement de section commence une nouvelle ligne (comme à l'accueil, où un titre coupe la ligne). */
+  section?: (id: string) => string;
 }
 
 const MAINTIEN_MS = 120;
@@ -45,8 +47,10 @@ const DEBORD = 4;
 // Après un échange, le suivant n'est possible qu'une fois le doigt déplacé de cette distance (évite les enchaînements en cascade)
 const DISTANCE_ENTRE_ECHANGES = 36;
 
-export function ListeTriable({ ids, onModifier, onDeplacer, onGlisse, defilement, nom, taille, rendre }: Props) {
+export function ListeTriable({ ids, onModifier, onDeplacer, onGlisse, defilement, nom, taille, rendre, section }: Props) {
   const p = usePalette();
+  // L'élément i ouvre-t-il une nouvelle section dans cette liste ?
+  const coupure = useCallback((l: string[], i: number) => !!section && i > 0 && section(l[i]) !== section(l[i - 1]), [section]);
   const boites = useRef<Record<string, BoiteGrille>>({});
   const largeur = useRef(0);
   const tx = useSharedValue(0);
@@ -59,10 +63,10 @@ export function ListeTriable({ ids, onModifier, onDeplacer, onGlisse, defilement
   // La place de départ de chaque élément : calculée avec les mêmes règles que la grille (placerGrille) à partir de ses seules tailles mesurées.
   // (La position mesurée par onLayout ne sert pas : elle est inexacte dans une grille qui passe à la ligne.)
   const liste = useCallback((): BoiteGrille[] => {
-    const cases = ids.map((id) => ({ taille: taille(id), w: boites.current[id]?.w ?? 0, h: boites.current[id]?.h ?? 0 }));
+    const cases = ids.map((id, i) => ({ taille: taille(id), w: boites.current[id]?.w ?? 0, h: boites.current[id]?.h ?? 0, coupure: coupure(ids, i) }));
     const origines = placerGrille(cases, largeur.current);
     return cases.map((c, i) => ({ x: origines[i].x, y: origines[i].y, w: c.w, h: c.h }));
-  }, [ids, taille]);
+  }, [ids, taille, coupure]);
 
   const recalculer = useCallback(() => {
     const s = suivi.current;
@@ -77,7 +81,7 @@ export function ListeTriable({ ids, onModifier, onDeplacer, onGlisse, defilement
     // Un échange à la fois : on ne change de place qu'en passant sur un autre widget, à l'endroit où il est affiché MAINTENANT
     if (s.dernier && Math.hypot(cx - s.dernier.x, cy - s.dernier.y) < DISTANCE_ENTRE_ECHANGES) return;
     const ordre = deplacerVers(ids, s.de, s.vers);
-    const places = placerGrille(ordre.map((id) => ({ taille: taille(id), w: boites.current[id]?.w ?? 0, h: boites.current[id]?.h ?? 0 })), largeur.current);
+    const places = placerGrille(ordre.map((id, i) => ({ taille: taille(id), w: boites.current[id]?.w ?? 0, h: boites.current[id]?.h ?? 0, coupure: coupure(ordre, i) })), largeur.current);
     const maintenant = ordre.map((id, i) => ({ x: places[i].x, y: places[i].y, w: boites.current[id]?.w ?? 0, h: boites.current[id]?.h ?? 0 }));
     const sous = elementSousPoint(maintenant, s.vers, cx, cy);
     if (sous >= 0 && sous !== s.vers) {
@@ -85,7 +89,7 @@ export function ListeTriable({ ids, onModifier, onDeplacer, onGlisse, defilement
       s.dernier = { x: cx, y: cy };
       setActif({ id: s.id, de: s.de, vers: sous });
     }
-  }, [defilement.decalage, ids, liste, taille, tx, ty]);
+  }, [coupure, defilement.decalage, ids, liste, taille, tx, ty]);
 
   const arreterDefilement = () => {
     if (minuteur.current) clearInterval(minuteur.current);
@@ -137,13 +141,16 @@ export function ListeTriable({ ids, onModifier, onDeplacer, onGlisse, defilement
     if (s && s.vers !== s.de) onDeplacer(s.de, s.vers);
   }, [onDeplacer, onGlisse, tx, ty]);
 
-  const seuls = solitaires(ids.map(taille));
+  const seuls = solitaires(
+    ids.map(taille),
+    ids.map((_, i) => coupure(ids, i)),
+  );
 
   // Aperçu : où chaque élément se rangera si on lâchait maintenant. Les autres se poussent jusque-là ; l'élément glissé suit le doigt.
   const ordre = actif ? deplacerVers(ids, actif.de, actif.vers) : ids;
   const places = actif
     ? placerGrille(
-        ordre.map((id) => ({ taille: taille(id), w: boites.current[id]?.w ?? 0, h: boites.current[id]?.h ?? 0 })),
+        ordre.map((id, i) => ({ taille: taille(id), w: boites.current[id]?.w ?? 0, h: boites.current[id]?.h ?? 0, coupure: coupure(ordre, i) })),
         largeur.current,
       )
     : [];

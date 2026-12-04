@@ -5,6 +5,7 @@
 // proposé en priorité et composé automatiquement.
 // `tailles` : tailles possibles, de la plus petite à la plus grande ; `taille` est celle par défaut.
 import type { Taille } from '../types.ts';
+import { rangerParDefaut } from './sections.ts';
 
 export const TAILLES: Record<Taille, { nom: string; court: string; description: string }> = {
   xs: { nom: 'Très petit', court: 'XS', description: 'Une ligne fine' },
@@ -46,6 +47,14 @@ export const WIDGETS = {
     sports: 'tous',
     tailles: ['xs', 's', 'm', 'l'],
     taille: 's',
+  },
+  chiffrescles: {
+    nom: "Chiffres clés",
+    description: "Ta forme du jour, ta dernière nuit et ta charge des 7 derniers jours, d'un coup d'œil.",
+    categorie: "Charge et forme",
+    sports: 'tous',
+    tailles: ['xs', 's', 'm', 'l'],
+    taille: 'xs',
   },
   volume: {
     nom: "Volume, 7 derniers jours",
@@ -531,22 +540,23 @@ export function estPertinent(id: string, familles: readonly string[]): boolean {
 
 /**
  * L'écran de base de l'onglet « Tous » : le même pour tout le monde, quels que soient les sports choisis.
- * La semaine en héros, puis des bandes fines (séance du jour, forme, dernière séance) qui alternent avec des tuiles (objectif, charge).
+ * Rangé par sections (voir sections.ts) : les chiffres clés en tête, puis aujourd'hui et l'objectif, la semaine, la forme et la charge.
  * Chacun peut ensuite le modifier (mode édition) : les widgets des autres sports restent ajoutables.
  */
 const BASE_TOUS: readonly WidgetPlace[] = [
-  { id: 'semaine', taille: 'm' },
+  { id: 'chiffrescles', taille: 'xs' },
   { id: 'aujourdhui', taille: 'xs' },
-  { id: 'objectif', taille: 's' },
-  { id: 'charge', taille: 's' },
-  { id: 'forme', taille: 'xs' },
-  { id: 'dernieres', taille: 'xs' },
+  { id: 'objectif', taille: 'm' },
+  { id: 'semaine', taille: 'm' },
   { id: 'regularite', taille: 'm' },
+  { id: 'dernieres', taille: 'xs' },
+  { id: 'charge', taille: 's' },
+  { id: 'forme', taille: 's' },
 ];
 
 /** Composition automatique de l'onglet « Tous » : toujours l'écran de base (les sports ne la changent pas). */
 export function compositionAuto(_familles: readonly string[] = []): WidgetPlace[] {
-  return BASE_TOUS.map((w) => ({ ...w }));
+  return rangerParDefaut(BASE_TOUS);
 }
 
 /**
@@ -583,13 +593,13 @@ export function compositionSport(familles: readonly string[] = []): WidgetPlace[
   }
 
   const muscuSeule = sports.length > 0 && sports.every((s) => s === 'muscu');
-  return [
+  return rangerParDefaut([
     place('semaine', 'm'),
     ...grands.map((sig) => place(sig.id, tailleDe(sig))),
     ...rangees,
     place(muscuSeule ? 'chargemuscu' : 'charge'),
     place('dernieres'),
-  ];
+  ]);
 }
 
 function tailleValide(id: string, souhaitee: Taille | undefined): Taille {
@@ -606,23 +616,23 @@ export function composerOnglet(widgets: WidgetPlace[], sport: string, onglets: O
   if (SPORTS_LIBRES.includes(sport)) {
     const perso = onglets && Array.isArray(onglets[sport]) ? onglets[sport] : null;
     if (perso) return perso.map((w) => ({ ...w }));
-    return LISTES_PAR_DEFAUT[sport] ? LISTES_PAR_DEFAUT[sport].map((w) => ({ ...w })) : compositionSport([sport]);
+    return LISTES_PAR_DEFAUT[sport] ? rangerParDefaut(LISTES_PAR_DEFAUT[sport]) : compositionSport([sport]);
   }
   if (Object.hasOwn(ORDRE_ONGLET, sport)) {
     // Composition personnalisée de cet onglet (mode édition), sinon la composition par défaut
     const perso = onglets && Array.isArray(onglets[sport]) ? onglets[sport] : null;
     if (perso) return perso.map((w) => ({ ...w }));
     const tailles = new Map(widgets.map((w) => [w.id, w.taille]));
-    return ORDRE_ONGLET[sport].map((id) => ({ id, taille: tailleValide(id, TAILLES_ONGLET[sport]?.[id] ?? tailles.get(id)) }));
+    return rangerParDefaut(ORDRE_ONGLET[sport].map((id) => ({ id, taille: tailleValide(id, TAILLES_ONGLET[sport]?.[id] ?? tailles.get(id)) })));
   }
   const pertinents = widgets.filter((w) => estPertinent(w.id, [sport]));
   const universels = pertinents.filter((w) => definition(w.id).sports === 'tous');
   // Le widget Objectif reste toujours en premier ; viennent ensuite les widgets du sport, puis les autres.
-  return [
+  return rangerParDefaut([
     ...universels.filter((w) => w.id === 'objectif'),
     ...pertinents.filter((w) => definition(w.id).sports !== 'tous'),
     ...universels.filter((w) => w.id !== 'objectif'),
-  ];
+  ]);
 }
 
 /** Compositions propres aux onglets personnalisables (Muscu, Hyrox, Course, Vélo, Natation) : une liste par sport, ou rien (= composition par défaut). */

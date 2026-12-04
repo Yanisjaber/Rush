@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { compositionAuto, compositionSport, composerOnglet, estPertinent, existe, normaliserListe, LISTES_PAR_DEFAUT, ONGLETS_PERSONNALISABLES, ORDRE_ONGLET, TAILLES, TAILLES_ONGLET, WIDGETS } from '../../src/data/accueil/registre.ts';
+import { decouper, regrouper, sectionDe } from '../../src/data/accueil/sections.ts';
 import { construireContexte } from '../../src/data/accueil/contexte.ts';
 import { donneesDemoAccueil } from '../fixtures-demo/accueil-demo.ts';
 
@@ -12,9 +13,9 @@ test('existe : seuls les vrais widgets, pas les propriétés héritées', () => 
   assert.equal(existe(42), false);
 });
 
-test('registre : 49 widgets, chacun avec une taille par défaut permise', () => {
+test('registre : 50 widgets, chacun avec une taille par défaut permise', () => {
   const ids = Object.keys(WIDGETS);
-  assert.equal(ids.length, 49);
+  assert.equal(ids.length, 50);
   for (const id of ids) {
     const d = (WIDGETS as Record<string, { tailles: readonly string[]; taille: string }>)[id];
     assert.ok(d.tailles.includes(d.taille), id);
@@ -32,7 +33,8 @@ const ids = (familles: string[]) => compositionSport(familles).map((w) => w.id);
 const nbTuiles = (familles: string[]) => compositionSport(familles).filter((w) => w.taille === 's').length;
 
 test('compositionAuto : l\'écran « Tous » est le même pour tout le monde, quels que soient les sports', () => {
-  const attendu = [['semaine', 'm'], ['aujourdhui', 'xs'], ['objectif', 's'], ['charge', 's'], ['forme', 'xs'], ['dernieres', 'xs'], ['regularite', 'm']];
+  // Rangé par section : chiffres clés, aujourd'hui et à venir, la semaine, forme et charge (les deux S vont ensemble)
+  const attendu = [['chiffrescles', 'xs'], ['aujourdhui', 'xs'], ['objectif', 'm'], ['semaine', 'm'], ['regularite', 'm'], ['dernieres', 'xs'], ['charge', 's'], ['forme', 's']];
   for (const familles of [[], ['course'], ['velo', 'natation'], ['muscu', 'hyrox'], ['aviron']]) {
     assert.deepEqual(compositionAuto(familles).map((w) => [w.id, w.taille]), attendu, familles.join());
   }
@@ -41,16 +43,18 @@ test('compositionAuto : l\'écran « Tous » est le même pour tout le monde, qu
 
 test('compositionAuto : chaque appel renvoie une copie (modifier l\'écran ne change pas la base)', () => {
   compositionAuto()[0].taille = 'l';
-  assert.equal(compositionAuto()[0].taille, 'm');
+  assert.equal(compositionAuto()[0].taille, 'xs');
 });
 
-test('compositionSport : la semaine en héros en premier, les dernières séances en dernier, jamais de doublon', () => {
+test('compositionSport : rangée par section, la semaine et la forme présentes, jamais de doublon, aucune tuile seule dans sa section', () => {
   for (const familles of [[], ['course'], ['velo'], ['natation'], ['muscu'], ['course', 'natation'], ['course', 'velo', 'muscu', 'hyrox', 'natation'], ['triathlon']]) {
-    const liste = ids(familles);
-    assert.equal(liste[0], 'semaine', familles.join());
-    assert.equal(liste.at(-1), 'dernieres', familles.join());
+    const compo = compositionSport(familles);
+    const liste = compo.map((w) => w.id);
+    assert.equal(sectionDe(liste[0]), 'avenir', `${familles.join()} : on commence par aujourd'hui et à venir`);
+    assert.ok(liste.includes('semaine') && liste.includes('dernieres'), familles.join());
+    assert.deepEqual(liste, regrouper(compo).map((w) => w.id), `${familles.join()} : déjà rangée par section`);
     assert.equal(new Set(liste).size, liste.length, `doublon pour ${familles.join()}`);
-    assert.equal(nbTuiles(familles) % 2, 0, `une tuile seule sur sa ligne pour ${familles.join()}`);
+    for (const s of decouper(compo)) assert.ok(s.seuls.every((seul) => !seul), `une tuile seule dans « ${s.section.cle} » pour ${familles.join()}`);
   }
 });
 
@@ -88,7 +92,7 @@ test('compositionSport : plusieurs sports cochés donnent la part de chacun', ()
 
 test('compositionSport : un sport sans widget propre (aviron, ski…) reçoit le socle', () => {
   assert.deepEqual(ids(['aviron']), ids([]));
-  assert.deepEqual(ids([]).slice(0, 3), ['semaine', 'avenir', 'objectif']);
+  assert.deepEqual(ids([]).slice(0, 3), ['avenir', 'objectif', 'semaine']);
 });
 
 test('compositionSport : chaque taille donnée est permise pour le widget', () => {
@@ -101,8 +105,15 @@ test('composerOnglet : Muscu et Hyrox ont leur composition fixe, en gardant la t
   const auto = compositionAuto(['muscu', 'hyrox']);
   assert.deepEqual(composerOnglet(auto, 'muscu').map((w) => w.id), [...ORDRE_ONGLET.muscu]);
   // Muscu : les tailles par défaut sont celles de TAILLES_ONGLET, même si « Tous » en a d'autres
-  assert.deepEqual(composerOnglet(auto, 'muscu').map((w) => w.taille), ORDRE_ONGLET.muscu.map((id) => TAILLES_ONGLET.muscu[id]));
-  assert.deepEqual(composerOnglet(auto, 'hyrox').map((w) => w.id), [...ORDRE_ONGLET.hyrox]);
+  // Les tailles sont celles de TAILLES_ONGLET ; seule une tuile S restée seule dans sa section passe en M
+  composerOnglet(auto, 'muscu').forEach((w, i) => {
+    const voulue = TAILLES_ONGLET.muscu[ORDRE_ONGLET.muscu[i]];
+    assert.ok(w.taille === voulue || (voulue === 's' && w.taille === 'm'), `${w.id} : ${w.taille} au lieu de ${voulue}`);
+  });
+  // Hyrox : les mêmes widgets, rangés par section
+  const hyrox = composerOnglet(auto, 'hyrox').map((w) => w.id);
+  assert.deepEqual([...hyrox].sort(), [...ORDRE_ONGLET.hyrox].sort());
+  assert.deepEqual(hyrox, regrouper(hyrox.map((id) => ({ id }))).map((w) => w.id));
 });
 
 test('composerOnglet : un sport sans onglet à lui (aviron) met l\'objectif en premier, puis les widgets valables pour tous', () => {

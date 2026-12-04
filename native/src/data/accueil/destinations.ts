@@ -5,13 +5,15 @@ import type { Contexte } from '../types.ts';
 // Une destination est soit un écran avec ses paramètres (`ecran`), soit un onglet (`onglet`).
 export type Destination =
   | { type: 'ecran'; pathname: '/seance' | '/prevue'; params: Record<string, string> }
-  | { type: 'onglet'; chemin: '/calendrier' | '/bilan' };
+  | { type: 'onglet'; chemin: '/calendrier' | '/bilan' | '/sante' };
 
 const VERS_BILAN = new Set(['charge', 'forme', 'regularite']);
 const VERS_CALENDRIER = new Set(['semaine', 'avenir']);
+const VERS_SANTE = new Set(['chiffrescles']);
 
 export function destinationWidget(id: string, contexte: Contexte, aujourdhui: Date = new Date()): Destination | null {
   if (VERS_BILAN.has(id)) return { type: 'onglet', chemin: '/bilan' };
+  if (VERS_SANTE.has(id)) return { type: 'onglet', chemin: '/sante' };
   if (VERS_CALENDRIER.has(id)) return { type: 'onglet', chemin: '/calendrier' };
 
   if (id === 'dernieres') {
