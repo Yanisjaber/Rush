@@ -53,7 +53,7 @@ export function CarnetDirect({ exercice, lignes, couleur, brouillon, onBrouillon
           </View>
         ) : null}
       </View>
-      <View style={[styles.ligne, { backgroundColor: p.surface, borderTopColor: p.trait, borderTopWidth: StyleSheet.hairlineWidth }]}>
+      <View style={[styles.ligne, styles.interne]}>
         <Text style={[typo.micro, styles.cSerie, { color: p.texteDoux }]}>Série</Text>
         <Text style={[typo.micro, styles.cReps, { color: p.texteDoux }]}>Rép.</Text>
         <Text style={[typo.micro, styles.cPoids, { color: p.texteDoux }]}>Poids</Text>
@@ -62,8 +62,8 @@ export function CarnetDirect({ exercice, lignes, couleur, brouillon, onBrouillon
         <View style={styles.cAction} />
       </View>
       {lignes.map((s, i) => (
-        <View key={s.id} style={[styles.ligne, { borderTopColor: p.trait, borderTopWidth: StyleSheet.hairlineWidth, minHeight: 48 }]}>
-          <Text style={[typo.petit, styles.cSerie, { color: p.texte, fontVariant: ['tabular-nums'] }]}>{i + 1}</Text>
+        <View key={s.id} style={[styles.ligne, styles.interne, { minHeight: 52 }]}>
+          <Text style={[typo.corpsFort, styles.cSerie, { color: p.ok, fontVariant: ['tabular-nums'] }]}>{i + 1}</Text>
           <ValeurEditable colonne={styles.cReps} couleurTexte={p.texte} texte={String(s.reps)} brut={brutDe(s).reps} etiquette={`Répétitions de la série ${i + 1}`} couleur={couleur} onEnregistrer={enregistrer(s, 'reps')} />
           <ValeurEditable colonne={styles.cPoids} couleurTexte={p.texte} texte={`${formatNombre(s.weight_kg)} kg`} brut={brutDe(s).poids} etiquette={`Poids de la série ${i + 1}, en kilos`} couleur={couleur} onEnregistrer={enregistrer(s, 'poids')} />
           <ValeurEditable colonne={styles.cRir} couleurTexte={p.texte} texte={String(s.rir ?? '—')} brut={brutDe(s).rir} etiquette={`Répétitions en réserve de la série ${i + 1}`} couleur={couleur} onEnregistrer={enregistrer(s, 'rir')} />
@@ -76,8 +76,8 @@ export function CarnetDirect({ exercice, lignes, couleur, brouillon, onBrouillon
         </View>
       ))}
       {numeroSuivant != null ? (
-        <View style={[styles.ligne, { borderTopColor: p.trait, borderTopWidth: StyleSheet.hairlineWidth, minHeight: 52, backgroundColor: p.surface2 }]}>
-          <Text style={[typo.petit, styles.cSerie, { color: couleur, fontWeight: '700', fontVariant: ['tabular-nums'] }]}>{numeroSuivant}</Text>
+        <View style={[styles.ligne, styles.interne, styles.encours, { backgroundColor: p.surface2 }]}>
+          <Text style={[typo.corpsFort, styles.cSerie, { color: couleur, fontVariant: ['tabular-nums'] }]}>{numeroSuivant}</Text>
           <ValeurEditable colonne={styles.cReps} couleurTexte={p.texte} texte={brouillon.reps || '—'} brut={brouillon.reps} etiquette={`Répétitions de la série prévue ${numeroSuivant}`} couleur={couleur} onEnregistrer={async (t) => onBrouillon('reps', t)} />
           <ValeurEditable colonne={styles.cPoids} couleurTexte={p.texte} texte={`${brouillon.poids || '0'} kg`} brut={brouillon.poids} etiquette={`Poids de la série prévue ${numeroSuivant}, en kilos`} couleur={couleur} onEnregistrer={async (t) => onBrouillon('poids', t)} />
           <ValeurEditable colonne={styles.cRir} couleurTexte={p.texte} texte={brouillon.rir || '—'} brut={brouillon.rir} etiquette={`Répétitions en réserve de la série prévue ${numeroSuivant}`} couleur={couleur} onEnregistrer={async (t) => onBrouillon('rir', t)} />
@@ -93,7 +93,11 @@ export function CarnetDirect({ exercice, lignes, couleur, brouillon, onBrouillon
 }
 
 const styles = StyleSheet.create({
-  carte: { borderRadius: rayon.carte, borderWidth: 1, overflow: 'hidden' },
+  carte: { borderRadius: rayon.carte, borderWidth: 1, overflow: 'hidden', paddingBottom: espace.e2 },
+  // Les lignes du tableau : un peu de marge sur les côtés, pas de filets (l'air sépare les séries)
+  interne: { marginHorizontal: espace.e2 },
+  // La ligne de la série à faire : surlignée, aux coins arrondis
+  encours: { minHeight: 56, borderRadius: rayon.carte },
   entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, padding: espace.e3 },
   accent: { width: 4, height: 22, borderRadius: 2 },
   pastille: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
