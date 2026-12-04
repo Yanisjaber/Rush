@@ -1,7 +1,7 @@
 # Rush — identité de l'app native
 
 Charte de référence pour `native/`. Elle pousse l'identité existante (`app/src/lib/design/tokens.css`) sans la renier.
-Décisions du 19 oct : direction **Dossard**, barre du bas **native Apple (Liquid Glass)**, couleurs de sport **conservées**, **nouvelle icône**.
+Décisions du 19 oct : direction **Dossard** (abandonnée le 4 déc., voir §3), barre du bas **native Apple (Liquid Glass)**, couleurs de sport **conservées**, **nouvelle icône**.
 
 ## 1. Le type d'app
 
@@ -17,18 +17,18 @@ Ton : sportif et sobre, une app d'athlète, pas un réseau social ni un tableau 
 Un écran, un widget ou un graphe lié à un sport utilise la couleur de CE sport, partout, tout le temps.
 Tout le reste (fonds, textes, traits) est neutre, pour que la couleur de sport soit toujours un signal.
 
-## 3. Signature visuelle : le dossard
+## 3. Le bloc héros : la surface relevée
 
-> **Décision du 4 déc. : le premier widget d'une page n'est plus un dossard.** Son cadre (`CadreWidget`) est une **surface relevée** : fond `surface2` (un ton au-dessus des autres cartes), filet `trait` de 1 px, reflet clair sur le bord haut, rayon 20 px, aucun point d'attache, aucun liseré, pas d'inversion de palette (le titre et les puces échangent `surface` et `surface2`). Le composant `Dossard` (ci-dessous) reste utilisé ailleurs, en attendant la décision de Yanis sur le reste de l'app.
+> **Décision du 4 déc. : plus de dossard dans l'app** (ni bloc clair, ni points d'attache, ni liseré). Le nom du composant `Dossard.tsx` reste dans le code, mais il dessine maintenant une surface relevée. Les noms visibles « Dossard d'objectif » et « Dossard Hyrox » (registre des widgets) sont à renommer. Le numéro de dossard de l'inscription et l'intégration Open Dossard n'ont rien à voir avec l'aspect : ils restent.
 
-Le dossard est un bloc clair avec quatre points d'attache. Il porte **la donnée héros** d'un écran ou d'un widget (une distance, un temps, une charge).
+Le bloc héros porte **la donnée héros** d'un écran ou d'un widget (une distance, un temps, une charge). Même look pour le premier widget d'une page (`CadreWidget`) et pour `Dossard.tsx`, via `src/theme/relevee.ts`.
 
-- Fond : `dossardFond` (clair en thème sombre, inversé en thème clair). Texte : `dossardTexte`.
-- Rayon : 20 px, le même que tous les blocs et tuiles de l'app (`rayon.bloc`), pour qu'aucun widget ne détonne. Pas d'ombre portée (le contraste du fond suffit).
-- **Quatre points d'attache** : cercles de 8 px, couleur du fond de page (ils « percent » le dossard), à 10 px de chaque coin.
-- **Liseré de sport** : bande de 4 px collée en haut, couleur du sport concerné. Sans sport (ex. Sommeil) : `sportNeutre`.
-- Contenu : étiquette en micro-capitales en haut, chiffre héros en Bricolage 800 (`display`), unité en `petit`.
-- Règle d'usage : **un dossard par widget au maximum**, et jamais de dossard dans un dossard. Le reste de l'écran reste plat.
+- Fond : `surface2`, un ton au-dessus des autres cartes. Filet `trait` de 1 px, et un reflet clair sur le bord haut (`borderTopColor`). Pas d'ombre portée.
+- Rayon : 20 px (`rayon.bloc`), comme tous les blocs et tuiles.
+- Palette du contenu : celle du thème, avec `surface` et `surface2` échangées pour que pastilles et puces restent visibles.
+- **Couleur de sport** : une pastille de 8 px devant l'étiquette (bloc `Dossard.tsx` seulement). Le premier widget d'une page n'a pas de couleur de sport sur son cadre : elle vit dans le contenu (courbes, jours, chiffres).
+- Contenu : étiquette en micro-capitales, chiffre héros en Bricolage 800 (`display`), unité en `petit`.
+- Règle d'usage : **un bloc héros par widget au maximum**, jamais dans un autre. Le reste de l'écran reste plat.
 
 ## 4. Couleurs
 
@@ -54,21 +54,21 @@ Texte courant : `texte` 17:1, `texteDoux` 7,5:1, `texteMuet` 5,8:1 (sombre) et 4
 
 | Rôle | Police | Graisse |
 |---|---|---|
-| Titres, chiffres héros, étiquettes de dossard | **Bricolage Grotesque** | 600, 700, 800 |
+| Titres, chiffres héros, étiquettes du bloc héros | **Bricolage Grotesque** | 600, 700, 800 |
 | Texte courant, boutons, formulaires | **Instrument Sans** | 400, 500, 600 |
 
 Échelle (taille / interligne, en pt). Minimum absolu : 12 pt. Chiffres de données en `tabular-nums` pour que les colonnes s'alignent.
 
 | Nom | Police | Taille / interligne | Graisse | Usage |
 |---|---|---|---|---|
-| `display` | Bricolage | 56 / 56 | 800 | chiffre héros du dossard |
+| `display` | Bricolage | 56 / 56 | 800 | chiffre héros |
 | `titre1` | Bricolage | 32 / 36 | 700 | titre d'écran |
 | `titre2` | Bricolage | 24 / 28 | 700 | titre de section, gros chiffres |
 | `titre3` | Bricolage | 18 / 22 | 600 | titre de widget |
 | `corps` | Instrument | 16 / 24 | 400 | texte |
 | `corpsFort` | Instrument | 16 / 24 | 600 | boutons, valeurs |
 | `petit` | Instrument | 14 / 20 | 400 | légendes, unités |
-| `micro` | Instrument | 12 / 16 | 600, capitales, +0,08 em | étiquettes (dossard, axes) |
+| `micro` | Instrument | 12 / 16 | 600, capitales, +0,08 em | étiquettes (blocs héros, axes) |
 
 Les polices sont embarquées dans l'app (aucun appel à Google). Le texte suit la taille de police système (accessibilité), avec un plafond de 1,3× sur les chiffres héros pour ne pas casser les dossards.
 
@@ -102,7 +102,7 @@ Fichiers (dans `native/assets/icone/`) : `icone-rush.svg` (source, le R est un t
 - Dessous, **cinq barres arrondies**, une par sport, dans l'ordre course `#ff7a33`, vélo `#4f8cff`, natation `#22d3ee`, muscu `#ff5a4f`, hybride `#ffd60a`. Elles mettent l'idée centrale de l'app en image : la couleur désigne le sport.
 - Variante monochrome (icône teintée d'iOS, icône thématique d'Android) : R et barres en blanc sur noir.
 - Écran de démarrage : fond `fond`, rien d'autre.
-- Le dossard reste la signature **dans l'app** (§3), pas dans l'icône.
+- L'icône n'a pas de dossard (l'effet a été abandonné dans l'app aussi, §3).
 
 ## 10. Interdits (rappel du CLAUDE.md)
 

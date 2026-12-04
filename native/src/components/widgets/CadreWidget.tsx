@@ -1,7 +1,8 @@
 import { useContext, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ContexteHeros, ContexteTaille, useRemplir } from '@/components/ui/taille';
-import { avecAlpha, rayon, sombre, type Palette } from '@/theme/couleurs';
+import { avecAlpha, rayon } from '@/theme/couleurs';
+import { paletteRelevee, styleRelevee } from '@/theme/relevee';
 import { typo } from '@/theme/typo';
 import { ContextePalette, usePalette } from '@/theme/usePalette';
 
@@ -16,11 +17,6 @@ interface Props {
   /** Pas d'espace sous le titre (les tuiles gèrent le leur). */
   serre?: boolean;
   children?: ReactNode;
-}
-
-/** La palette d'une surface relevée : le fond monte d'un ton, donc on échange `surface` et `surface2` (les pastilles et puces restent visibles). */
-function paletteRelevee(base: Palette): Palette {
-  return { ...base, surface: base.surface2, surface2: base.surface };
 }
 
 /** Le titre d'un widget : une petite pastille ovale en majuscules, la même partout. */
@@ -43,15 +39,12 @@ export function CadreWidget({ titre, couleur, serre = false, children }: Props) 
   const remplir = useRemplir();
   const palette = releve ? paletteRelevee(base) : base;
   const fin = taille === 'xs'; // 60 pt de haut : des marges réduites
-  // Le reflet : un filet clair sur le bord haut seulement (React Native n'a pas d'ombre intérieure)
-  const reflet = base === sombre ? avecAlpha('#ffffff', 0.08) : '#ffffff';
 
   return (
     <View
       style={[
         styles.cadre,
-        { backgroundColor: couleur ?? (releve ? base.surface2 : avecAlpha(base.surface, 0.78)) },
-        releve && { borderWidth: 1, borderColor: base.trait, borderTopColor: reflet },
+        releve ? styleRelevee(base) : { backgroundColor: couleur ?? avecAlpha(base.surface, 0.78) },
         fin && styles.cadreFin,
         remplir,
       ]}

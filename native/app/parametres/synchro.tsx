@@ -82,7 +82,7 @@ export default function SynchroStrava() {
                 accessibilityRole="progressbar"
                 accessibilityLabel="Avancement du calcul"
                 accessibilityValue={{ min: 0, max: 100, now: Math.round(part * 100) }}
-                style={[styles.rail, { backgroundColor: avecAlpha(p.dossardTexte, 0.18) }]}
+                style={[styles.rail, { backgroundColor: avecAlpha(p.texte, 0.18) }]}
               >
                 <View style={[styles.remplissage, { width: `${part * 100}%`, backgroundColor: couleur }]} />
               </View>

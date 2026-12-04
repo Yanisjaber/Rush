@@ -390,14 +390,14 @@ export default function Bilan() {
                   <Dossard etiquette={enCours ? 'Depuis janvier' : `En ${annee}`} valeur={grand.val} uniteValeur={grand.unite} sport={filtre !== 'tout' ? filtre : undefined} chiffreMax={44}>
                     {colonnes.length ? (
                       <View style={styles.separateurDossard}>
-                        <TraitTirets couleur={avecAlpha(p.dossardTexte, 0.28)} epaisseur={1.5} />
+                        <TraitTirets couleur={avecAlpha(p.texte, 0.28)} epaisseur={1.5} />
                         <View style={styles.colonnesDossard}>
                           {colonnes.map((c) => (
                             <View key={c.cle} accessible style={{ width: `${100 / colonnes.length}%`, gap: 2 }}>
-                              <Text style={[typo.micro, { color: p.dossardTexte, opacity: 0.62 }]}>{c.libelle}</Text>
-                              <Text style={[styles.valeurColonne, { color: p.dossardTexte }]}>
+                              <Text style={[typo.micro, { color: p.texteDoux }]}>{c.libelle}</Text>
+                              <Text style={[styles.valeurColonne, { color: p.texte }]}>
                                 {c.val}
-                                {c.unite ? <Text style={[typo.petit, { color: p.dossardTexte, opacity: 0.62 }]}> {c.unite}</Text> : null}
+                                {c.unite ? <Text style={[typo.petit, { color: p.texteDoux }]}> {c.unite}</Text> : null}
                               </Text>
                             </View>
                           ))}
