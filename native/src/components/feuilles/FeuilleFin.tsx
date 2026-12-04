@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChampFin } from '@/components/champs/ChampFin';
+import { ChampTexte } from '@/components/champs/ChampTexte';
 import { ChoixEffort } from '@/components/champs/ChoixEffort';
 import { formatNombre } from '@/data/outils/format';
 import { chronoSeance } from '@/data/sports/seance-directe';
@@ -75,7 +75,7 @@ export function FeuilleFin({ ouvert, onFermer, couleur, dureeS, series, volume, 
             <Chiffre valeur={String(series)} etiquette="Séries" />
             <Chiffre valeur={`${formatNombre(volume)} kg`} etiquette="Volume" />
           </View>
-          <ChampFin etiquette="Nom de la séance" value={nom} onChangeText={setNom} maxLength={120} returnKeyType="done" />
+          <ChampTexte etiquette="Nom de la séance" value={nom} onChangeText={setNom} maxLength={120} returnKeyType="done" />
           <ChoixEffort valeur={rpe} onChange={setRpe} etiquette="Effort ressenti (facultatif)" />
           {series === 0 ? <Text style={[typo.petit, { color: p.texteDoux }]}>Aucune série enregistrée : il n'y a rien à garder. Tu peux continuer la séance ou la supprimer.</Text> : null}
           {erreur ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>{erreur}</Text> : null}

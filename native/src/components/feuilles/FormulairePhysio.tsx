@@ -1,6 +1,7 @@
 import { usePreventRemove } from 'expo-router';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Alert, type ScrollViewInstance, type LayoutChangeEvent, KeyboardAvoidingView, type NativeScrollEvent, type NativeSyntheticEvent, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, type ScrollViewInstance, type LayoutChangeEvent, KeyboardAvoidingView, type NativeScrollEvent, type NativeSyntheticEvent, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ChampTexte } from '@/components/champs/ChampTexte';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bouton } from '@/components/ui/Bouton';
 import { FondDegrade } from '@/components/ui/FondDegrade';
@@ -168,18 +169,20 @@ function Ligne({ champ, valeur, erreur, onChange }: { champ: Champ; valeur: stri
   return (
     <View style={[styles.ligne, { borderTopColor: p.trait }]}>
       <Text style={[typo.corps, { color: p.texte, flex: 1 }]}>{champ.label}</Text>
-      <TextInput
-        value={texte}
-        onChangeText={onChange}
-        style={[styles.champ, typo.corpsFort, { color: p.texte, backgroundColor: p.surface2, borderColor: erreur ? p.danger : p.contourChamp }]}
-        placeholder={champ.exemple ?? '—'}
-        placeholderTextColor={p.texteMuet}
-        keyboardType={champ.type === 'nombre' ? 'decimal-pad' : 'numbers-and-punctuation'}
-        autoCorrect={false}
-        maxLength={20}
-        accessibilityLabel={etiquette}
-        textAlign="right"
-      />
+      <View style={styles.champ}>
+        <ChampTexte
+          value={texte}
+          onChangeText={onChange}
+          sur="surface"
+          style={erreur ? { borderColor: p.danger } : undefined}
+          placeholder={champ.exemple ?? '—'}
+          keyboardType={champ.type === 'nombre' ? 'decimal-pad' : 'numbers-and-punctuation'}
+          autoCorrect={false}
+          maxLength={20}
+          accessibilityLabel={etiquette}
+          textAlign="right"
+        />
+      </View>
       <Text style={[typo.petit, { color: p.texteDoux, width: 52 }]}>{champ.unite ?? ''}</Text>
       {erreur ? (
         <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger, position: 'absolute', right: 0, bottom: -2 }]}>
@@ -201,6 +204,6 @@ const styles = StyleSheet.create({
   ligne: { minHeight: 56, borderTopWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 },
   ligneChoix: { borderTopWidth: 1, paddingVertical: espace.e3, gap: espace.e2 },
   choix: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  champ: { width: 96, minHeight: 44, borderWidth: 1.5, borderRadius: rayon.base, paddingHorizontal: espace.e3 },
+  champ: { width: 110 },
   barreBas: { paddingHorizontal: espace.e4, paddingTop: espace.e3, borderTopWidth: 1 },
 });

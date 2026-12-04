@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Modal, Pressable, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
+import { ChampTexte } from '@/components/champs/ChampTexte';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { chercherExercices, GROUPES, ORDRE_GROUPES, type Exercice } from '@/data/sports/exercices';
-import { espace, rayon } from '@/theme/couleurs';
+import { espace } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
@@ -39,17 +40,9 @@ export function FeuilleExercices({ ouvert, onFermer, onChoisir, deja, couleur }:
             <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M6 6l12 12M18 6L6 18" stroke={p.texte} strokeWidth={2.4} strokeLinecap="round" /></Svg>
           </Pressable>
         </View>
-        <TextInput
-          value={texte}
-          onChangeText={setTexte}
-          placeholder="Rechercher un exercice"
-          placeholderTextColor={p.texteMuet}
-          accessibilityLabel="Rechercher un exercice"
-          autoCorrect={false}
-          clearButtonMode="while-editing"
-          returnKeyType="search"
-          style={[typo.corps, styles.recherche, { color: p.texte, backgroundColor: p.fond, borderColor: p.contourChamp }]}
-        />
+        <View style={styles.recherche}>
+          <ChampTexte value={texte} onChangeText={setTexte} placeholder="Rechercher un exercice" accessibilityLabel="Rechercher un exercice" autoCorrect={false} clearButtonMode="while-editing" returnKeyType="search" />
+        </View>
         <SectionList
           sections={sections}
           keyExtractor={(e) => e.cle}
@@ -88,7 +81,7 @@ const styles = StyleSheet.create({
   page: { flex: 1 },
   tete: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: espace.e4, paddingBottom: espace.e2 },
   fermer: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  recherche: { marginHorizontal: espace.e4, minHeight: 48, borderWidth: 1, borderRadius: rayon.base, paddingHorizontal: espace.e3 },
+  recherche: { marginHorizontal: espace.e4 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 52, paddingHorizontal: espace.e4, borderTopWidth: StyleSheet.hairlineWidth },
   accent: { width: 4, height: 22, borderRadius: 2 },
 });

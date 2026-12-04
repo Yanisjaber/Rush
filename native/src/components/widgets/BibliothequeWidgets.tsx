@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { ChampTexte } from '@/components/champs/ChampTexte';
 import { Bloc } from '@/components/feuilles/Bloc';
 import { Bouton } from '@/components/ui/Bouton';
 import { rangerBibliotheque } from '@/data/accueil/bibliotheque';
@@ -28,20 +29,7 @@ export function BibliothequeWidgets({ ids, onAjouter }: { ids: string[]; onAjout
     <Bloc titre="Ajouter un widget">
       {ids.length ? (
         <>
-          <View style={[styles.recherche, { backgroundColor: p.surface2, borderColor: p.contourChamp }]}>
-            <TextInput
-              value={requete}
-              onChangeText={setRequete}
-              placeholder="Rechercher un widget ou un sport"
-              placeholderTextColor={p.texteMuet}
-              autoCorrect={false}
-              autoCapitalize="none"
-              returnKeyType="search"
-              clearButtonMode="while-editing"
-              accessibilityLabel="Rechercher un widget ou un sport"
-              style={[typo.corps, styles.champ, { color: p.texte }]}
-            />
-          </View>
+          <ChampTexte sur="surface" value={requete} onChangeText={setRequete} placeholder="Rechercher un widget ou un sport" autoCorrect={false} autoCapitalize="none" returnKeyType="search" clearButtonMode="while-editing" accessibilityLabel="Rechercher un widget ou un sport" />
           {rayons.length ? (
             rayons.map((r) => {
               const cle = COULEUR_RAYON[r.categorie];
@@ -85,8 +73,6 @@ export function BibliothequeWidgets({ ids, onAjouter }: { ids: string[]; onAjout
 }
 
 const styles = StyleSheet.create({
-  recherche: { flexDirection: 'row', alignItems: 'center', minHeight: 48, borderWidth: 1.5, borderRadius: rayon.base, paddingHorizontal: 14 },
-  champ: { flex: 1, minHeight: 44 },
   enteteRayon: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32 },
   point: { width: 10, height: 10, borderRadius: 5 },
   nomRayon: { flex: 1, fontFamily: police.titre700, fontSize: 17, lineHeight: 22 },

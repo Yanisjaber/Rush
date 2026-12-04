@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { ChampTexte } from '@/components/champs/ChampTexte';
 import { Bloc } from '@/components/feuilles/Bloc';
 import { Bouton } from '@/components/ui/Bouton';
 import { EcranSection } from '@/components/ecrans/EcranSection';
 import { supprimerMonCompte } from '@/data/acces/api';
 import { confirmationValide, MOT_CONFIRMATION } from '@/data/acces/suppression-compte';
 import { deconnexion } from '@/stores/auth';
-import { espace, rayon } from '@/theme/couleurs';
+import { espace } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
@@ -53,15 +54,7 @@ export default function MonCompte() {
           ) : (
             <View style={{ gap: espace.e3 }}>
               <Text style={[typo.petit, { color: p.texte }]}>Action définitive : ton compte, tes séances, ton sommeil, tes programmes, tes tests et tes réglages seront effacés, et l'accès de Rush à ton Strava sera retiré. Exporte tes données avant si tu veux les garder.</Text>
-              <Text style={[typo.micro, { color: p.texteDoux }]}>Pour confirmer, tape {MOT_CONFIRMATION}</Text>
-              <TextInput
-                value={texte}
-                onChangeText={setTexte}
-                autoCapitalize="characters"
-                autoCorrect={false}
-                accessibilityLabel={`Tape ${MOT_CONFIRMATION} pour confirmer`}
-                style={[styles.champ, typo.corps, { color: p.texte, backgroundColor: p.surface2, borderColor: p.contourChamp }]}
-              />
+              <ChampTexte etiquette={`Pour confirmer, tape ${MOT_CONFIRMATION}`} value={texte} onChangeText={setTexte} autoCapitalize="characters" autoCorrect={false} />
               {erreur ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>{erreur}</Text> : null}
               <Bouton disabled={!confirmationValide(texte)} onPress={() => void supprimer()}>Supprimer définitivement</Bouton>
               <Bouton variante="discret" onPress={() => { setOuvert(false); setTexte(''); setErreur(''); }}>Annuler</Bouton>
@@ -74,6 +67,5 @@ export default function MonCompte() {
 }
 
 const styles = StyleSheet.create({
-  champ: { minHeight: 48, borderWidth: 1.5, borderRadius: rayon.base, paddingHorizontal: espace.e3 },
   piste: { height: 14, borderRadius: 7, overflow: 'hidden' },
 });

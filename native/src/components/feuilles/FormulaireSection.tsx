@@ -1,6 +1,7 @@
 import { usePreventRemove } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ChampTexte } from '@/components/champs/ChampTexte';
 import { Bouton } from '@/components/ui/Bouton';
 import type { Champ } from '@/data/reglages/profil';
 import { useProfilSection } from '@/hooks/useProfilSection';
@@ -83,8 +84,9 @@ function ChampSaisie({ champ, valeur, erreur, onChange }: { champ: Champ; valeur
   const etiquette = champ.unite ? `${champ.label} (${champ.unite})` : champ.label;
   return (
     <View style={{ marginTop: espace.e3 }}>
-      <Text style={[typo.micro, { color: p.texteDoux, marginBottom: 6 }]}>{etiquette}</Text>
       {champ.type === 'choix' ? (
+        <>
+        <Text style={[typo.micro, { color: p.texteDoux, marginBottom: 6 }]}>{etiquette}</Text>
         // Choix unique en contrôle segmenté : le segment choisi est en clair neutre (la couleur est réservée au sport). Retoucher l'efface.
         <View accessibilityRole="radiogroup" style={[styles.segments, { backgroundColor: p.surface2 }]}>
           {(champ.options ?? []).map(([cle, nom]) => {
@@ -103,17 +105,17 @@ function ChampSaisie({ champ, valeur, erreur, onChange }: { champ: Champ; valeur
             );
           })}
         </View>
+        </>
       ) : (
-        <TextInput
+        <ChampTexte
+          etiquette={etiquette}
           value={texte}
           onChangeText={onChange}
-          style={[styles.champ, typo.corps, { color: p.texte, backgroundColor: 'transparent', borderColor: erreur ? p.danger : p.contourChamp }]}
+          style={erreur ? { borderColor: p.danger } : undefined}
           placeholder={champ.type === 'date' ? 'AAAA-MM-JJ' : champ.exemple ?? ''}
-          placeholderTextColor={p.texteMuet}
           keyboardType={champ.type === 'nombre' ? 'decimal-pad' : champ.type === 'date' || champ.type === 'temps' ? 'numbers-and-punctuation' : 'default'}
           autoCorrect={false}
           maxLength={champ.type === 'texte' ? champ.max : 20}
-          accessibilityLabel={etiquette}
         />
       )}
       {erreur ? (
@@ -128,7 +130,6 @@ function ChampSaisie({ champ, valeur, erreur, onChange }: { champ: Champ; valeur
 const styles = StyleSheet.create({
   attente: { alignItems: 'center', paddingVertical: espace.e7 },
   avis: { borderRadius: rayon.base, borderLeftWidth: 4, paddingHorizontal: 14, paddingVertical: 12 },
-  champ: { minHeight: 48, borderWidth: 1, borderRadius: rayon.base, paddingHorizontal: espace.e3 },
   segments: { flexDirection: 'row', borderRadius: rayon.l, padding: 3 },
   segment: { flex: 1, minHeight: 42, borderRadius: rayon.base, alignItems: 'center', justifyContent: 'center' },
   champs: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12 },
