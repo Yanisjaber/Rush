@@ -1,15 +1,13 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { rayon, espace } from '@/theme/couleurs';
-import { styleRelevee } from '@/theme/relevee';
+import { espace, fondCarte, rayon } from '@/theme/couleurs';
 import { couleurSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { useRemplir } from '@/components/ui/taille';
 import { usePalette } from '@/theme/usePalette';
 
-// Le bloc héros : le grand chiffre d'un écran (J-63, un temps, un pourcentage) sur une surface relevée
-// (un ton au-dessus du fond, filet fin, reflet en haut : voir theme/relevee.ts). Le nom du composant vient de l'ancien look « dossard »,
-// qui n'existe plus. La couleur du sport tient dans une petite pastille devant l'étiquette.
+// Le bloc héros : le grand chiffre d'un écran (J-63, un temps, un pourcentage) sur une carte comme celle des widgets (même fond, même arrondi).
+// Le nom du composant vient de l'ancien look « dossard », qui n'existe plus. La couleur du sport tient dans une petite pastille devant l'étiquette.
 // Tout est du texte brut : React Native n'interprète aucun HTML.
 // taille : 'l' (grand, avec place pour le chiffre) ou 'm' (bandeau bas comme celui de Muscu : le texte à gauche, le chiffre à droite).
 // compact : état vide (« aucun objectif »), juste le titre et le détail.
@@ -38,7 +36,7 @@ export function Dossard({ etiquette, nom, valeur, uniteValeur, detail, sport, ta
   const p = usePalette();
   const remplir = useRemplir();
   const max = chiffreMax ?? TAILLE_MAX[taille];
-  const cadre = styleRelevee(p);
+  const cadre = { backgroundColor: fondCarte(p) };
 
   // VoiceOver lit le bloc comme un seul élément, dans l'ordre logique.
   const libelle = [etiquette, nom, valeur, uniteValeur, detail].filter(Boolean).join('. ');

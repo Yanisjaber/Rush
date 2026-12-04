@@ -26,7 +26,7 @@ import { ajouter, annulerEdition, changerTaille, chargerDisposition, deplacerWid
 import { estMultiple, famillesDuFiltre } from '@/data/sports/filtre';
 import { useMenu } from '@/stores/menu';
 import { espace, rayon } from '@/theme/couleurs';
-import { couleurSport, SPORTS, type CleSport } from '@/theme/sports';
+import { SPORTS, type CleSport } from '@/theme/sports';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 import { COMPOSANTS, WidgetBientot } from '@/widgets/registre-composants';
@@ -108,14 +108,11 @@ export default function Accueil() {
   // Un S seul sur sa ligne est centré (voir solitaires)
   const seuls = solitaires(widgets.map((w) => w.taille));
 
-  // Le premier widget de la page prend le look dossard, avec le liseré de la couleur du sport de la page (neutre sur « Tous »)
-  const herosDePage = { couleur: couleurSport(p, filtre === 'tout' ? undefined : filtre) };
-
   const rendre = (w: WidgetPlace) => {
     if (!contexte) return null;
     const Composant = COMPOSANTS[w.id];
     const boite = (
-      <Boite key={w.id} taille={w.taille} heros={widgets[0]?.id === w.id ? herosDePage : null}>
+      <Boite key={w.id} taille={w.taille}>
         {/* XS, S et M : la tuile (chiffre clé) ; L : le grand format du widget */}
         {Composant ? <Composant contexte={contexte} taille={w.taille} tuile={w.taille !== 'l'} /> : <WidgetBientot id={w.id} />}
       </Boite>

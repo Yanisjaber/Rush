@@ -17,18 +17,14 @@ Ton : sportif et sobre, une app d'athlète, pas un réseau social ni un tableau 
 Un écran, un widget ou un graphe lié à un sport utilise la couleur de CE sport, partout, tout le temps.
 Tout le reste (fonds, textes, traits) est neutre, pour que la couleur de sport soit toujours un signal.
 
-## 3. Le bloc héros : la surface relevée
+## 3. Le bloc héros : une carte comme les autres
 
-> **Décision du 4 déc. : plus de dossard dans l'app** (ni bloc clair, ni points d'attache, ni liseré). Le nom du composant `Dossard.tsx` reste dans le code, mais il dessine maintenant une surface relevée. Les noms visibles « Dossard d'objectif » et « Dossard Hyrox » (registre des widgets) sont à renommer. Le numéro de dossard de l'inscription et l'intégration Open Dossard n'ont rien à voir avec l'aspect : ils restent.
+> **Décision du 4 déc. : plus de dossard dans l'app** (ni bloc clair, ni points d'attache, ni liseré), et plus aucune carte « spéciale » : le premier widget d'une page et les blocs au grand chiffre ont **exactement la même carte que tous les widgets**. Le composant `Dossard.tsx` garde son nom dans le code ; les noms visibles « Dossard d'objectif » et « Dossard Hyrox » (registre des widgets) sont à renommer. Le numéro de dossard de l'inscription et l'intégration Open Dossard n'ont rien à voir avec l'aspect : ils restent.
 
-Le bloc héros porte **la donnée héros** d'un écran ou d'un widget (une distance, un temps, une charge). Même look pour le premier widget d'une page (`CadreWidget`) et pour `Dossard.tsx`, via `src/theme/relevee.ts`.
-
-- Fond : `surface2`, un ton au-dessus des autres cartes. Filet `trait` de 1 px, et un reflet clair sur le bord haut (`borderTopColor`). Pas d'ombre portée.
-- Rayon : 20 px (`rayon.bloc`), comme tous les blocs et tuiles.
-- Palette du contenu : celle du thème, avec `surface` et `surface2` échangées pour que pastilles et puces restent visibles.
-- **Couleur de sport** : une pastille de 8 px devant l'étiquette (bloc `Dossard.tsx` seulement). Le premier widget d'une page n'a pas de couleur de sport sur son cadre : elle vit dans le contenu (courbes, jours, chiffres).
-- Contenu : étiquette en micro-capitales, chiffre héros en Bricolage 800 (`display`), unité en `petit`.
-- Règle d'usage : **un bloc héros par widget au maximum**, jamais dans un autre. Le reste de l'écran reste plat.
+- Fond : `fondCarte(palette)` (`couleurs.ts`) : la surface à 78 % d'opacité. Pas de filet, pas de reflet, pas d'ombre.
+- Rayon : 20 px (`rayon.bloc`). Titre d'un widget : pastille ovale en micro-capitales (`TitreWidget`).
+- Bloc au grand chiffre (`Dossard.tsx`) : étiquette en micro-capitales, chiffre héros en Bricolage 800 (`display`), unité en `petit`. **Couleur de sport** : une pastille de 8 px devant l'étiquette. Dans un widget, la couleur de sport vit dans le contenu (courbes, jours, chiffres).
+- Règle d'usage : **un bloc au grand chiffre par widget au maximum**, jamais dans un autre.
 
 ## 4. Couleurs
 

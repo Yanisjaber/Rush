@@ -95,6 +95,11 @@ export function avecAlpha(hex: string, alpha: number): string {
   return `${hex}${a.toString(16).padStart(2, '0')}`;
 }
 
+/** Le fond d'une carte : celui de tous les widgets et des blocs au grand chiffre (la surface, un peu transparente). */
+export function fondCarte(p: Palette): string {
+  return avecAlpha(p.surface, 0.78);
+}
+
 /**
  * Mélange deux couleurs hexadécimales (#rrggbb) comme le ferait `color-mix(in srgb, a pctA%, b)` en CSS :
  * melange(a, b, 30) = 30 % de a et 70 % de b.

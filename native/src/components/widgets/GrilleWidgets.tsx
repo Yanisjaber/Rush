@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
-import { ContexteHeros, ContexteTaille, ECART_LIGNES, HAUTEURS } from '@/components/ui/taille';
+import { ContexteTaille, ECART_LIGNES, HAUTEURS } from '@/components/ui/taille';
 import type { Taille } from '@/data/types';
 
 // La grille de l'accueil : deux colonnes. Un widget S prend une demi-ligne, M et L une ligne entière.
@@ -19,12 +19,10 @@ export function GrilleWidgets({ children }: { children: ReactNode }) {
 }
 
 /** La boîte d'un widget : sa taille en points est fixe (voir taille.ts), le contenu s'y adapte et ce qui dépasse est coupé. */
-export function Boite({ taille, heros = null, hauteur, children }: { taille: Taille; /** Premier widget de la page : le cadre prend la surface relevée. */ heros?: { couleur: string } | null; /** Exception : une hauteur sur mesure en points, pour un bloc qui ne tient ni dans une ligne ni dans deux (l'état du jour de Santé). */ hauteur?: number; children: ReactNode }) {
+export function Boite({ taille, hauteur, children }: { taille: Taille; /** Exception : une hauteur sur mesure en points, pour un bloc qui ne tient ni dans une ligne ni dans deux (l'état du jour de Santé). */ hauteur?: number; children: ReactNode }) {
   return (
     <ContexteTaille.Provider value={taille}>
-      <ContexteHeros.Provider value={heros}>
-        <View style={{ height: hauteur ?? HAUTEURS[taille], overflow: 'hidden' }}>{children}</View>
-      </ContexteHeros.Provider>
+      <View style={{ height: hauteur ?? HAUTEURS[taille], overflow: 'hidden' }}>{children}</View>
     </ContexteTaille.Provider>
   );
 }

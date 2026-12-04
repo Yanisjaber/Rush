@@ -16,7 +16,6 @@ import { useDonneesSommeil } from '@/hooks/useDonneesSommeil';
 import { useMesuresSante } from '@/hooks/useMesuresSante';
 import { useMetriques } from '@/hooks/useMetriques';
 import { espace, rayon } from '@/theme/couleurs';
-import { couleurSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 import { WidgetEtatDuJour } from '@/widgets/sante/WidgetsSante';
@@ -87,7 +86,7 @@ export default function Sante() {
         ) : (
           <>
             <Pressable onPress={() => aller('/sante/forme')} accessibilityRole="button" accessibilityLabel="État de forme du jour. Ouvrir la courbe et le calcul.">
-              <Boite taille="l" hauteur={200} heros={{ couleur: couleurSport(p) }}>
+              <Boite taille="l" hauteur={200}>
                 <WidgetEtatDuJour serie={serieJour} />
               </Boite>
             </Pressable>
