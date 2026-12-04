@@ -20,8 +20,8 @@ Mise à jour : **4 décembre 2026**. Rythme supposé : 5 jours de travail par se
 - **Version de sortie** (tâches ≥ 7/10) : **60 jours** restants (17,4 j déjà faits).
 - **Sortie estimée : 26 février 2027** si tout se passe bien.
 - **Fourchette prudente : 23 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
-- Le reste (tâches < 7/10) : 63,4 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
-- Tâches : 74 restantes, 19 faites.
+- Le reste (tâches < 7/10) : 63 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
+- Tâches : 74 restantes, 20 faites.
 
 Où part le temps de la version de sortie :
 
@@ -43,7 +43,7 @@ Historique (une ligne par recalcul) :
 | Date | Sortie : jours restants | Tout : jours restants | Sortie estimée | Fourchette prudente |
 |---|---|---|---|---|
 | 2026-11-13 | 66 j | 129,4 j | 14 février 2027 | 15 avril 2027 |
-| 2026-12-04 | 60 j | 123,4 j | 26 février 2027 | 23 avril 2027 |
+| 2026-12-04 | 60 j | 123 j | 26 février 2027 | 23 avril 2027 |
 <!-- ESTIMATION:FIN -->
 
 ## 1. Publication et légal
@@ -66,7 +66,8 @@ Historique (une ligne par recalcul) :
 - [x] **9/10 · 2 j** Créer son compte directement dans l'app : l'écran de connexion renvoie encore vers le site (« Pas encore de compte ? Crée-le sur le site… / Ouvrir le site »). Inscription, confirmation par e-mail et retour dans l'app, sans navigateur. Écran neuf : 8 maquettes
 - [x] **9/10 · 2,5 j** Section « Sécurité et données » des Paramètres : mot de passe (ancien revérifié, jauge et règles) et export (cases à cocher, fichier JSON + feuille de partage iOS) sont faits dans l'app, comme la confidentialité et la suppression de compte (maquette 4 choisie le 4 déc.)
 - [x] **7/10 · 1 j** Base presque pleine (404/500 Mo) : trouver de la place (14 nov. : `daily_metrics` pesait 98 Mo pour 1 Mo de données, à cause de 2,1 millions de réécritures ; VACUUM FULL puis migration qui ne réécrit que les jours qui changent : base à 311 Mo). Reste surveillé : `activities` fait 293 Mo (streams)
-- [ ] **6/10 · 0,5 j** `npm audit` de `native/` : refaire le dry-run et décider **4 déc. : retrait de l'avatar 3D = 13 failles ramenées à 6 (aucune n'affecte l'iPhone). `npm audit fix` règle les 3 sans changement majeur (`cross-spawn`, `ws`, `terser`) ; le reste vient de `expo` (outils de build). À faire dans un commit à part.**
+- [x] **6/10 · 0,5 j** `npm audit` de `native/` : dry-run refait et décision prise le 4 déc. Le retrait de l'avatar 3D a ramené 13 failles à 6, aucune n'affecte l'iPhone. `npm audit fix` changerait 3 versions : `ws` 7.5.14 (publiée le 12 nov.), `terser` 5.51.4 (20 nov.), `cross-spawn` 7.1.2 (29 nov.), plus 40 paquets facultatifs d'autres systèmes (bruit du fichier de verrouillage). Règle des deux semaines : seule `ws` la respecte aujourd'hui. **Décision : ne rien appliquer avant le 13 déc.**
+- [ ] **6/10 · 0,1 j** **À partir du 13 déc. 2026** : lancer `npm audit fix` dans `native/` (règle `ws`, `terser` et `cross-spawn`, versions toutes publiées depuis plus de 14 jours), vérifier types et tests, un commit à part. Revérifier d'abord l'âge des versions avec `npm view <paquet> time`
 - [ ] **3/10 · 0,2 j** Même bug de lecture GPX/TCX lente dans `app/` (gelé) : corrigé côté `native/` le 4 déc. (`elementsBalise`), à reporter si le site rouvre
 
 ## 3. Coach IA
