@@ -283,14 +283,13 @@ export default function Enregistreur() {
         </Pressable>
         <View style={{ flex: 1 }}>
           <Text accessibilityRole="header" style={[typo.titre3, { color: p.texte }]}>Séance en cours</Text>
-          <Text style={[typo.petit, { color: p.texteDoux, fontVariant: ['tabular-nums'] }]}>Muscu · {chronoSeance(duree)}</Text>
         </View>
         <BoutonNatif libelle="Terminer" accessibilityLabel="Terminer la séance" onPress={() => setFin(true)} teinte={couleur} />
       </View>
 
       <ScrollView contentContainerStyle={{ padding: espace.e4, paddingBottom: espace.e5, gap: espace.e3 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         {/* Le bloc de séance */}
-        <ChiffresSeance etiquette="SÉANCE EN COURS · MUSCU" duree={chronoSeance(duree)} series={String(resume.series)} tonnage={formatNombre(resume.volume)} />
+        <ChiffresSeance etiquette="MUSCU" duree={chronoSeance(duree)} series={String(resume.series)} tonnage={formatNombre(resume.volume)} />
 
         {/* Le fil de la séance */}
         <View>
