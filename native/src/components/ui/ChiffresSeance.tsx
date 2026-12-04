@@ -24,12 +24,14 @@ export function ChiffresSeance({ duree, series, tonnage, etiquette, sport = 'mus
   ];
   return (
     <View accessible accessibilityLabel={`${etiquette}. Durée ${duree}. ${series} séries. Tonnage ${tonnage} kilos.`} style={[styles.carte, { backgroundColor: fondCarte(p) }]}>
-      <View style={styles.ligneEtiquette}>
+      {etiquette ? (
+        <View style={styles.ligneEtiquette}>
         <View style={[styles.pastille, { backgroundColor: couleurSport(p, sport) }]} />
         <Text numberOfLines={1} style={[typo.micro, { color: p.texteDoux }]}>
           {etiquette}
         </Text>
       </View>
+      ) : null}
       <View style={styles.colonnes}>
         {colonnes.map((c) => (
           <View key={c.cle} style={styles.colonne}>
