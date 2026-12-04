@@ -46,7 +46,7 @@ export function validerSerie(b: BrutSerie): ResultatSerie {
   const rir = lireNombre(b.rir);
   if (rir != null && (!Number.isInteger(rir) || rir < 0 || rir > 10)) return { ok: false, erreur: 'RIR : un nombre entier entre 0 et 10, ou rien.' };
   const repos = lireRepos(b.repos);
-  if (repos != null && (!Number.isInteger(repos) || repos < 0 || repos > 3600)) return { ok: false, erreur: 'Repos : en secondes ou en minutes:secondes (1:30), 60 minutes au plus.' };
+  if (repos != null && (!Number.isInteger(repos) || repos < 0 || repos > 3600)) return { ok: false, erreur: 'Récupération : en secondes ou en minutes:secondes (1:30), 60 minutes au plus.' };
   return { ok: true, reps, weight_kg: Math.round(poids * 10) / 10, rir, rest_s: repos };
 }
 
@@ -62,18 +62,18 @@ export function brutDe(s: Pick<SerieForce, 'reps' | 'weight_kg' | 'rir' | 'rest_
   };
 }
 
-/** Une nouvelle série démarre comme la précédente (même poids, mêmes répétitions) ; le RIR reste vide, le repos vient du chrono. */
-export function brutSuivante(lignes: Pick<SerieForce, 'reps' | 'weight_kg'>[], reposS: number | null): BrutSerie {
+/** Une nouvelle série démarre comme la précédente (même poids, mêmes répétitions) ; le RIR et la récupération restent vides (la récupération se mesure après la série, pas avant). */
+export function brutSuivante(lignes: Pick<SerieForce, 'reps' | 'weight_kg'>[]): BrutSerie {
   const derniere = lignes[lignes.length - 1];
   return {
     reps: derniere ? String(derniere.reps) : '',
     poids: derniere ? texteNombre(Number(derniere.weight_kg)) : '',
     rir: '',
-    repos: reposS != null ? String(reposS) : '',
+    repos: '',
   };
 }
 
-/** Secondes écoulées entre la dernière série validée et maintenant (plafonné à 3600 comme la base) ; null s'il n'y a pas de série validée avant. */
+/** La récupération mesurée : secondes écoulées entre la dernière série validée et maintenant (plafonné à 3600 comme la base) ; null s'il n'y a pas de série validée avant. */
 export function reposMesure(derniereValidation: number | null | undefined, maintenant: number): number | null {
   if (derniereValidation == null) return null;
   return Math.min(3600, Math.max(0, Math.round((maintenant - derniereValidation) / 1000)));

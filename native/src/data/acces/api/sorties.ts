@@ -30,3 +30,11 @@ export async function supprimerSortie(userId: string, id: string): Promise<{ err
   if (res.erreur) return { erreur: res.erreur };
   return { erreur: res.data && res.data.length ? '' : 'Activité introuvable.' };
 }
+
+/** Met à jour la seule durée d'une activité saisie à la main (l'enregistreur de séance le fait en route, pour qu'une séance interrompue garde une durée juste). */
+export async function majDureeSortie(userId: string, id: string, secondes: number): Promise<{ erreur: string }> {
+  if (!UUID.test(String(id))) return { erreur: 'Activité introuvable.' };
+  const moving_time = Math.min(24 * 3600, Math.max(60, Math.round(secondes)));
+  const r = await sb.from('activities').update({ moving_time }).eq('user_id', userId).eq('id', id).eq('source', 'manual');
+  return r.error ? { erreur: resultat(r, 'Impossible de mettre à jour la durée.').erreur } : { erreur: '' };
+}

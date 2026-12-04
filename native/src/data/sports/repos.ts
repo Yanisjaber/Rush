@@ -33,3 +33,21 @@ export function chronoRepos(secondes: number): string {
   const s = Math.max(0, Math.round(secondes));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
+
+// Le sélecteur de repos (deux roues) : minutes de 0 à 10, secondes de 5 en 5.
+export const MINUTES_REPOS = Array.from({ length: 11 }, (_, i) => String(i));
+export const SECONDES_REPOS = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
+/** Repos proposé quand la série n'en a pas encore. */
+export const REPOS_PAR_DEFAUT_S = 90;
+
+/** Les positions des deux roues pour un repos en secondes : arrondi aux 5 s les plus proches, plafonné à 10:55. */
+export function positionsRoues(secondes: number | null | undefined): { minutes: number; secondes: number } {
+  const total = secondes != null && Number.isFinite(secondes) && secondes >= 0 ? secondes : REPOS_PAR_DEFAUT_S;
+  const pas = Math.min(Math.round(total / 5), 10 * 12 + 11); // nombre de pas de 5 s, 131 au plus = 10:55
+  return { minutes: Math.floor(pas / 12), secondes: pas % 12 };
+}
+
+/** Le repos en secondes pour des positions de roues. */
+export function secondesDepuisRoues(minutes: number, secondes: number): number {
+  return Math.max(0, Math.min(10, minutes)) * 60 + Math.max(0, Math.min(11, secondes)) * 5;
+}

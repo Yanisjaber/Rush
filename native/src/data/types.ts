@@ -132,7 +132,7 @@ export interface SerieForce {
   reps: number;
   weight_kg: number;
   rir?: number;
-  /** Secondes de repos avant cette série (la 1re série d'un exercice n'en a pas) ; absent si rien n'est enregistré. */
+  /** Secondes de récupération APRÈS cette série, avant la suivante ; absent si rien n'est enregistré. */
   rest_s?: number | null;
 }
 

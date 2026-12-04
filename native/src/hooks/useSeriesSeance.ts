@@ -25,14 +25,17 @@ export function useSeriesSeance(id: string, actif: boolean) {
     setLu((c) => (c && c.id === id && c.userId === userId ? { ...c, series: trierSeries(f(c.series)) } : c));
   }, [id, userId]);
 
-  const ajouter = useCallback(async (base: BaseSerie, v: ValeursSerieBase): Promise<string> => {
-    if (!userId) return 'Tu dois être connecté.';
+  /** Ajoute une série et renvoie la ligne créée (erreur vide si tout s'est bien passé). */
+  const ajouterEtLire = useCallback(async (base: BaseSerie, v: ValeursSerieBase): Promise<{ erreur: string; serie: SerieForce | null }> => {
+    if (!userId) return { erreur: 'Tu dois être connecté.', serie: null };
     const r = await ajouterSerie(userId, base, v);
-    if (r.erreur || !r.data) return r.erreur || "Impossible d'ajouter la série.";
+    if (r.erreur || !r.data) return { erreur: r.erreur || "Impossible d'ajouter la série.", serie: null };
     const nouvelle = r.data;
     majSeries((s) => [...s, nouvelle]);
-    return '';
+    return { erreur: '', serie: nouvelle };
   }, [userId, majSeries]);
+
+  const ajouter = useCallback(async (base: BaseSerie, v: ValeursSerieBase): Promise<string> => (await ajouterEtLire(base, v)).erreur, [ajouterEtLire]);
 
   const modifier = useCallback(async (serieId: string, v: ValeursSerieBase): Promise<string> => {
     if (!userId) return 'Tu dois être connecté.';
@@ -51,5 +54,5 @@ export function useSeriesSeance(id: string, actif: boolean) {
     return '';
   }, [userId, majSeries]);
 
-  return { series: courant?.series ?? [], erreur: courant?.erreur ?? '', chargement: !!actif && !!userId && !courant, ajouter, modifier, supprimer };
+  return { series: courant?.series ?? [], erreur: courant?.erreur ?? '', chargement: !!actif && !!userId && !courant, ajouter, ajouterEtLire, modifier, supprimer };
 }

@@ -27,7 +27,9 @@ import { useAjouts } from '@/hooks/useAjouts';
 import { useAujourdhui } from '@/hooks/useAujourdhui';
 import { useDonneesCalendrier } from '@/hooks/useDonneesCalendrier';
 import { consommerJour, useJourDemande } from '@/stores/jour-demande';
+import { useAuth } from '@/stores/auth';
 import { useMenu } from '@/stores/menu';
+import { useSeanceEnCours } from '@/stores/seance-en-cours';
 import { avecAlpha, espace, rayon } from '@/theme/couleurs';
 import { couleurSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
@@ -471,6 +473,7 @@ function Detail({ jour }: { jour: JourGrille }) {
   const router = useRouter();
   const p = usePalette();
   const [menuAjout, setMenuAjout] = useState(false); // le menu du « + »
+  const seanceEnCours = useSeanceEnCours(useAuth().session?.user.id); // une séance de muscu en direct est ouverte : le menu propose de la reprendre
   const [noteOuverte, setNoteOuverte] = useState<Note | null>(null); // la note qu'on modifie
   const [cycleOuvert, setCycleOuvert] = useState<Cycle | null>(null); // le cycle qu'on regarde
   const { basculerRepos } = useAjouts();
@@ -484,6 +487,7 @@ function Detail({ jour }: { jour: JourGrille }) {
     if (c === 'sortie') return router.push({ pathname: '/ajout-sortie', params: { date: jour.iso } });
     if (c === 'import') return router.push({ pathname: '/ajout-import', params: { date: jour.iso } });
     if (c === 'seance') return router.push({ pathname: '/ajout-seance', params: { date: jour.iso } });
+    if (c === 'muscu') return router.push('/enregistreur');
   };
   return (
     <Bloc>
@@ -636,6 +640,7 @@ function Detail({ jour }: { jour: JourGrille }) {
         ouvert={menuAjout}
         onFermer={() => setMenuAjout(false)}
         repos={jour.repos}
+        seanceEnCours={!!seanceEnCours}
         onChoisir={(c) => {
           setMenuAjout(false);
           choisirAjout(c);

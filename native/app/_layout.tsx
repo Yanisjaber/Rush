@@ -136,6 +136,8 @@ export default function RootLayout() {
               headerShadowVisible: false,
             }}
           />
+          {/* L'enregistreur de séance de muscu : plein écran par-dessus les onglets, il a sa propre barre du haut */}
+          <Stack.Screen name="enregistreur" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />
           {/* Une séance prévue ou une compétition en lecture, avec Modifier et Supprimer */}
           <Stack.Screen
             name="prevue"

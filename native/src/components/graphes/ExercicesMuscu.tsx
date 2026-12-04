@@ -1,15 +1,17 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import type { BaseSerie, ValeursSerieBase } from '@/data/acces/api';
 import type { SerieForce } from '@/data/types';
-import { brutDe, brutSuivante, prochainNumero, reposMesure, validerSerie, type BrutSerie } from '@/data/sports/edition-serie';
+import { brutDe, brutSuivante, prochainNumero, reposMesure, validerSerie } from '@/data/sports/edition-serie';
 import { formatDateLongue, formatNombre } from '@/data/outils/format';
 import { bilanExercice } from '@/data/sports/progression-exercice';
 import { chronoRepos, reposMoyen, reposParle, texteRepos } from '@/data/sports/repos';
 import { espace, rayon } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
+import { Valeur, ValeurEditable, type ChampSerie } from './PastillesCarnet';
+import { ValeurRepos } from './ValeurRepos';
 import { usePalette } from '@/theme/usePalette';
 
 // Le carnet de la séance (page 2) : une carte par exercice, avec une ligne par série (répétitions, poids, volume), le total de l'exercice en bas,
@@ -34,72 +36,6 @@ interface Props {
 }
 
 const kg = (v: number) => `${formatNombre(Math.round(v * 100) / 100)} kg`;
-
-/** Une valeur du tableau posée sur une petite pastille (un fond un peu plus clair que la carte) ; `colonne` garde la largeur de la colonne. */
-function Valeur({ colonne, couleurTexte, children }: { colonne: object; couleurTexte: string; children: string | number }) {
-  const p = usePalette();
-  return (
-    <View style={[colonne, styles.celluleValeur]}>
-      <View style={[styles.valeur, { backgroundColor: p.surface2 }]}>
-        <Text style={[typo.petit, { color: couleurTexte, fontVariant: ['tabular-nums'] }]}>{children}</Text>
-      </View>
-    </View>
-  );
-}
-
-type ChampSerie = keyof BrutSerie;
-
-// Dans un champ de saisie, l'interligne du style « petit » (20 pt) décale le texte vers le bas : on le retire pour que le chiffre reste centré comme dans la pastille.
-const { lineHeight: _interligne, ...champTypo } = typo.petit;
-
-/** Mode Modifier : la même pastille, mais on la touche et elle devient un champ sur place ; en quittant le champ (touche « OK » du clavier ou autre pastille), la valeur est enregistrée. */
-function ValeurEditable({ colonne, couleurTexte, texte, brut, etiquette, couleur, onEnregistrer }: { colonne: object; couleurTexte: string; texte: string; brut: string; etiquette: string; couleur: string; onEnregistrer: (saisie: string) => Promise<string> }) {
-  const p = usePalette();
-  const [edition, setEdition] = useState(false);
-  const [saisie, setSaisie] = useState(brut);
-  const [enCours, setEnCours] = useState(false);
-  const termine = useRef(false); // « OK » puis perte du focus : on n'enregistre qu'une fois
-  const fin = async () => {
-    if (termine.current) return;
-    termine.current = true;
-    setEdition(false);
-    if (saisie.trim() === brut.trim()) return;
-    setEnCours(true);
-    const msg = await onEnregistrer(saisie);
-    setEnCours(false);
-    if (msg) Alert.alert('Série non enregistrée', msg);
-  };
-  return (
-    <View style={[colonne, styles.celluleValeur]}>
-      {edition ? (
-        <TextInput
-          value={saisie}
-          onChangeText={setSaisie}
-          onBlur={fin}
-          onSubmitEditing={fin}
-          autoFocus
-          selectTextOnFocus
-          keyboardType="numbers-and-punctuation"
-          returnKeyType="done"
-          maxLength={7}
-          accessibilityLabel={etiquette}
-          style={[champTypo, styles.champValeur, { color: p.texte, backgroundColor: p.fond, borderColor: couleur }]}
-        />
-      ) : (
-        <Pressable
-          onPress={() => { termine.current = false; setSaisie(brut); setEdition(true); }}
-          disabled={enCours}
-          hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-          accessibilityRole="button"
-          accessibilityLabel={`${etiquette} : ${texte}. Toucher pour modifier`}
-          style={({ pressed }) => [styles.valeur, { backgroundColor: p.surface2, borderColor: p.contourChamp, borderWidth: StyleSheet.hairlineWidth }, pressed && { opacity: 0.6 }]}
-        >
-          {enCours ? <ActivityIndicator size="small" color={p.texteDoux} /> : <Text style={[typo.petit, { color: couleurTexte, fontVariant: ['tabular-nums'] }]}>{texte}</Text>}
-        </Pressable>
-      )}
-    </View>
-  );
-}
 
 function Etoile({ couleur }: { couleur: string }) {
   return (
@@ -161,11 +97,18 @@ export function ExercicesMuscu({ series, chargement, erreur, couleur, historique
       const baseSerie = (): BaseSerie => ({ activity_id: String(idSeance), date: iso(lignes), exercise_key: lignes[0].exercise_key, exercise_name: lignes[0].exercise_name, muscle_group: lignes[0].muscle_group, position: lignes[0].position, set_no: numeroSuivant ?? 60 });
       const ajouterUneSerie = async () => {
         if (ajoutEnCours || numeroSuivant == null) return;
-        // La nouvelle série reprend la précédente (poids, répétitions) et le repos mesuré par le chrono ; on la règle ensuite en touchant ses pastilles
-        const v = validerSerie(brutSuivante(lignes, reposMesure(tops[cle], Date.now())));
+        // La nouvelle série reprend la précédente (poids, répétitions) ; on la règle ensuite en touchant ses pastilles
+        const v = validerSerie(brutSuivante(lignes));
         if (!v.ok) return Alert.alert('Série non ajoutée', v.erreur);
         setAjoutEnCours(true);
-        const msg = await edition!.ajouter(baseSerie(), { reps: v.reps, weight_kg: v.weight_kg, rir: v.rir, rest_s: v.rest_s });
+        // La récupération se mesure APRÈS une série : le temps écoulé depuis la dernière série validée est celui de la série précédente (si on ne l'a pas déjà noté à la main)
+        const precedente = lignes[lignes.length - 1];
+        const recup = reposMesure(tops[cle], Date.now());
+        if (precedente && recup != null && precedente.rest_s == null) {
+          const msgRecup = await edition!.modifier(precedente.id, { reps: precedente.reps, weight_kg: Number(precedente.weight_kg), rir: precedente.rir ?? null, rest_s: recup });
+          if (msgRecup) Alert.alert('Récupération non enregistrée', msgRecup);
+        }
+        const msg = await edition!.ajouter(baseSerie(), { reps: v.reps, weight_kg: v.weight_kg, rir: v.rir, rest_s: null });
         setAjoutEnCours(false);
         if (msg) return Alert.alert('Série non ajoutée', msg);
         setTops((t) => ({ ...t, [cle]: Date.now() }));
@@ -190,7 +133,7 @@ export function ExercicesMuscu({ series, chargement, erreur, couleur, historique
         >
           <View style={[styles.accent, { backgroundColor: couleur }]} />
           <Text style={[typo.corpsFort, { color: p.texte, flex: 1 }]}>{lignes[0].exercise_name || lignes[0].exercise_key}</Text>
-          {reposEnCours != null ? <View accessible accessibilityLabel={`Repos en cours : ${reposParle(reposEnCours)}`} style={[styles.pastille, { backgroundColor: p.surface2 }]}><Text style={[typo.petit, { color: p.texteDoux, fontVariant: ['tabular-nums'] }]}>repos {chronoRepos(reposEnCours)}</Text></View> : null}
+          {reposEnCours != null ? <View accessible accessibilityLabel={`Récupération en cours : ${reposParle(reposEnCours)}`} style={[styles.pastille, { backgroundColor: p.surface2 }]}><Text style={[typo.petit, { color: p.texteDoux, fontVariant: ['tabular-nums'] }]}>récup {chronoRepos(reposEnCours)}</Text></View> : null}
           {!modif && pastille ? <View accessible accessibilityLabel={labelEcart} style={[styles.pastille, { backgroundColor: ecart! > 0 ? p.ok + '26' : p.surface2 }]}><Text style={[typo.micro, { color: ecart! > 0 ? p.ok : p.texteDoux }]}>{pastille}</Text></View> : null}
           {!modif && bilan.record ? <View accessible accessibilityLabel={`Record : 1RM estimé de ${formatNombre(Math.round(bilan.rm))} kilos, ancien record ${formatNombre(Math.round(bilan.ancienRm ?? 0))}`} style={[styles.pastille, { backgroundColor: p.record }]}><Text style={[typo.micro, { color: p.encreSurCouleur, letterSpacing: 1 }]}>RECORD</Text></View> : null}
           <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M9 5l7 7-7 7" stroke={p.texteDoux} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
@@ -201,7 +144,7 @@ export function ExercicesMuscu({ series, chargement, erreur, couleur, historique
           <Text style={[typo.micro, styles.cPoids, { color: p.texteDoux }]}>Poids</Text>
           {modif ? null : <Text style={[typo.micro, styles.cVolume, { color: p.texteDoux }]}>Volume</Text>}
           {avecRir ? <Text style={[typo.micro, modif ? styles.cRirEdit : styles.cRir, { color: p.texteDoux }]}>RIR</Text> : null}
-          {avecRepos ? <Text style={[typo.micro, modif ? styles.cReposEdit : styles.cRepos, { color: p.texteDoux }]}>Repos</Text> : null}
+          {avecRepos ? <Text style={[typo.micro, modif ? styles.cReposEdit : styles.cRepos, { color: p.texteDoux }]}>Récup.</Text> : null}
           {modif ? <View style={styles.cAction} /> : null}
         </View>
         {lignes.map((s, i) => {
@@ -216,10 +159,10 @@ export function ExercicesMuscu({ series, chargement, erreur, couleur, historique
             {modif ? <ValeurEditable colonne={styles.cPoids} couleurTexte={p.texte} texte={`${formatNombre(s.weight_kg)} kg`} brut={brutDe(s).poids} etiquette={`Poids de la série ${i + 1}, en kilos`} couleur={couleur} onEnregistrer={enregistrer(s, 'poids')} /> : <Valeur colonne={styles.cPoids} couleurTexte={p.texte}>{`${formatNombre(s.weight_kg)} kg`}</Valeur>}
             {modif ? null : <Text style={[typo.petit, styles.cVolume, { color: p.texteDoux }]}>{volume > 0 ? kg(volume) : '—'}</Text>}
             {avecRir ? (modif ? <ValeurEditable colonne={styles.cRirEdit} couleurTexte={p.texte} texte={String(s.rir ?? '—')} brut={brutDe(s).rir} etiquette={`Répétitions en réserve de la série ${i + 1}`} couleur={couleur} onEnregistrer={enregistrer(s, 'rir')} /> : <Valeur colonne={styles.cRir} couleurTexte={p.texte}>{s.rir ?? '—'}</Valeur>) : null}
-            {avecRepos ? (modif ? <ValeurEditable colonne={styles.cReposEdit} couleurTexte={p.texteDoux} texte={texteRepos(s.rest_s) ?? '—'} brut={brutDe(s).repos} etiquette={`Repos avant la série ${i + 1}, en secondes ou minutes deux-points secondes`} couleur={couleur} onEnregistrer={enregistrer(s, 'repos')} /> : <Valeur colonne={styles.cRepos} couleurTexte={p.texteDoux}>{texteRepos(s.rest_s) ?? '—'}</Valeur>) : null}
+            {avecRepos ? (modif ? <ValeurRepos colonne={styles.cReposEdit} couleurTexte={p.texteDoux} texte={texteRepos(s.rest_s) ?? '—'} reposS={s.rest_s} numero={i + 1} couleur={couleur} onEnregistrer={enregistrer(s, 'repos')} /> : <Valeur colonne={styles.cRepos} couleurTexte={p.texteDoux}>{texteRepos(s.rest_s) ?? '—'}</Valeur>) : null}
             {modif ? <View style={[styles.cAction, styles.centre]}><Pressable onPress={() => supprimer(s, i + 1)} accessibilityRole="button" accessibilityLabel={`Supprimer la série ${i + 1}`} hitSlop={4} style={({ pressed }) => [styles.poubelle, pressed && { opacity: 0.6 }]}><Svg width={18} height={18} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" stroke={p.danger} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" /></Svg></Pressable></View> : null}
           </>;
-          const etiquette = `Série ${i + 1}, ${s.reps} répétitions, ${formatNombre(s.weight_kg)} kilogrammes${!modif && volume > 0 ? `, volume ${formatNombre(volume)} kilogrammes` : ''}${s.rest_s != null ? `, repos avant la série ${reposParle(s.rest_s)}` : ''}${s.rir != null ? `, RIR ${s.rir}` : ''}${meilleure ? ', série du record' : ''}`;
+          const etiquette = `Série ${i + 1}, ${s.reps} répétitions, ${formatNombre(s.weight_kg)} kilogrammes${!modif && volume > 0 ? `, volume ${formatNombre(volume)} kilogrammes` : ''}${s.rest_s != null ? `, récupération après la série ${reposParle(s.rest_s)}` : ''}${s.rir != null ? `, RIR ${s.rir}` : ''}${meilleure ? ', série du record' : ''}`;
           const styleLigne = [styles.ligne, { borderTopColor: p.trait, borderTopWidth: StyleSheet.hairlineWidth }, meilleure && { backgroundColor: p.record + '26' }];
           return <View key={s.id} accessible={!modif} accessibilityLabel={modif ? undefined : etiquette} style={styleLigne}>{contenu}</View>;
         })}
@@ -231,7 +174,7 @@ export function ExercicesMuscu({ series, chargement, erreur, couleur, historique
               <Text style={[typo.petit, { color: p.texte, fontWeight: '600' }]}>Ajouter une série</Text>
             </Pressable>
         ) : null}
-        {modif ? null : <View accessible accessibilityLabel={`Total : ${bilan.series} séries, ${bilan.reps} répétitions${bilan.volume > 0 ? `, ${formatNombre(bilan.volume)} kilogrammes` : ''}${moyenneRepos != null ? `, repos moyen ${reposParle(moyenneRepos)}` : ''}`} style={[styles.ligne, styles.total, { backgroundColor: p.surface, borderTopColor: p.traitFort }]}>
+        {modif ? null : <View accessible accessibilityLabel={`Total : ${bilan.series} séries, ${bilan.reps} répétitions${bilan.volume > 0 ? `, ${formatNombre(bilan.volume)} kilogrammes` : ''}${moyenneRepos != null ? `, récupération moyenne ${reposParle(moyenneRepos)}` : ''}`} style={[styles.ligne, styles.total, { backgroundColor: p.surface, borderTopColor: p.traitFort }]}>
           <Text style={[typo.micro, styles.cSerie, { color: p.texteDoux }]}>TOTAL</Text>
           <Text style={[typo.petit, styles.cReps, { color: p.texte, fontWeight: '700' }]}>{bilan.reps}</Text>
           <Text style={[typo.petit, styles.cPoids, { color: p.texteDoux }]}>{bilan.series} série{bilan.series > 1 ? 's' : ''}</Text>
@@ -246,9 +189,6 @@ export function ExercicesMuscu({ series, chargement, erreur, couleur, historique
 const styles = StyleSheet.create({
   carte: { borderRadius: rayon.base, borderWidth: 1, overflow: 'hidden' },
   poubelle: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  champValeur: { minWidth: 52, height: 32, borderWidth: 2, borderRadius: 12, textAlign: 'center', paddingHorizontal: 6, paddingVertical: 0, textAlignVertical: 'center', fontVariant: ['tabular-nums'] },
-  celluleValeur: { alignItems: 'center', justifyContent: 'center' },
-  valeur: { minHeight: 24, borderRadius: 12, paddingHorizontal: 8, justifyContent: 'center' },
   titreLigne: { flexDirection: 'row', alignItems: 'center', gap: espace.e2 },
   boutonModif: { minHeight: 44, minWidth: 44, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   ajout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 48, borderTopWidth: StyleSheet.hairlineWidth },

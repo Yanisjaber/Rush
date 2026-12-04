@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { chronoSeance, dureeSeance, etatExercice, isoLocal, ligneDemarrage, ligneFin, resumeSeance, serieProposee } from '../../src/data/sports/seance-directe.ts';
+
+test('chronoSeance écrit minutes:secondes, puis heures au-delà d\'une heure', () => {
+  assert.equal(chronoSeance(0), '0:00');
+  assert.equal(chronoSeance(2535), '42:15');
+  assert.equal(chronoSeance(3600), '1:00:00');
+  assert.equal(chronoSeance(3735), '1:02:15');
+  assert.equal(chronoSeance(-5), '0:00');
+});
+
+test('dureeSeance ne devient jamais négative', () => {
+  assert.equal(dureeSeance(1000, 61_999), 60);
+  assert.equal(dureeSeance(5000, 1000), 0);
+});
+
+test('resumeSeance compte les séries, le volume et les exercices', () => {
+  const r = resumeSeance([
+    { exercise_key: 'a', reps: 8, weight_kg: 60 },
+    { exercise_key: 'a', reps: 5, weight_kg: 80 },
+    { exercise_key: 'b', reps: 10, weight_kg: 0 },
+  ]);
+  assert.deepEqual(r, { series: 3, volume: 880, exercices: 2 });
+  assert.deepEqual(resumeSeance([]), { series: 0, volume: 0, exercices: 0 });
+});
+
+test('serieProposee : la dernière de la séance, sinon la fin de la séance précédente, sinon 10 répétitions', () => {
+  assert.deepEqual(serieProposee([{ reps: 8, weight_kg: 60 }, { reps: 5, weight_kg: 77.5 }]), { reps: '5', poids: '77,5', rir: '', repos: '' });
+  const histo = [
+    { date: '2026-11-20', set_no: 1, reps: 10, weight_kg: 50 },
+    { date: '2026-12-01', set_no: 1, reps: 8, weight_kg: 60 },
+    { date: '2026-12-01', set_no: 3, reps: 5, weight_kg: 80 },
+    { date: '2026-12-01', set_no: 2, reps: 6, weight_kg: 70 },
+  ];
+  assert.deepEqual(serieProposee([], histo), { reps: '5', poids: '80', rir: '', repos: '' });
+  assert.deepEqual(serieProposee([], []), { reps: '10', poids: '0', rir: '', repos: '' });
+});
+
+test('etatExercice : courant, fait (a des séries) ou vide', () => {
+  const series = [{ exercise_key: 'a' }];
+  assert.equal(etatExercice('b', 'b', series), 'courant');
+  assert.equal(etatExercice('a', 'b', series), 'fait');
+  assert.equal(etatExercice('c', 'b', series), 'vide');
+});
+
+test('isoLocal garde l\'heure locale', () => {
+  assert.equal(isoLocal(new Date(2026, 11, 4, 9, 5, 7)), '2026-12-04T09:05:07');
+});
+
+test('ligneDemarrage : une séance de muscu manuelle d\'une minute', () => {
+  const l = ligneDemarrage(new Date(2026, 11, 4, 18, 30, 0));
+  assert.equal(l.sport, 'WeightTraining');
+  assert.equal(l.source, 'manual');
+  assert.equal(l.moving_time, 60);
+  assert.equal(l.start_date_local, '2026-12-04T18:30:00');
+});
+
+test('ligneFin garde le début, prend la durée réelle et estime la charge', () => {
+  const r = ligneFin('2026-12-04T18:30:00', 3492, { nom: '  Pectoraux  ', rpe: 7 });
+  assert.ok(r.ok);
+  if (r.ok) {
+    assert.equal(r.ligne.name, 'Pectoraux');
+    assert.equal(r.ligne.start_date_local, '2026-12-04T18:30:00');
+    assert.equal(r.ligne.moving_time, 3492);
+    assert.equal(r.ligne.rpe, 7);
+    assert.ok(r.ligne.tss > 0);
+  }
+});
+
+test('ligneFin : nom vide = nom par défaut, durée d\'une minute au moins, effort contrôlé', () => {
+  const a = ligneFin('2026-12-04T18:30:00', 5, { nom: '', rpe: null });
+  assert.ok(a.ok);
+  if (a.ok) {
+    assert.equal(a.ligne.name, 'Séance de muscu');
+    assert.equal(a.ligne.moving_time, 60);
+  }
+  assert.equal(ligneFin('2026-12-04T18:30:00', 3000, { nom: 'x', rpe: 11 }).ok, false);
+  assert.equal(ligneFin('2026-12-04T18:30:00', 3000, { nom: 'x'.repeat(121), rpe: null }).ok, false);
+});

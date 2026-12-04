@@ -1,0 +1,93 @@
+// L'enregistreur de séance : les calculs (durée, résumé, série proposée, lignes écrites en base). Fonctions pures, sans réseau ni écran.
+import type { LigneSortie } from '../calendrier/ajouts.ts';
+import type { Exercice } from './exercices.ts';
+import { estimerTss } from '../calendrier/ajouts.ts';
+import type { BrutSerie } from './edition-serie.ts';
+import type { SerieForce } from '../types.ts';
+
+/** Un exercice de la séance en cours, dans l'ordre où on l'a ajouté. */
+export type ExerciceSeance = Pick<Exercice, 'cle' | 'nom' | 'groupe'>;
+
+/** « 42:15 », ou « 1:02:15 » au-delà d'une heure. */
+export function chronoSeance(secondes: number): string {
+  const s = Math.max(0, Math.floor(secondes));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`;
+}
+
+/** La durée écoulée depuis le début, en secondes entières. */
+export const dureeSeance = (debutMs: number, maintenantMs: number): number => Math.max(0, Math.floor((maintenantMs - debutMs) / 1000));
+
+/** Séries, volume (kg soulevés) et nombre d'exercices travaillés de la séance. */
+export function resumeSeance(series: Pick<SerieForce, 'reps' | 'weight_kg' | 'exercise_key'>[]): { series: number; volume: number; exercices: number } {
+  const volume = series.reduce((t, s) => t + Number(s.reps) * Number(s.weight_kg), 0);
+  return { series: series.length, volume: Math.round(volume), exercices: new Set(series.map((s) => s.exercise_key)).size };
+}
+
+const texteNombre = (n: number) => String(n).replace('.', ',');
+
+/**
+ * La série proposée pour un exercice : la même que la dernière faite pendant cette séance ; sinon celle qui a fini la séance précédente
+ * (`historique` = séries passées de l'exercice, les plus récentes d'abord) ; sinon 10 répétitions à vide.
+ */
+export function serieProposee(deLaSeance: Pick<SerieForce, 'reps' | 'weight_kg'>[], historique: Pick<SerieForce, 'reps' | 'weight_kg' | 'date' | 'set_no'>[] = []): BrutSerie {
+  const derniere = deLaSeance[deLaSeance.length - 1];
+  if (derniere) return { reps: String(derniere.reps), poids: texteNombre(Number(derniere.weight_kg)), rir: '', repos: '' };
+  if (historique.length) {
+    const dernierJour = historique.reduce((m, s) => (String(s.date) > m ? String(s.date) : m), '');
+    const jour = historique.filter((s) => String(s.date) === dernierJour);
+    const fin = jour.reduce((a, b) => (Number(b.set_no) >= Number(a.set_no) ? b : a));
+    return { reps: String(fin.reps), poids: texteNombre(Number(fin.weight_kg)), rir: '', repos: '' };
+  }
+  return { reps: '10', poids: '0', rir: '', repos: '' };
+}
+
+/** Pour le fil de la séance : un exercice est « fait » dès qu'il a des séries et que ce n'est plus l'exercice courant. */
+export function etatExercice(cle: string, courant: string | null, series: Pick<SerieForce, 'exercise_key'>[]): 'courant' | 'fait' | 'vide' {
+  if (cle === courant) return 'courant';
+  return series.some((s) => s.exercise_key === cle) ? 'fait' : 'vide';
+}
+
+const deux = (n: number) => String(n).padStart(2, '0');
+/** L'heure locale « AAAA-MM-JJTHH:MM:SS » telle que la stockent les activités. */
+export function isoLocal(d: Date): string {
+  return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}T${deux(d.getHours())}:${deux(d.getMinutes())}:${deux(d.getSeconds())}`;
+}
+
+/** La ligne écrite au démarrage : une séance de muscu saisie à la main, d'une minute (la durée réelle est mise à jour en route et à la fin). */
+export function ligneDemarrage(debut: Date): LigneSortie {
+  return {
+    source: 'manual',
+    category: 'entrainement',
+    name: 'Séance de muscu',
+    start_date_local: isoLocal(debut),
+    sport: 'WeightTraining',
+    moving_time: 60,
+    tss: estimerTss(1, 5),
+    rpe: null,
+    distance_km: null,
+    total_elevation_gain: null,
+    avg_heartrate: null,
+    user_notes: null,
+  };
+}
+
+export interface FinSeance {
+  nom: string;
+  /** Effort ressenti de 1 à 10, ou null. */
+  rpe: number | null;
+}
+
+/** La ligne écrite à la fin : le nom, l'effort, la durée réelle (une minute au moins) et la charge estimée à partir d'elles. */
+export function ligneFin(debut: string, dureeS: number, fin: FinSeance): { ok: true; ligne: LigneSortie } | { ok: false; erreur: string } {
+  const nom = fin.nom.trim().replace(/\s+/g, ' ') || 'Séance de muscu';
+  if (nom.length > 120) return { ok: false, erreur: 'Le nom est trop long (120 caractères au plus).' };
+  if (fin.rpe != null && !(Number.isInteger(fin.rpe) && fin.rpe >= 1 && fin.rpe <= 10)) return { ok: false, erreur: "L'effort ressenti doit être entre 1 et 10." };
+  const secondes = Math.min(24 * 3600, Math.max(60, Math.round(dureeS)));
+  return {
+    ok: true,
+    ligne: { ...ligneDemarrage(new Date(0)), name: nom, start_date_local: debut, moving_time: secondes, rpe: fin.rpe, tss: estimerTss(Math.max(1, Math.round(secondes / 60)), fin.rpe ?? 5) },
+  };
+}

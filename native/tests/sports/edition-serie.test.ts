@@ -45,9 +45,9 @@ test('brutDe réécrit une série en champs de saisie', () => {
   assert.deepEqual(brutDe({ reps: 8, weight_kg: 60 }), { reps: '8', poids: '60', rir: '', repos: '' });
 });
 
-test('brutSuivante repart de la dernière série, avec le repos du chrono', () => {
-  assert.deepEqual(brutSuivante([{ reps: 8, weight_kg: 60 }, { reps: 5, weight_kg: 80 }], 83), { reps: '5', poids: '80', rir: '', repos: '83' });
-  assert.deepEqual(brutSuivante([], null), { reps: '', poids: '', rir: '', repos: '' });
+test('brutSuivante repart de la dernière série, sans récupération (elle se mesure après)', () => {
+  assert.deepEqual(brutSuivante([{ reps: 8, weight_kg: 60 }, { reps: 5, weight_kg: 80 }]), { reps: '5', poids: '80', rir: '', repos: '' });
+  assert.deepEqual(brutSuivante([]), { reps: '', poids: '', rir: '', repos: '' });
 });
 
 test('reposMesure : secondes depuis la dernière validation, plafonné, null sans validation', () => {

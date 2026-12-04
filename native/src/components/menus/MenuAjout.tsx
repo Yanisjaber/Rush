@@ -10,7 +10,7 @@ import { usePalette } from '@/theme/usePalette';
 // groupes : prévoir, enregistrer, noter. Chaque ligne ouvre son propre écran, sauf le repos qui se pose ou se retire d'un toucher. Toucher à côté ferme la feuille.
 // Glisser la feuille vers le bas la ferme (la liste, elle, ne rebondit pas : seule la feuille bouge ; assez tirée ou lancée assez vite, elle part, sinon elle revient).
 // Aucune couleur de sport ici : ces lignes ne sont pas des sports (la couleur reste réservée aux sports).
-export type ChoixAjout = 'seance' | 'sortie' | 'import' | 'competition' | 'note' | 'cycle' | 'repos';
+export type ChoixAjout = 'seance' | 'sortie' | 'import' | 'competition' | 'note' | 'cycle' | 'repos' | 'muscu';
 
 // Les pictogrammes, dessinés sur une grille de 24 en trait (le contenu d'un <svg>)
 const PICTOS: Record<ChoixAjout, string> = {
@@ -21,12 +21,14 @@ const PICTOS: Record<ChoixAjout, string> = {
   note: '<path d="M6 3.5h9l3.5 3.5v13.5H6zM9 11h6M9 14.5h6M9 18h3.5"/>',
   cycle: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/>',
   repos: '<path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.4 6.4 0 0 0 9.7 9.7z"/>',
+  muscu: '<path d="M3 9.5v5M6 7v10M18 7v10M21 9.5v5M6 12h12"/>',
 };
 
 const LIGNES: Record<Exclude<ChoixAjout, 'repos'>, { nom: string; phrase: string }> = {
   seance: { nom: 'Séance prévue', phrase: 'Avec ses blocs' },
   competition: { nom: 'Compétition', phrase: 'Objectif ou préparation' },
   cycle: { nom: 'Cycle', phrase: "Une période d'entraînement" },
+  muscu: { nom: 'Séance de muscu en direct', phrase: 'Enregistre tes séries pendant la séance' },
   sortie: { nom: 'Activité faite', phrase: 'Saisie à la main' },
   import: { nom: 'Importer', phrase: 'Un fichier .fit, .gpx ou .tcx' },
   note: { nom: 'Note', phrase: 'Maladie, blessure…' },
@@ -34,7 +36,7 @@ const LIGNES: Record<Exclude<ChoixAjout, 'repos'>, { nom: string; phrase: string
 
 const GROUPES: { titre: string; choix: Exclude<ChoixAjout, 'repos'>[] }[] = [
   { titre: 'Prévoir', choix: ['seance', 'competition', 'cycle'] },
-  { titre: 'Enregistrer', choix: ['sortie', 'import'] },
+  { titre: 'Enregistrer', choix: ['muscu', 'sortie', 'import'] },
   { titre: 'Noter', choix: ['note'] },
 ];
 
@@ -43,7 +45,7 @@ function Picto({ choix, couleur, taille }: { choix: ChoixAjout; couleur: string;
   return <SvgXml xml={xml} width={taille} height={taille} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />;
 }
 
-export function MenuAjout({ ouvert, onFermer, onChoisir, repos }: { ouvert: boolean; onFermer: () => void; onChoisir: (c: ChoixAjout) => void; repos: boolean }) {
+export function MenuAjout({ ouvert, onFermer, onChoisir, repos, seanceEnCours = false }: { ouvert: boolean; onFermer: () => void; onChoisir: (c: ChoixAjout) => void; repos: boolean; /** Une séance de muscu est en cours d'enregistrement : la ligne propose de la reprendre. */ seanceEnCours?: boolean }) {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
   const { height } = useWindowDimensions();
@@ -100,8 +102,8 @@ export function MenuAjout({ ouvert, onFermer, onChoisir, repos }: { ouvert: bool
                     <Picto choix={c} couleur={p.texte} taille={22} />
                   </View>
                   <View style={styles.texte}>
-                    <Text style={[typo.corpsFort, { color: p.texte }]}>{LIGNES[c].nom}</Text>
-                    <Text style={[typo.petit, { color: p.texteDoux }]}>{LIGNES[c].phrase}</Text>
+                    <Text style={[typo.corpsFort, { color: p.texte }]}>{c === 'muscu' && seanceEnCours ? 'Reprendre la séance en cours' : LIGNES[c].nom}</Text>
+                    <Text style={[typo.petit, { color: p.texteDoux }]}>{c === 'muscu' && seanceEnCours ? 'Ta séance de muscu est toujours ouverte' : LIGNES[c].phrase}</Text>
                   </View>
                   <View style={[styles.chevron, { borderColor: p.texteMuet }]} />
                 </Pressable>

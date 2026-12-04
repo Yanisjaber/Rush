@@ -31,3 +31,35 @@ test('reposMoyen ignore les séries sans repos et renvoie null s\'il n\'y en a a
   assert.equal(reposMoyen([{}, { rest_s: null as unknown as undefined }]), null);
   assert.equal(reposMoyen([]), null);
 });
+
+import { positionsRoues, secondesDepuisRoues, MINUTES_REPOS, SECONDES_REPOS, REPOS_PAR_DEFAUT_S } from '../../src/data/sports/repos.ts';
+
+test('les roues de repos : 0 à 10 minutes, secondes de 5 en 5', () => {
+  assert.equal(MINUTES_REPOS.length, 11);
+  assert.deepEqual(SECONDES_REPOS.slice(0, 3), ['00', '05', '10']);
+  assert.equal(SECONDES_REPOS[11], '55');
+});
+
+test('positionsRoues arrondit aux 5 s et propose 1:30 sans repos', () => {
+  assert.deepEqual(positionsRoues(90), { minutes: 1, secondes: 6 });
+  assert.deepEqual(positionsRoues(83), { minutes: 1, secondes: 5 }); // 85 s = 1:25
+  assert.deepEqual(positionsRoues(125), { minutes: 2, secondes: 1 }); // 2:05
+  assert.deepEqual(positionsRoues(0), { minutes: 0, secondes: 0 });
+  assert.deepEqual(positionsRoues(null), positionsRoues(REPOS_PAR_DEFAUT_S));
+  assert.deepEqual(positionsRoues(undefined), { minutes: 1, secondes: 6 });
+});
+
+test('positionsRoues plafonne à 10:55', () => {
+  assert.deepEqual(positionsRoues(3600), { minutes: 10, secondes: 11 });
+});
+
+test('secondesDepuisRoues refait le repos et reste dans les bornes', () => {
+  assert.equal(secondesDepuisRoues(1, 6), 90);
+  assert.equal(secondesDepuisRoues(2, 1), 125);
+  assert.equal(secondesDepuisRoues(0, 0), 0);
+  assert.equal(secondesDepuisRoues(99, 99), 655);
+  for (const s of [0, 30, 90, 125, 655]) {
+    const p = positionsRoues(s);
+    assert.equal(secondesDepuisRoues(p.minutes, p.secondes), s);
+  }
+});
