@@ -544,7 +544,7 @@ export function estPertinent(id: string, familles: readonly string[]): boolean {
  * Chacun peut ensuite le modifier (mode édition) : les widgets des autres sports restent ajoutables.
  */
 const BASE_TOUS: readonly WidgetPlace[] = [
-  { id: 'chiffrescles', taille: 'm' },
+  { id: 'chiffrescles', taille: 'xs' },
   { id: 'aujourdhui', taille: 'xs' },
   { id: 'objectif', taille: 'm' },
   { id: 'semaine', taille: 'm' },

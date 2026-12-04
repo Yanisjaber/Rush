@@ -34,7 +34,7 @@ const nbTuiles = (familles: string[]) => compositionSport(familles).filter((w) =
 
 test('compositionAuto : l\'écran « Tous » est le même pour tout le monde, quels que soient les sports', () => {
   // Rangé par section : chiffres clés, aujourd'hui et à venir, la semaine, forme et charge (les deux S vont ensemble)
-  const attendu = [['chiffrescles', 'm'], ['aujourdhui', 'xs'], ['objectif', 'm'], ['semaine', 'm'], ['regularite', 'm'], ['dernieres', 'xs'], ['charge', 's'], ['forme', 's']];
+  const attendu = [['chiffrescles', 'xs'], ['aujourdhui', 'xs'], ['objectif', 'm'], ['semaine', 'm'], ['regularite', 'm'], ['dernieres', 'xs'], ['charge', 's'], ['forme', 's']];
   for (const familles of [[], ['course'], ['velo', 'natation'], ['muscu', 'hyrox'], ['aviron']]) {
     assert.deepEqual(compositionAuto(familles).map((w) => [w.id, w.taille]), attendu, familles.join());
   }
@@ -43,7 +43,7 @@ test('compositionAuto : l\'écran « Tous » est le même pour tout le monde, qu
 
 test('compositionAuto : chaque appel renvoie une copie (modifier l\'écran ne change pas la base)', () => {
   compositionAuto()[0].taille = 'l';
-  assert.equal(compositionAuto()[0].taille, 'm');
+  assert.equal(compositionAuto()[0].taille, 'xs');
 });
 
 test('compositionSport : rangée par section, la semaine et la forme présentes, jamais de doublon, aucune tuile seule dans sa section', () => {
