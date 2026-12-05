@@ -92,7 +92,7 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
         {s.id === serieEnRepos && recup != null && s.rest_s == null ? (
           <View style={styles.repos}>
             <View style={[styles.filet, { backgroundColor: p.trait }]} />
-            <ValeurRepos nu colonne={styles.reposVal} couleurTexte={recup >= cibleRepos ? p.ok : couleur} texte={recup >= cibleRepos ? `RÉCUP ${chronoRepos(0)} · REPARS` : `RÉCUP ${chronoRepos(cibleRepos - recup)} · EN COURS`} reposS={cibleRepos} numero={i + 1} couleur={couleur} onEnregistrer={async (t) => { const n = Number(t); if (t !== '' && Number.isFinite(n) && n > 0) onCible(n); return ''; }} />
+            <ValeurRepos nu colonne={styles.reposVal} couleurTexte={recup >= cibleRepos ? p.ok : couleur} texte={recup >= cibleRepos ? `RÉCUP ${chronoRepos(0)}` : `RÉCUP ${chronoRepos(cibleRepos - recup)} · EN COURS`} reposS={cibleRepos} numero={i + 1} couleur={couleur} onEnregistrer={async (t) => { const n = Number(t); if (t !== '' && Number.isFinite(n) && n > 0) onCible(n); return ''; }} />
             <View style={[styles.filet, { backgroundColor: p.trait }]} />
           </View>
         ) : s.rest_s != null ? (
