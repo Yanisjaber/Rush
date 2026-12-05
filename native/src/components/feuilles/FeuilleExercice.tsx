@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,8 +28,34 @@ interface Props {
 
 function Pas({ libelle, onPress, desactive, couleur }: { libelle: string; onPress: () => void; desactive: boolean; couleur: string }) {
   const p = usePalette();
+  // Rester appuyé fait défiler : après un court délai, le pas se répète. `onPress` change à chaque pas (le repos a bougé) : on garde le dernier.
+  const dernier = useRef(onPress);
+  dernier.current = onPress;
+  const attente = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const boucle = useRef<ReturnType<typeof setInterval> | null>(null);
+  const defile = useRef(false);
+  const arreter = () => {
+    if (attente.current) clearTimeout(attente.current);
+    if (boucle.current) clearInterval(boucle.current);
+    attente.current = null;
+    boucle.current = null;
+  };
+  useEffect(() => arreter, []);
+  useEffect(() => { if (desactive) arreter(); }, [desactive]);
   return (
-    <Pressable onPress={onPress} disabled={desactive} accessibilityRole="button" accessibilityState={{ disabled: desactive }} accessibilityLabel={libelle} hitSlop={6} style={({ pressed }) => [styles.pas, { opacity: desactive ? 0.3 : pressed ? 0.6 : 1 }]}>
+    <Pressable
+      onPress={() => { if (!defile.current) onPress(); }}
+      onPressIn={() => {
+        defile.current = false;
+        arreter();
+        attente.current = setTimeout(() => {
+          defile.current = true;
+          dernier.current();
+          boucle.current = setInterval(() => dernier.current(), 90);
+        }, 400);
+      }}
+      onPressOut={arreter}
+      disabled={desactive} accessibilityRole="button" accessibilityState={{ disabled: desactive }} accessibilityLabel={libelle} hitSlop={6} style={({ pressed }) => [styles.pas, { opacity: desactive ? 0.3 : pressed ? 0.6 : 1 }]}>
       <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" accessible={false}>
         <Path d={libelle.startsWith('Moins') ? 'M6 12h12' : 'M12 6v12M6 12h12'} stroke={couleur} strokeWidth={2.4} strokeLinecap="round" />
       </Svg>
