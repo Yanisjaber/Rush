@@ -9,7 +9,7 @@ import { police } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // Le bandeau « Séance en cours · 12:34 » tout en haut de l'app tant qu'une séance de muscu est ouverte (maquette 1 : bande fine corail, pleine largeur).
-// Il couvre aussi la zone de la barre d'état (`haut` = sa hauteur) : le texte se pose juste dessous. Toucher le bandeau ramène à la séance.
+// Seule la bande est colorée : la zone de la barre d'état (`haut` = sa hauteur) garde le fond de la page. Toucher le bandeau ramène à la séance.
 // En pause, il le dit et le chrono est figé.
 export const HAUTEUR_BANDEAU = 32;
 
@@ -27,11 +27,12 @@ export function BandeauSeance({ seance, haut }: { seance: SeanceEnCours; haut: n
   const texte = enPause ? `Séance en pause · ${duree}` : `Séance en cours · ${duree}`;
   const encre = p.encreSurCouleur;
   return (
+    <View style={{ paddingTop: haut, backgroundColor: p.fond }}>
     <Pressable
       onPress={() => router.push('/enregistreur')}
       accessibilityRole="button"
       accessibilityLabel={`${texte}. Toucher pour revenir à la séance`}
-      style={[styles.bande, { height: haut + HAUTEUR_BANDEAU, paddingTop: haut, backgroundColor: couleurSport(p, 'muscu') }]}
+      style={[styles.bande, { height: HAUTEUR_BANDEAU, backgroundColor: couleurSport(p, 'muscu') }]}
     >
       <View style={styles.ligne}>
         <Text style={[styles.texte, { color: encre }]}>{texte}</Text>
@@ -40,6 +41,7 @@ export function BandeauSeance({ seance, haut }: { seance: SeanceEnCours; haut: n
         </Svg>
       </View>
     </Pressable>
+    </View>
   );
 }
 
