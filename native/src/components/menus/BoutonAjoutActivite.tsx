@@ -30,8 +30,8 @@ const SPORTS_MENU: Sport[] = [
   { nom: 'Muscu', couleur: 'muscu', glyphe: 'M3 9.5v5M6 7v10M18 7v10M21 9.5v5M6 12h12' },
 ];
 
-const TAILLE_ROND = 52;
-const RAYON_ARC = 200;
+const TAILLE_ROND = 46;
+const RAYON_MAX = 250; // l'arc prend toute la place qu'il peut, sans sortir de l'écran à gauche
 // L'arc part du dessous du bouton (100°) et va vers la gauche (180°), en coordonnées d'écran (0° = à droite, 90° = en bas)
 const ANGLE_DEBUT = 100;
 const ANGLE_FIN = 180;
@@ -46,6 +46,7 @@ export function BoutonAjoutActivite({ haut }: { haut: number }) {
   const progres = useRef(new Animated.Value(0)).current;
   const enCours = useSeanceEnCours(useAuth().session?.user.id) != null; // une séance est déjà en cours : pas d'autre enregistrement en même temps
 
+  const rayonArc = Math.min(RAYON_MAX, centre.x - 44);
   const ouvrir = () =>
     bouton.current?.measureInWindow((x, y, w, h) => {
       setCentre({ x: x + w / 2, y: y + h / 2 });
@@ -91,8 +92,8 @@ export function BoutonAjoutActivite({ haut }: { haut: number }) {
         <View pointerEvents="box-none" style={StyleSheet.absoluteFill} accessibilityViewIsModal>
           {SPORTS_MENU.map((s, i) => {
             const angle = ((ANGLE_DEBUT + (i * (ANGLE_FIN - ANGLE_DEBUT)) / (SPORTS_MENU.length - 1)) * Math.PI) / 180;
-            const dx = RAYON_ARC * Math.cos(angle);
-            const dy = RAYON_ARC * Math.sin(angle);
+            const dx = rayonArc * Math.cos(angle);
+            const dy = rayonArc * Math.sin(angle);
             return (
               <Animated.View
                 key={s.nom}
@@ -118,7 +119,7 @@ export function BoutonAjoutActivite({ haut }: { haut: number }) {
                   hitSlop={6}
                   style={({ pressed }) => [styles.pastille, { backgroundColor: couleurSport(p, s.couleur), opacity: pressed ? 0.8 : 1 }]}
                 >
-                  <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" accessible={false}>
+                  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" accessible={false}>
                     <Path d={s.glyphe} stroke={p.encreSurCouleur} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" />
                   </Svg>
                 </Pressable>
