@@ -139,7 +139,7 @@ export default function RootLayout() {
           {/* L'enregistreur de séance de muscu : plein écran par-dessus les onglets, il a sa propre barre du haut */}
           <Stack.Screen name="enregistreur" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />
           {/* Les muscles de la séance en cours, ouverts depuis la vignette du corps de l'enregistreur */}
-          <Stack.Screen name="muscles-seance" options={{ headerShown: false, presentation: 'modal' }} />
+          <Stack.Screen name="muscles-seance" options={{ headerShown: false, presentation: 'formSheet', sheetAllowedDetents: [0.68], sheetGrabberVisible: true, sheetCornerRadius: 28 }} />
           {/* Une séance prévue ou une compétition en lecture, avec Modifier et Supprimer */}
           <Stack.Screen
             name="prevue"

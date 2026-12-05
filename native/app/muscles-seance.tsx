@@ -61,9 +61,9 @@ export default function MusclesSeance() {
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  haut: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e2, paddingVertical: espace.e2 },
+  haut: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e2, paddingTop: espace.e4, paddingBottom: espace.e1 },
   retour: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  mannequin: { height: 360, paddingHorizontal: espace.e4 },
+  mannequin: { height: 300, paddingHorizontal: espace.e4 },
   liste: { flex: 1 },
   ligne: { flexDirection: 'row', alignItems: 'baseline', gap: espace.e2 },
   piste: { height: 8, borderRadius: 4, overflow: 'hidden' },
