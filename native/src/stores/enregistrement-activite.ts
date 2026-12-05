@@ -14,6 +14,8 @@ export interface ActiviteEnCours {
   debutMs: number;
   /** Le GPS est-il activé pour cette activité ? */
   gps: boolean;
+  /** Le nom repris d'une séance prévue choisie au départ (sinon un nom est proposé à la fin). */
+  nom?: string;
   pauseDepuisMs: number | null;
   /** Le temps déjà passé en pause (ms) : il ne compte pas dans la durée. */
   pauseTotaleMs: number;
@@ -85,6 +87,7 @@ export function chargerActiviteEnCours(): void {
       type: a.type,
       debutMs: a.debutMs,
       gps: a.gps === true,
+      nom: typeof a.nom === 'string' ? a.nom.slice(0, 120) : undefined,
       pauseDepuisMs: typeof a.pauseDepuisMs === 'number' ? a.pauseDepuisMs : null,
       pauseTotaleMs: typeof a.pauseTotaleMs === 'number' ? a.pauseTotaleMs : 0,
     };
@@ -114,7 +117,7 @@ export function useActiviteEnCours(userId: string | null | undefined): { activit
   return { activite: a, points: a ? points : [], mesures: a ? mesures : [], version: v };
 }
 
-export function demarrerActivite(a: Pick<ActiviteEnCours, 'userId' | 'type' | 'gps'>, maintenantMs = Date.now()) {
+export function demarrerActivite(a: Pick<ActiviteEnCours, 'userId' | 'type' | 'gps' | 'nom'>, maintenantMs = Date.now()) {
   etat = { ...a, debutMs: maintenantMs, pauseDepuisMs: null, pauseTotaleMs: 0 };
   points = [];
   mesures = [];

@@ -1,12 +1,16 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { CarteDirect } from '@/components/graphes/CarteDirect';
+import { EcranDepartActivite } from '@/components/ui/EcranDepartActivite';
 import { BoutonNatif } from '@/components/ui/BoutonNatif';
 import { IconeSport } from '@/components/ui/IconeSport';
 import { creerSortie } from '@/data/acces/api';
+import { dateIsoLocale } from '@/data/outils/format';
+import { familleAffichage } from '@/data/sports/familles';
+import { useDonneesAccueil } from '@/hooks/useDonneesAccueil';
 import { chronoSeance } from '@/data/sports/seance-directe';
 import {
   allureSParKm, allureTexte, avecGpsParDefaut, distanceTexte, ligneFin, nomParDefaut, NOMS_ZONES, resumeDirect, virgule, vitesseEnKmh, vitesseKmh, zoneFc, type PointGps,
@@ -43,20 +47,21 @@ export default function EnregistreurActivite() {
   const [fenetreCeinture, setFenetreCeinture] = useState(false);
   const [enregistre, setEnregistre] = useState(false);
   const [message, setMessage] = useState('');
-  const demarre = useRef(false);
 
   const type = activite?.type ?? (typeof typeParam === 'string' ? typeParam : 'Other');
   const couleur = couleurSportType(p, type);
 
-  // Une activité du même compte est déjà en cours (on revient dessus) : on la reprend ; sinon on en démarre une
-  useEffect(() => {
-    if (!userId || demarre.current) return;
-    const t = setTimeout(() => {
-      demarre.current = true;
-      if (!activite) demarrerActivite({ userId, type, gps: avecGpsParDefaut(type) });
-    }, 150); // le temps que l'activité gardée sur le téléphone soit relue
-    return () => clearTimeout(t);
-  }, [userId, activite, type]);
+  // L'activité gardée sur le téléphone est relue au premier affichage : tant que ce n'est pas fait, on ne montre pas l'écran de départ par erreur
+  const [pret, setPret] = useState(false);
+  useEffect(() => setPret(true), []);
+  const { donnees } = useDonneesAccueil();
+  const prevues = useMemo(() => {
+    const jour = dateIsoLocale();
+    return (donnees?.planifiees ?? [])
+      .filter((x) => x.category !== 'competition' && String(x.date).slice(0, 10) >= jour && familleAffichage(x.sport) === familleAffichage(type))
+      .sort((x, y) => String(x.date).localeCompare(String(y.date)))
+      .slice(0, 12);
+  }, [donnees, type]);
 
   // Le GPS démarre (ou redémarre après une fermeture de l'app) tant que l'activité l'utilise
   const gpsVoulu = activite?.gps === true;
@@ -100,7 +105,7 @@ export default function EnregistreurActivite() {
     if (!activite || !userId || enregistre) return;
     setEnregistre(true);
     const debut = new Date(activite.debutMs);
-    const l = ligneFin({ type: activite.type, debut, dureeS: dureeActiviteS(activite), points, mesures, nom: nomParDefaut(nomDuType(activite.type), debut) });
+    const l = ligneFin({ type: activite.type, debut, dureeS: dureeActiviteS(activite), points, mesures, nom: activite.nom || nomParDefaut(nomDuType(activite.type), debut) });
     const r = await creerSortie(userId, l);
     if (r.erreur || !r.data) {
       setEnregistre(false);
@@ -126,6 +131,19 @@ export default function EnregistreurActivite() {
       { text: 'Abandonner', style: 'destructive', onPress: () => Alert.alert("Abandonner l'activité ?", 'Rien ne sera enregistré.', [{ text: 'Non', style: 'cancel' }, { text: 'Abandonner', style: 'destructive', onPress: () => void abandonner() }]) },
       { text: 'Enregistrer', onPress: () => void finir() },
     ]);
+
+  if (!activite) {
+    if (!pret || !userId) return <View style={[styles.page, { backgroundColor: p.fond }]} />;
+    return (
+      <EcranDepartActivite
+        type={type}
+        couleur={couleur}
+        prevues={prevues}
+        onFermer={() => router.back()}
+        onCommencer={(nom) => demarrerActivite({ userId, type, gps: avecGpsParDefaut(type), nom })}
+      />
+    );
+  }
 
   return (
     <View style={[styles.page, { backgroundColor: p.fond, paddingTop: insets.top }]}>
