@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
   pastille: { width: 8, height: 8, borderRadius: 4 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e3 },
   duree: { flex: 1 },
-  grand: { fontFamily: police.titre800, fontSize: 44, lineHeight: 44, marginTop: -12, fontVariant: ['tabular-nums'] },
+  grand: { fontFamily: police.titre800, fontSize: 38, lineHeight: 42, marginTop: -4, fontVariant: ['tabular-nums'] },
   // Le titre colle à son chiffre (pas d'air entre les deux), mais plus grand
   titreGrand: { fontSize: 14, lineHeight: 16, letterSpacing: 1.2 },
   titrePetit: { fontSize: 12, lineHeight: 14, letterSpacing: 1.2 },
