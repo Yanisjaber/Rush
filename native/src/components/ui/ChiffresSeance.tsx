@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
   pastille: { width: 8, height: 8, borderRadius: 4 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e3 },
   duree: { flex: 1 },
-  grand: { fontFamily: police.titre800, fontSize: 42, lineHeight: 46, fontVariant: ['tabular-nums'] },
+  grand: { fontFamily: police.titre800, fontSize: 48, lineHeight: 52, fontVariant: ['tabular-nums'] },
   filet: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
   droite: { gap: espace.e2, minWidth: 80, flex: 1 },
   moyen: { fontFamily: police.titre800, fontSize: 22, lineHeight: 26, fontVariant: ['tabular-nums'] },
