@@ -53,6 +53,7 @@ export default function Enregistreur() {
   const couleur = couleurSport(p, 'muscu');
   const [erreurDemarrage, setErreurDemarrage] = useState('');
   const lance = useRef(false);
+  const nbSeriesVu = useRef(-1); // pour animer l'arrivée ou le départ d'une série
   const [picker, setPicker] = useState(false);
   const [fin, setFin] = useState(false);
   const [cibleRepos, setCibleRepos] = useState(120); // le repos visé (2 min par défaut) : le minuteur décompte depuis la coche
@@ -199,6 +200,11 @@ export default function Enregistreur() {
   }
 
   const series = force.series;
+  // Une série arrive (validée) ou part (décochée, supprimée) : la liste glisse au lieu de sauter
+  if (nbSeriesVu.current !== series.length) {
+    if (nbSeriesVu.current !== -1) animer();
+    nbSeriesVu.current = series.length;
+  }
   const duree = dureeSeance(seance.debutMs, maintenant);
   const resume = resumeSeance(series);
   const seriesDe = (cle: string) => series.filter((s) => s.exercise_key === cle);
@@ -362,8 +368,8 @@ export default function Enregistreur() {
                       aVenir={aVenir}
                       onBrouillon={corrigerBrouillon}
                       onValider={(k) => void serieFaite(k)}
-                      onAjouterSerie={() => courant && setNbAVenir((n) => ({ ...n, [courant.cle]: (n[courant.cle] ?? nbDefaut) + 1 }))}
-                      onRetirerSerie={(k) => retirerLigne(k, 0)}
+                      onAjouterSerie={() => { if (!courant) return; animer(); setNbAVenir((n) => ({ ...n, [courant.cle]: (n[courant.cle] ?? nbDefaut) + 1 })); }}
+                      onRetirerSerie={(k) => { animer(); retirerLigne(k, 0); }}
                       peutAjouter={nbLignes < restantes}
                       enCours={enCours}
                       recup={recup}

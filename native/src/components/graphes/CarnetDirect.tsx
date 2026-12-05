@@ -156,8 +156,11 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
               accessibilityRole="button"
               accessibilityState={{ disabled: enCours || k > 0 }}
               accessibilityLabel={k > 0 ? `Valider la série ${v.numero} (d'abord la série ${aVenir[0].numero})` : `Valider la série ${v.numero}`}
-              style={({ pressed }) => [styles.coche, { borderColor: couleur, opacity: enCours || k > 0 ? 0.3 : pressed ? 0.6 : 1 }]}
-            />
+              style={({ pressed }) => [styles.coche, styles.centre, { borderColor: enCours && k === 0 ? p.ok : couleur, backgroundColor: enCours && k === 0 ? p.ok : 'transparent', opacity: enCours && k === 0 ? 1 : enCours || k > 0 ? 0.3 : pressed ? 0.6 : 1 }]}
+            >
+              {/* Le toucher se voit tout de suite : le rond se remplit pendant que la série s'enregistre */}
+              {enCours && k === 0 ? <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 12.5l4.5 4.5L19 7.5" stroke={p.encreSurCouleur} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" /></Svg> : null}
+            </Pressable>
           </View>
           {/* La croix : retire une ligne à faire */}
           <View style={[styles.cAction, styles.centre]}>
