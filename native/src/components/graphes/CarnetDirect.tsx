@@ -43,11 +43,13 @@ interface Props {
   onCible: (secondes: number) => void;
   /** Un record battu en direct (1RM estimé au-dessus de tout l'historique de l'exercice) : le 1RM, l'ancien et la série qui l'a fait ; sinon null. */
   record: { rm: number; ancienRm: number | null; indexMeilleure: number } | null;
+  /** Décoche une série faite : elle redevient une ligne à faire. */
+  onDecocher: (serie: SerieForce) => void;
   onModifier: (id: string, v: ValeursSerieBase) => Promise<string>;
   onSupprimer: (id: string) => Promise<string>;
 }
 
-export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, onValider, onAjouterSerie, onRetirerSerie, peutAjouter, enCours, recup, serieEnRepos, cibleRepos, onCible, record, onModifier, onSupprimer }: Props) {
+export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, onValider, onAjouterSerie, onRetirerSerie, peutAjouter, enCours, recup, serieEnRepos, cibleRepos, onCible, record, onDecocher, onModifier, onSupprimer }: Props) {
   const p = usePalette();
   // Le badge RECORD « claque » à chaque nouveau record : il grossit, rebondit, et un halo doré s'élargit puis s'efface
   const pop = useRef(new Animated.Value(record ? 1 : 0)).current;
@@ -106,8 +108,10 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
           <ValeurEditable colonne={styles.cReps} couleurTexte={p.texte} texte={String(s.reps)} brut={brutDe(s).reps} etiquette={`Répétitions de la série ${i + 1}`} couleur={couleur} onEnregistrer={enregistrer(s, 'reps')} />
           <ValeurEditable colonne={styles.cPoids} couleurTexte={p.texte} texte={`${formatNombre(s.weight_kg)} kg`} brut={brutDe(s).poids} etiquette={`Poids de la série ${i + 1}, en kilos`} couleur={couleur} onEnregistrer={enregistrer(s, 'poids')} />
           <ValeurEditable colonne={styles.cRir} couleurTexte={p.texte} texte={String(s.rir ?? '—')} brut={brutDe(s).rir} etiquette={`Répétitions en réserve de la série ${i + 1}`} couleur={couleur} onEnregistrer={enregistrer(s, 'rir')} />
-          <View style={[styles.cCoche, styles.centre]} accessible accessibilityLabel={`Série ${i + 1} faite`}>
-            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 12.5l4.5 4.5L19 7.5" stroke={p.ok} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+          <View style={[styles.cCoche, styles.centre]}>
+            <Pressable onPress={() => onDecocher(s)} disabled={enCours} accessibilityRole="button" accessibilityLabel={`Série ${i + 1} faite. Toucher pour décocher`} hitSlop={8} style={({ pressed }) => [styles.centre, { width: 28, height: 28, opacity: enCours ? 0.4 : pressed ? 0.6 : 1 }]}>
+              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 12.5l4.5 4.5L19 7.5" stroke={p.ok} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+            </Pressable>
           </View>
           <View style={[styles.cAction, styles.centre]}>
             <Pressable onPress={() => supprimer(s, i + 1)} accessibilityRole="button" accessibilityLabel={`Supprimer la série ${i + 1}`} hitSlop={4} style={({ pressed }) => [styles.poubelle, pressed && { opacity: 0.6 }]}>

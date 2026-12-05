@@ -11,9 +11,10 @@ import { BoutonNatif } from '@/components/ui/BoutonNatif';
 import { ChiffresSeance } from '@/components/ui/ChiffresSeance';
 import { creerSortie, majDureeSortie, modifierSortie, sortieExiste, supprimerSortie } from '@/data/acces/api';
 import { dateIsoLocale, formatNombre } from '@/data/outils/format';
-import { prochainNumero, reposMesure, validerSerie, type BrutSerie } from '@/data/sports/edition-serie';
+import { brutDe, prochainNumero, reposMesure, validerSerie, type BrutSerie } from '@/data/sports/edition-serie';
 import type { Exercice } from '@/data/sports/exercices';
 import { resumeProgramme } from '@/data/sports/force';
+import type { SerieForce } from '@/data/types';
 import { bilanExercice } from '@/data/sports/progression-exercice';
 import { chronoSeance, dureeSeance, etatExercice, exercicesDuProgramme, ligneDemarrage, ligneFin, programmePrevuAujourdhui, resumeSeance, retirerLigneAVenir, serieProposee, type ExerciceSeance } from '@/data/sports/seance-directe';
 import { useDonneesAccueil } from '@/hooks/useDonneesAccueil';
@@ -256,6 +257,29 @@ export default function Enregistreur() {
     majDureeSortie(userId, seance.id, dureeSeance(seance.debutMs, Date.now())).catch(() => {}); // pour qu'une séance interrompue garde une durée juste
   };
 
+  // Décocher une série faite : elle repasse en ligne à faire, avec ses valeurs (elle est retirée de la séance tant qu'on ne la revalide pas)
+  const decocher = async (s: SerieForce) => {
+    if (!courant || enCours) return;
+    const cle = courant.cle;
+    setEnCours(true);
+    const msg = await force.supprimer(s.id);
+    setEnCours(false);
+    if (msg) return Alert.alert('Série non décochée', msg);
+    const { reps, poids, rir } = brutDe(s);
+    // La ligne décochée passe en tête des lignes à faire : les autres descendent d'un cran
+    setBrouillons((b) => {
+      const suite: Record<string, Partial<BrutSerie>> = {};
+      for (const [c, v] of Object.entries(b)) {
+        const m = /^(.*)#(\d+)$/.exec(c);
+        if (m && m[1] === cle) suite[`${cle}#${Number(m[2]) + 1}`] = v;
+        else suite[c] = v;
+      }
+      suite[`${cle}#0`] = { reps, poids, rir };
+      return suite;
+    });
+    setNbAVenir((n) => ({ ...n, [cle]: (n[cle] ?? 1) + 1 }));
+  };
+
   const choisir = (e: Exercice) => {
     ajouterExercice({ cle: e.cle, nom: e.nom, groupe: e.groupe });
     setPicker(false);
@@ -328,6 +352,7 @@ export default function Enregistreur() {
                       cibleRepos={cibleRepos}
                       onCible={setCibleRepos}
                       record={recordEnDirect}
+                      onDecocher={(s) => void decocher(s)}
                       onModifier={force.modifier}
                       onSupprimer={force.supprimer}
                     />
