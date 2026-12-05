@@ -1,77 +1,57 @@
-import { useMemo, useState } from 'react';
-import { Modal, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
-import { ChampTexte } from '@/components/champs/ChampTexte';
+import { useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { chercherExercices, GROUPES, ORDRE_GROUPES, type Exercice } from '@/data/sports/exercices';
+import { BoutonNatif } from '@/components/ui/BoutonNatif';
+import { ListeChoixExercices } from '@/components/ui/ListeChoixExercices';
+import type { Exercice } from '@/data/sports/exercices';
 import { espace } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// Choisir l'exercice à ajouter à la séance (version de départ : la liste de la bibliothèque rangée par groupe musculaire, avec une barre de recherche).
-// `deja` = les exercices déjà dans la séance (ils portent une coche : les toucher revient dessus).
+// Ajouter des exercices à la séance en cours : la même liste que l'écran de départ (on en coche plusieurs, ceux cochés montent en haut),
+// puis « Ajouter · N » les met tous dans la séance. `deja` = ceux qui y sont déjà (cochés en vert, non touchables).
 interface Props {
   ouvert: boolean;
   onFermer: () => void;
-  onChoisir: (e: Exercice) => void;
+  /** Les exercices cochés, dans l'ordre où on les a cochés. */
+  onValider: (exercices: Exercice[]) => void;
   deja: string[];
   couleur: string;
 }
 
-export function FeuilleExercices({ ouvert, onFermer, onChoisir, deja, couleur }: Props) {
+export function FeuilleExercices({ ouvert, onFermer, onValider, deja, couleur }: Props) {
   const p = usePalette();
   const haut = useSafeAreaInsets().top;
   const bas = useSafeAreaInsets().bottom;
-  const [texte, setTexte] = useState('');
-  const sections = useMemo(() => {
-    const tous = chercherExercices([], { texte });
-    return ORDRE_GROUPES.map((g) => ({ cle: g, titre: GROUPES[g].nom, data: tous.filter((e) => e.groupe === g) })).filter((s) => s.data.length > 0);
-  }, [texte]);
+  const [choix, setChoix] = useState<Exercice[]>([]);
   const fermer = () => {
-    setTexte('');
+    setChoix([]);
     onFermer();
+  };
+  const valider = () => {
+    const liste = choix;
+    setChoix([]);
+    onValider(liste);
   };
   return (
     <Modal visible={ouvert} animationType="slide" presentationStyle="pageSheet" onRequestClose={fermer}>
       <View style={[styles.page, { backgroundColor: p.fond, paddingTop: Math.max(haut, espace.e4) > 24 ? espace.e3 : espace.e4 }]}>
         <View style={styles.tete}>
-          <Text accessibilityRole="header" style={[typo.titre2, { color: p.texte, flex: 1 }]}>Ajouter un exercice</Text>
+          <Text accessibilityRole="header" style={[typo.titre2, { color: p.texte, flex: 1 }]}>Ajouter des exercices</Text>
           <Pressable onPress={fermer} accessibilityRole="button" accessibilityLabel="Fermer" style={({ pressed }) => [styles.fermer, pressed && { opacity: 0.6 }]}>
             <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M6 6l12 12M18 6L6 18" stroke={p.texte} strokeWidth={2.4} strokeLinecap="round" /></Svg>
           </Pressable>
         </View>
-        <View style={styles.recherche}>
-          <ChampTexte value={texte} onChangeText={setTexte} placeholder="Rechercher un exercice" accessibilityLabel="Rechercher un exercice" autoCorrect={false} clearButtonMode="while-editing" returnKeyType="search" />
-        </View>
-        <SectionList
-          sections={sections}
-          keyExtractor={(e) => e.cle}
-          keyboardShouldPersistTaps="handled"
-          stickySectionHeadersEnabled={false}
-          contentContainerStyle={{ paddingBottom: bas + espace.e4 }}
-          ListEmptyComponent={<Text style={[typo.corps, { color: p.texteMuet, padding: espace.e4 }]}>Aucun exercice ne correspond.</Text>}
-          renderSectionHeader={({ section }) => <Text style={[typo.micro, { color: p.texteDoux, paddingHorizontal: espace.e4, paddingTop: espace.e4, paddingBottom: espace.e1 }]}>{section.titre.toUpperCase()}</Text>}
-          renderItem={({ item }) => {
-            const dedans = deja.includes(item.cle);
-            return (
-              <Pressable
-                onPress={() => {
-                  setTexte('');
-                  onChoisir(item);
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={dedans ? `${item.nom}, déjà dans la séance` : item.nom}
-                style={({ pressed }) => [styles.ligne, { borderTopColor: p.trait }, pressed && { opacity: 0.6 }]}
-              >
-                <View style={[styles.accent, { backgroundColor: couleur }]} />
-                <Text style={[typo.corpsFort, { color: p.texte, flex: 1 }]}>{item.nom}</Text>
-                {dedans ? (
-                  <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 12.5l4.5 4.5L19 7.5" stroke={p.ok} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" /></Svg>
-                ) : null}
-              </Pressable>
-            );
-          }}
+        <ListeChoixExercices
+          choisis={choix.map((e) => e.cle)}
+          onBascule={(e) => setChoix((c) => (c.some((x) => x.cle === e.cle) ? c.filter((x) => x.cle !== e.cle) : [...c, e]))}
+          deja={deja}
+          couleur={couleur}
         />
+        <View style={[styles.bas, { paddingBottom: Math.max(bas, espace.e3) }]}>
+          <BoutonNatif taille="grand" libelle={choix.length ? `Ajouter · ${choix.length} exercice${choix.length > 1 ? 's' : ''}` : 'Ajouter'} accessibilityLabel="Ajouter les exercices cochés à la séance" onPress={valider} desactive={choix.length === 0} teinte={couleur} />
+        </View>
       </View>
     </Modal>
   );
@@ -81,7 +61,5 @@ const styles = StyleSheet.create({
   page: { flex: 1 },
   tete: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: espace.e4, paddingBottom: espace.e2 },
   fermer: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  recherche: { marginHorizontal: espace.e4 },
-  ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 52, paddingHorizontal: espace.e4, borderTopWidth: StyleSheet.hairlineWidth },
-  accent: { width: 4, height: 22, borderRadius: 2 },
+  bas: { paddingHorizontal: espace.e4, paddingTop: espace.e3 },
 });

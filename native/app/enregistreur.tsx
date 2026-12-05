@@ -360,9 +360,11 @@ export default function Enregistreur() {
     );
   };
 
-  const choisir = (e: Exercice) => {
+  // Plusieurs exercices d'un coup (cochés dans la feuille) : ils s'ajoutent dans l'ordre, et le premier ajouté devient l'exercice ouvert
+  const choisir = (exercices: Exercice[]) => {
     animer();
-    ajouterExercice({ cle: e.cle, nom: e.nom, groupe: e.groupe });
+    exercices.forEach((e) => ajouterExercice({ cle: e.cle, nom: e.nom, groupe: e.groupe }));
+    if (exercices[0]) choisirExercice(exercices[0].cle);
     setPicker(false);
   };
 
@@ -508,7 +510,7 @@ export default function Enregistreur() {
         <BoutonNatif taille="grand" libelle="Ajouter un exercice" onPress={() => setPicker(true)} teinte={couleur} />
       </View>
 
-      <FeuilleExercices ouvert={picker} onFermer={() => setPicker(false)} onChoisir={choisir} deja={seance.exercices.map((e) => e.cle)} couleur={couleur} />
+      <FeuilleExercices ouvert={picker} onFermer={() => setPicker(false)} onValider={choisir} deja={seance.exercices.map((e) => e.cle)} couleur={couleur} />
       {courant ? (
         <FeuilleExercice
           ouvert={menuExo}

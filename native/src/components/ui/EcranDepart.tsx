@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, SectionList, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChampTexte } from '@/components/champs/ChampTexte';
+import { ListeChoixExercices } from '@/components/ui/ListeChoixExercices';
 import { BoutonNatif } from '@/components/ui/BoutonNatif';
-import { chercherExercices, GROUPES, ORDRE_GROUPES } from '@/data/sports/exercices';
+import type { Exercice } from '@/data/sports/exercices';
 import type { ExerciceSeance } from '@/data/sports/seance-directe';
 import type { ProgrammeForce } from '@/data/types';
 import { espace, fondCarte, rayon } from '@/theme/couleurs';
@@ -41,14 +41,7 @@ export function EcranDepart({ couleur, programmes, onFermer, onCommencer, onProg
   const insets = useSafeAreaInsets();
   const [mode, setMode] = useState<Mode>('menu');
   const [choix, setChoix] = useState<ExerciceSeance[]>([]);
-  const [texte, setTexte] = useState('');
-  // Tous les exercices de la bibliothèque, rangés par groupe musculaire ; la recherche filtre
-  const sections = useMemo(() => {
-    const tous = chercherExercices([], { texte });
-    return ORDRE_GROUPES.map((g) => ({ cle: g, titre: GROUPES[g].nom, data: tous.filter((e) => e.groupe === g) })).filter((x) => x.data.length > 0);
-  }, [texte]);
-  const bascule = (e: { cle: string; nom: string; groupe: ExerciceSeance['groupe'] }) =>
-    setChoix((c) => (c.some((x) => x.cle === e.cle) ? c.filter((x) => x.cle !== e.cle) : [...c, { cle: e.cle, nom: e.nom, groupe: e.groupe }]));
+  const bascule = (e: Exercice) => setChoix((c) => (c.some((x) => x.cle === e.cle) ? c.filter((x) => x.cle !== e.cle) : [...c, { cle: e.cle, nom: e.nom, groupe: e.groupe }]));
   const titre = mode === 'menu' ? 'Nouvelle séance' : mode === 'exos' ? 'Choisir les exercices' : 'Choisir une séance';
   const retour = () => (mode === 'menu' ? onFermer() : setMode('menu'));
 
@@ -76,30 +69,7 @@ export function EcranDepart({ couleur, programmes, onFermer, onCommencer, onProg
 
       {mode === 'exos' ? (
         <>
-          <View style={styles.recherche}>
-            <ChampTexte value={texte} onChangeText={setTexte} placeholder="Rechercher un exercice" accessibilityLabel="Rechercher un exercice" autoCorrect={false} clearButtonMode="while-editing" returnKeyType="search" />
-          </View>
-          <SectionList
-            sections={sections}
-            keyExtractor={(e) => e.cle}
-            keyboardShouldPersistTaps="handled"
-            stickySectionHeadersEnabled={false}
-            contentContainerStyle={{ paddingBottom: espace.e4 }}
-            ListEmptyComponent={<Text style={[typo.corps, { color: p.texteMuet, padding: espace.e4 }]}>Aucun exercice ne correspond.</Text>}
-            renderSectionHeader={({ section }) => <Text style={[typo.micro, { color: p.texteDoux, paddingHorizontal: espace.e4, paddingTop: espace.e4, paddingBottom: espace.e1 }]}>{section.titre.toUpperCase()}</Text>}
-            renderItem={({ item }) => {
-              const pris = choix.some((x) => x.cle === item.cle);
-              return (
-                <Pressable onPress={() => bascule(item)} accessibilityRole="checkbox" accessibilityState={{ checked: pris }} accessibilityLabel={item.nom} style={({ pressed }) => [styles.choix, { borderTopColor: p.trait }, pressed && { opacity: 0.6 }]}>
-                  <View style={[styles.accent, { backgroundColor: couleur }]} />
-                  <Text style={[typo.corpsFort, { color: p.texte, flex: 1 }]}>{item.nom}</Text>
-                  <View style={[styles.case, pris ? { backgroundColor: couleur, borderColor: couleur } : { borderColor: p.traitFort }]}>
-                    {pris ? <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 12.5l4.5 4.5L19 7.5" stroke={p.encreSurCouleur} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" /></Svg> : null}
-                  </View>
-                </Pressable>
-              );
-            }}
-          />
+          <ListeChoixExercices choisis={choix.map((e) => e.cle)} onBascule={bascule} couleur={couleur} />
           <View style={[styles.bas, { paddingBottom: Math.max(insets.bottom, espace.e3) }]}>
             <BoutonNatif taille="grand" libelle={choix.length ? `Commencer · ${choix.length} exercice${choix.length > 1 ? 's' : ''}` : 'Commencer'} accessibilityLabel="Commencer la séance : le chrono démarre" onPress={() => onCommencer(choix)} teinte={couleur} />
           </View>
@@ -136,8 +106,5 @@ const styles = StyleSheet.create({
   ligneGrande: { minHeight: 72, paddingHorizontal: espace.e4 },
   accent: { width: 4, height: 22, borderRadius: 2 },
   retirer: { width: 32, height: 40, alignItems: 'center', justifyContent: 'center' },
-  recherche: { marginHorizontal: espace.e4 },
-  choix: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 52, paddingHorizontal: espace.e4, borderTopWidth: StyleSheet.hairlineWidth },
-  case: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   bas: { paddingHorizontal: espace.e4, paddingTop: espace.e3 },
 });
