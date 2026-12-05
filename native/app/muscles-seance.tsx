@@ -54,6 +54,8 @@ export default function MusclesSeance() {
             </View>
           ))}
         </ScrollView>
+      ) : !force.chargement ? (
+        <Text style={[typo.corps, { color: p.texteMuet, textAlign: 'center', padding: espace.e4 }]}>Aucune série pour l'instant : les muscles se colorent au fil de la séance.</Text>
       ) : null}
     </View>
   );

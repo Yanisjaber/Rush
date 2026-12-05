@@ -58,8 +58,6 @@ export function MannequinsSeance({ series, chargement, erreur }: { series: Serie
         <ActivityIndicator color={p.texteDoux} />
       ) : erreur ? (
         <Text accessibilityRole="alert" style={[typo.corps, { color: p.danger }]}>{erreur}</Text>
-      ) : !series.length ? (
-        <Text style={[typo.corps, { color: p.texteMuet, textAlign: 'center' }]}>Aucune série enregistrée pour cette séance : pas de muscles à montrer.</Text>
       ) : largeurFigure > 0 ? (
         <>
           {/* Toucher à côté d'un muscle ferme la pastille */}
