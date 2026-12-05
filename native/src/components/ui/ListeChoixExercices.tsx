@@ -8,7 +8,7 @@ import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // La liste où l'on coche plusieurs exercices (écran de départ d'une séance libre, ajout d'exercices en cours de séance) :
-// une barre de recherche, les exercices COCHÉS en haut (dans l'ordre où on les a cochés), puis la bibliothèque par groupe musculaire.
+// une barre de recherche, puis la bibliothèque par groupe musculaire.
 // `deja` = ceux qui sont déjà dans la séance : ils portent une coche verte et ne se touchent pas.
 interface Props {
   /** Les clés cochées, dans l'ordre. */
@@ -22,14 +22,11 @@ interface Props {
 export function ListeChoixExercices({ choisis, onBascule, deja = [], couleur, bas = espace.e4 }: Props) {
   const p = usePalette();
   const [texte, setTexte] = useState('');
+  // La bibliothèque par groupe musculaire ; un exercice coché reste à sa place (il ne monte pas)
   const sections = useMemo(() => {
-    const tous = chercherExercices([], { texte: '' });
-    const parCle = new Map(tous.map((e) => [e.cle, e]));
-    const hauts = choisis.map((c) => parCle.get(c)).filter((e): e is Exercice => !!e);
-    const trouves = texte.trim() ? chercherExercices([], { texte }) : tous;
-    const groupes = ORDRE_GROUPES.map((g) => ({ cle: g, titre: GROUPES[g].nom.toUpperCase(), data: trouves.filter((e) => e.groupe === g && !choisis.includes(e.cle)) })).filter((s) => s.data.length > 0);
-    return hauts.length ? [{ cle: 'selection', titre: `SÉLECTION · ${hauts.length}`, data: hauts }, ...groupes] : groupes;
-  }, [texte, choisis]);
+    const trouves = chercherExercices([], { texte });
+    return ORDRE_GROUPES.map((g) => ({ cle: g, titre: GROUPES[g].nom.toUpperCase(), data: trouves.filter((e) => e.groupe === g) })).filter((x) => x.data.length > 0);
+  }, [texte]);
 
   return (
     <>
@@ -43,7 +40,7 @@ export function ListeChoixExercices({ choisis, onBascule, deja = [], couleur, ba
         stickySectionHeadersEnabled={false}
         contentContainerStyle={{ paddingBottom: bas }}
         ListEmptyComponent={<Text style={[typo.corps, { color: p.texteMuet, padding: espace.e4 }]}>Aucun exercice ne correspond.</Text>}
-        renderSectionHeader={({ section }) => <Text style={[typo.micro, { color: section.cle === 'selection' ? couleur : p.texteDoux, paddingHorizontal: espace.e4, paddingTop: espace.e4, paddingBottom: espace.e1 }]}>{section.titre}</Text>}
+        renderSectionHeader={({ section }) => <Text style={[typo.micro, { color: p.texteDoux, paddingHorizontal: espace.e4, paddingTop: espace.e4, paddingBottom: espace.e1 }]}>{section.titre}</Text>}
         renderItem={({ item }) => {
           const dedans = deja.includes(item.cle);
           const pris = choisis.includes(item.cle);
