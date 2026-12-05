@@ -1799,6 +1799,68 @@ export const FICHES: Fiche[] = [
     "voirAussi": []
   },
   {
+    "id": "muscu-alcool",
+    "dossier": "muscu",
+    "theme": "nutrition",
+    "titre": "Alcool et muscle : récupération, synthèse des protéines, force",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo",
+      "natation",
+      "triathlon"
+    ],
+    "motsCles": [
+      "alcool",
+      "bière",
+      "vin",
+      "soirée",
+      "boire de l'alcool",
+      "éthanol",
+      "gueule de bois",
+      "verre",
+      "apéro",
+      "alcoolisme",
+      "myopathie alcoolique"
+    ],
+    "preuve": "debattu",
+    "maj": "2026-12-05",
+    "essentiel": "- **Après une séance**, de l'alcool **freine la réponse du muscle** (synthèse de protéines plus basse) dans les petits essais disponibles, même avec des protéines en même temps. L'effet sur la **force à long terme** n'est **pas mesuré**.\n- Un verre occasionnel a probablement **peu d'effet**. La consommation **forte et répétée** abîme le muscle : c'est bien établi.\n- Pour progresser, mieux vaut **espacer et limiter**, surtout **juste après une séance dure** et les soirs avant une séance importante.",
+    "recherche": "*(Résumés lus ; essais petits, courts, surtout chez des hommes actifs ; une partie du mécanisme vient du rongeur. Aucun texte intégral lu.)*\n- Revue systématique (2019) sur l'alcool après musculation : pas d'effet sur la créatine kinase, la fréquence cardiaque, le lactate ou la glycémie, mais **synthèse des protéines musculaires plus basse** et **cortisol plus haut**. Les auteurs demandent plus de recherche sur les mécanismes.\n- Essai croisé de 8 hommes actifs : l'alcool **supprime la réponse anabolique** du muscle, même pris avec des protéines.\n- Essai sur l'exercice excentrique : une dose modérée **aggrave la perte de force** (pic à 36 h : 34 à 40 % de perte avec alcool contre 12 à 28 % sans). Un autre essai chez des pratiquants de musculation ne voit **aucun effet** d'une dose faible ou forte sur la récupération de la fonction musculaire ; un troisième note que l'éthanol ne retarde pas la récupération mais **baisse le rapport testostérone/cortisol**. Les résultats sont donc **mitigés**.\n- Revue sur l'alcool et la performance : environ **0,5 g d'alcool par kg** (quelques verres pour une personne de 70 kg ≈ 35 g) est **peu susceptible** de gêner la plupart des aspects de la récupération ; l'effet dépend du moment et d'autres facteurs.\n- Alcool **chronique** : l'alcool aigu et chronique diminue la synthèse des protéines et augmente leur dégradation ; la myopathie alcoolique concernerait 40 à 60 % des gros consommateurs (chapitre de manuel).\n- **Aucune étude longue** ne mesure l'effet de l'alcool sur le gain de muscle : cette partie est **non démontrée**.",
+    "regles": "- Ne pas faire la morale : dire que **l'alcool n'aide pas** la récupération, qu'**occasionnel et modéré** a probablement peu d'impact, et que le plus gênant est **souvent le sommeil abîmé** et les repas sautés ([[sommeil]]).\n- Après une séance dure : **manger et boire de l'eau d'abord** ; garder l'alcool pour plus tard.\n- La veille d'une séance lourde ou d'une compétition : **éviter**.\n- Consommation importante ou difficulté à s'arrêter : **orienter vers un médecin** ; le coach n'est pas un soutien médical.\n- Ne pas donner de « quantité sans risque » : les repères officiels de santé s'appliquent.",
+    "pieges": "- Dire « un verre ruine tes gains » ou, à l'inverse, « ça ne change rien ».\n- Compter sur l'alcool pour « relâcher » après une séance de force.",
+    "sources": [
+      {
+        "titre": "The Effects of Alcohol Consumption on Recovery Following Resistance Exercise: A Systematic Review",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7739274/"
+      },
+      {
+        "titre": "Alcohol, Athletic Performance and Recovery",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3257708/"
+      },
+      {
+        "titre": "Alcohol: impact on sports performance and recovery in male athletes",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24748461/"
+      },
+      {
+        "titre": "Étude croisée sur l'alcool et la réponse anabolique du muscle (PubMed 24533082)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24533082/"
+      },
+      {
+        "titre": "Acute alcohol consumption aggravates the decline in muscle performance following strenuous eccentric exercise",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19230764/"
+      },
+      {
+        "titre": "Ethanol does not delay muscle recovery but decreases testosterone/cortisol ratio",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24658221/"
+      }
+    ],
+    "voirAussi": [
+      "sommeil"
+    ]
+  },
+  {
     "id": "muscu-amplitude-longueur-muscle",
     "dossier": "muscu",
     "theme": "force",
@@ -3439,6 +3501,79 @@ export const FICHES: Fiche[] = [
     ],
     "voirAussi": [
       "sommeil"
+    ]
+  },
+  {
+    "id": "muscu-motivation-regularite",
+    "dossier": "muscu",
+    "theme": "mental",
+    "titre": "Motivation et régularité : comment tenir un programme sur la durée",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo",
+      "natation",
+      "triathlon"
+    ],
+    "motsCles": [
+      "motivation",
+      "régularité",
+      "discipline",
+      "abandon",
+      "flemme",
+      "tenir dans la durée",
+      "habitude",
+      "objectifs",
+      "suivi",
+      "plaisir",
+      "séance sautée",
+      "reprendre l'habitude"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Ce qui fait **durer** : une motivation **personnelle** (plaisir, sentiment de progresser, valeurs) plutôt que seulement la pression ou l'apparence.\n- Des **plans précis** (« quand, où, quoi »), le **suivi de ses progrès** et des **objectifs** clairs améliorent la pratique, d'après des méta-analyses sur l'activité physique en général.\n- Il n'y a **pas de chiffre fiable** sur l'abandon en musculation : peu de monde en fait, mais on sait mal pourquoi on arrête.",
+    "recherche": "*(Résumés lus ; la plupart des études portent sur l'activité physique en général, pas sur la musculation seule. Aucune méta-analyse sur la formation d'habitude n'a été trouvée.)*\n- Teixeira et coll. (2012, revue de 66 études) : les formes de motivation **autonomes** sont liées à la pratique ; la motivation **intrinsèque** (plaisir) prédit mieux la **tenue à long terme**, tandis qu'une motivation « identifiée » (« c'est important pour moi ») prédit plus l'**adoption** au départ. Études surtout descriptives.\n- Revue de 2018 : quand les besoins psychologiques de base sont **frustrés**, la motivation tombe, ce qui est lié à l'abandon.\n- Rhodes et coll. (2017, *BJSM*) : **peu de gens** font de la musculation ; la revue liste les facteurs liés à la participation.\n- Méta-analyse de 2018 sur les **intentions d'implémentation** (« je ferai X à tel moment ») : efficaces pour augmenter l'activité physique chez l'adulte ; une autre (2022) va dans le même sens chez des patients avec maladies chroniques.\n- Harkin et coll. (2016) : **suivre sa progression** est une stratégie efficace, surtout si on le fait souvent ; une méta-analyse de 2016 : les programmes d'objectifs **multi-composants** (objectif + retour d'information + stratégies) sont efficaces. Une méta-revue note qu'**aucune technique** n'est constamment liée à de meilleurs résultats.\n- Un essai de 2014 : un entraînement à **intensité choisie** par la personne maintient le plaisir et l'intention de continuer, même avec moins de temps d'exercice ; le plaisir augmente avec la compétence acquise.\n- Une revue d'adhésion chez des personnes sarcopéniques donne un taux d'environ 85 %, mais la mesure de l'adhésion est **mal définie** selon les études.",
+    "regles": "- Fixer **un plan minimal tenable** (2 séances, jours et heures choisis) plutôt qu'un programme parfait ; voir [[muscu-dose-minimale-acsm]].\n- Proposer un **suivi simple** (carnet de séances, séries et charges notées dans l'application) et **célébrer les progrès concrets**, pas seulement le poids ou le miroir.\n- Après une séance sautée ou une semaine ratée : **reprendre sans rattraper** ; ne pas culpabiliser ; reprendre avec une séance plus courte ([[muscu-desentrainement-memoire]]).\n- Aider à **choisir des exercices qu'il aime** et une part de **liberté** dans la séance.\n- Perte d'envie durable, tristesse, fatigue marquée : penser **surentraînement** ([[surentrainement-fatigue]]) ou **santé mentale** ; encourager à parler à un professionnel si besoin. Le coach n'est pas thérapeute.",
+    "pieges": "- Promettre qu'un « truc de motivation » marche pour tout le monde : les preuves sont mitigées.\n- Fixer un objectif trop dur qui décourage au premier écart.\n- Se fier uniquement à la « discipline » : l'environnement et le plaisir comptent.",
+    "sources": [
+      {
+        "titre": "Exercise, physical activity, and self-determination theory: a systematic review (Teixeira et al., 2012)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/22726453/"
+      },
+      {
+        "titre": "Can Interpersonal Behavior Influence the Persistence and Adherence to Physical Exercise Practice in Adults? A Systematic Review",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6232376/"
+      },
+      {
+        "titre": "Factors associated with participation in resistance training: a systematic review",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28404558/"
+      },
+      {
+        "titre": "Impact of implementation intentions on physical activity practice in adults: A systematic review and meta-analysis of randomized clinical trials",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6235272/"
+      },
+      {
+        "titre": "Making Specific Plan Improves Physical Activity and Healthy Eating for Community-Dwelling Patients With Chronic Conditions: A Systematic Review and Meta-Analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9160833/"
+      },
+      {
+        "titre": "How can interventions increase motivation for physical activity? A systematic review and meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29385950/"
+      },
+      {
+        "titre": "Harkin et coll. : le suivi de la progression comme stratégie d'autorégulation (Psychological Bulletin, 2016)",
+        "url": "https://eprints.whiterose.ac.uk/id/eprint/87431/1/bul%20harkin%20raw%20final.pdf"
+      },
+      {
+        "titre": "High-intensity compared to moderate-intensity training for exercise initiation, enjoyment, adherence, and intentions: an intervention study",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4129110/"
+      }
+    ],
+    "voirAussi": [
+      "muscu-dose-minimale-acsm",
+      "muscu-desentrainement-memoire",
+      "surentrainement-fatigue"
     ]
   },
   {

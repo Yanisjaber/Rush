@@ -108,6 +108,8 @@ const QUESTIONS: [string, string, number][] = [
   ['Je ne progresse pas alors que mon ami fait le même programme, suis-je non-répondeur ?', 'muscu-reponse-individuelle', 1],
   ['Je peux faire de la musculation à la maison avec des élastiques ?', 'muscu-maison-elastiques', 1],
   ['Linéaire ou ondulée, quelle périodisation de force ?', 'muscu-periodisation', 2],
+  ["Boire de l'alcool le soir après la muscu, ça abîme mes gains ?", 'muscu-alcool', 1],
+  ["Je n'ai plus de motivation et je saute des séances, comment rester régulier ?", 'muscu-motivation-regularite', 1],
 ];
 
 for (const [question, attendue, rang] of QUESTIONS) {

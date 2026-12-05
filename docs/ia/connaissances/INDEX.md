@@ -2,7 +2,7 @@
 
 GÉNÉRÉ par `supabase/scripts/generer-connaissances.mjs` : ne pas modifier à la main. Une fiche est dans `<sport>/<partie>/<id>.md`.
 
-**120 fiches.**
+**122 fiches.**
 
 ## Tous les sports (`commun/`) — 20 fiches
 
@@ -197,7 +197,7 @@ GÉNÉRÉ par `supabase/scripts/generer-connaissances.mjs` : ne pas modifier à 
 
 _Aucune fiche pour l'instant._
 
-## Musculation (`muscu/`) — 43 fiches
+## Musculation (`muscu/`) — 45 fiches
 
 ### Force et musculation (`muscu/force/`)
 
@@ -235,6 +235,7 @@ _Aucune fiche pour l'instant._
 
 ### Nutrition et hydratation (`muscu/nutrition/`)
 
+- [Alcool et muscle : récupération, synthèse des protéines, force](muscu/nutrition/muscu-alcool.md) — `muscu-alcool` · preuve : debattu · 6 sources
 - [Caféine avant une séance de musculation : force, endurance musculaire, puissance](muscu/nutrition/muscu-cafeine-force.md) — `muscu-cafeine-force` · preuve : probable · 6 sources
 - [Autres compléments (citrulline, bêta-alanine, bicarbonate, HMB) : petits effets, peu de certitudes](muscu/nutrition/muscu-complements-secondaires.md) — `muscu-complements-secondaires` · preuve : debattu · 6 sources
 - [Créatine et musculation : efficacité, dose et sécurité](muscu/nutrition/muscu-creatine.md) — `muscu-creatine` · preuve : etabli · 6 sources
@@ -265,6 +266,10 @@ _Aucune fiche pour l'instant._
 - [Musculation pour les enfants et adolescents : sûre si bien encadrée (orientation)](muscu/profils/muscu-jeunes.md) — `muscu-jeunes` · preuve : etabli · 6 sources
 - [« Non-répondeurs » : pourquoi certains progressent plus que d'autres avec le même programme](muscu/profils/muscu-reponse-individuelle.md) — `muscu-reponse-individuelle` · preuve : debattu · 6 sources
 - [Musculation après 60 ans et sarcopénie : surtout la force et la fonction, la masse suit moins](muscu/profils/muscu-seniors-sarcopenie.md) — `muscu-seniors-sarcopenie` · preuve : probable · 6 sources
+
+### Mental (`muscu/mental/`)
+
+- [Motivation et régularité : comment tenir un programme sur la durée](muscu/mental/muscu-motivation-regularite.md) — `muscu-motivation-regularite` · preuve : probable · 8 sources
 
 ## Hyrox (`hyrox/`) — 1 fiche
 
