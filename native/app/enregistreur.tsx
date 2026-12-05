@@ -410,8 +410,8 @@ export default function Enregistreur() {
                   friction={1.6}
                   onSwipeableOpen={(direction) => { if (direction === 'right') supprimerExercice(e, lignes.length); }}
                   renderRightActions={() => (
-                    <View style={[styles.balayage, { backgroundColor: p.danger }]}>
-                      <Text style={[typo.corpsFort, { color: '#FFFFFF' }]}>Supprimer</Text>
+                    <View accessible accessibilityLabel={`Supprimer ${e.nom}`} style={[styles.balayage, { backgroundColor: p.danger }]}>
+                      <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
                     </View>
                   )}
                   containerStyle={{ overflow: 'hidden', borderRadius: rayon.carte }}
@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
   haut: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e2, paddingVertical: espace.e2 },
   reduire: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   badgeRecord: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
-  balayage: { width: 96, alignSelf: 'stretch', borderRadius: rayon.carte, alignItems: 'center', justifyContent: 'center' },
+  balayage: { width: 84, alignSelf: 'stretch', borderRadius: rayon.carte, alignItems: 'center', justifyContent: 'center' },
   jalon: { flexDirection: 'row', gap: espace.e3 },
   jalonContenu: { flex: 1, paddingBottom: espace.e3 },
   replie: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 56, borderWidth: 1, borderRadius: rayon.carte, padding: espace.e3 },
