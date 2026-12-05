@@ -30,9 +30,9 @@ interface Props {
 function Pas({ libelle, onPress, desactive, couleur }: { libelle: string; onPress: () => void; desactive: boolean; couleur: string }) {
   const p = usePalette();
   return (
-    <Pressable onPress={onPress} disabled={desactive} accessibilityRole="button" accessibilityState={{ disabled: desactive }} accessibilityLabel={libelle} hitSlop={6} style={({ pressed }) => [styles.pas, { borderColor: couleur, opacity: desactive ? 0.3 : pressed ? 0.6 : 1 }]}>
-      <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" accessible={false}>
-        <Path d={libelle.startsWith('Moins') ? 'M6 12h12' : 'M12 6v12M6 12h12'} stroke={p.texte} strokeWidth={2.4} strokeLinecap="round" />
+    <Pressable onPress={onPress} disabled={desactive} accessibilityRole="button" accessibilityState={{ disabled: desactive }} accessibilityLabel={libelle} hitSlop={6} style={({ pressed }) => [styles.pas, { opacity: desactive ? 0.3 : pressed ? 0.6 : 1 }]}>
+      <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" accessible={false}>
+        <Path d={libelle.startsWith('Moins') ? 'M6 12h12' : 'M12 6v12M6 12h12'} stroke={couleur} strokeWidth={2.4} strokeLinecap="round" />
       </Svg>
     </Pressable>
   );
@@ -92,8 +92,8 @@ const styles = StyleSheet.create({
   fond: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' },
   feuille: { borderTopLeftRadius: 12, borderTopRightRadius: 12, borderWidth: 1, padding: espace.e4, gap: espace.e4 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e3 },
-  // Petit rond fin (32 px) ; la zone de toucher reste de 44 px grâce à hitSlop
-  pas: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  // Juste le signe, sans cercle (zone de toucher de 44 px grâce à hitSlop)
+  pas: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   action: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 52, borderWidth: 1, borderRadius: 12, paddingHorizontal: espace.e3 },
   lien: { minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' },
 });
