@@ -111,9 +111,11 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
         <Fragment key={s.id}>
         <View style={[styles.ligne, styles.interne, { minHeight: 34 }]}>
           <View style={[styles.cSerie, styles.centre]}>
-            {/* L'étoile du record se pose à gauche du numéro, qui reste aligné avec les autres */}
-            {record && record.indexMeilleure === i ? <Text accessible={false} style={{ position: 'absolute', right: '50%', marginRight: 9, color: p.record, fontSize: 14 }}>★</Text> : null}
-            <Text style={[typo.corpsFort, { color: record && record.indexMeilleure === i ? p.record : p.ok, fontVariant: ['tabular-nums'] }]}>{i + 1}</Text>
+            {/* L'étoile du record se pose à gauche du numéro (même hauteur), qui reste aligné avec les autres */}
+            <View>
+              {record && record.indexMeilleure === i ? <Text accessible={false} style={[typo.corpsFort, { position: 'absolute', right: '100%', marginRight: 4, color: p.record, fontSize: 14 }]}>★</Text> : null}
+              <Text style={[typo.corpsFort, { color: record && record.indexMeilleure === i ? p.record : p.ok, fontVariant: ['tabular-nums'] }]}>{i + 1}</Text>
+            </View>
             {/* La récup prise après cette série : en tout petit sous le numéro (touche pour la corriger) */}
             {s.rest_s != null ? (
               <ValeurRepos nu colonne={{}} couleurTexte={p.texteDoux} texte={chronoRepos(s.rest_s)} reposS={s.rest_s} numero={i + 1} couleur={couleur} onEnregistrer={enregistrer(s, 'repos')} />
