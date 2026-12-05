@@ -97,6 +97,8 @@ interface CarteProps {
 function Carte({ index, leve, pousse, anime, ty, onMesure, onDebut, onBouge, onFin, children }: CarteProps) {
   const pan = usePanGesture({
     activateAfterLongPress: MAINTIEN_MS,
+    // Un balayage horizontal (supprimer) fait échouer ce geste tout de suite : il laisse la main au balayage de la carte
+    failOffsetX: [-8, 8],
     runOnJS: true,
     onActivate: () => onDebut(index),
     onUpdate: (e) => onBouge(e.translationY),
