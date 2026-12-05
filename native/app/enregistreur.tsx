@@ -17,7 +17,7 @@ import { resumeProgramme } from '@/data/sports/force';
 import type { SerieForce } from '@/data/types';
 import { CelebrationRecord } from '@/components/ui/CelebrationRecord';
 import { bilanExercice } from '@/data/sports/progression-exercice';
-import { chronoSeance, dureeSeance, etatExercice, exercicesDuProgramme, ligneDemarrage, ligneFin, programmePrevuAujourdhui, resumeSeance, retirerLigneAVenir, serieProposee, type ExerciceSeance } from '@/data/sports/seance-directe';
+import { chronoSeance, dureeSeance, etatExercice, exercicesDuProgramme, ligneDemarrage, ligneFin, programmePrevuAujourdhui, resumeSeance, nbSeriesDerniereFois, retirerLigneAVenir, serieProposee, type ExerciceSeance } from '@/data/sports/seance-directe';
 import { useDonneesAccueil } from '@/hooks/useDonneesAccueil';
 import { useHistoriqueExercices } from '@/hooks/useHistoriqueExercices';
 import { useSeriesSeance } from '@/hooks/useSeriesSeance';
@@ -203,7 +203,9 @@ export default function Enregistreur() {
   // Les lignes à faire de l'exercice courant : valeurs proposées (même numéro de série à la dernière séance), corrigées par ce que tu as saisi
   const restantes = numeroSuivant == null ? 0 : 61 - numeroSuivant; // combien de séries on peut encore ajouter (60 au plus)
   // Une ligne à faire à l'arrivée sur l'exercice ; ensuite seulement celles que tu ajoutes (valider une série n'en crée pas de nouvelle)
-  const nbLignes = courant ? Math.min(nbAVenir[courant.cle] ?? 1, restantes) : 0;
+  // À l'ouverture d'un exercice : autant de lignes que la dernière fois (1 s'il n'a jamais été fait) ; ensuite, celles que tu ajoutes ou retires
+  const nbDefaut = lignesCourant.length === 0 ? nbSeriesDerniereFois(historique) : 1;
+  const nbLignes = courant ? Math.min(nbAVenir[courant.cle] ?? nbDefaut, restantes) : 0;
   const cleLigne = (k: number) => `${courant?.cle ?? ''}#${k}`;
   const brouillonDe = (k: number): BrutSerie => ({ ...serieProposee(lignesCourant, historique, numeroSuivant != null ? numeroSuivant + k : undefined), ...brouillons[cleLigne(k)] });
   const aVenir = courant && numeroSuivant != null
@@ -214,8 +216,8 @@ export default function Enregistreur() {
   const retirerLigne = (k: number, minimum: number) => {
     if (!courant) return;
     const cle = courant.cle;
-    setBrouillons((b) => retirerLigneAVenir(b, nbAVenir[cle], cle, k, minimum).brouillons);
-    setNbAVenir((n) => ({ ...n, [cle]: retirerLigneAVenir({}, n[cle], cle, k, minimum).nb }));
+    setBrouillons((b) => retirerLigneAVenir(b, nbAVenir[cle] ?? nbDefaut, cle, k, minimum).brouillons);
+    setNbAVenir((n) => ({ ...n, [cle]: retirerLigneAVenir({}, n[cle] ?? nbDefaut, cle, k, minimum).nb }));
   };
 
   const corrigerBrouillon = (k: number, champ: ChampSerie, saisie: string): string => {
@@ -283,7 +285,7 @@ export default function Enregistreur() {
       suite[`${cle}#0`] = { reps, poids, rir };
       return suite;
     });
-    setNbAVenir((n) => ({ ...n, [cle]: (n[cle] ?? 1) + 1 }));
+    setNbAVenir((n) => ({ ...n, [cle]: (n[cle] ?? nbDefaut) + 1 }));
   };
 
   const choisir = (e: Exercice) => {
@@ -350,7 +352,7 @@ export default function Enregistreur() {
                       aVenir={aVenir}
                       onBrouillon={corrigerBrouillon}
                       onValider={(k) => void serieFaite(k)}
-                      onAjouterSerie={() => courant && setNbAVenir((n) => ({ ...n, [courant.cle]: (n[courant.cle] ?? 1) + 1 }))}
+                      onAjouterSerie={() => courant && setNbAVenir((n) => ({ ...n, [courant.cle]: (n[courant.cle] ?? nbDefaut) + 1 }))}
                       onRetirerSerie={(k) => retirerLigne(k, 0)}
                       peutAjouter={nbLignes < restantes}
                       enCours={enCours}

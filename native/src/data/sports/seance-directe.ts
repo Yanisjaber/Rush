@@ -124,3 +124,21 @@ export function retirerLigneAVenir<T>(brouillons: Record<string, T>, nb: number 
   }
   return { brouillons: suite, nb: Math.max(minimum, (nb ?? 1) - 1) };
 }
+
+/**
+ * Combien de séries proposer à l'ouverture d'un exercice : le nombre de séries de la dernière séance où il a été fait (au moins 1, au plus 60) ; 1 s'il n'a jamais été fait.
+ * `historique` = les séries de cet exercice dans les séances d'avant (pas la séance en cours).
+ */
+export function nbSeriesDerniereFois(historique: Pick<SerieForce, 'date' | 'activity_id'>[]): number {
+  const groupes = new Map<string, { jour: string; n: number }>();
+  for (const s of historique) {
+    const jour = String(s.date).slice(0, 10);
+    const cle = s.activity_id ?? `jour:${jour}`;
+    const g = groupes.get(cle);
+    if (g) g.n += 1;
+    else groupes.set(cle, { jour, n: 1 });
+  }
+  let derniere: { jour: string; n: number } | null = null;
+  for (const g of groupes.values()) if (!derniere || g.jour > derniere.jour) derniere = g;
+  return derniere ? Math.min(60, Math.max(1, derniere.n)) : 1;
+}

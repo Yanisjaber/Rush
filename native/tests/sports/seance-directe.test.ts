@@ -133,3 +133,15 @@ test('retirerLigneAVenir : les lignes suivantes et leurs saisies remontent, les 
 test('retirerLigneAVenir : retirer (croix) la dernière ligne n\'en laisse aucune', () => {
   assert.equal(retirerLigneAVenir({}, 1, 'dc', 0, 0).nb, 0);
 });
+
+import { nbSeriesDerniereFois } from '../../src/data/sports/seance-directe.ts';
+
+test('nbSeriesDerniereFois : 1 si jamais fait, sinon le nombre de séries de la dernière séance', () => {
+  assert.equal(nbSeriesDerniereFois([]), 1);
+  const h = [
+    { date: '2026-11-01', activity_id: 'a' }, { date: '2026-11-01', activity_id: 'a' },
+    { date: '2026-11-20', activity_id: 'b' }, { date: '2026-11-20', activity_id: 'b' }, { date: '2026-11-20', activity_id: 'b' }, { date: '2026-11-20', activity_id: 'b' },
+  ];
+  assert.equal(nbSeriesDerniereFois(h), 4);
+  assert.equal(nbSeriesDerniereFois([{ date: '2026-11-20', activity_id: null }, { date: '2026-11-20', activity_id: null }]), 2);
+});
