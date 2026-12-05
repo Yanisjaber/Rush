@@ -50,6 +50,7 @@ export function ChiffresSeance({ duree, series, tonnage, etiquette = '', sport =
             </Text>
           </View>
         </View>
+        {corps ? <View style={[styles.filet, { backgroundColor: p.trait }]} /> : null}
         {corps ? (
           <Pressable onPress={onCorps} accessibilityRole="button" accessibilityLabel="Muscles travaillés : ouvrir le détail" hitSlop={8} style={({ pressed }) => [styles.corps, pressed && { opacity: 0.6 }]}>
             {corps}
@@ -65,13 +66,13 @@ const styles = StyleSheet.create({
   ligneEtiquette: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   pastille: { width: 8, height: 8, borderRadius: 4 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e2 },
-  duree: { flexShrink: 1 },
+  duree: { flex: 1 },
   grand: { fontFamily: police.titre800, fontSize: 38, lineHeight: 42, marginTop: -4, fontVariant: ['tabular-nums'] },
   // Le titre colle à son chiffre (pas d'air entre les deux), mais plus grand
   titreGrand: { fontSize: 14, lineHeight: 16, letterSpacing: 1.2 },
   titrePetit: { fontSize: 12, lineHeight: 14, letterSpacing: 1.2 },
   filet: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
-  droite: { gap: espace.e3, minWidth: 88 },
+  droite: { flex: 1, gap: espace.e3 },
   moyen: { fontFamily: police.titre800, fontSize: 26, lineHeight: 30, fontVariant: ['tabular-nums'] },
-  corps: { marginLeft: 'auto', width: 72, alignItems: 'center', justifyContent: 'center' },
+  corps: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });
