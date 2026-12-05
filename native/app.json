@@ -17,7 +17,10 @@
     },
     "android": {
       "package": "fr.yanisjaber.rush",
-      "allowBackup": false
+      "allowBackup": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -45,6 +48,11 @@
       "typedRoutes": true
     },
     "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
       "eas": {
         "projectId": "f66feab7-82a0-4c57-9e30-8ff6dd2d0919"
       }
