@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { clair } from '@/theme/couleurs';
 import { usePalette } from '@/theme/usePalette';
@@ -31,6 +31,8 @@ export function BoutonNatif(props: PropsBoutonNatif) {
     dernier.current = maintenant;
     props.onPress();
   };
+  // Le grand bouton prend la largeur MESURÉE de son conteneur (en pixels) : un pourcentage ne tient pas partout (dans une feuille, le bouton restait en pilule)
+  const [largeur, setLargeur] = useState(0);
   if (!NATIF) return <BoutonNatifJs {...props} />;
   const { Host, Button } = NATIF.ui;
   const { buttonStyle, controlSize, tint, foregroundStyle, frame, disabled } = NATIF.modifs;
@@ -51,12 +53,13 @@ export function BoutonNatif(props: PropsBoutonNatif) {
       accessibilityLabel={props.accessibilityLabel ?? props.libelle}
       accessibilityState={{ disabled: inactif, busy: props.enCours }}
       onAccessibilityTap={inactif ? undefined : declencher}
+      onLayout={grand ? (e) => setLargeur(Math.round(e.nativeEvent.layout.width)) : undefined}
       style={grand ? { alignSelf: 'stretch', width: '100%' } : { alignSelf: 'center' }}
     >
       {/* Un bouton d'Apple « regular » fait environ 34 pt de haut : la marge autour (qui déclenche aussi l'action) ramène la zone de toucher à 44 pt */}
       <Pressable onPress={inactif ? undefined : declencher} accessible={false} style={{ paddingVertical: grand ? 0 : 5, justifyContent: 'center', ...(grand ? { alignSelf: 'stretch', width: '100%' } : {}) }}>
         {/* Le thème de l'app (clair ou sombre) s'impose au bouton, pas celui du téléphone */}
-        <Host matchContents={grand ? false : true} colorScheme={p.fond === clair.fond ? 'light' : 'dark'} style={grand ? { width: '100%', height: 64 } : undefined}>
+        <Host matchContents={grand ? false : true} colorScheme={p.fond === clair.fond ? 'light' : 'dark'} style={grand ? { width: largeur || '100%', height: 64 } : undefined}>
           <Button onPress={declencher} label={props.enCours ? 'Enregistrement…' : props.libelle} modifiers={modifiers} />
         </Host>
         {props.enCours ? <ActivityIndicator color={p.encreSurCouleur} style={{ position: 'absolute', alignSelf: 'center' }} /> : null}
