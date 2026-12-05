@@ -302,13 +302,8 @@ export default function Enregistreur() {
             const etat = etatExercice(e.cle, courantCle, series);
             const lignes = seriesDe(e.cle);
             const r = resumeSeance(lignes);
-            const point = etat === 'fait' ? p.ok : etat === 'courant' ? couleur : p.traitFort;
             return (
               <View key={e.cle} style={styles.jalon}>
-                <View style={styles.rail}>
-                  <View style={[styles.point, { borderColor: point, backgroundColor: etat === 'vide' ? p.fond : point }]} />
-                  <View style={[styles.trait, { backgroundColor: p.traitFort }]} />
-                </View>
                 <View style={styles.jalonContenu}>
                   {etat === 'courant' ? (
                     <CarnetDirect
@@ -369,9 +364,6 @@ const styles = StyleSheet.create({
   haut: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e2, paddingVertical: espace.e2 },
   reduire: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   jalon: { flexDirection: 'row', gap: espace.e3 },
-  rail: { width: 16, alignItems: 'center', paddingTop: 18 },
-  point: { width: 16, height: 16, borderRadius: 8, borderWidth: 2 },
-  trait: { flex: 1, width: 2, marginTop: 2 },
   jalonContenu: { flex: 1, paddingBottom: espace.e3 },
   replie: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 56, borderWidth: 1, borderRadius: rayon.carte, padding: espace.e3 },
   accent: { width: 4, height: 22, borderRadius: 2 },

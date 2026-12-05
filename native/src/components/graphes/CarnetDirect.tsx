@@ -91,14 +91,15 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
         {/* Entre les séries : le repos pris (touche pour le corriger) ; sous la dernière série validée, le minuteur qui décompte */}
         {s.id === serieEnRepos && recup != null && s.rest_s == null ? (
           <View style={styles.repos}>
-            <Text style={[typo.micro, { color: p.texteDoux }]}>RÉCUP</Text>
-            <ValeurRepos colonne={styles.reposVal} couleurTexte={recup >= cibleRepos ? p.ok : p.texte} texte={recup >= cibleRepos ? `+${chronoRepos(recup - cibleRepos)} · repars` : chronoRepos(cibleRepos - recup)} reposS={cibleRepos} numero={i + 1} couleur={couleur} onEnregistrer={async (t) => { const n = Number(t); if (t !== '' && Number.isFinite(n) && n > 0) onCible(n); return ''; }} />
-            <Text style={[typo.micro, { color: p.texteMuet }]}>visé {chronoRepos(cibleRepos)}</Text>
+            <View style={[styles.filet, { backgroundColor: p.trait }]} />
+            <ValeurRepos nu colonne={styles.reposVal} couleurTexte={recup >= cibleRepos ? p.ok : couleur} texte={recup >= cibleRepos ? `RÉCUP +${chronoRepos(recup - cibleRepos)} · REPARS` : `RÉCUP ${chronoRepos(cibleRepos - recup)} · EN COURS`} reposS={cibleRepos} numero={i + 1} couleur={couleur} onEnregistrer={async (t) => { const n = Number(t); if (t !== '' && Number.isFinite(n) && n > 0) onCible(n); return ''; }} />
+            <View style={[styles.filet, { backgroundColor: p.trait }]} />
           </View>
         ) : s.rest_s != null ? (
           <View style={styles.repos}>
-            <Text style={[typo.micro, { color: p.texteDoux }]}>RÉCUP</Text>
-            <ValeurRepos colonne={styles.reposVal} couleurTexte={p.texteDoux} texte={texteRepos(s.rest_s) ?? '—'} reposS={s.rest_s} numero={i + 1} couleur={couleur} onEnregistrer={enregistrer(s, 'repos')} />
+            <View style={[styles.filet, { backgroundColor: p.trait }]} />
+            <ValeurRepos nu colonne={styles.reposVal} couleurTexte={p.texteDoux} texte={`RÉCUP ${chronoRepos(s.rest_s)}`} reposS={s.rest_s} numero={i + 1} couleur={couleur} onEnregistrer={enregistrer(s, 'repos')} />
+            <View style={[styles.filet, { backgroundColor: p.trait }]} />
           </View>
         ) : null}
         </Fragment>
@@ -160,7 +161,8 @@ const styles = StyleSheet.create({
   cReps: { flex: 1.2, textAlign: 'center' },
   cPoids: { flex: 1.4, textAlign: 'center' },
   cRir: { flex: 1, textAlign: 'center' },
-  repos: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espace.e2, marginHorizontal: espace.e2, minHeight: 32 },
+  repos: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espace.e1, marginHorizontal: espace.e2, minHeight: 32 },
+  filet: { flex: 1, height: StyleSheet.hairlineWidth },
   reposVal: { alignItems: 'center', justifyContent: 'center' },
   // La colonne de la coche, à gauche de la récupération
   cCoche: { flex: 0.8, alignItems: 'center' },

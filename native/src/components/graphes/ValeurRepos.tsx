@@ -24,9 +24,11 @@ interface Props {
   couleur: string;
   /** Enregistre la récupération : reçoit les secondes en texte (« 90 ») ou '' pour effacer ; renvoie '' si c'est enregistré, sinon l'erreur. */
   onEnregistrer: (saisie: string) => Promise<string>;
+  /** Texte nu, sans pastille (la ligne « RÉCUP 0:48 » entre les séries) : `texte` est écrit tel quel, en petites capitales espacées. */
+  nu?: boolean;
 }
 
-export function ValeurRepos({ colonne, couleurTexte, texte, reposS, numero, couleur, onEnregistrer }: Props) {
+export function ValeurRepos({ colonne, couleurTexte, texte, reposS, numero, couleur, onEnregistrer, nu = false }: Props) {
   const p = usePalette();
   const { width, height } = useWindowDimensions();
   const pastille = useRef<ComponentRef<typeof View>>(null);
@@ -71,9 +73,9 @@ export function ValeurRepos({ colonne, couleurTexte, texte, reposS, numero, coul
         hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
         accessibilityRole="button"
         accessibilityLabel={`Récupération après la série ${numero} : ${texte}. Toucher pour choisir le temps`}
-        style={({ pressed }) => [styles.pastille, { backgroundColor: p.surface2, borderColor: ouverte ? couleur : p.contourChamp, borderWidth: ouverte ? 2 : StyleSheet.hairlineWidth }, pressed && { opacity: 0.6 }]}
+        style={({ pressed }) => nu ? [styles.nu, pressed && { opacity: 0.6 }] : [styles.pastille, { backgroundColor: p.surface2, borderColor: ouverte ? couleur : p.contourChamp, borderWidth: ouverte ? 2 : StyleSheet.hairlineWidth }, pressed && { opacity: 0.6 }]}
       >
-        {enCours ? <ActivityIndicator size="small" color={p.texteDoux} /> : <Text style={[typo.petit, { color: couleurTexte, fontVariant: ['tabular-nums'] }]}>{texte}</Text>}
+        {enCours ? <ActivityIndicator size="small" color={p.texteDoux} /> : <Text style={[nu ? typo.micro : typo.petit, nu && { letterSpacing: 1.2 }, { color: couleurTexte, fontVariant: ['tabular-nums'] }]}>{texte}</Text>}
       </Pressable>
       <Modal visible={ouverte} transparent animationType="fade" onRequestClose={() => setOuverte(false)} statusBarTranslucent>
         <Pressable style={StyleSheet.absoluteFill} onPress={() => setOuverte(false)} accessibilityRole="button" accessibilityLabel="Fermer sans changer la récupération" />
@@ -105,6 +107,7 @@ export function ValeurRepos({ colonne, couleurTexte, texte, reposS, numero, coul
 
 const styles = StyleSheet.create({
   cellule: { alignItems: 'center', justifyContent: 'center' },
+  nu: { minHeight: 32, paddingHorizontal: 8, justifyContent: 'center' },
   pastille: { minHeight: 24, borderRadius: 12, paddingHorizontal: 8, justifyContent: 'center' },
   bulle: { position: 'absolute', width: LARGEUR_BULLE, borderWidth: 1, borderRadius: 8, padding: 10, gap: 8 },
   fleche: { position: 'absolute', width: 12, height: 12, transform: [{ rotate: '45deg' }] },
