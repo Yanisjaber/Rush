@@ -20,6 +20,12 @@ export interface MesureFc {
   bpm: number;
 }
 
+/** Une mesure de puissance (watts) ou de cadence (tours de pédale ou pas par minute) : `t` en secondes depuis le début. */
+export interface MesureValeur {
+  t: number;
+  v: number;
+}
+
 /** Les sports qui enregistrent un parcours par défaut. « Autres » : chrono seul (le GPS reste activable). */
 export const SPORTS_GPS = ['Run', 'Ride', 'NordicSki'] as const;
 export const avecGpsParDefaut = (type: string): boolean => (SPORTS_GPS as readonly string[]).includes(type);
@@ -109,6 +115,56 @@ export function lireMesureFc(octets: Uint8Array): number | null {
   return bpm >= 30 && bpm <= 250 ? bpm : null;
 }
 
+const u16 = (o: Uint8Array, i: number): number => o[i] | (o[i + 1] << 8);
+const u32 = (o: Uint8Array, i: number): number => (o[i] | (o[i + 1] << 8) | (o[i + 2] << 16) | (o[i + 3] << 24)) >>> 0;
+
+/** Les tours de manivelle d'une mesure : le cumul de tours et l'instant du dernier tour (en 1/1024 s), à comparer d'une mesure à la suivante. */
+export interface Manivelle {
+  tours: number;
+  instant: number;
+}
+
+/** Une mesure du service « Cycling Power » (0x1818, caractéristique 0x2A63) : la puissance instantanée en watts, et les tours de manivelle quand le capteur les donne. */
+export function lireMesurePuissance(octets: Uint8Array): { watts: number; manivelle: Manivelle | null } | null {
+  if (octets.length < 4) return null;
+  const flags = u16(octets, 0);
+  let w = u16(octets, 2);
+  if (w > 32767) w -= 65536; // valeur signée
+  if (w < 0 || w > 3000) return null;
+  let i = 4;
+  if (flags & 0x01) i += 1; // équilibre gauche/droite
+  if (flags & 0x04) i += 2; // couple cumulé
+  if (flags & 0x10) i += 6; // tours de roue
+  const manivelle = flags & 0x20 && octets.length >= i + 4 ? { tours: u16(octets, i), instant: u16(octets, i + 2) } : null;
+  return { watts: w, manivelle };
+}
+
+/** Une mesure « Cycling Speed and Cadence » (0x1816, caractéristique 0x2A5B) : les tours de manivelle, s'il y en a (un capteur de vitesse seul n'en a pas). */
+export function lireMesureCsc(octets: Uint8Array): { manivelle: Manivelle | null } | null {
+  if (octets.length < 1) return null;
+  const flags = octets[0];
+  let i = 1;
+  if (flags & 0x01) i += 6; // tours de roue (4 octets) + instant (2 octets)
+  if (flags & 0x02) return octets.length >= i + 4 ? { manivelle: { tours: u16(octets, i), instant: u16(octets, i + 2) } } : null;
+  return { manivelle: null };
+}
+
+/** La cadence en tours par minute entre deux mesures de manivelle (les compteurs repartent de zéro à 65 536) ; null si rien n'a bougé ou si c'est absurde (> 250). */
+export function cadenceManivelle(avant: Manivelle, apres: Manivelle): number | null {
+  const tours = (apres.tours - avant.tours + 65536) % 65536;
+  const dt = ((apres.instant - avant.instant + 65536) % 65536) / 1024; // secondes
+  if (dt <= 0 || tours === 0) return null;
+  const rpm = (tours / dt) * 60;
+  return rpm > 0 && rpm <= 250 ? Math.round(rpm) : null;
+}
+
+/** Une mesure « Running Speed and Cadence » (0x1814, caractéristique 0x2A53), d'un capteur de pied : la cadence en pas par minute. */
+export function lireMesureCourse(octets: Uint8Array): number | null {
+  if (octets.length < 4) return null;
+  const pas = octets[3];
+  return pas > 0 && pas <= 255 ? pas : null;
+}
+
 /** Du texte base64 (ce que donne la librairie Bluetooth) aux octets. */
 export function octetsDepuisBase64(texte: string): Uint8Array {
   const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
@@ -144,16 +200,24 @@ export function zoneFc(bpm: number, fcMax = 190): number {
 export interface ResumeDirect {
   distanceM: number;
   denivele: number;
+  wattsMoyenne: number | null;
+  wattsMax: number | null;
+  cadenceMoyenne: number | null;
   fcActuelle: number | null;
   fcMoyenne: number | null;
   fcMax: number | null;
 }
 
-export function resumeDirect(points: PointGps[], mesures: MesureFc[]): ResumeDirect {
+const moyenne = (l: number[]): number | null => (l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length) : null);
+
+export function resumeDirect(points: PointGps[], mesures: MesureFc[], watts: MesureValeur[] = [], cadences: MesureValeur[] = []): ResumeDirect {
   const bpm = mesures.map((m) => m.bpm);
   return {
     distanceM: distanceTotaleM(points),
     denivele: denivelePositif(points.map((p) => p.alt)),
+    wattsMoyenne: moyenne(watts.map((m) => m.v)),
+    wattsMax: watts.length ? Math.max(...watts.map((m) => m.v)) : null,
+    cadenceMoyenne: moyenne(cadences.filter((m) => m.v > 0).map((m) => m.v)),
     fcActuelle: bpm.length ? bpm[bpm.length - 1] : null,
     fcMoyenne: bpm.length ? Math.round(bpm.reduce((a, b) => a + b, 0) / bpm.length) : null,
     fcMax: bpm.length ? Math.max(...bpm) : null,
@@ -173,17 +237,29 @@ function allegerPoints<T extends { t: number }>(liste: T[], pas: number): T[] {
   return sortie;
 }
 
-/** La mesure de ceinture la plus proche d'un instant (null s'il n'y en a pas à moins de 10 secondes). */
-function fcProche(mesures: MesureFc[], t: number): number | null {
-  let meilleure: MesureFc | null = null;
+/** La valeur de capteur la plus proche d'un instant (null s'il n'y en a pas à moins de 10 secondes). */
+function valeurProche(mesures: { t: number; v: number }[], t: number): number | null {
+  let meilleure: { t: number; v: number } | null = null;
   for (const m of mesures) if (!meilleure || Math.abs(m.t - t) < Math.abs(meilleure.t - t)) meilleure = m;
-  return meilleure && Math.abs(meilleure.t - t) <= 10 ? meilleure.bpm : null;
+  return meilleure && Math.abs(meilleure.t - t) <= 10 ? meilleure.v : null;
 }
 
-/** Les flux de l'activité au format de Strava (position, altitude, distance, vitesse, FC), un point toutes les secondes au plus. */
-export function fluxEnregistres(points: PointGps[], mesures: MesureFc[]): FluxImporte[] {
+/** Les capteurs reliés pendant l'activité : ceinture cardio, puissance, cadence. */
+export interface Capteurs {
+  mesures: MesureFc[];
+  watts?: MesureValeur[];
+  cadences?: MesureValeur[];
+}
+
+/** Les flux de l'activité au format de Strava (position, altitude, distance, vitesse, FC, puissance, cadence), un point toutes les secondes au plus. */
+export function fluxEnregistres(points: PointGps[], capteurs: Capteurs | MesureFc[]): FluxImporte[] {
+  const c: Capteurs = Array.isArray(capteurs) ? { mesures: capteurs } : capteurs;
+  const fc = c.mesures.map((m) => ({ t: m.t, v: m.bpm }));
+  const watts = c.watts ?? [];
+  const cadences = c.cadences ?? [];
   const gardes = allegerPoints(points, 1);
   const flux: FluxImporte[] = [];
+  let temps: number[];
   if (gardes.length >= 2) {
     const dist: number[] = [0];
     const vitesse: (number | null)[] = [0];
@@ -192,17 +268,20 @@ export function fluxEnregistres(points: PointGps[], mesures: MesureFc[]): FluxIm
       dist.push(dist[i - 1] + d);
       vitesse.push(d / Math.max(1, gardes[i].t - gardes[i - 1].t));
     }
+    temps = gardes.map((p) => p.t);
     flux.push({ type: 'time', data: gardes.map((p) => Math.round(p.t)) });
     flux.push({ type: 'latlng', data: gardes.map((p) => [Math.round(p.lat * 1e6) / 1e6, Math.round(p.lon * 1e6) / 1e6] as [number, number]) });
     flux.push({ type: 'distance', data: dist.map((d) => Math.round(d * 10) / 10) });
     flux.push({ type: 'velocity_smooth', data: vitesse.map((v) => (v == null ? null : Math.round(v * 100) / 100)) });
     if (gardes.some((p) => p.alt != null)) flux.push({ type: 'altitude', data: gardes.map((p) => (p.alt == null ? null : Math.round(p.alt * 10) / 10)) });
-    if (mesures.length) flux.push({ type: 'heartrate', data: gardes.map((p) => fcProche(mesures, p.t)) });
-  } else if (mesures.length) {
-    const gardees = allegerPoints(mesures, 1);
-    flux.push({ type: 'time', data: gardees.map((m) => Math.round(m.t)) });
-    flux.push({ type: 'heartrate', data: gardees.map((m) => m.bpm) });
-  }
+  } else if (fc.length || watts.length || cadences.length) {
+    // Sans GPS : la ligne de temps est celle des capteurs (une seconde au plus entre deux points)
+    temps = allegerPoints([...fc, ...watts, ...cadences].map((m) => ({ t: m.t })).sort((a, b) => a.t - b.t), 1).map((m) => m.t);
+    flux.push({ type: 'time', data: temps.map((t) => Math.round(t)) });
+  } else return flux;
+  if (fc.length) flux.push({ type: 'heartrate', data: temps.map((t) => valeurProche(fc, t)) });
+  if (watts.length) flux.push({ type: 'watts', data: temps.map((t) => valeurProche(watts, t)) });
+  if (cadences.length) flux.push({ type: 'cadence', data: temps.map((t) => valeurProche(cadences, t)) });
   return flux;
 }
 
@@ -214,12 +293,24 @@ export interface EntreeFin {
   dureeS: number;
   points: PointGps[];
   mesures: MesureFc[];
+  watts?: MesureValeur[];
+  cadences?: MesureValeur[];
   nom: string;
 }
 
-/** L'activité telle que l'import de fichiers la décrit : de là, on réutilise tout ce qui sait déjà l'écrire (flux compressés, trace GPX, FC max). */
+/** L'activité telle que l'import de fichiers la décrit : de là, on réutilise tout ce qui sait déjà l'écrire (flux compressés, trace GPX, FC max, puissance, cadence). */
 export function activiteEnregistree(e: EntreeFin): ActiviteImportee {
-  const r = resumeDirect(e.points, e.mesures);
+  const r = resumeDirect(e.points, e.mesures, e.watts, e.cadences);
+  const extras = {
+    avg_watts: r.wattsMoyenne != null && r.wattsMoyenne > 0 ? r.wattsMoyenne : null,
+    max_watts: r.wattsMax != null && r.wattsMax > 0 ? r.wattsMax : null,
+    np: null,
+    max_heartrate: r.fcMax,
+    avg_cadence: r.cadenceMoyenne,
+    calories: null,
+    kj: null,
+    avg_speed_kmh: null,
+  };
   return {
     type: e.type,
     debut: e.debut,
@@ -228,9 +319,9 @@ export function activiteEnregistree(e: EntreeFin): ActiviteImportee {
     denivele: e.points.some((p) => p.alt != null) ? r.denivele : null,
     fc: r.fcMoyenne,
     nom: e.nom,
-    flux: fluxEnregistres(e.points, e.mesures),
+    flux: fluxEnregistres(e.points, { mesures: e.mesures, watts: e.watts, cadences: e.cadences }),
     tours: [],
-    extras: r.fcMax == null ? null : { avg_watts: null, max_watts: null, np: null, max_heartrate: r.fcMax, avg_cadence: null, calories: null, kj: null, avg_speed_kmh: null },
+    extras: Object.values(extras).some((v) => v != null) ? extras : null,
   };
 }
 

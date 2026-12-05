@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  allureTexte, allureSParKm, avecGpsParDefaut, denivelePositif, distanceM, distanceTexte, distanceTotaleM, fluxEnregistres, ligneFin, lireMesureFc, nomParDefaut,
+  allureTexte, allureSParKm, cadenceManivelle, lireMesureCourse, lireMesureCsc, lireMesurePuissance, avecGpsParDefaut, denivelePositif, distanceM, distanceTexte, distanceTotaleM, fluxEnregistres, ligneFin, lireMesureFc, nomParDefaut,
   octetsDepuisBase64, pointAcceptable, resumeDirect, vitesseKmh, zoneFc, type PointGps,
 } from '../../src/data/sports/enregistrement-activite.ts';
 import { verifierDonneesImport } from '../../src/data/calendrier/import-activite.ts';
@@ -123,4 +123,48 @@ test('ligne de fin : course avec GPS et ceinture, données acceptées par la vé
 test('nom par défaut selon le moment', () => {
   assert.equal(nomParDefaut('Course à pied', new Date(2026, 11, 5, 8)), 'Course à pied du matin');
   assert.equal(nomParDefaut('Vélo', new Date(2026, 11, 5, 19)), 'Vélo du soir');
+});
+
+test('puissance : watts instantanés, signe et tours de manivelle', () => {
+  assert.deepEqual(lireMesurePuissance(Uint8Array.from([0x00, 0x00, 200, 0x00])), { watts: 200, manivelle: null });
+  assert.equal(lireMesurePuissance(Uint8Array.from([0x00, 0x00, 0xff, 0xff])), null, 'négatif');
+  assert.equal(lireMesurePuissance(Uint8Array.from([0x00, 0x00, 200])), null, 'trame courte');
+  // flags 0x20 : tours de manivelle présents (cumul 100, instant 2048)
+  const avec = lireMesurePuissance(Uint8Array.from([0x20, 0x00, 150, 0x00, 100, 0x00, 0x00, 0x08]));
+  assert.deepEqual(avec, { watts: 150, manivelle: { tours: 100, instant: 2048 } });
+  // flags 0x01 + 0x20 : l'équilibre gauche/droite décale d'un octet
+  const decale = lireMesurePuissance(Uint8Array.from([0x21, 0x00, 150, 0x00, 50, 7, 0, 0, 0x04]));
+  assert.deepEqual(decale?.manivelle, { tours: 7, instant: 1024 });
+});
+
+test('cadence : tours de manivelle entre deux mesures, avec retour à zéro du compteur', () => {
+  assert.equal(cadenceManivelle({ tours: 100, instant: 0 }, { tours: 190, instant: 61440 }), 90, '90 tours en 60 s');
+  assert.equal(cadenceManivelle({ tours: 65530, instant: 60000 }, { tours: 10, instant: 4704 }), 96, '16 tours en 10 s, compteurs repartis de zéro');
+  assert.equal(cadenceManivelle({ tours: 65530, instant: 65000 }, { tours: 10, instant: 1000 }), null, '640 tours/min : absurde');
+  assert.equal(cadenceManivelle({ tours: 5, instant: 100 }, { tours: 5, instant: 2000 }), null, 'plus de pédalage');
+  assert.equal(cadenceManivelle({ tours: 5, instant: 100 }, { tours: 6, instant: 100 }), null, 'même instant');
+});
+
+test('capteurs de vitesse/cadence et de pied', () => {
+  assert.deepEqual(lireMesureCsc(Uint8Array.from([0x02, 5, 0, 0, 4])), { manivelle: { tours: 5, instant: 1024 } });
+  assert.deepEqual(lireMesureCsc(Uint8Array.from([0x03, 0, 0, 0, 0, 0, 0, 9, 0, 0, 8])), { manivelle: { tours: 9, instant: 2048 } });
+  assert.deepEqual(lireMesureCsc(Uint8Array.from([0x01, 0, 0, 0, 0, 0, 0])), { manivelle: null }, 'vitesse seule');
+  assert.equal(lireMesureCourse(Uint8Array.from([0x00, 0, 1, 172])), 172);
+  assert.equal(lireMesureCourse(Uint8Array.from([0x00, 0, 1])), null);
+});
+
+test('flux et ligne de fin avec puissance et cadence', () => {
+  const points = Array.from({ length: 20 }, (_, i) => pt(i * 5, 45 + i * 0.0001, 5, 100));
+  const watts = Array.from({ length: 20 }, (_, i) => ({ t: i * 5, v: 200 + i }));
+  const cadences = Array.from({ length: 20 }, (_, i) => ({ t: i * 5, v: 90 }));
+  const flux = fluxEnregistres(points, { mesures: [], watts, cadences });
+  assert.ok(flux.some((f) => f.type === 'watts') && flux.some((f) => f.type === 'cadence'));
+  const l = ligneFin({ type: 'Ride', debut: new Date(2026, 11, 5, 8), dureeS: 100, points, mesures: [], watts, cadences, nom: 'Vélo du matin' });
+  assert.equal(l.avg_watts, 210);
+  assert.equal(l.max_watts, 219);
+  assert.equal(l.avg_cadence, 90);
+  const v = verifierDonneesImport(l);
+  assert.equal(v.ok, true, v.ok ? '' : v.erreur);
+  const sansGps = fluxEnregistres([], { mesures: [], watts });
+  assert.deepEqual(sansGps.map((f) => f.type), ['time', 'watts']);
 });

@@ -1,6 +1,6 @@
 import { File, Paths } from 'expo-file-system';
 import { useEffect, useSyncExternalStore } from 'react';
-import { pointAcceptable, type MesureFc, type PointGps } from '@/data/sports/enregistrement-activite';
+import { pointAcceptable, type MesureFc, type MesureValeur, type PointGps } from '@/data/sports/enregistrement-activite';
 
 // L'activité en cours d'enregistrement (course, vélo, ski, autres : voir app/enregistreur-activite.tsx). Contrairement à la muscu, rien n'est écrit en base avant la fin :
 // on garde ici le chrono, les points GPS et les mesures de la ceinture, et on les écrit d'un coup à « Terminer ».
@@ -25,6 +25,8 @@ interface Contenu {
   activite: ActiviteEnCours;
   points: PointGps[];
   mesures: MesureFc[];
+  watts?: MesureValeur[];
+  cadences?: MesureValeur[];
 }
 
 const NOM_FICHIER = 'rush-enregistrement-activite.json';
@@ -33,6 +35,8 @@ const fichier = () => new File(Paths.document, NOM_FICHIER);
 let etat: ActiviteEnCours | null = null;
 let points: PointGps[] = [];
 let mesures: MesureFc[] = [];
+let watts: MesureValeur[] = [];
+let cadences: MesureValeur[] = [];
 let version = 0; // monte à chaque changement (de quoi redessiner l'écran)
 let charge = false;
 let derniereEcriture = 0;
@@ -57,7 +61,7 @@ function ecrire(force = false) {
     if (!etat) return;
     const f = fichier();
     if (!f.exists) f.create();
-    f.write(JSON.stringify({ activite: etat, points, mesures } satisfies Contenu));
+    f.write(JSON.stringify({ activite: etat, points, mesures, watts, cadences } satisfies Contenu));
   } catch {
     // tant pis : l'activité continue en mémoire
   }
@@ -94,6 +98,9 @@ export function chargerActiviteEnCours(): void {
     const nombre = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
     points = lu.points.filter((p): p is PointGps => !!p && nombre(p.t) && nombre(p.lat) && nombre(p.lon));
     mesures = lu.mesures.filter((m): m is MesureFc => !!m && nombre(m.t) && nombre(m.bpm));
+    const valeurs = (l: unknown) => (Array.isArray(l) ? l.filter((m): m is MesureValeur => !!m && nombre(m.t) && nombre(m.v)) : []);
+    watts = valeurs(lu.watts);
+    cadences = valeurs(lu.cadences);
   } catch {
     // fichier illisible : on repart sans activité en cours
   }
@@ -103,24 +110,28 @@ export function chargerActiviteEnCours(): void {
 export const lireActiviteEnCours = (): ActiviteEnCours | null => etat;
 export const lirePoints = (): PointGps[] => points;
 export const lireMesures = (): MesureFc[] => mesures;
+export const lireWatts = (): MesureValeur[] => watts;
+export const lireCadences = (): MesureValeur[] => cadences;
 
 /**
  * L'activité en cours de ce compte (null s'il n'y en a pas, ou si elle appartient à un autre compte), avec ses points et ses mesures.
  * Les listes sont les mêmes tableaux qui grossissent : `version` change à chaque nouveauté (à mettre dans les dépendances d'un useMemo).
  */
-export function useActiviteEnCours(userId: string | null | undefined): { activite: ActiviteEnCours | null; points: PointGps[]; mesures: MesureFc[]; version: number } {
+export function useActiviteEnCours(userId: string | null | undefined): { activite: ActiviteEnCours | null; points: PointGps[]; mesures: MesureFc[]; watts: MesureValeur[]; cadences: MesureValeur[]; version: number } {
   useEffect(() => {
     chargerActiviteEnCours();
   }, []);
   const v = useSyncExternalStore(abonner, () => version, () => version);
   const a = etat && userId && etat.userId === userId ? etat : null;
-  return { activite: a, points: a ? points : [], mesures: a ? mesures : [], version: v };
+  return { activite: a, points: a ? points : [], mesures: a ? mesures : [], watts: a ? watts : [], cadences: a ? cadences : [], version: v };
 }
 
 export function demarrerActivite(a: Pick<ActiviteEnCours, 'userId' | 'type' | 'gps' | 'nom'>, maintenantMs = Date.now()) {
   etat = { ...a, debutMs: maintenantMs, pauseDepuisMs: null, pauseTotaleMs: 0 };
   points = [];
   mesures = [];
+  watts = [];
+  cadences = [];
   ecrire(true);
   prevenir();
 }
@@ -162,6 +173,22 @@ export function ajouterMesure(bpm: number, instantMs = Date.now()) {
   prevenir();
 }
 
+/** Une mesure de puissance (watts) du capteur ; hors pause seulement. */
+export function ajouterWatts(v: number, instantMs = Date.now()) {
+  if (!etat || etat.pauseDepuisMs != null) return;
+  watts.push({ t: Math.round(secondesDepuisDebut(instantMs)), v });
+  ecrire();
+  prevenir();
+}
+
+/** Une mesure de cadence (tours de pédale ou pas par minute) du capteur ; hors pause seulement. */
+export function ajouterCadence(v: number, instantMs = Date.now()) {
+  if (!etat || etat.pauseDepuisMs != null) return;
+  cadences.push({ t: Math.round(secondesDepuisDebut(instantMs)), v });
+  ecrire();
+  prevenir();
+}
+
 export function mettreEnPauseActivite() {
   if (!etat || etat.pauseDepuisMs != null) return;
   etat = { ...etat, pauseDepuisMs: Date.now() };
@@ -187,6 +214,8 @@ export function terminerActivite() {
   etat = null;
   points = [];
   mesures = [];
+  watts = [];
+  cadences = [];
   effacerFichier();
   prevenir();
 }

@@ -31,7 +31,7 @@ import { useHistoriqueExercices } from '@/hooks/useHistoriqueExercices';
 import { useSeriesSeance } from '@/hooks/useSeriesSeance';
 import { ajoutsChanges } from '@/stores/ajouts';
 import { useAuth } from '@/stores/auth';
-import { commencerCumulFc, finirCumulFc, lireCumulFc, reconnecterDerniere, useCeinture } from '@/services/ceinture-cardio';
+import { ceintureReliee, commencerCumulFc, finirCumulFc, lireCumulFc, reconnecterDerniers, useCapteurs } from '@/services/capteurs-ble';
 import { reglerCardioMuscu, useCardioMuscu } from '@/stores/cardio-muscu';
 import { ajouterExercice, chargerSeanceEnCours, choisirExercice, demarrerSeance, lireSeanceEnCours, deplacerExercice, mettreEnPause, noterValidation, reprendreSeance, replierExercice, retirerExercice, terminerSeance, useSeanceEnCours } from '@/stores/seance-en-cours';
 import { espace, rayon } from '@/theme/couleurs';
@@ -84,13 +84,13 @@ export default function Enregistreur() {
   const [nomSeance, setNomSeance] = useState('Séance de muscu');
   const [reposActif, setReposActif] = useState(true); // le suivi de la récupération (minuteur, temps notés)
   const cardio = useCardioMuscu(); // réglage « Cardio Bluetooth » (gardé sur le téléphone)
-  const ceinture = useCeinture();
+  const capteurs = useCapteurs();
   // Cardio Bluetooth allumé pendant une séance : on cumule la FC (moyenne et max écrites à la fin) et on reconnecte la dernière ceinture
   const seanceId = seance?.id;
   useEffect(() => {
     if (cardio && seanceId) {
       commencerCumulFc();
-      void reconnecterDerniere();
+      void reconnecterDerniers();
     } else finirCumulFc();
   }, [cardio, seanceId]);
   const [vibrer, setVibrer] = useState(true); // vibration quand le repos visé est atteint
@@ -427,7 +427,7 @@ export default function Enregistreur() {
 
       <ScrollView scrollEnabled={!deplace} contentContainerStyle={{ padding: espace.e4, paddingBottom: espace.e5, gap: espace.e3 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         {/* Le bloc de séance */}
-        <ChiffresSeance fc={cardio ? (ceinture.etat === 'connectee' ? ceinture.bpm : null) : undefined} corps={<SilhouetteCorps muscles={musclesDeLaSeance(series)} legendes={false} etiquette="Muscles travaillés" />} onCorps={() => router.push('/muscles-seance')} enPause={enPause} onPause={() => (enPause ? reprendreSeance() : mettreEnPause())} duree={chronoSeance(duree)} series={String(resume.series)} tonnage={formatNombre(resume.volume)} />
+        <ChiffresSeance fc={cardio ? (ceintureReliee(capteurs) ? capteurs.bpm : null) : undefined} corps={<SilhouetteCorps muscles={musclesDeLaSeance(series)} legendes={false} etiquette="Muscles travaillés" />} onCorps={() => router.push('/muscles-seance')} enPause={enPause} onPause={() => (enPause ? reprendreSeance() : mettreEnPause())} duree={chronoSeance(duree)} series={String(resume.series)} tonnage={formatNombre(resume.volume)} />
 
         {/* Le fil de la séance */}
         <ListeExercices

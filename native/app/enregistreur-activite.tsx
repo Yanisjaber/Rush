@@ -17,8 +17,8 @@ import {
 } from '@/data/sports/enregistrement-activite';
 import { nomDuType } from '@/data/sports/catalogue-sports';
 import { arreterGps, demarrerGps } from '@/services/gps-activite';
-import { arreterRecherche, chercherCeintures, deconnecterCeinture, reconnecterDerniere, useCeinture } from '@/services/ceinture-cardio';
-import { PanneauCeinture } from '@/components/ui/PanneauCeinture';
+import { arreterRecherche, ceintureReliee, chercherCapteurs, deconnecterTous, reconnecterDerniers, useCapteurs } from '@/services/capteurs-ble';
+import { PanneauCapteurs } from '@/components/ui/PanneauCapteurs';
 import { ajoutsChanges } from '@/stores/ajouts';
 import { useAuth } from '@/stores/auth';
 import {
@@ -41,10 +41,10 @@ export default function EnregistreurActivite() {
   const insets = useSafeAreaInsets();
   const { type: typeParam } = useLocalSearchParams<{ type?: string }>();
   const userId = useAuth().session?.user.id ?? null;
-  const { activite, points, mesures, version } = useActiviteEnCours(userId);
-  const ceinture = useCeinture();
+  const { activite, points, mesures, watts, cadences, version } = useActiviteEnCours(userId);
+  const capteurs = useCapteurs();
   const [maintenant, setMaintenant] = useState(Date.now());
-  const [fenetreCeinture, setFenetreCeinture] = useState(false);
+  const [fenetreCapteurs, setFenetreCapteurs] = useState(false);
   const [enregistre, setEnregistre] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -81,9 +81,9 @@ export default function EnregistreurActivite() {
     };
   }, [gpsVoulu]);
 
-  // La dernière ceinture utilisée se reconnecte toute seule
+  // Les derniers capteurs utilisés se reconnectent tout seuls
   useEffect(() => {
-    void reconnecterDerniere();
+    void reconnecterDerniers();
   }, []);
 
   // Le chrono avance chaque seconde
@@ -94,8 +94,10 @@ export default function EnregistreurActivite() {
 
   const enPause = activite?.pauseDepuisMs != null;
   const duree = activite ? dureeActiviteS(activite, maintenant) : 0;
-  const resume = useMemo(() => resumeDirect(points, mesures), [points, mesures, version]); // eslint-disable-line react-hooks/exhaustive-deps
-  const fc = ceinture.etat === 'connectee' ? (ceinture.bpm ?? resume.fcActuelle) : null;
+  const resume = useMemo(() => resumeDirect(points, mesures, watts, cadences), [points, mesures, watts, cadences, version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fc = ceintureReliee(capteurs) ? (capteurs.bpm ?? resume.fcActuelle) : null;
+  const aPuissance = capteurs.connectes.some((c) => c.types.includes('puissance'));
+  const aCadence = capteurs.connectes.some((c) => c.types.some((t) => t !== 'fc'));
   const gps = activite?.gps === true;
   const enKmh = vitesseEnKmh(type);
   const zone = fc != null ? zoneFc(fc) : 0;
@@ -105,7 +107,7 @@ export default function EnregistreurActivite() {
     if (!activite || !userId || enregistre) return;
     setEnregistre(true);
     const debut = new Date(activite.debutMs);
-    const l = ligneFin({ type: activite.type, debut, dureeS: dureeActiviteS(activite), points, mesures, nom: activite.nom || nomParDefaut(nomDuType(activite.type), debut) });
+    const l = ligneFin({ type: activite.type, debut, dureeS: dureeActiviteS(activite), points, mesures, watts, cadences, nom: activite.nom || nomParDefaut(nomDuType(activite.type), debut) });
     const r = await creerSortie(userId, l);
     if (r.erreur || !r.data) {
       setEnregistre(false);
@@ -114,14 +116,14 @@ export default function EnregistreurActivite() {
     }
     const id = r.data.id;
     await arreterGps();
-    await deconnecterCeinture();
+    await deconnecterTous();
     terminerActivite();
     ajoutsChanges();
     router.replace({ pathname: '/seance', params: { id: String(id) } });
   };
   const abandonner = async () => {
     await arreterGps();
-    await deconnecterCeinture();
+    await deconnecterTous();
     terminerActivite();
     router.back();
   };
@@ -164,14 +166,14 @@ export default function EnregistreurActivite() {
           aide={gps ? 'Couper le GPS' : 'Activer le GPS'}
         />
         <Pastille
-          libelle={ceinture.etat === 'connectee' ? 'Ceinture' : 'Ceinture cardio'}
+          libelle={capteurs.connectes.length ? `Capteurs · ${capteurs.connectes.length}` : 'Capteurs'}
           icone="coeur"
-          point={ceinture.etat === 'connectee' ? p.danger : undefined}
+          point={capteurs.connectes.length ? p.danger : undefined}
           onPress={() => {
-            setFenetreCeinture(true);
-            if (ceinture.etat !== 'connectee') void chercherCeintures();
+            setFenetreCapteurs(true);
+            if (!capteurs.connectes.length) void chercherCapteurs();
           }}
-          aide="Connecter une ceinture cardio Bluetooth"
+          aide="Connecter des capteurs Bluetooth : ceinture cardio, puissance, cadence"
         />
       </View>
 
@@ -191,9 +193,17 @@ export default function EnregistreurActivite() {
           <View style={[styles.anneau, { borderColor: couleurZone }]}>
             <Svg width={22} height={22} viewBox="0 0 24 24" accessible={false}><Path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill={p.danger} /></Svg>
             <Text style={[styles.fcChiffre, { color: fc != null ? p.texte : p.texteMuet }]}>{fc ?? '–'}</Text>
-            <Text style={[typo.petit, { color: p.texteDoux }]}>{fc != null ? `bpm · zone ${zone} ${NOMS_ZONES[zone - 1]}` : 'pas de ceinture'}</Text>
+            <Text style={[typo.petit, { color: p.texteDoux }]}>{fc != null ? `bpm · zone ${zone} ${NOMS_ZONES[zone - 1]}` : 'pas de ceinture reliée'}</Text>
           </View>
         </View>
+
+        {aPuissance || aCadence ? (
+          <View style={[styles.stats, { backgroundColor: fondCarte(p) }]}>
+            {aPuissance ? <Stat etiquette="PUISSANCE" valeur={capteurs.watts == null ? '–' : String(capteurs.watts)} unite="W" /> : null}
+            {aPuissance && aCadence ? <View style={[styles.filet, { backgroundColor: p.trait }]} /> : null}
+            {aCadence ? <Stat etiquette="CADENCE" valeur={capteurs.cadence == null ? '–' : String(capteurs.cadence)} unite={type === 'Run' ? 'pas/min' : 'tr/min'} /> : null}
+          </View>
+        ) : null}
 
         {gps ? (
           <>
@@ -229,11 +239,11 @@ export default function EnregistreurActivite() {
         </View>
       </View>
 
-      <Modal visible={fenetreCeinture} transparent animationType="slide" onRequestClose={() => { arreterRecherche(); setFenetreCeinture(false); }}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={() => { arreterRecherche(); setFenetreCeinture(false); }} accessibilityRole="button" accessibilityLabel="Fermer" />
+      <Modal visible={fenetreCapteurs} transparent animationType="slide" onRequestClose={() => { arreterRecherche(); setFenetreCapteurs(false); }}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => { arreterRecherche(); setFenetreCapteurs(false); }} accessibilityRole="button" accessibilityLabel="Fermer" />
         <View style={[styles.feuille, { backgroundColor: p.surface, paddingBottom: Math.max(insets.bottom, espace.e4) }]} accessibilityViewIsModal>
-          <Text style={[typo.titre3, { color: p.texte }]}>Ceinture cardio</Text>
-          <PanneauCeinture couleur={couleur} onConnectee={() => setFenetreCeinture(false)} />
+          <Text style={[typo.titre3, { color: p.texte }]}>Capteurs Bluetooth</Text>
+          <PanneauCapteurs couleur={couleur} />
         </View>
       </Modal>
     </View>

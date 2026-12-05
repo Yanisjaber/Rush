@@ -3,18 +3,18 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BoutonNatif } from '@/components/ui/BoutonNatif';
-import { PanneauCeinture } from '@/components/ui/PanneauCeinture';
+import { PanneauCapteurs } from '@/components/ui/PanneauCapteurs';
 import { nomDuType } from '@/data/sports/catalogue-sports';
 import { avecGpsParDefaut } from '@/data/sports/enregistrement-activite';
 import type { Prevue } from '@/data/types';
-import { chercherCeintures, useCeinture } from '@/services/ceinture-cardio';
+import { chercherCapteurs, useCapteurs } from '@/services/capteurs-ble';
 import { espace, fondCarte, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // L'écran avant le chrono d'une activité (course, vélo, ski, autres), sur le modèle de celui de la muscu : trois grandes cartes.
 //  - Commencer : le chrono part tout de suite (et le GPS pour les sports de déplacement).
-//  - Ceinture cardio : on relie la ceinture Bluetooth avant de partir, pour voir la FC dès la première seconde.
+//  - Capteurs : on relie ses capteurs Bluetooth avant de partir (ceinture cardio, puissance, cadence, capteur de pied) pour tout voir dès la première seconde.
 //  - Choisir une séance : une séance prévue du calendrier pour ce sport ; son nom est repris pour l'activité.
 // Rien n'est enregistré tant qu'on n'a pas lancé le chrono.
 interface Props {
@@ -26,7 +26,7 @@ interface Props {
   onCommencer: (nom?: string) => void;
 }
 
-type Mode = 'menu' | 'ceinture' | 'seances';
+type Mode = 'menu' | 'capteurs' | 'seances';
 
 function Carte({ titre, texte, onPress, plein, couleur }: { titre: string; texte: string; onPress: () => void; plein?: boolean; couleur: string }) {
   const p = usePalette();
@@ -52,9 +52,9 @@ function jourTexte(date: string, aujourdhuiIso: string): string {
 export function EcranDepartActivite({ type, couleur, prevues, onFermer, onCommencer }: Props) {
   const p = usePalette();
   const insets = useSafeAreaInsets();
-  const ceinture = useCeinture();
+  const capteurs = useCapteurs();
   const [mode, setMode] = useState<Mode>('menu');
-  const titre = mode === 'menu' ? 'Nouvelle activité' : mode === 'ceinture' ? 'Ceinture cardio' : 'Choisir une séance';
+  const titre = mode === 'menu' ? 'Nouvelle activité' : mode === 'capteurs' ? 'Capteurs' : 'Choisir une séance';
   const retour = () => (mode === 'menu' ? onFermer() : setMode('menu'));
   const aujourdhui = new Date();
   const jourIso = `${aujourdhui.getFullYear()}-${String(aujourdhui.getMonth() + 1).padStart(2, '0')}-${String(aujourdhui.getDate()).padStart(2, '0')}`;
@@ -79,21 +79,21 @@ export function EcranDepartActivite({ type, couleur, prevues, onFermer, onCommen
           <Carte plein couleur={couleur} titre="Commencer" texte={gps ? 'Le chrono et le GPS partent tout de suite.' : 'Le chrono part tout de suite.'} onPress={() => onCommencer()} />
           <Carte
             couleur={couleur}
-            titre="Ceinture cardio"
-            texte={ceinture.etat === 'connectee' && ceinture.appareil ? `Connectée : ${ceinture.appareil.nom}.` : 'Relie ta ceinture Bluetooth pour voir et enregistrer ta FC.'}
+            titre="Capteurs"
+            texte={capteurs.connectes.length ? `${capteurs.connectes.length} capteur${capteurs.connectes.length > 1 ? 's' : ''} relié${capteurs.connectes.length > 1 ? 's' : ''} : ${capteurs.connectes.map((c) => c.nom).join(', ')}.` : 'Ceinture cardio, capteur de puissance, de cadence… relie ce que tu as.'}
             onPress={() => {
-              setMode('ceinture');
-              if (ceinture.etat !== 'connectee') void chercherCeintures();
+              setMode('capteurs');
+              if (!capteurs.connectes.length) void chercherCapteurs();
             }}
           />
           <Carte couleur={couleur} titre="Choisir une séance" texte="Tu pars sur une séance prévue dans ton calendrier." onPress={() => setMode('seances')} />
         </View>
       ) : null}
 
-      {mode === 'ceinture' ? (
+      {mode === 'capteurs' ? (
         <>
           <ScrollView contentContainerStyle={styles.liste}>
-            <PanneauCeinture couleur={couleur} />
+            <PanneauCapteurs couleur={couleur} />
           </ScrollView>
           <View style={[styles.bas, { paddingBottom: Math.max(insets.bottom, espace.e3) }]}>
             <BoutonNatif taille="grand" libelle="Commencer" accessibilityLabel="Commencer l'activité : le chrono démarre" onPress={() => onCommencer()} teinte={couleur} />

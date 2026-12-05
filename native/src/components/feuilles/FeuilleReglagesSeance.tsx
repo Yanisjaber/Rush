@@ -4,7 +4,7 @@ import { BoutonNatif } from '@/components/ui/BoutonNatif';
 import { MAX_REPOS, MIN_REPOS, Pas, PAS_REPOS } from '@/components/feuilles/FeuilleExercice';
 import { ChampTexte } from '@/components/champs/ChampTexte';
 import { chronoRepos } from '@/data/sports/repos';
-import { PanneauCeinture } from '@/components/ui/PanneauCeinture';
+import { PanneauCapteurs } from '@/components/ui/PanneauCapteurs';
 import { espace } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -74,7 +74,7 @@ export function FeuilleReglagesSeance({ ouvert, onFermer, couleur, reposActif, o
             </View>
             <Switch value={cardio} onValueChange={onCardio} accessibilityLabel="Cardio Bluetooth" trackColor={{ true: couleur }} />
           </View>
-          {cardio ? <PanneauCeinture couleur={couleur} /> : null}
+          {cardio ? <PanneauCapteurs couleur={couleur} types={['fc']} /> : null}
 
           <View style={{ alignSelf: 'stretch' }}>
             <BoutonNatif taille="grand" libelle="OK" accessibilityLabel="Fermer les réglages" onPress={onFermer} teinte={couleur} />
