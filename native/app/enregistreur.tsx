@@ -19,10 +19,10 @@ import { creerSortie, majDureeSortie, modifierSortie, sortieExiste, supprimerSor
 import { dateIsoLocale, formatNombre } from '@/data/outils/format';
 import { brutDe, prochainNumero, reposMesure, validerSerie, type BrutSerie } from '@/data/sports/edition-serie';
 import type { Exercice } from '@/data/sports/exercices';
-import { resumeProgramme } from '@/data/sports/force';
 import type { SerieForce } from '@/data/types';
 import { SilhouetteCorps } from '@/components/corps/SilhouetteCorps';
 import { musclesDeLaSeance } from '@/data/sports/muscles-seance';
+import { EcranDepart } from '@/components/ui/EcranDepart';
 import { CelebrationRecord } from '@/components/ui/CelebrationRecord';
 import { bilanExercice } from '@/data/sports/progression-exercice';
 import { chronoSeance, dureeSeance, etatExercice, exercicesDuProgramme, ligneDemarrage, ligneFin, programmePrevuAujourdhui, resumeSeance, nbSeriesDerniereFois, retirerLigneAVenir, serieProposee, type ExerciceSeance } from '@/data/sports/seance-directe';
@@ -144,12 +144,12 @@ export default function Enregistreur() {
     ajoutsChanges();
   };
 
-  // Séance libre : démarrage immédiat, sans choix imposé (l'écran propose « Ajouter un exercice »)
+  // Séance prévue avec un programme : elle démarre toute seule, avec ses exercices (le chrono part). Une séance libre passe d'abord par l'écran de départ.
   useEffect(() => {
-    if (!userId || !storeCharge || !donnees || programme) return;
+    if (!userId || !storeCharge || !donnees || !programme) return;
     const deja = lireSeanceEnCours();
     if (deja && deja.userId === userId) return;
-    void demarrer([]);
+    void demarrer(exercicesDuProgramme(programme));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, storeCharge, donnees, programme]);
 
@@ -191,37 +191,16 @@ export default function Enregistreur() {
       </View>
     );
   }
-  // Séance prévue avec un programme : on montre le programme, le chrono est à zéro jusqu'au « Commencer la séance »
-  if (!seance && userId && storeCharge && programme && !creation) {
-    const resumeProg = resumeProgramme(programme);
+  // Séance libre (pas de programme prévu aujourd'hui) : l'écran de départ, le chrono ne part pas avant un choix
+  if (!seance && userId && storeCharge && donnees && !programme && !creation) {
     return (
-      <View style={[styles.page, { backgroundColor: p.fond, paddingTop: insets.top }]}>
-        <View style={styles.haut}>
-          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Fermer" style={({ pressed }) => [styles.reduire, pressed && { opacity: 0.6 }]}>
-            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M6 9l6 6 6-6" stroke={p.texte} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" /></Svg>
-          </Pressable>
-          <View style={{ flex: 1 }}>
-            <Text accessibilityRole="header" style={[typo.titre3, { color: p.texte }]}>{programme.name}</Text>
-            <Text style={[typo.petit, { color: p.texteDoux }]}>Muscu · prévue aujourd'hui</Text>
-          </View>
-        </View>
-        <ScrollView contentContainerStyle={{ padding: espace.e3, paddingBottom: espace.e5, gap: espace.e3 }}>
-          <ChiffresSeance etiquette="PRÊT À COMMENCER" duree="0:00" series="0" tonnage="0" />
-          <Text style={[typo.petit, { color: p.texteDoux }]}>{resumeProg.exercices} exercice{resumeProg.exercices > 1 ? 's' : ''} · {resumeProg.series} séries prévues</Text>
-          {programme.exercises.map((e) => (
-            <View key={e.key} style={[styles.replie, { borderColor: p.trait, backgroundColor: p.surface }]}>
-              <View style={[styles.accent, { backgroundColor: p.traitFort }]} />
-              <View style={{ flex: 1 }}>
-                <Text style={[typo.corpsFort, { color: p.texte }]}>{e.name}</Text>
-                <Text style={[typo.petit, { color: p.texteDoux }]}>{e.sets} × {e.reps}{Number(e.weight) > 0 ? ` · ${formatNombre(Number(e.weight))} kg` : ''}</Text>
-              </View>
-            </View>
-          ))}
-        </ScrollView>
-        <View style={[styles.bas, { paddingBottom: Math.max(insets.bottom, espace.e3) }]}>
-          <BoutonNatif taille="grand" libelle="Commencer la séance" accessibilityLabel="Commencer la séance : le chrono démarre" onPress={() => void demarrer(exercicesDuProgramme(programme))} teinte={couleur} />
-        </View>
-      </View>
+      <EcranDepart
+        couleur={couleur}
+        programmes={donnees.force.programmes.filter((g) => Array.isArray(g.exercises) && g.exercises.length > 0)}
+        onFermer={() => router.back()}
+        onCommencer={(exercices) => void demarrer(exercices)}
+        onProgramme={(g) => void demarrer(exercicesDuProgramme(g))}
+      />
     );
   }
   if (!seance || !userId) {
