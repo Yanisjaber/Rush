@@ -2,7 +2,7 @@
 
 GÉNÉRÉ par `supabase/scripts/generer-connaissances.mjs` : ne pas modifier à la main. Une fiche est dans `<sport>/<partie>/<id>.md`.
 
-**78 fiches.**
+**120 fiches.**
 
 ## Tous les sports (`commun/`) — 20 fiches
 
@@ -197,11 +197,74 @@ GÉNÉRÉ par `supabase/scripts/generer-connaissances.mjs` : ne pas modifier à 
 
 _Aucune fiche pour l'instant._
 
-## Musculation (`muscu/`) — 1 fiche
+## Musculation (`muscu/`) — 43 fiches
 
 ### Force et musculation (`muscu/force/`)
 
+- [Musculation : amplitude complète, répétitions partielles et muscle étiré](muscu/force/muscu-amplitude-longueur-muscle.md) — `muscu-amplitude-longueur-muscle` · preuve : debattu · 6 sources
+- [Musculation avec restriction du flux sanguin (BFR, bandes occlusives) : à quoi ça sert, quelles limites](muscu/force/muscu-bfr.md) — `muscu-bfr` · preuve : probable · 6 sources
+- [Musculation : charge lourde ou légère, combien de répétitions par série](muscu/force/muscu-charge-repetitions.md) — `muscu-charge-repetitions` · preuve : probable · 5 sources
+- [Musculation : la dose minimale utile et les recommandations officielles (ACSM)](muscu/force/muscu-dose-minimale-acsm.md) — `muscu-dose-minimale-acsm` · preuve : probable · 6 sources
+- [Musculation : échauffement, étirements avant la séance et ordre des exercices](muscu/force/muscu-echauffement-ordre-exercices.md) — `muscu-echauffement-ordre-exercices` · preuve : probable · 7 sources
+- [Musculation : machines ou poids libres, travail à une jambe/un bras ou à deux](muscu/force/muscu-equipement-unilateral.md) — `muscu-equipement-unilateral` · preuve : probable · 6 sources
+- [Étirements et souplesse : peuvent-ils faire grossir le muscle, et que valent-ils face à la musculation ?](muscu/force/muscu-etirements-hypertrophie.md) — `muscu-etirements-hypertrophie` · preuve : debattu · 5 sources
+- [Musculation : le travail excentrique (la descente) contre le concentrique (la montée)](muscu/force/muscu-excentrique.md) — `muscu-excentrique` · preuve : probable · 6 sources
+- [Force maximale (squat, développé, soulevé de terre) : quelle dose, quelle intensité](muscu/force/muscu-force-maximale-dose.md) — `muscu-force-maximale-dose` · preuve : probable · 6 sources
+- [Musculation : combien de fois par semaine par muscle, et quel temps de repos entre les efforts](muscu/force/muscu-frequence-repos.md) — `muscu-frequence-repos` · preuve : probable · 6 sources
+- [Gainage et renforcement du tronc : ce qu'il apporte vraiment](muscu/force/muscu-gainage.md) — `muscu-gainage` · preuve : probable · 6 sources
+- [S'entraîner à la maison : pompes, tractions, élastiques et charges légères](muscu/force/muscu-maison-elastiques.md) — `muscu-maison-elastiques` · preuve : pratique · 6 sources
+- [Puissance et explosivité : pliométrie, haltérophilie, sauts avec charge](muscu/force/muscu-puissance-pliometrie.md) — `muscu-puissance-pliometrie` · preuve : probable · 6 sources
+- [Musculation : drop sets, repos-pause, supersets et autres techniques d'intensification](muscu/force/muscu-techniques-intensification.md) — `muscu-techniques-intensification` · preuve : probable · 6 sources
+- [Musculation : vitesse des répétitions, temps sous tension et « connexion muscle-esprit »](muscu/force/muscu-tempo-attention.md) — `muscu-tempo-attention` · preuve : probable · 6 sources
 - [Musculation : volume, proximité de l'échec, semaine allégée](muscu/force/musculation-bases.md) — `musculation-bases` · preuve : probable · 4 sources
+
+### Planification (périodisation, plans, reprise) (`muscu/planification/`)
+
+- [Arrêt de la musculation : ce qu'on perd, et la « mémoire musculaire »](muscu/planification/muscu-desentrainement-memoire.md) — `muscu-desentrainement-memoire` · preuve : debattu · 6 sources
+- [Musculation le matin ou le soir : l'heure influence-t-elle les gains ?](muscu/planification/muscu-moment-journee.md) — `muscu-moment-journee` · preuve : probable · 6 sources
+- [Musculation : périodisation linéaire, ondulée ou libre, faut-il vraiment planifier ?](muscu/planification/muscu-periodisation.md) — `muscu-periodisation` · preuve : probable · 5 sources
+
+### Charge et suivi (forme, monotonie, indicateurs) (`muscu/charge-suivi/`)
+
+- [Régler la charge au ressenti (RPE, RIR) ou à la vitesse de barre plutôt qu'au pourcentage du 1RM](muscu/charge-suivi/muscu-autoregulation-rpe-vitesse.md) — `muscu-autoregulation-rpe-vitesse` · preuve : probable · 5 sources
+
+### Récupération (sommeil, fatigue, HRV) (`muscu/recuperation/`)
+
+- [Courbatures, massage, rouleau de massage et manque de sommeil en musculation](muscu/recuperation/muscu-courbatures-sommeil-massage.md) — `muscu-courbatures-sommeil-massage` · preuve : probable · 6 sources
+- [Bain froid et anti-inflammatoires après la musculation : un possible frein à la progression](muscu/recuperation/muscu-froid-anti-inflammatoires.md) — `muscu-froid-anti-inflammatoires` · preuve : debattu · 6 sources
+
+### Nutrition et hydratation (`muscu/nutrition/`)
+
+- [Caféine avant une séance de musculation : force, endurance musculaire, puissance](muscu/nutrition/muscu-cafeine-force.md) — `muscu-cafeine-force` · preuve : probable · 6 sources
+- [Autres compléments (citrulline, bêta-alanine, bicarbonate, HMB) : petits effets, peu de certitudes](muscu/nutrition/muscu-complements-secondaires.md) — `muscu-complements-secondaires` · preuve : debattu · 6 sources
+- [Créatine et musculation : efficacité, dose et sécurité](muscu/nutrition/muscu-creatine.md) — `muscu-creatine` · preuve : etabli · 6 sources
+- [Prise de masse, sèche et recomposition corporelle : surplus, déficit, vitesse](muscu/nutrition/muscu-masse-seche-recomposition.md) — `muscu-masse-seche-recomposition` · preuve : debattu · 7 sources
+- [Musculation : quelle quantité de protéines viser par kilo de poids pour la masse maigre](muscu/nutrition/muscu-proteines-quantite.md) — `muscu-proteines-quantite` · preuve : probable · 6 sources
+- [Protéines : répartition sur la journée, « fenêtre anabolique » et moment autour de la séance](muscu/nutrition/muscu-proteines-repartition-timing.md) — `muscu-proteines-repartition-timing` · preuve : debattu · 6 sources
+- [Protéines végétales ou animales pour le muscle : y a-t-il une différence ?](muscu/nutrition/muscu-proteines-vegetales.md) — `muscu-proteines-vegetales` · preuve : probable · 6 sources
+
+### Santé et blessures (`muscu/sante/`)
+
+- [Blessures en musculation : fréquence, épaule et développé couché (orientation)](muscu/sante/muscu-blessures-epaule.md) — `muscu-blessures-epaule` · preuve : probable · 6 sources
+- [Blessé d'un côté : entraîner l'autre membre limite la perte de force (cross-éducation)](muscu/sante/muscu-cross-education.md) — `muscu-cross-education` · preuve : probable · 6 sources
+- [Mal de dos et musculation : renforcer le dos aide plus souvent qu'il ne nuit (orientation)](muscu/sante/muscu-dos-lombaires.md) — `muscu-dos-lombaires` · preuve : probable · 6 sources
+- [Musculation et os : densité osseuse, ostéoporose, après la ménopause (orientation)](muscu/sante/muscu-os-densite.md) — `muscu-os-densite` · preuve : probable · 6 sources
+- [Musculation et santé générale : mortalité, cœur, durée de vie (association, pas preuve de cause)](muscu/sante/muscu-sante-longevite.md) — `muscu-sante-longevite` · preuve : probable · 6 sources
+- [Stéroïdes anabolisants (dopage) : ce que montrent les études sur les risques (orientation)](muscu/sante/muscu-steroides.md) — `muscu-steroides` · preuve : probable · 6 sources
+- [Tendons douloureux : charger progressivement (isométrique, lent et lourd) plutôt que se reposer (orientation)](muscu/sante/muscu-tendons.md) — `muscu-tendons` · preuve : probable · 6 sources
+- [Tension artérielle et respiration (Valsalva) pendant les charges lourdes (orientation)](muscu/sante/muscu-tension-valsalva.md) — `muscu-tension-valsalva` · preuve : debattu · 6 sources
+
+### Tests et mesures (zones, seuils) (`muscu/mesure/`)
+
+- [Estimer son maximum (1RM) sans le tester, et juger ses répétitions en réserve](muscu/mesure/muscu-estimer-1rm-rir.md) — `muscu-estimer-1rm-rir` · preuve : probable · 6 sources
+
+### Profils (débutants, femmes, vétérans, jeunes) (`muscu/profils/`)
+
+- [Musculation chez les femmes et les hommes : mêmes méthodes, différences de réponse faibles](muscu/profils/muscu-femmes-hommes.md) — `muscu-femmes-hommes` · preuve : probable · 6 sources
+- [Musculation pendant la grossesse : généralement possible, avec avis médical (orientation)](muscu/profils/muscu-grossesse.md) — `muscu-grossesse` · preuve : pratique · 6 sources
+- [Musculation pour les enfants et adolescents : sûre si bien encadrée (orientation)](muscu/profils/muscu-jeunes.md) — `muscu-jeunes` · preuve : etabli · 6 sources
+- [« Non-répondeurs » : pourquoi certains progressent plus que d'autres avec le même programme](muscu/profils/muscu-reponse-individuelle.md) — `muscu-reponse-individuelle` · preuve : debattu · 6 sources
+- [Musculation après 60 ans et sarcopénie : surtout la force et la fonction, la masse suit moins](muscu/profils/muscu-seniors-sarcopenie.md) — `muscu-seniors-sarcopenie` · preuve : probable · 6 sources
 
 ## Hyrox (`hyrox/`) — 1 fiche
 

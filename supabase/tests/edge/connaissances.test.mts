@@ -92,6 +92,22 @@ const QUESTIONS: [string, string, number][] = [
   ['Quel volume et quelle sortie longue pour préparer un semi-marathon ?', 'course-semi-marathon', 2],
   ['Que pensent les études de la monotonie de Foster dans un plan toujours pareil ?', 'course-monotonie-variation', 1],
   ['Mon plan est répétitif, les mêmes séances les mêmes jours chaque semaine, est-ce un problème ?', 'course-monotonie-variation', 2],
+  // Musculation (fiches muscu-*, recherche du 5 déc. 2026)
+  ['Charges lourdes ou légères pour prendre du muscle ?', 'muscu-charge-repetitions', 1],
+  ['Combien de temps de repos entre deux séries et combien de séances par muscle ?', 'muscu-frequence-repos', 2],
+  ['Est-ce que la créatine marche vraiment ?', 'muscu-creatine', 1],
+  ['Un bain froid après la muscu freine-t-il mes progrès ?', 'muscu-froid-anti-inflammatoires', 1],
+  ["Comment m'échauffer avant un squat lourd ?", 'muscu-echauffement-ordre-exercices', 1],
+  ['Faut-il bloquer sa respiration en soulevant lourd, avec la tension ?', 'muscu-tension-valsalva', 1],
+  ['Est-ce que la musculation est sûre pendant ma grossesse ?', 'muscu-grossesse', 1],
+  ['Musculation pour mon fils de 14 ans, est-ce dangereux pour la croissance ?', 'muscu-jeunes', 2],
+  ['Je veux prendre de la masse, quel surplus calorique viser ?', 'muscu-masse-seche-recomposition', 1],
+  ['Les protéines végétales marchent-elles autant que la whey ?', 'muscu-proteines-vegetales', 1],
+  ['Un tendon du coude me fait mal, que faire avec la musculation ?', 'muscu-tendons', 2],
+  ['Est-ce que les drop sets font plus grossir ?', 'muscu-techniques-intensification', 1],
+  ['Je ne progresse pas alors que mon ami fait le même programme, suis-je non-répondeur ?', 'muscu-reponse-individuelle', 1],
+  ['Je peux faire de la musculation à la maison avec des élastiques ?', 'muscu-maison-elastiques', 1],
+  ['Linéaire ou ondulée, quelle périodisation de force ?', 'muscu-periodisation', 2],
 ];
 
 for (const [question, attendue, rang] of QUESTIONS) {
@@ -145,7 +161,8 @@ test('les fiches « débattu » rappellent leur niveau de preuve au modèle', ()
 });
 
 test('mot banal seul (« course », « repos ») : ne suffit pas à ramener une fiche', () => {
-  for (const q of ["J'ai mal à la cheville quand je cours", 'Comment faire mon échauffement avant de courir ?', 'Comment faire une course ?']) {
+  // (« échauffement » est désormais couvert par la fiche de musculation : voir les questions muscu plus haut ; on teste ici un sujet toujours sans fiche)
+  for (const q of ["J'ai mal à la cheville quand je cours", 'Quelle musique écouter pour aller courir en ville ?', 'Comment faire une course ?']) {
     assert.deepEqual(classer(q), [], q);
   }
 });

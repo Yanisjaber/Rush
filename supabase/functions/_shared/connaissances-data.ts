@@ -1799,6 +1799,2479 @@ export const FICHES: Fiche[] = [
     "voirAussi": []
   },
   {
+    "id": "muscu-amplitude-longueur-muscle",
+    "dossier": "muscu",
+    "theme": "force",
+    "titre": "Musculation : amplitude complète, répétitions partielles et muscle étiré",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "amplitude",
+      "range of motion",
+      "répétitions partielles",
+      "muscle étiré",
+      "longueur musculaire",
+      "leg curl assis",
+      "triceps overhead",
+      "extension au-dessus de la tête",
+      "demi-répétitions",
+      "partiels"
+    ],
+    "preuve": "debattu",
+    "maj": "2026-12-05",
+    "essentiel": "- **Amplitude complète** et **partiels en position étirée** (le bas du mouvement, quand le muscle est allongé) marchent tous deux. Les sources **se contredisent** sur lequel est meilleur.\n- Plusieurs essais suggèrent que **travailler le muscle bien étiré** (leg curl assis, extension de triceps bras au-dessus de la tête) fait plus grossir ce muscle. Une méta-analyse récente n'a pas confirmé un avantage général.\n- La combinaison la plus souvent conseillée : **amplitude complète**, en insistant sur le **bas du mouvement** sans le raccourcir par flemme.",
+    "recherche": "*(Résumés lus ; un préprint non relu et des essais de petite taille sont signalés.)*\n- Une méta-analyse comparant l'entraînement à **longueur musculaire plus grande** à celui à longueur plus courte trouve **plus d'hypertrophie** avec les longues longueurs (effet de taille 0,283).\n- Une méta-analyse de 2021 de 16 études trouve que l'amplitude **complète** donne de meilleurs résultats que les amplitudes partielles pour la force et l'hypertrophie des **jambes**. Une analyse bayésienne plus prudente juge les partiels efficaces comme variante ou en cas de blessure.\n- Kassiano et coll. (2023) : combiner des partiels sur la première partie du mouvement avec de l'amplitude complète est à envisager.\n- Essais isolés (petits échantillons) : triceps plus gros après l'extension **bras au-dessus de la tête** qu'en position neutre malgré des charges plus légères ; ischio-jambiers plus gros après le **leg curl assis** que couché (environ +14 % contre +9 %). Un autre essai ne voit **pas de différence** entre extension au-dessus de la tête et poulie haute pour la longue portion du triceps.\n- Une méta-analyse de 2024 (préprint, **pas encore relue par des pairs**) conclut qu'une plus grande longueur moyenne du muscle ne produit **pas** plus d'hypertrophie régionale.",
+    "regles": "- Par défaut : **amplitude complète et contrôlée**, sans rebond.\n- Proposer le **bas du mouvement étiré** (descendre bas au squat si l'articulation le permet, leg curl assis, extension de triceps overhead) comme **option raisonnable**, pas comme obligation.\n- Les **partiels** conviennent pour varier ou quand une douleur empêche l'amplitude complète.\n- Si une position étirée est douloureuse (épaule, genou), ne pas insister : voir [[muscu-blessures-epaule]].",
+    "pieges": "- Dire que les partiels « ne servent à rien » ou qu'ils sont « supérieurs » : ni l'un ni l'autre n'est établi.\n- Tirer des règles universelles d'un petit essai sur un seul muscle.",
+    "sources": [
+      {
+        "titre": "Effects of range of motion on resistance training adaptations: A systematic review and meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/34170576/"
+      },
+      {
+        "titre": "Which ROMs Lead to Rome? A Systematic Review of the Effects of Range of Motion on Muscle Hypertrophy",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/36662126/"
+      },
+      {
+        "titre": "Muscle hypertrophy from partial repetitions at long vs short muscle lengths (Université d'Ulster)",
+        "url": "https://pure.ulster.ac.uk/en/publications/muscle-hypertrophy-from-partial-repetition-at-long-vs-short-muscl/"
+      },
+      {
+        "titre": "Greater Hamstrings Muscle Hypertrophy but Similar Damage Protection after Training at Long versus Short Muscle Lengths",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33009197/"
+      },
+      {
+        "titre": "Revue 2026 sur les partiels en position étirée (Sports Medicine and Health Science)",
+        "url": "https://www.sciopen.com/local/article_pdf/10.1016/j.smhs.2025.03.001.pdf"
+      },
+      {
+        "titre": "Étude de la longueur musculaire et de l'hypertrophie régionale (PMC7969179)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7969179"
+      }
+    ],
+    "voirAussi": [
+      "muscu-blessures-epaule"
+    ]
+  },
+  {
+    "id": "muscu-autoregulation-rpe-vitesse",
+    "dossier": "muscu",
+    "theme": "charge-suivi",
+    "titre": "Régler la charge au ressenti (RPE, RIR) ou à la vitesse de barre plutôt qu'au pourcentage du 1RM",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "autorégulation",
+      "RPE",
+      "RIR",
+      "répétitions en réserve",
+      "vitesse de barre",
+      "VBT",
+      "perte de vitesse",
+      "pourcentage du 1RM",
+      "charge du jour",
+      "fatigue",
+      "fixe"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Régler la charge **au ressenti** (RPE/RIR) ou à la **vitesse de la barre** donne en moyenne des **gains de force semblables** à un plan fixe en pourcentage du 1RM.\n- L'intérêt est **pratique** : s'adapter à la forme du jour (sommeil, stress) plutôt que de suivre un chiffre qui ne correspond plus.\n- Une perte de vitesse d'environ **25 % ou moins** dans une série donne de légèrement meilleurs gains de force que de plus grosses pertes, avec un petit effet.",
+    "recherche": "*(Résumés lus ; peu d'études, surtout courtes.)*\n- Hickmott et coll. (2022, 15 études, sujets entraînés) : **aucune différence significative** de force entre prescription autorégulée et standard ; seuil de perte de vitesse ≤ 25 % légèrement meilleur (effet de 0,23).\n- Zhang et coll. (2021, athlètes, 166 sujets, 5 à 10 semaines) : l'autorégulation est **plus efficace** que la charge fixe (effet de 0,64), surtout sur des programmes courts ; c'est l'**exception** parmi les revues.\n- Méta-analyse de 2021 (PLoS ONE) sur le **VBT** contre le pourcentage : pas de différence au 1RM du squat (3 kg, intervalle de confiance qui couvre zéro) ; un sous-groupe d'athlètes montre un petit avantage du VBT (0,35), sur environ 139 sujets.\n- Une méta-analyse en réseau montre que la prescription par vitesse n'est pas meilleure que celle par RPE.",
+    "regles": "- Utiliser **RIR/RPE** : « il te reste environ 2 répétitions ». Les débutants **sous-estiment** leur marge ; les expérimentés sont plus justes quand la série est proche de l'échec.\n- Si l'utilisateur est fatigué ou a mal dormi, **baisser la charge** plutôt que viser le chiffre du plan.\n- Les capteurs de vitesse sont un **plus** pour les sportifs avancés, pas une nécessité.\n- Voir [[muscu-estimer-1rm-rir]] pour l'estimation du maximum.",
+    "pieges": "- Se mentir au RIR (« 2 en réserve » alors qu'on pouvait en faire 6).\n- Utiliser un capteur peu fiable comme vérité absolue.",
+    "sources": [
+      {
+        "titre": "The Effect of Load and Volume Autoregulation on Muscular Strength and Hypertrophy: A Systematic Review and Meta-Analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35038063/"
+      },
+      {
+        "titre": "Auto-Regulation Method vs. Fixed-Loading Method in Maximum Strength Training for Athletes: A Systematic Review and Meta-Analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7994759/"
+      },
+      {
+        "titre": "Effects of velocity based training vs. traditional 1RM percentage-based training on improving strength, jump, linear sprint and change of direction speed performance: A Systematic review with meta-analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8601436/"
+      },
+      {
+        "titre": "Méta-analyse de l'entraînement basé sur la vitesse (Sports Medicine – Open, 2021)",
+        "url": "https://link.springer.com/doi/10.1186/s40798-021-00404-9"
+      },
+      {
+        "titre": "Méta-analyse de la force maximale par vitesse (Thieme)",
+        "url": "https://www.thieme-connect.de/products/ejournals/abstract/10.1055/a-1790-8546?lang=en"
+      }
+    ],
+    "voirAussi": [
+      "muscu-estimer-1rm-rir"
+    ]
+  },
+  {
+    "id": "muscu-bfr",
+    "dossier": "muscu",
+    "theme": "force",
+    "titre": "Musculation avec restriction du flux sanguin (BFR, bandes occlusives) : à quoi ça sert, quelles limites",
+    "sports": [
+      "muscu",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "BFR",
+      "restriction du flux sanguin",
+      "bandes occlusives",
+      "KAATSU",
+      "charges légères",
+      "blessure",
+      "réhabilitation",
+      "occlusion",
+      "brassard",
+      "charge faible"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Le **BFR** consiste à serrer un brassard ou une bande à la racine d'un membre pour limiter le retour sanguin, puis à s'entraîner **avec des charges très légères** (environ 20 à 30 % du 1RM).\n- Il **fait gagner du muscle et de la force** par rapport à la même charge légère **sans** bande. Contre un entraînement lourd classique, la **masse est souvent comparable**, la **force un peu moins bonne**.\n- Utile surtout quand on **ne peut pas lever lourd** (blessure, rééducation, articulation douloureuse). Ce n'est **pas une technique à utiliser seul** et sans explication.",
+    "recherche": "*(Résumés lus ; la sécurité à long terme est peu étudiée.)*\n- Une méta-analyse de 2022 : le BFR améliore force, hypertrophie et endurance ; l'entraînement lourd est supérieur au BFR à faible charge pour l'hypertrophie et la force ; les auteurs appellent à mieux connaître le rapport bénéfice-risque.\n- Méta-analyse de 2024 BFR contre charge lourde : les sujets entraînés pourraient gagner autant ou plus avec le BFR ; le statut d'entraînement et la mesure choisie modifient le résultat. Une autre méta-analyse (Lixandrão et coll.) trouvait un gain de masse équivalent et une force meilleure avec la charge lourde.\n- Hommes non entraînés (2024) : la charge lourde fait mieux pour la force, pas de différence significative de masse.\n- Sujets âgés : le BFR basse charge et la marche avec BFR stimulent masse et force.\n- Revues sur athlètes et haut du corps existent ; leurs conclusions n'ont pas pu être lues dans les extraits.",
+    "regles": "- Ne pas en proposer à un débutant en bonne santé : **les charges classiques suffisent**.\n- Le BFR peut être cité comme **option pour reprendre après blessure** avec un **kinésithérapeute**, pas à faire seul avec une bande serrée.\n- **Contre-indications à signaler** : antécédent de thrombose, maladie vasculaire, hypertension non contrôlée, grossesse : orienter vers un médecin.\n- Douleur, engourdissement, peau qui bleuit : arrêter immédiatement.",
+    "pieges": "- Serrer trop fort avec une bande élastique de fortune.\n- Présenter le BFR comme « aussi bien que lourd » pour la force maximale.",
+    "sources": [
+      {
+        "titre": "Méta-analyse 2022 sur le BFR (force, hypertrophie, endurance), PubMed 36083329",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/36083329/"
+      },
+      {
+        "titre": "Potential Moderators of the Effects of Blood Flow Restriction Training on Muscle Strength and Hypertrophy: A Meta-analysis Based on a Comparison with High-Load Resistance Training",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11109065/"
+      },
+      {
+        "titre": "Effects of Blood Flow Restriction Training on Muscle Strength and Hypertrophy in Untrained Males: A Systematic Review and Meta-Analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11595635/"
+      },
+      {
+        "titre": "Effects of Blood Flow Restriction Training on Muscular Strength and Hypertrophy in Older Individuals",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6349784/"
+      },
+      {
+        "titre": "Effects of upper extremity blood flow restriction training on muscle strength and hypertrophy: a systematic review and meta-analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11743574/"
+      },
+      {
+        "titre": "BFR chez les athlètes : force des jambes, sauts et vitesse (revue systématique)",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12339475/"
+      }
+    ],
+    "voirAussi": []
+  },
+  {
+    "id": "muscu-blessures-epaule",
+    "dossier": "muscu",
+    "theme": "sante",
+    "titre": "Blessures en musculation : fréquence, épaule et développé couché (orientation)",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "blessures",
+      "épaule",
+      "développé couché",
+      "pectoral",
+      "rupture",
+      "tendinopathie de l'épaule",
+      "powerlifting",
+      "haltérophilie",
+      "prévention",
+      "douleur",
+      "coiffe des rotateurs",
+      "taux de blessure"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- La musculation est **relativement sûre** : les taux de blessure sont **plus bas que dans beaucoup de sports collectifs**. La **musculation classique** est la plus sûre, le **strongman** la plus risquée.\n- Les zones les plus touchées : **épaule, bas du dos, genou, coude**. Les blessures d'épaule représentent environ **un tiers** des blessures chez les haltérophiles.\n- La **prévention** repose sur des avis d'experts et des études d'observation, pas sur des essais solides.",
+    "recherche": "*(Résumés lus ; définitions de « blessure » très variables d'une étude à l'autre.)*\n- Keogh et Winwood (revue) : bodybuilding le plus faible (0,24 à 1 blessure par 1 000 heures), strongman 4,5 à 6,1, Highland Games 7,5.\n- Serafim et coll. (2023, 28 études) : la musculation traditionnelle est la plus sûre, le strongman la moins sûre ; la majorité des études portent sur CrossFit.\n- Revue de 2024 : haltérophilie 2,4 à 3,3 blessures par 1 000 heures ; powerlifting 1,0 à 4,4 ; sites : genou, bas du dos, épaule (haltérophilie) ; bas du dos, épaule, coude (powerlifting) ; les troubles du **plancher pelvien** y sont très fréquents.\n- Épaule : une revue indique **36 %** des blessures au niveau de l'épaule chez les haltérophiles ; la rupture du **grand pectoral** est la blessure spécifique du développé couché la plus rapportée ; une étude de modélisation de 2024 dit qu'aucune preuve biomécanique ne permet de réduire le risque ; la largeur de prise et la position des omoplates changent les charges sur l'épaule.",
+    "regles": "- Douleur **aiguë**, craquement, perte soudaine de force : **arrêter l'exercice** et orienter vers un médecin ou un kinésithérapeute ([[muscu-tendons]]).\n- Épaule douloureuse au développé couché : **réduire l'amplitude ou la charge**, changer de prise ou de variante (haltères, machine, inclinaison), pas forcer.\n- Charges lourdes : **échauffement, technique, partenaire** ; ne pas augmenter la charge de plus de 5 à 10 % d'une séance à l'autre.\n- Le coach **ne pose pas de diagnostic**.",
+    "pieges": "- Continuer « à travers la douleur ».\n- Penser qu'une seule prise ou un seul réglage est « sûr » pour tout le monde.",
+    "sources": [
+      {
+        "titre": "Which resistance training is safest to practice? A systematic review",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37046275/"
+      },
+      {
+        "titre": "Injuries in weightlifting and powerlifting: an updated systematic review",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39650568/"
+      },
+      {
+        "titre": "Revue de Keogh sur les blessures dans les sports de force (BJSM)",
+        "url": "https://bjsm.bmj.com/content/51/4/211.full"
+      },
+      {
+        "titre": "Revue d'étendue 2025 sur l'épidémiologie des blessures d'épaule en haltérophilie (PubMed 39552690)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39552690/"
+      },
+      {
+        "titre": "Bengtsson et coll. : revue narrative des blessures en powerlifting (PMC6059276)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6059276"
+      },
+      {
+        "titre": "Effects of bench press technique variations on musculoskeletal shoulder loads and potential injury risk",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/38974522/"
+      }
+    ],
+    "voirAussi": [
+      "muscu-tendons"
+    ]
+  },
+  {
+    "id": "muscu-cafeine-force",
+    "dossier": "muscu",
+    "theme": "nutrition",
+    "titre": "Caféine avant une séance de musculation : force, endurance musculaire, puissance",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "caféine",
+      "pré-workout",
+      "avant la séance de musculation",
+      "force",
+      "répétitions",
+      "endurance musculaire",
+      "3 à 6 mg par kilo",
+      "sommeil"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- La caféine donne un **petit gain** en musculation : un peu plus de **répétitions** (endurance musculaire), de **puissance** et de **vitesse** de barre, et un effet **plus faible sur la force maximale**.\n- L'effet est **plus net pour le haut du corps** que pour les jambes dans une méta-analyse.\n- Elle agit pareil chez les **femmes** ; une partie du bénéfice est liée à l'attente (placebo).",
+    "recherche": "*(Résumés lus ; la plupart des études portent sur de jeunes hommes.)*\n- Méta-analyse de 2018 (force et puissance) : bénéfice sur la force du **haut du corps** (SMD 0,21) mais pas du bas du corps (0,15, non significatif).\n- Revue 2025 : améliorations **petites** de la force maximale (effets de 0,17 à 0,20) ; méta-analyse 2025 : la caféine **augmente vitesse et puissance** pendant les exercices, quelle que soit la charge.\n- Méta-analyse chez les **femmes** : effet significatif sur l'endurance musculaire (0,25) et la force (0,18) ; revue de 2021 : effets similaires à ceux des hommes.\n- Revue de revues : les bénéfices de la caféine sur l'endurance musculaire, la force, la puissance anaérobie et l'endurance aérobie sont jugés étayés par des preuves de **qualité modérée**.\n- Un ancien travail ne trouvait pas d'effet sur le 1RM, mais avec seulement 3 études.",
+    "regles": "- Repère : **environ 3 à 6 mg de caféine par kg**, **30 à 60 minutes avant** la séance, **à tester à l'entraînement** (jamais pour la première fois un jour important).\n- **Pas de caféine après le début d'après-midi** pour ne pas casser le sommeil ([[sommeil]]).\n- Orienter vers un médecin en cas de problème cardiaque, d'anxiété, de grossesse ou de mineur ; ne pas dépasser les limites usuelles.\n- Voir aussi [[proteines-cafeine]].",
+    "pieges": "- Cumuler café, boissons énergisantes et pré-workout fortement dosés.\n- Y voir un substitut au sommeil.",
+    "sources": [
+      {
+        "titre": "Effects of caffeine intake on muscle strength and power: a systematic review and meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29527137/"
+      },
+      {
+        "titre": "Revue sur la caféine et l'exercice (PMC5839013)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5839013"
+      },
+      {
+        "titre": "Position de l'ISSN sur la caféine (J Int Soc Sports Nutr)",
+        "url": "https://link.springer.com/article/10.1186/s12970-018-0216-0"
+      },
+      {
+        "titre": "Effects of Caffeine on Resistance Exercise: A Review of Recent Research",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/34291426/"
+      },
+      {
+        "titre": "Revue de revues sur la caféine et la performance (Sports Medicine, 2018)",
+        "url": "https://link.springer.com/doi/10.1007/s40279-018-0997-y"
+      },
+      {
+        "titre": "Méta-analyse 2025 sur caféine, vitesse et puissance (Frontiers in Nutrition)",
+        "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1686283"
+      }
+    ],
+    "voirAussi": [
+      "sommeil",
+      "proteines-cafeine"
+    ]
+  },
+  {
+    "id": "muscu-charge-repetitions",
+    "dossier": "muscu",
+    "theme": "force",
+    "titre": "Musculation : charge lourde ou légère, combien de répétitions par série",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "charge",
+      "répétitions",
+      "pourcentage du 1RM",
+      "charges légères",
+      "charges lourdes",
+      "hypertrophie",
+      "force maximale",
+      "zone de répétitions",
+      "intensité",
+      "proche de l'échec"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Pour **gagner du muscle**, une **large plage de charges** marche à peu près pareil, **à condition de s'approcher de l'échec** (séries proches de la limite). Des séries de 5 comme de 20 répétitions peuvent faire grossir.\n- Pour **gagner de la force maximale** (le poids que tu soulèves sur 1 répétition), les **charges lourdes** ont l'avantage.\n- Les charges très légères demandent des séries beaucoup plus longues et plus pénibles pour rester efficaces : c'est le prix à payer.",
+    "recherche": "*(Résumés lus via les pages PubMed et PMC ; aucun texte intégral lu. Les données viennent surtout d'hommes jeunes.)*\n- Une méta-analyse de 2017 (charge faible contre charge élevée) conclut que l'hypertrophie peut s'obtenir sur toute une plage de charges, mais que la **force au 1RM** progresse significativement plus avec des charges élevées.\n- Une méta-analyse en réseau de 2021, limitée aux séries menées **jusqu'à l'échec**, ne trouve **aucune différence d'hypertrophie** entre charges faibles, modérées et élevées. Pour la force, les charges **élevées et modérées** font mieux que les faibles. Les effets étaient plus grands chez les non-entraînés.\n- Une méta-analyse sur les **fibres musculaires** (2020) ne trouve pas de différence entre charge faible et élevée sur l'agrandissement des fibres de type I ou II.\n- Une analyse plus ancienne (2016) voyait seulement une tendance non significative en faveur des charges élevées pour la masse.\n- Une revue de 2026 (résumé seulement) soutient qu'opposer « faible » et « élevée » perd de l'information, car la charge est une variable continue.\n- Une méta-analyse classique de la relation dose-réponse (Rhea et coll., 2003) place les gains de force maximaux autour de 60 % du 1RM chez les débutants et 80 % chez les entraînés.",
+    "regles": "- Objectif **masse** : proposer de **5 à 30 répétitions** selon l'exercice et les préférences, en précisant que **ce qui compte est de finir chaque série proche de l'échec** (voir [[musculation-bases]]).\n- Objectif **force** : garder une part des séries **lourdes** (environ 1 à 6 répétitions) pour les mouvements de base.\n- Mouvements techniques ou fatigants (squat, soulevé de terre) : charges plus lourdes mais **répétitions plus basses** ; mouvements d'isolation ou articulations sensibles : plutôt **plus de répétitions**.\n- Ne jamais présenter une zone de répétitions comme magique : les chiffres sont des repères, la progression sur la durée compte plus.",
+    "pieges": "- « Il faut 8 à 12 répétitions, sinon rien ne pousse » : faux, la zone est large.\n- « Soulever léger ne sert à rien » : faux si les séries sont proches de l'échec.\n- Oublier que charges légères = séries longues et inconfortables, donc moins faciles à tenir.",
+    "sources": [
+      {
+        "titre": "Revue et méta-analyse charge faible contre charge élevée, hypertrophie et force (PubMed 28834797)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28834797/"
+      },
+      {
+        "titre": "Resistance Training Load Effects on Muscle Hypertrophy and Strength Gain: Systematic Review and Network Meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33433148/"
+      },
+      {
+        "titre": "The Effects of Low-Load Vs. High-Load Resistance Training on Muscle Fiber Hypertrophy: A Meta-Analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33312275/"
+      },
+      {
+        "titre": "A Systematic Review of The Effects of Different Resistance Training Volumes on Muscle Hypertrophy",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35291645/"
+      },
+      {
+        "titre": "A meta-analysis to determine the dose response for strength development",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/12618576/"
+      }
+    ],
+    "voirAussi": [
+      "musculation-bases"
+    ]
+  },
+  {
+    "id": "muscu-complements-secondaires",
+    "dossier": "muscu",
+    "theme": "nutrition",
+    "titre": "Autres compléments (citrulline, bêta-alanine, bicarbonate, HMB) : petits effets, peu de certitudes",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "citrulline",
+      "bêta-alanine",
+      "bicarbonate de sodium",
+      "HMB",
+      "compléments alimentaires",
+      "pré-workout",
+      "ergogénique",
+      "supplément",
+      "BCAA",
+      "booster"
+    ],
+    "preuve": "debattu",
+    "maj": "2026-12-05",
+    "essentiel": "- Au-delà de la créatine ([[muscu-creatine]]) et de la caféine ([[muscu-cafeine-force]]), les autres compléments ont des **effets petits, variables ou non prouvés** en musculation.\n- **Citrulline malate** et **bêta-alanine** : petits effets possibles sur les répétitions ou l'effort intense. **Bicarbonate** : effet non confirmé seul. **HMB** : peu utile chez les sportifs entraînés.\n- Aucune méta-analyse n'a été trouvée pour **collagène, vitamine D ou oméga-3** comme compléments de la musculation : **ne pas les promettre**.",
+    "recherche": "*(Résumés lus ; plusieurs études viennent du même groupe de recherche, qualité non vérifiée.)*\n- **Citrulline** : méta-analyse de 2019 sur l'effet aigu : petit bénéfice sur force et puissance (effet de 0,20) ; autre revue : petit effet sur les répétitions.\n- **Bêta-alanine** : méta-analyse 2024 chez des hommes jeunes entraînés : effet de 0,39 sur l'exercice de très haute intensité (pas spécifiquement la musculation) ; protocoles conseillés : 4 à 6,4 g/jour **fractionnés** pendant 5 à 8 semaines.\n- **Bicarbonate de sodium** : méta-analyse 2024 : pas d'effet significatif seul ni pour la bêta-alanine seule ; l'ajout du bicarbonate à la bêta-alanine a donné de meilleurs gains que la bêta-alanine seule dans une analyse antérieure.\n- **HMB** : méta-analyse de 2009 : petits gains de force chez des hommes non entraînés, effets triviaux chez les entraînés ; plus récemment, une revue conclut qu'il ne soutient pas l'amélioration de la composition corporelle ou de la force chez des jeunes ; une revue de 2017 sur la forme acide libre est plus positive ; une méta-analyse chez les athlètes (2022) ne trouve pas d'effet significatif.",
+    "regles": "- Dire clairement : **priorité à l'alimentation, au sommeil et au programme** avant tout complément.\n- Si l'utilisateur en prend déjà, préciser les **effets modestes** et la **qualité inégale des produits** ; privilégier les labels de contrôle anti-dopage.\n- Ne **pas recommander de dose** de produits peu étudiés ; orienter vers un médecin ou un diététicien du sport.",
+    "pieges": "- Empiler cinq compléments « boosters » sans savoir ce qu'ils contiennent.\n- Promettre des gains précis.",
+    "sources": [
+      {
+        "titre": "Méta-analyse de l'effet aigu de la citrulline sur force et puissance (PubMed 30895562)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/30895562/"
+      },
+      {
+        "titre": "Sodium bicarbonate and beta-alanine supplementation: Is combining both better than either alone? A systematic review and meta-analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11167468/"
+      },
+      {
+        "titre": "Dosing strategies for β-alanine supplementation in strength and power performance: a systematic review",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40995761/"
+      },
+      {
+        "titre": "Does HMB Enhance Body Composition in Athletes? A Systematic Review and Meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/31868817/"
+      },
+      {
+        "titre": "Méta-analyse de la supplémentation en HMB (PubMed 19387395)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19387395/"
+      },
+      {
+        "titre": "Revue sur l'HMB sous forme d'acide libre (PubMed 29037326)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29037326/"
+      }
+    ],
+    "voirAussi": [
+      "muscu-creatine",
+      "muscu-cafeine-force"
+    ]
+  },
+  {
+    "id": "muscu-courbatures-sommeil-massage",
+    "dossier": "muscu",
+    "theme": "recuperation",
+    "titre": "Courbatures, massage, rouleau de massage et manque de sommeil en musculation",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "courbatures",
+      "DOMS",
+      "massage",
+      "foam roller",
+      "rouleau",
+      "sommeil",
+      "manque de sommeil",
+      "récupération musculaire",
+      "fatigue",
+      "perte de force",
+      "percussion",
+      "pistolet de massage"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Les **courbatures** sont normales après une séance nouvelle ou plus dure ; elles **ne mesurent pas la qualité** de la séance.\n- Le **massage** a le soutien le plus constant pour **diminuer les courbatures** ; le **rouleau de massage** et le pistolet donnent des résultats **plus incertains**.\n- **Manquer de sommeil** abaisse surtout la **force sur les gros mouvements** après plusieurs mauvaises nuits ; une seule nuit courte a un effet limité ou variable selon les études.",
+    "recherche": "*(Résumés lus ; études petites et de qualité inégale. Aucune revue trouvée sur le sommeil et la **masse** musculaire.)*\n- Massage : méta-analyse de 2017 (11 essais, 504 participants) : douleur musculaire réduite à 24 h et 48 h par rapport à l'absence de traitement, créatine kinase plus basse ; une revue de 2018 comparant plusieurs méthodes classe le massage en tête pour réduire courbatures et fatigue perçue.\n- Rouleau de massage : méta-analyse 2024 : effet **préventif** sur les courbatures ; une autre revue (5 études, 151 participants) ne voit pas de différence avec le repos ; un essai récent : le rouleau diminue la raideur mais pas plus que le repos pour la douleur.\n- Sommeil : Knowles et coll. (2018, 17 études) : une privation de sommeil a **peu d'effet** sur la force de la plupart des tests ; des nuits répétitives de sommeil restreint peuvent **réduire la force des mouvements polyarticulaires** (pas des mouvements isolés) ; Easow et coll. (2025, 13 études) concluent à un effet **plutôt négatif** sur force, puissance et endurance musculaire.",
+    "regles": "- Courbatures fortes mais **sans douleur articulaire** : bouger doucement, **marche, mobilité**, reprendre la séance suivante en baissant le volume si besoin.\n- Un massage ou un rouleau est **un confort**, pas une obligation.\n- Après plusieurs mauvaises nuits : **diminuer la charge** ou le volume du jour ; ne pas viser un record ([[sommeil]], [[surentrainement-fatigue]]).\n- Douleur vive, gonflement important, urines foncées après un effort extrême : **consulter** (risque de rhabdomyolyse).",
+    "pieges": "- Se forcer à « casser » les courbatures avec une séance extrême.\n- Penser que « pas de courbatures » veut dire « séance inutile ».",
+    "sources": [
+      {
+        "titre": "Massage Alleviates Delayed Onset Muscle Soreness after Strenuous Exercise: A Systematic Review and Meta-Analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29021762/"
+      },
+      {
+        "titre": "Revue comparant les méthodes de récupération des courbatures (PubMed 29755363)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29755363/"
+      },
+      {
+        "titre": "Preventive effect of foam rolling on muscle soreness after exercise: A systematic review and meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39593540/"
+      },
+      {
+        "titre": "Foam Rolling or Percussive Massage for Muscle Recovery: Insights into Delayed-Onset Muscle Soreness (DOMS)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40700185/"
+      },
+      {
+        "titre": "Inadequate sleep and muscle strength: Implications for resistance training",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29422383/"
+      },
+      {
+        "titre": "Implications of sleep loss or sleep deprivation on muscle strength: a systematic review",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12263768/"
+      }
+    ],
+    "voirAussi": [
+      "sommeil",
+      "surentrainement-fatigue"
+    ]
+  },
+  {
+    "id": "muscu-creatine",
+    "dossier": "muscu",
+    "theme": "nutrition",
+    "titre": "Créatine et musculation : efficacité, dose et sécurité",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "créatine",
+      "monohydrate",
+      "supplément",
+      "force",
+      "puissance",
+      "dose",
+      "3 à 5 g",
+      "phase de charge",
+      "rétention d'eau",
+      "sécurité",
+      "reins"
+    ],
+    "preuve": "etabli",
+    "maj": "2026-12-05",
+    "essentiel": "- La **créatine monohydrate** est l'un des rares compléments dont l'efficacité est **bien établie** : elle donne un **petit gain de force** et de puissance associé à la musculation.\n- Elle est jugée **sûre et bien tolérée** chez les personnes en bonne santé aux doses usuelles.\n- Les gains sont **modestes** et plus grands chez les **débutants** ; ce n'est pas un produit miracle.",
+    "recherche": "*(Résumés lus ; textes intégraux des méta-analyses non lus.)*\n- **Position de l'ISSN (2017)** : la créatine augmente la créatine dans le muscle, ce qui peut expliquer de meilleures performances à haute intensité et de meilleures adaptations ; les auteurs concluent à la **sécurité à court et long terme** (jusqu'à 30 g par jour pendant 5 ans dans les études citées) chez les personnes en bonne santé et dans plusieurs groupes de patients.\n- Méta-analyse de 2025 (*Nutrients*, 69 essais, 1 937 participants) : créatine + musculation donne de **petits mais significatifs** gains au développé couché et au squat, sans effet significatif sur la force de préhension.\n- Méta-analyse 2025 (*PeerJ*) : gains plus grands chez les non-entraînés que chez les entraînés ; des doses faibles à modérées meilleures que de fortes doses ; effet plus grand avec un entraînement de haute intensité ; pas de conclusion nette selon l'âge.\n- Revue de 2025 sur la force et la puissance du haut et du bas du corps : conclusions allant dans le même sens, détails non lus.",
+    "regles": "- Dose habituelle : **3 à 5 g de monohydrate par jour**, tous les jours, sans phase de charge obligatoire (la phase de charge est une option).\n- Expliquer une **prise de poids de 1 à 2 kg** possible (eau dans le muscle), pas de la graisse.\n- **Orienter vers un médecin** en cas de maladie rénale, de grossesse ou de prise de médicaments ; **jamais** pour un mineur sans avis médical.\n- Choisir un produit **simple** (monohydrate), contrôlé par un label anti-dopage si possible.",
+    "pieges": "- Acheter des « formes améliorées » plus chères sans preuve.\n- Croire qu'elle remplace l'entraînement ou la nourriture.",
+    "sources": [
+      {
+        "titre": "International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine (2017)",
+        "url": "https://jissn.biomedcentral.com/articles/10.1186/s12970-017-0173-z"
+      },
+      {
+        "titre": "Effects of creatine supplementation on muscle strength gains—a meta-analysis and systematic review (PeerJ, 2025)",
+        "url": "https://peerj.com/articles/20380"
+      },
+      {
+        "titre": "The Effects of Creatine Supplementation on Upper- and Lower-Body Strength and Power: A Systematic Review and Meta-Analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12430374/"
+      },
+      {
+        "titre": "Méta-analyse 2025 de la créatine et de la musculation (Nutrients)",
+        "url": "https://www.mdpi.com/2072-6643/17/17/2748"
+      },
+      {
+        "titre": "Méta-analyse de la créatine (PubMed 40944139)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40944139/"
+      },
+      {
+        "titre": "Position de l'ISSN sur la créatine (PubMed 28615996)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28615996/"
+      }
+    ],
+    "voirAussi": []
+  },
+  {
+    "id": "muscu-cross-education",
+    "dossier": "muscu",
+    "theme": "sante",
+    "titre": "Blessé d'un côté : entraîner l'autre membre limite la perte de force (cross-éducation)",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "cross-éducation",
+      "membre blessé",
+      "immobilisation",
+      "plâtre",
+      "entraîner l'autre bras",
+      "entraînement unilatéral",
+      "blessure",
+      "rééducation",
+      "perte de force",
+      "effet croisé"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Entraîner **un membre sain** augmente aussi un peu la force du **membre non entraîné** (**cross-éducation**). En cas d'immobilisation, cela peut **limiter la perte** de force et de muscle du côté bloqué.\n- L'effet est **réel mais modeste** ; les preuves chez de vrais patients sont **minces**.\n- C'est un complément de la **rééducation encadrée**, pas un substitut.",
+    "recherche": "*(Résumés lus ; la plupart des études sont chez des volontaires sains.)*\n- Revue de 2012 : l'entraînement du membre sain pourrait aider à maintenir la capacité fonctionnelle du membre immobilisé ; mécanismes nerveux, pas totalement établis.\n- Revue de 2018 : chez des sujets sains immobilisés 3 à 4 semaines, la cross-éducation peut **supprimer complètement** les pertes attendues (environ 13 % de force, 4 % de taille) ; un seul essai randomisé clinique en soutien.\n- Méta-analyse de 2017 (Cirer-Sastre) : effet global de 0,56 ; suggère des séries excentriques rapides à volume modéré ; l'effet dépendrait plus du **volume** que de la charge.\n- Une méta-analyse 2025 sur la cross-éducation, l'imagerie mentale et le retour visuel : résultats non significatifs pour l'amplitude après chirurgie sans immobilisation ; recherches supplémentaires nécessaires.\n- Une méta-analyse de 2021 (effet protecteur controlatéral contre les dommages musculaires répétés) montre des effets selon le délai entre les efforts.",
+    "regles": "- Pour un utilisateur plâtré ou à l'arrêt d'un côté : **continuer l'autre côté** avec **séries modérées**, sans douleur et selon l'avis du **médecin ou du kiné**.\n- Le coach **ne gère pas la rééducation** : il peut proposer des exercices **autorisés**, jamais sur la zone blessée.\n- Voir [[muscu-desentrainement-memoire]] pour la reprise.",
+    "pieges": "- Surcharger le côté sain jusqu'à le blesser.\n- Penser que ça remplace la rééducation.",
+    "sources": [
+      {
+        "titre": "Cross education and immobilisation: mechanisms and implications for injury rehabilitation",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21924681/"
+      },
+      {
+        "titre": "Contralateral effects of unilateral training: sparing of muscle strength and size after immobilization",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29800529/"
+      },
+      {
+        "titre": "Cirer-Sastre et coll. : méta-analyse de la cross-éducation (J Sports Sci Med, 2017)",
+        "url": "https://jssm.org/jssm-16-180.xml-Fulltext"
+      },
+      {
+        "titre": "Étude sur la cross-éducation (PMC5465979)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5465979/"
+      },
+      {
+        "titre": "Revue 2025 sur la cross-éducation et la réhabilitation (Sports Medicine – Open)",
+        "url": "https://link.springer.com/article/10.1186/s40798-025-00931-9"
+      },
+      {
+        "titre": "Contralateral protective effect against repeated bout of damaging exercise: A meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/34304646/"
+      }
+    ],
+    "voirAussi": [
+      "muscu-desentrainement-memoire"
+    ]
+  },
+  {
+    "id": "muscu-desentrainement-memoire",
+    "dossier": "muscu",
+    "theme": "planification",
+    "titre": "Arrêt de la musculation : ce qu'on perd, et la « mémoire musculaire »",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "désentraînement",
+      "arrêt",
+      "pause",
+      "reprise",
+      "mémoire musculaire",
+      "myonoyaux",
+      "perte de force",
+      "perte de muscle",
+      "vacances",
+      "reprendre la salle",
+      "retrouver sa forme"
+    ],
+    "preuve": "debattu",
+    "maj": "2026-12-05",
+    "essentiel": "- Après quelques semaines d'arrêt, la **force et la masse baissent**, mais **souvent moins vite qu'on ne le craint**, et on les **retrouve plus vite** qu'au départ.\n- L'idée de « mémoire musculaire » (des noyaux ajoutés dans les fibres, conservés après l'arrêt) est **plausible mais débattue** : forte chez l'animal, partielle chez l'humain.\n- En pratique, ne pas dramatiser une pause de 2 à 4 semaines : **reprendre progressivement**.",
+    "recherche": "*(Résumés lus ; la plupart des données mécanistes viennent du rat et de la souris.)*\n- L'hypothèse : les noyaux (myonoyaux) gagnés pendant la prise de masse **restent** pendant l'arrêt, ce qui permet de regrossir plus vite. Chez le rat, certains travaux montrent que ces noyaux sont conservés durablement alors que la masse revient à la normale.\n- Chez la **souris** (2020), des travaux concluent au contraire que ces noyaux sont **perdus** avec le désentraînement ; chez le rat, d'autres muscles reviennent aux valeurs non entraînées après 3 mois.\n- Chez l'humain, une étude de 2024 (*Journal of Physiology*) montre qu'après arrêt, la taille des fibres baisse mais les noyaux restent, avec **33 % de noyaux en plus** dans les fibres de type 2 d'un muscle déjà entraîné ; **une seule étude, petit échantillon**.\n- Une revue de 2020 conclut que plusieurs études humaines peuvent soutenir ou contredire l'hypothèse. Une revue de 2025 suggère qu'elle compte surtout pour la récupération après blessure et le vieillissement, sans que ce soit établi.",
+    "regles": "- Après **1 à 3 semaines** d'arrêt : reprendre avec **les charges d'avant moins 10 à 20 %**, volume réduit de moitié la première semaine, puis remonter sur 2 à 3 semaines.\n- Après **plusieurs mois** : traiter comme une reprise de débutant, en s'attendant à **revenir vite**.\n- Ne pas promettre « le muscle revient tout seul » ; dire que c'est **probable mais pas garanti**.\n- Voir aussi [[reprise-apres-arret]] et [[velo-reprise-apres-arret]] pour l'endurance.",
+    "pieges": "- Reprendre à la charge d'avant et se blesser (courbatures sévères, tendons).\n- Affirmer comme un fait l'existence de la mémoire musculaire chez l'humain.",
+    "sources": [
+      {
+        "titre": "The concept of skeletal muscle memory: Evidence from animal and human studies",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32175681/"
+      },
+      {
+        "titre": "Étude sur la mémoire musculaire après désentraînement (PMC7317456)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7317456"
+      },
+      {
+        "titre": "Étude 2024 du Journal of Physiology sur les noyaux après désentraînement (PubMed 39159314)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39159314/"
+      },
+      {
+        "titre": "Revue sur le désentraînement musculaire (PMC9579736)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9579736"
+      },
+      {
+        "titre": "Étude sur le désentraînement et les myonoyaux (PMC7749570)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7749570"
+      },
+      {
+        "titre": "Étude de la mémoire musculaire (PubMed 32881361)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32881361/"
+      }
+    ],
+    "voirAussi": [
+      "reprise-apres-arret",
+      "velo-reprise-apres-arret"
+    ]
+  },
+  {
+    "id": "muscu-dos-lombaires",
+    "dossier": "muscu",
+    "theme": "sante",
+    "titre": "Mal de dos et musculation : renforcer le dos aide plus souvent qu'il ne nuit (orientation)",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "mal de dos",
+      "lombalgie",
+      "douleur lombaire",
+      "soulevé de terre",
+      "squat",
+      "chaîne postérieure",
+      "extenseurs du dos",
+      "renforcement lombaire",
+      "douleur chronique",
+      "dos"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Pour un **mal de dos chronique non spécifique** (sans cause grave), la **musculation progressive** aide à réduire la douleur et le handicap, souvent **autant que** les autres exercices.\n- Les programmes de **chaîne postérieure** (fessiers, ischio-jambiers, extenseurs du dos), soulevé de terre inclus, donnent de bons résultats ; **aucune preuve** que le soulevé de terre soit supérieur à des exercices de contrôle moteur plus doux.\n- La qualité des preuves est **faible à très faible** : c'est un domaine à aborder avec **prudence** et un avis de professionnel.",
+    "recherche": "*(Résumés lus ; la plupart des essais sont petits.)*\n- Méta-analyse de 2021 : **12 à 16 semaines** de chaîne postérieure battent l'exercice général sur douleur, handicap et force, sans plus d'événements indésirables.\n- Essai/commentaire de 2021 sur un programme avec soulevé de terre : amélioration de la douleur et de la fonction, **sans être plus bénéfique** que des exercices de contrôle moteur à faible charge.\n- Méta-analyse 2025 sur l'extension lombaire isolée : **réduit la douleur**, effet incertain sur le handicap ; certitude très faible.\n- Revue sur la dose : travail des extenseurs du dos à **haute intensité et basse fréquence** réduit douleur et handicap en cas de douleur chronique, preuves faibles.\n- Une revue de 2024 sur les douleurs de jambe d'origine lombaire examine la dose de musculation (résultats non lus).",
+    "regles": "- **Signaux d'alerte** : douleur après une chute, fièvre, perte de poids inexpliquée, engourdissement, faiblesse de la jambe, troubles urinaires : **consulter rapidement**.\n- Mal de dos banal : **continuer à bouger**, adapter la charge, privilégier des exercices **tolérés** (pont fessier, rowing, soulevé de terre léger, marche).\n- Pas de diagnostic : **un kinésithérapeute** peut guider la reprise.\n- Voir [[muscu-gainage]] et [[muscu-tension-valsalva]].",
+    "pieges": "- Arrêter complètement toute activité plusieurs semaines.\n- Soulever lourd en plein pic douloureux.",
+    "sources": [
+      {
+        "titre": "Posterior-Chain Resistance Training Compared to General Exercise and Walking Programmes for the Treatment of Chronic Low Back Pain in the General Population: A Systematic Review and Meta-Analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7940464/"
+      },
+      {
+        "titre": "Effect of an Exercise Program That Includes Deadlifts on Low Back Pain",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33626500/"
+      },
+      {
+        "titre": "Méta-analyse 2025 sur l'extension lombaire isolée (PubMed 39984628)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39984628/"
+      },
+      {
+        "titre": "The Effectiveness and Optimal Dose of Resistance Training in Patients With Subacute and Persistent Low Back-Related Leg Pain: A Systematic Review",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10981532/"
+      },
+      {
+        "titre": "Revue sur la musculation et la lombalgie (Sports Medicine – Open, 2021)",
+        "url": "https://link.springer.com/doi/10.1186/s40798-021-00306-w"
+      },
+      {
+        "titre": "Revue sur le dosage du renforcement du dos (PubMed 38559546)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/38559546/"
+      }
+    ],
+    "voirAussi": [
+      "muscu-gainage",
+      "muscu-tension-valsalva"
+    ]
+  },
+  {
+    "id": "muscu-dose-minimale-acsm",
+    "dossier": "muscu",
+    "theme": "force",
+    "titre": "Musculation : la dose minimale utile et les recommandations officielles (ACSM)",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo",
+      "natation",
+      "triathlon"
+    ],
+    "motsCles": [
+      "dose minimale",
+      "peu de temps",
+      "séance courte",
+      "ACSM",
+      "recommandations",
+      "régularité",
+      "un exercice par muscle",
+      "minimum efficace",
+      "manque de temps",
+      "deux séances par semaine"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- **Un peu de musculation vaut beaucoup mieux que rien.** La dose minimale utile existe : une ou deux séances courtes par semaine peuvent déjà améliorer force et fonction.\n- Pour progresser mieux, **plus de séries** (jusqu'à un certain point) aident. Le programme que l'on **tient** bat le programme parfait que l'on abandonne.\n- Les recommandations officielles (ACSM, 2026) insistent sur la **régularité** et disent que la méthode précise compte moins que le fait de s'entraîner.",
+    "recherche": "*(Résumés et communiqués lus ; l'article ACSM de 2026 n'a pas pu être lu en entier : les chiffres viennent de pages de presse ou de commentaires.)*\n- Une revue de 2024 (*Sports Medicine*) sur les **doses minimales** retient les séances « week-end warrior » et les **séries uniques** comme les plus soutenues.\n- Un essai de 2025 chez des sujets entraînés : une seule série sur neuf exercices, deux fois par semaine, 8 semaines : **utile** et efficace en temps ; les gains de masse tendaient à favoriser les séries menées à l'échec, avec de petites différences.\n- Pour les **débutants**, une revue de 2023 évoque une séance hebdomadaire sous 50 % du 1RM et moins de 3 séries par exercice polyarticulaire comme minimum pour les 12 premières semaines ; on ne sait pas si c'est suffisant au-delà.\n- Un essai de 2018 sur des hommes entraînés montre une relation **dose-réponse** pour la masse : plus de volume donne plus de gains.\n- **ACSM 2026** (vue d'ensemble de 137 revues, plus de 30 000 personnes) : toute musculation régulière vaut mieux que rien ; échec, type de matériel, périodisation, BFR ne changent pas systématiquement les résultats ; repères cités en presse : environ 80 % du 1RM pour la force, environ 10 séries par muscle et par semaine pour la masse, charges modérées rapides pour la puissance. L'ACSM 2009 conseillait 8 à 12 RM pour les novices et 2 à 3 jours par semaine.",
+    "regles": "- Utilisateur pressé ou débutant : **2 séances de 30 à 40 minutes**, 6 à 8 exercices de base, **2 à 3 séries**, 1 à 3 répétitions en réserve.\n- Garder les chiffres en **repères**, pas en lois ([[musculation-bases]]).\n- Si l'utilisateur saute des séances, **réduire le programme plutôt que de le culpabiliser**.",
+    "pieges": "- Dire « moins de 3 séances ne sert à rien ».\n- Citer les chiffres de l'ACSM 2026 comme certains alors qu'ils viennent de la presse.",
+    "sources": [
+      {
+        "titre": "Resistance Exercise Minimal Dose Strategies for Increasing Muscle Strength in the General Population: an Overview",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/38509414/"
+      },
+      {
+        "titre": "Without Fail: Muscular Adaptations in Single-Set Resistance Training Performed to Failure or with Repetitions-in-Reserve",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40249908/"
+      },
+      {
+        "titre": "Revue sur le minimum efficace (Sports Medicine, 2024)",
+        "url": "https://link.springer.com/article/10.1007/s40279-024-02009-0"
+      },
+      {
+        "titre": "ACSM 2009 : Progression models in resistance training for healthy adults",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19204579/"
+      },
+      {
+        "titre": "ACSM 2026 : vue d'ensemble des revues sur la prescription de musculation (PMC12965823)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823"
+      },
+      {
+        "titre": "ACSM : communiqué sur la mise à jour des recommandations de musculation",
+        "url": "https://acsm.org/resistance-training-guidelines-update/"
+      }
+    ],
+    "voirAussi": [
+      "musculation-bases"
+    ]
+  },
+  {
+    "id": "muscu-echauffement-ordre-exercices",
+    "dossier": "muscu",
+    "theme": "force",
+    "titre": "Musculation : échauffement, étirements avant la séance et ordre des exercices",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "échauffement",
+      "étirements statiques",
+      "étirements dynamiques",
+      "ordre des exercices",
+      "premier exercice",
+      "exercices polyarticulaires",
+      "mobilité",
+      "séries d'approche",
+      "ordre dans la séance",
+      "fatigue"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Un **échauffement** améliore la performance dans la plupart des cas étudiés et n'est **pas jugé nuisible**.\n- **Seuls des étirements statiques longs** avant l'effort ne sont **pas** une bonne idée (ils peuvent baisser un peu la force et la puissance) ; mieux vaut du **dynamique** et des **séries d'approche**.\n- Les exercices placés **en premier** dans la séance progressent plus en **force**. Pour la masse, l'ordre change peu. On met donc **en premier ce qu'on veut le plus améliorer**.",
+    "recherche": "*(Aucune méta-analyse ne cible l'échauffement avant la musculation ; les résultats viennent de la performance sportive en général. Résumés lus.)*\n- Fradkin et coll. (2010) : sur 32 études, l'échauffement améliore la performance dans environ **79 % des critères** examinés ; aucun signal de danger ; il faut plus d'essais randomisés.\n- Une méta-analyse (Simic et coll., 2013) : les étirements statiques ne devraient pas être **la seule activité** de l'échauffement.\n- Une revue sur les étirements dynamiques : alternative adaptée aux statiques pour la mobilité et la puissance ; les étirements « balistiques » sont moins intéressants que les dynamiques contrôlés.\n- Revue sur le haut du corps (2015) : les **échauffements dynamiques à forte charge** améliorent la puissance et la force ; un étirement statique court n'a pas d'effet sur la puissance.\n- Une revue (2011) propose : activité aérobie sous-maximale, puis étirements dynamiques amples, puis gestes spécifiques.\n- **Ordre des exercices** : une méta-analyse de 11 études (2021) trouve que les exercices placés **en début de séance** gagnent le plus de force ; **pas de différence nette** pour l'hypertrophie. En entraînement combiné force + endurance, l'ordre compte peu pour la masse des jambes ; commencer par la force semble un peu meilleur pour la **force des jambes**.",
+    "regles": "- Proposer **5 à 10 minutes** : un peu de cardio léger, des mouvements dynamiques des articulations utilisées, puis **2 à 3 séries d'approche** de l'exercice principal avec des charges croissantes.\n- Étirements longs : plutôt **après** la séance ou un autre jour.\n- Mettre **en premier** les mouvements de base et ceux que l'utilisateur veut prioriser.\n- Pour un sportif d'endurance qui fait les deux le même jour : voir [[entrainement-concurrent]].",
+    "pieges": "- Passer 20 minutes à s'étirer statique avant un squat lourd.\n- Enchaîner la séance sans aucune série d'approche sur une charge lourde.",
+    "sources": [
+      {
+        "titre": "Effects of warming-up on physical performance: a systematic review with meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19996770/"
+      },
+      {
+        "titre": "Does pre-exercise static stretching inhibit maximal muscular performance? A meta-analytical review",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/22316148/"
+      },
+      {
+        "titre": "A systematic review of the effects of upper body warm-up on performance and injury",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25694615/"
+      },
+      {
+        "titre": "Acute Effects of Dynamic Stretching on Muscle Flexibility and Performance: An Analysis of the Current Literature",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29063454/"
+      },
+      {
+        "titre": "A review of the acute effects of static and dynamic stretching on performance",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21373870/"
+      },
+      {
+        "titre": "Méta-analyse 2021 sur l'ordre des exercices en musculation (PubMed 32077380)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32077380/"
+      },
+      {
+        "titre": "The physiological effects of concurrent strength and endurance training sequence: A systematic review and meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28783467/"
+      }
+    ],
+    "voirAussi": [
+      "entrainement-concurrent"
+    ]
+  },
+  {
+    "id": "muscu-equipement-unilateral",
+    "dossier": "muscu",
+    "theme": "force",
+    "titre": "Musculation : machines ou poids libres, travail à une jambe/un bras ou à deux",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "machines",
+      "poids libres",
+      "barre",
+      "haltères",
+      "unilatéral",
+      "bilatéral",
+      "une jambe",
+      "fentes",
+      "squat bulgare",
+      "spécificité",
+      "câble",
+      "choix des exercices"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- **Machines et poids libres** donnent des gains de **masse** et de **force générale** similaires. La force progresse surtout **dans l'exercice qu'on pratique** : celui qu'on s'entraîne à faire.\n- **Unilatéral** (une jambe ou un bras) ou **bilatéral** (les deux) : pas de supériorité globale. Chaque style améliore surtout les tests **qui lui ressemblent**.\n- Le meilleur choix est celui que l'utilisateur **peut faire régulièrement, sans douleur et avec une bonne technique**.",
+    "recherche": "*(Résumés lus ; peu d'études par critère.)*\n- Méta-analyse de 2023 (séances d'au moins 6 semaines) : pas de différence directe sur la force, les sauts et l'hypertrophie entre poids libres et machines ; la force **dans un test aux poids libres** progresse plus avec les poids libres, et la force **sur machine** progresse plus avec la machine. Pas de différence en force isométrique.\n- Essai de 8 semaines chez 34 hommes entraînés : à intensité et volume égaux, le choix barre ou machine n'a pas changé les gains de façon notable.\n- **Unilatéral contre bilatéral** : une méta-analyse de 2025 (9 études) ne voit pas de différence de masse ; l'entraînement bilatéral améliore plus la **force bilatérale** et l'unilatéral la **force unilatérale** (spécificité). Une méta-analyse de 2023 (28 articles) trouve de bons résultats pour l'unilatéral, avec un effet sur la force maximale qui paraît **trop grand et imprécis**. Une revue sur 14 études (2021) ne voit pas de différence significative pour la force unilatérale.\n- Les machines sont plus faciles à apprendre pour un débutant (trajet guidé).",
+    "regles": "- Débutant : démarrer avec **machines et exercices guidés**, puis introduire peu à peu barre et haltères.\n- Si l'objectif est un **mouvement précis** (squat, développé couché), s'y **entraîner directement** plutôt que seulement sur machine.\n- Pour un sportif de course ou de vélo, **les mouvements à une jambe** (fentes, montées de banc) sont un bon complément : voir [[force-pour-endurants]].\n- Varier au besoin selon l'**équipement disponible** : ne pas dire qu'une salle sans barre est un obstacle.",
+    "pieges": "- Croire que les machines ne « construisent pas » de muscle.\n- Se limiter à un seul style et s'étonner de ne pas progresser dans un autre test.",
+    "sources": [
+      {
+        "titre": "Effect of free-weight vs. machine-based strength training on maximal strength, hypertrophy and jump performance – a systematic review and meta-analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10426227/"
+      },
+      {
+        "titre": "Using Machines or Free Weights for Resistance Training in Novice Males? A Randomized Parallel Trial",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7662789/"
+      },
+      {
+        "titre": "Effects of unilateral vs. bilateral resistance training interventions on measures of strength, jump, linear and change of direction speed: a systematic review and meta-analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9331349/"
+      },
+      {
+        "titre": "Effect of unilateral training and bilateral training on physical performance: A meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37123275/"
+      },
+      {
+        "titre": "Méta-analyse 2025 sur l'entraînement unilatéral et bilatéral (PubMed 39794667)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39794667/"
+      },
+      {
+        "titre": "Moran et coll., Sports Medicine 2020 : bilatéral contre unilatéral",
+        "url": "https://repository.essex.ac.uk/28956/1/Moran_et_al_2020_Sports_Med_bilateral_vs_unilateral.pdf"
+      }
+    ],
+    "voirAussi": [
+      "force-pour-endurants"
+    ]
+  },
+  {
+    "id": "muscu-estimer-1rm-rir",
+    "dossier": "muscu",
+    "theme": "mesure",
+    "titre": "Estimer son maximum (1RM) sans le tester, et juger ses répétitions en réserve",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "1RM",
+      "maximum",
+      "estimer",
+      "formule",
+      "répétitions maximales",
+      "test de force",
+      "charge maximale",
+      "RIR",
+      "vitesse",
+      "profil charge-vitesse",
+      "test de 5 répétitions"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- On peut **estimer** son maximum à partir d'une série **à charge sous-maximale** jusqu'à l'échec. L'estimation est **plus juste avec des séries courtes** (autour de 5 répétitions) qu'avec des séries longues (10 à 20).\n- Les profils charge-vitesse **surestiment souvent** le maximum réel, surtout en squat libre.\n- Le plus sûr pour les débutants : **ne pas tester** et progresser avec des séries sous-maximales.",
+    "recherche": "*(Résumés lus ; peu d'études, populations réduites.)*\n- Une revue systématique avec méta-analyse de données individuelles (2023) : les prédictions du 1RM par la vitesse **tendent à surestimer** le 1RM réel ; des modèles plus complexes ne l'améliorent pas ; les auteurs recommandent un test direct quand c'est possible.\n- Une revue de 25 études (2022) distingue trois méthodes (vitesse minimale, charge à vitesse nulle, force-vitesse) ; la justesse dépend du nombre de charges, de l'exercice, de la mesure et de l'appareil.\n- Chez de jeunes skieurs, la prédiction par la vitesse sur le développé couché était **sous-estimée** et celle du tirage **surestimée** (erreurs de 10 à 17 kg).\n- Squat libre : erreurs de **29 à 38 kg** de surestimation dans une étude.\n- Formules à base de répétitions : une charge de **5RM** donne une meilleure estimation qu'une charge de 10 ou 20RM.\n- Estimation des RIR par la vitesse : un profil **individuel** (pas général) donne une erreur inférieure à 2 répétitions entre deux séances.",
+    "regles": "- Pour estimer un maximum : demander **une série de 3 à 6 répétitions** à l'échec technique (ou presque), avec **un partenaire** si possible, puis calculer.\n- Annoncer clairement que c'est une **estimation**, avec une marge d'erreur de plusieurs kilos.\n- Ne pas demander un 1RM réel à un débutant, à une personne âgée ou à quelqu'un de blessé.\n- Le coach **n'invente pas de chiffre** : utiliser les séries enregistrées dans l'application.",
+    "pieges": "- Estimer son maximum à partir d'une série de 20 répétitions.\n- Prendre un appareil de vitesse bon marché pour une mesure parfaite.",
+    "sources": [
+      {
+        "titre": "The Predictive Validity of Individualised Load–Velocity Relationships for Predicting 1RM: A Systematic Review and Individual Participant Data Meta-analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10432349/"
+      },
+      {
+        "titre": "Load-velocity relationships and predicted maximal strength: A systematic review of the validity and reliability of current methods",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9612483/"
+      },
+      {
+        "titre": "Étude sur la prédiction du 1RM et des répétitions en réserve (PMC12036251)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12036251"
+      },
+      {
+        "titre": "Étude de la prédiction du 1RM par la vitesse (PMC9465738)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9465738"
+      },
+      {
+        "titre": "Étude sur la prédiction du 1RM (PMC10901726)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10901726"
+      },
+      {
+        "titre": "Étude de la prédiction du 1RM (PMC8309813)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8309813"
+      }
+    ],
+    "voirAussi": []
+  },
+  {
+    "id": "muscu-etirements-hypertrophie",
+    "dossier": "muscu",
+    "theme": "force",
+    "titre": "Étirements et souplesse : peuvent-ils faire grossir le muscle, et que valent-ils face à la musculation ?",
+    "sports": [
+      "muscu",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "étirements",
+      "étirement statique",
+      "souplesse",
+      "mobilité",
+      "hypertrophie par étirement",
+      "raideur musculaire",
+      "amplitude articulaire",
+      "stretching",
+      "flexibilité"
+    ],
+    "preuve": "debattu",
+    "maj": "2026-12-05",
+    "essentiel": "- Des **étirements statiques longs et répétés** peuvent donner un **petit gain** de force et de masse, **bien plus faible** que la musculation. Ils ne la remplacent pas.\n- Ils servent surtout à **gagner en amplitude** et à diminuer un peu la raideur du muscle.\n- Les gains restent **peu fiables** : la qualité des études est faible et les protocoles varient beaucoup.",
+    "recherche": "*(Résumés lus ; selon une des méta-analyses, seules 2 des 43 études incluses étaient de haute qualité méthodologique.)*\n- Warneke et coll. (2024, méta-régression d'essais d'au moins 2 semaines) : l'étirement statique chronique peut être une **alternative possible mais plus faible** à la musculation pour la force et la taille du muscle ; plus de durée, de fréquence et de semaines pourraient aider ; l'entraînement de force est **plus efficace** si on peut le faire.\n- Arntz, Markov, Schoenfeld et coll. (2024, méta-analyse multiniveau) : les gains sont plus grands chez les **sujets entraînés** et avec **plus de temps sous étirement**, mais l'étirement n'est pas très efficace pour la masse sans **grosse durée**.\n- Une méta-analyse (2023) conclut que l'étirement de longue durée **diminue la raideur musculaire**.\n- Chez l'**animal** (16 études), l'étirement de longue durée augmente la masse musculaire ; **non transposable** tel quel à l'humain.",
+    "regles": "- À la question « puis-je remplacer la musculation par des étirements ? » : **non**.\n- Pour améliorer la souplesse : **2 à 3 séances par semaine**, étirements de **30 à 60 secondes** ou plus par position, dans un confort sans douleur.\n- Éviter les étirements statiques longs juste **avant** un effort de force ou de vitesse (voir [[muscu-echauffement-ordre-exercices]]).\n- Une douleur vive en étirement : ne pas forcer ; orienter vers un professionnel si elle persiste.",
+    "pieges": "- Promettre de « prendre du muscle en s'étirant ».\n- Confondre souplesse et prévention garantie des blessures.",
+    "sources": [
+      {
+        "titre": "Effects of Chronic Static Stretching on Maximal Strength and Muscle Hypertrophy: A Systematic Review and Meta-Analysis with Meta-Regression",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11026323/"
+      },
+      {
+        "titre": "Chronic Effects of Static Stretching Exercises on Skeletal Muscle Hypertrophy in Healthy Individuals: A Systematic Review and Multilevel Meta-Analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11438763/"
+      },
+      {
+        "titre": "Méta-analyse 2024 sur l'étirement et l'hypertrophie (PubMed 38637473)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/38637473/"
+      },
+      {
+        "titre": "Long-term static stretching can decrease muscle stiffness: A systematic review and meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37231582/"
+      },
+      {
+        "titre": "Étirement de longue durée et masse musculaire chez l'animal (PMC9935669)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9935669"
+      }
+    ],
+    "voirAussi": [
+      "muscu-echauffement-ordre-exercices"
+    ]
+  },
+  {
+    "id": "muscu-excentrique",
+    "dossier": "muscu",
+    "theme": "force",
+    "titre": "Musculation : le travail excentrique (la descente) contre le concentrique (la montée)",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "excentrique",
+      "négatives",
+      "descente contrôlée",
+      "concentrique",
+      "contraction excentrique",
+      "force excentrique",
+      "hypertrophie",
+      "courbatures",
+      "charge supramaximale",
+      "isocinétique"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Le muscle peut **résister à plus de charge en descente** qu'en montée. S'entraîner en **excentrique** donne des gains de force, surtout **pour la force excentrique elle-même** (la spécificité joue).\n- Pour la masse, l'excentrique est **au moins aussi bon** que le concentrique, peut-être un peu mieux ; une bonne séance inclut **les deux phases**, ce que fait une répétition normale.\n- L'excentrique intense donne **plus de courbatures** : il faut le dosage progressif.",
+    "recherche": "*(Résumés lus ; effets chiffrés tirés des résumés, non revérifiés dans les textes intégraux.)*\n- Schoenfeld et coll. (2017), méta-analyse d'essais randomisés : gain moyen de muscle d'environ **10,0 %** avec l'excentrique contre **6,8 %** avec le concentrique ; les auteurs recommandent d'**inclure les deux** dans un programme d'hypertrophie.\n- Roig et coll. (2009) : quand l'excentrique est fait à intensité plus élevée que le concentrique, les gains de force totale et excentrique sont plus grands, mais plus **spécifiques** à la vitesse et au type de contraction.\n- Revue 2025 en isocinétique : l'entraînement **excentrique seul** améliore nettement plus la force excentrique ; la force concentrique et isométrique progresse **pareil** dans les deux cas.\n- Analyse groupée de 8 essais randomisés (441 participants, 2025) : effets modérés à grands sur la force et l'hypertrophie, surtout chez des patients atteints de BPCO ; peu d'essais et grande hétérogénéité, donc estimation peu fiable.",
+    "regles": "- Recommander une **descente contrôlée (2 à 3 s)** plutôt que de laisser tomber la charge ; ne pas prescrire de « négatives » lourdes à un débutant.\n- Introduire les séries excentriques **progressivement** (une ou deux séries en fin de séance) et prévenir de courbatures plus fortes pendant 2 à 3 jours.\n- Pour un sportif d'endurance qui reprend la musculation, **éviter de gros excentriques la semaine avant une course** : voir [[force-pour-endurants]].",
+    "pieges": "- Croire que « négatives = plus de muscle » de façon garantie.\n- Enchaîner trop d'excentrique d'un coup : douleurs musculaires importantes et séances suivantes dégradées.",
+    "sources": [
+      {
+        "titre": "Hypertrophic Effects of Concentric vs. Eccentric Muscle Actions: A Systematic Review and Meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28486337/"
+      },
+      {
+        "titre": "Étude de Roig et coll. sur l'excentrique et la force (PubMed 18981046)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/18981046/"
+      },
+      {
+        "titre": "Revue systématique 2025 sur l'excentrique et la force isocinétique (Sports Medicine – Open)",
+        "url": "https://link.springer.com/article/10.1186/s40798-025-00887-w"
+      },
+      {
+        "titre": "Analyse groupée d'essais randomisés sur l'excentrique, 2025 (PMC12370621)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12370621/"
+      },
+      {
+        "titre": "Revue sur l'entraînement excentrique (PMC10185641)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10185641"
+      },
+      {
+        "titre": "Revue 2026 sur la phase excentrique (Sports Medicine)",
+        "url": "https://link.springer.com/10.1007/s40279-026-02422-7"
+      }
+    ],
+    "voirAussi": [
+      "force-pour-endurants"
+    ]
+  },
+  {
+    "id": "muscu-femmes-hommes",
+    "dossier": "muscu",
+    "theme": "profils",
+    "titre": "Musculation chez les femmes et les hommes : mêmes méthodes, différences de réponse faibles",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "femmes",
+      "hommes",
+      "différences hommes femmes",
+      "musculation féminine",
+      "prise de muscle femme",
+      "force relative",
+      "gonfler",
+      "soulever lourd",
+      "genre",
+      "sexe"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Femmes et hommes **gagnent du muscle à un rythme proche** (en pourcentage) avec la même musculation. Il n'existe pas de « programme féminin » scientifiquement nécessaire.\n- Les femmes ont en général **moins de masse musculaire absolue** et **moins de force absolue** ; les gains **relatifs** de force du **haut du corps** sont parfois même plus grands chez les femmes novices.\n- Soulever lourd **ne fait pas « gonfler »** une femme comme on l'entend souvent : la prise de muscle est lente pour tout le monde.",
+    "recherche": "*(Résumés lus ; hétérogénéité importante sur la force du haut du corps, donc à prendre avec prudence.)*\n- Roberts et coll. (2020, méta-analyse jeunes et adultes) : **aucune différence** significative d'hypertrophie (effet 0,07) ni de gain de force du bas du corps ; la force relative du **haut du corps** est un peu plus favorable aux femmes (hétérogénéité d'environ 72 %).\n- Jones et coll. (2021, personnes âgées) : les femmes âgées gagnent plus de force relative du bas du corps ; **pas de différence** pour la force du haut du corps et la taille du muscle ; les conclusions dépendent du choix entre valeurs **absolues et relatives**.\n- Refalo et coll. (2025, méta-analyse bayésienne) : l'hypertrophie des **fibres de type I** favorise légèrement les hommes ; celle des fibres de type II est similaire.\n- Cycle menstruel, grossesse et ménopause : voir [[cycle-menstruel]] et [[muscu-grossesse]].",
+    "regles": "- **Mêmes principes** : surcharge progressive, séries proches de l'échec, volume suffisant ([[musculation-bases]]).\n- Encourager les **charges lourdes** et le **bas du corps** ; rassurer sur la « prise de volume ».\n- Adapter selon les **préférences et le cycle** de l'utilisatrice si elle le souhaite, sans en faire une règle.\n- Penser **énergie suffisante** et fer : voir [[energie-reds]].",
+    "pieges": "- Cantonner les femmes aux petites charges et aux séries très longues.\n- Utiliser des normes de force absolues identiques pour tous.",
+    "sources": [
+      {
+        "titre": "Sex Differences in Resistance Training: A Systematic Review and Meta-Analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32218059/"
+      },
+      {
+        "titre": "Sex differences in absolute and relative changes in muscle size following resistance training in healthy adults: a systematic review with Bayesian meta-analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11869894/"
+      },
+      {
+        "titre": "Revue sur les différences de sexe dans la musculation (PubMed 37507092)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37507092/"
+      },
+      {
+        "titre": "Revue sur les différences de sexe et l'entraînement de force (PubMed 33332016)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33332016"
+      },
+      {
+        "titre": "Méta-analyse de Roberts et coll. sur les différences de sexe (Sports Medicine, 2020)",
+        "url": "https://www.doi.org/10.1007/s40279-020-01388-4"
+      },
+      {
+        "titre": "Jones et coll., 2021 : différences de sexe chez les personnes âgées",
+        "url": "https://edisciplinas.usp.br/pluginfile.php/7965310/mod_resource/content/1/jones%202021%20-%20sex%20differences%20in%20adaptations%20in%20muscle%20stregth%20an%20size%20following%20resistance%20training%20in%20older%20adults%20systematic%20review.pdf"
+      }
+    ],
+    "voirAussi": [
+      "cycle-menstruel",
+      "muscu-grossesse",
+      "musculation-bases",
+      "energie-reds"
+    ]
+  },
+  {
+    "id": "muscu-force-maximale-dose",
+    "dossier": "muscu",
+    "theme": "force",
+    "titre": "Force maximale (squat, développé, soulevé de terre) : quelle dose, quelle intensité",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "force maximale",
+      "1RM",
+      "powerlifting",
+      "charges lourdes",
+      "intensité",
+      "volume hebdomadaire",
+      "dose-réponse",
+      "force",
+      "squat",
+      "développé couché",
+      "soulevé de terre"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- La force maximale progresse avec **des charges lourdes** (au-dessus d'environ 80 % du 1RM) et un **volume suffisant**, avec une relation dose-réponse : plus de séries aident, jusqu'à un certain point.\n- Les **débutants** progressent avec des intensités plus modestes ; plus on est entraîné, plus il faut **lourd**.\n- La **durée du programme** compte autant que les détails : la plupart des gains viennent de la régularité sur des semaines et des mois.",
+    "recherche": "*(Résumés lus ; chiffres tirés des résumés, parfois anciens.)*\n- Rhea et coll. (2003, 140 études) : gains de force maximaux autour de **60 % du 1RM, 3 jours par semaine, 4 séries par muscle** chez les non-entraînés ; autour de **80 % du 1RM, 2 jours par semaine** chez les entraînés ; **4 séries** par groupe musculaire donnaient les meilleurs gains dans les deux cas.\n- Peterson et coll. (athlètes, 37 études, cité par un résumé de Swinton) : les plus gros effets avec environ **8 séries par muscle à 85 % du 1RM**.\n- Méta-analyse de 2017 sur le volume hebdomadaire : relation graduée entre séries et force ; tendance à **2 à 3 séries par exercice** plutôt qu'une.\n- Swinton et coll. (2024) : la **durée** de l'intervention et l'**intensité** sont les facteurs qui modifient le plus l'ampleur des gains ; la force maximale est maximisée avec les charges les plus lourdes, contrairement à un saut vertical par exemple.\n- Une analyse de la vitesse (perte de vitesse en série) décrit une relation **en U inversé** avec le gain de 1RM.\n- Une revue de 2026 de 157 articles trouve une relation dose-réponse significative pour la force ; résumé seulement.",
+    "regles": "- Pour un utilisateur entraîné qui vise la force : **séries de 1 à 6 répétitions** sur les mouvements de base, **3 à 5 séries**, **repos de 2 à 5 minutes**, plusieurs séances par semaine ; progression **lente** de la charge.\n- Les séries sont **loin de l'échec** pour la plupart (technique d'abord) : voir [[muscu-autoregulation-rpe-vitesse]].\n- Test du 1RM : rare et **prudent**, avec un partenaire ; préférer les estimations ([[muscu-estimer-1rm-rir]]).\n- Toujours rappeler l'échauffement et l'arrêt en cas de douleur.",
+    "pieges": "- Tester son maximum chaque semaine.\n- Délaisser le volume pour « ne faire que du lourd ».",
+    "sources": [
+      {
+        "titre": "A meta-analysis to determine the dose response for strength development (Rhea et al., 2003)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/12618576/"
+      },
+      {
+        "titre": "Dose-réponse force et volume hebdomadaire (Sports Medicine, 2017)",
+        "url": "https://link.springer.com/10.1007/s40279-017-0762-7"
+      },
+      {
+        "titre": "Swinton et coll. : intensité, durée et gains de force (Sports Medicine, 2024)",
+        "url": "https://link.springer.com/article/10.1007/s40279-024-02006-3"
+      },
+      {
+        "titre": "Meta-analyse de la dose de musculation et de la force (PubMed 16287373)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/16287373/"
+      },
+      {
+        "titre": "Analyse dose-réponse de la perte de vitesse et du 1RM (PMC11239729)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11239729"
+      },
+      {
+        "titre": "Revue 2026 sur volume, intensité et force (Sports Medicine)",
+        "url": "https://link.springer.com/10.1007/s40279-026-02432-5"
+      }
+    ],
+    "voirAussi": [
+      "muscu-autoregulation-rpe-vitesse",
+      "muscu-estimer-1rm-rir"
+    ]
+  },
+  {
+    "id": "muscu-frequence-repos",
+    "dossier": "muscu",
+    "theme": "force",
+    "titre": "Musculation : combien de fois par semaine par muscle, et quel temps de repos entre les efforts",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "fréquence",
+      "séances par semaine",
+      "split",
+      "full body",
+      "corps entier",
+      "une fois par semaine",
+      "deux fois par semaine",
+      "volume égal"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- À **volume hebdomadaire égal**, la **fréquence** (1, 2 ou 3 séances par muscle) change **peu** de chose. Ce qui compte surtout, c'est le **nombre total de séries** sur la semaine. On choisit la fréquence qui rentre dans sa vie.\n- **Repos entre les séries** : de courts repos (60 s ou moins) et de longs repos marchent tous les deux. Une analyse récente voit un **petit avantage au-delà de 60 s**, et presque rien de plus au-delà de **90 s**.",
+    "recherche": "*(Résumés lus via PubMed, PMC et Frontiers ; aucun texte intégral lu.)*\n- **Fréquence** : une méta-analyse de 2016 concluait qu'entraîner un muscle **deux fois par semaine** valait mieux qu'une fois. Une méta-analyse plus récente de 25 études, **à volume égal**, ne trouve **aucune différence significative** ; une revue de 2018 sur les mesures directes du muscle va dans le même sens : une séance par semaine donne une hypertrophie semblable. Pour la force, une méta-analyse de 2018 observe que l'effet de la fréquence est surtout dû au volume.\n- Quand les sources se contredisent, c'est souvent parce que le **volume** n'est pas contrôlé de la même façon.\n- **Repos** : Grgic et coll. (2017) concluent que repos courts et longs peuvent tous deux faire grossir ; les longs seraient peut-être préférables pour les pratiquants expérimentés. Singer et coll. (2024, méta-analyse bayésienne) trouvent un **petit bénéfice au-delà de 60 s**, probablement parce qu'on garde plus de volume avec plus de repos, sans différence nette au-delà de 90 s. Les auteurs jugent les preuves modestes.",
+    "regles": "- Débutant : **2 ou 3 séances par semaine** de corps entier suffisent ; l'important est de **tenir dans la durée**.\n- Si l'utilisateur ne peut venir que 2 fois, ne pas l'inquiéter : répartir les séries sur ces 2 séances.\n- Repos conseillé : **environ 1 à 3 minutes** entre séries, plus long (2 à 3 min) sur les gros mouvements lourds ; raccourcir si le temps manque, **sans le présenter comme une faute**.\n- Ne pas compter sur les repos très courts pour « brûler » ou « pomper » plus : ce n'est pas démontré.",
+    "pieges": "- Croire que « une fois par semaine par muscle » est forcément insuffisant, ou à l'inverse que « tous les jours » est supérieur.\n- Raccourcir les repos au point de réduire les répétitions faites aux séries suivantes.",
+    "sources": [
+      {
+        "titre": "Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy: A Systematic Review and Meta-Analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27102172/"
+      },
+      {
+        "titre": "Resistance training frequency and skeletal muscle hypertrophy: A review of available evidence",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/30236847/"
+      },
+      {
+        "titre": "Méta-analyse de la fréquence d'entraînement à volume égal (PubMed 30558493)",
+        "url": "https://www.pubmed.gov/30558493/"
+      },
+      {
+        "titre": "Fréquence d'entraînement et force : méta-analyse (Sports Medicine – Open, 2018)",
+        "url": "https://link.springer.com/doi/10.1186/s40798-018-0149-9"
+      },
+      {
+        "titre": "The effects of short versus long inter-set rest intervals in resistance training on measures of muscle hypertrophy: A systematic review (Grgic et al., 2017)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28641044/"
+      },
+      {
+        "titre": "Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy (2024)",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11349676/"
+      }
+    ],
+    "voirAussi": []
+  },
+  {
+    "id": "muscu-froid-anti-inflammatoires",
+    "dossier": "muscu",
+    "theme": "recuperation",
+    "titre": "Bain froid et anti-inflammatoires après la musculation : un possible frein à la progression",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "bain froid",
+      "glace",
+      "immersion en eau froide",
+      "anti-inflammatoires",
+      "ibuprofène",
+      "aspirine",
+      "AINS",
+      "hypertrophie",
+      "récupération",
+      "courbatures",
+      "douche froide"
+    ],
+    "preuve": "debattu",
+    "maj": "2026-12-05",
+    "essentiel": "- Un **bain froid juste après la séance** peut **réduire un peu** les gains de masse et de force, surtout pour les jambes. Utile entre deux efforts rapprochés, pas pour progresser.\n- Les **anti-inflammatoires à forte dose** (ibuprofène) peuvent **freiner** gains de force et de masse chez les jeunes ; à dose faible ou occasionnelle, pas d'effet clair.\n- Le froid et ces médicaments soulagent la douleur, mais le **signal d'adaptation** du muscle a besoin d'une part d'inflammation.",
+    "recherche": "*(Résumés lus ; essais petits, surtout masculins.)*\n- Piñero, Schoenfeld et coll. (2024, méta-analyse, environ 116 sujets) : **petite réduction de l'hypertrophie** après un bain froid post-séance.\n- Méta-analyse de 2023 (10 études) : le bain froid atténue les gains de **force** chez les hommes, surtout en immersion d'un seul membre.\n- Essai croisé (2019, 11 hommes) : le froid retarde la hausse de la testostérone libre et de certaines cytokines après une séance de jambes ; mécanisme possible.\n- **Ibuprofène** : essai randomisé : les doses maximales en vente libre **atténuent** force et hypertrophie après 8 semaines ; 400 mg par jour n'a eu aucun effet sur la masse ou la force en 2008, avec moins de courbatures la première semaine ; chez les personnes âgées, pas de perte de gain à dose modérée ; revue de 2023 : fortes doses = moins de synthèse protéique, faibles doses = peu ou pas d'effet.",
+    "regles": "- Pour progresser : **éviter le bain froid juste après la musculation** ; si l'utilisateur en veut, le **décaler de plusieurs heures** ou le réserver à l'entre-deux d'une compétition ([[velo-froid-recuperation]]).\n- Pour la douleur : **pas d'ibuprofène en routine** pour les courbatures ; en cas de douleur forte, **demander un avis médical** plutôt que de se soigner seul.\n- Le coach **ne prescrit pas de médicament**.",
+    "pieges": "- Prendre des anti-inflammatoires avant chaque séance « par prévention ».\n- Croire que le froid « répare mieux » que le repos et le sommeil.",
+    "sources": [
+      {
+        "titre": "Throwing cold water on muscle growth: A systematic review with meta-analysis of the effects of postexercise cold water immersion on resistance training-induced hypertrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11235606/"
+      },
+      {
+        "titre": "Effects of post-exercise cold-water immersion on resistance training-induced gains in muscular strength: a meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35068365/"
+      },
+      {
+        "titre": "Cold-water immersion blunts and delays increases in circulating testosterone and cytokines post-resistance exercise",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/31222379/"
+      },
+      {
+        "titre": "High doses of anti-inflammatory drugs compromise muscle strength and hypertrophic adaptations to resistance training in young adults",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28834248/"
+      },
+      {
+        "titre": "The effects of ibuprofen on muscle hypertrophy, strength, and soreness during resistance training",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/18461099/"
+      },
+      {
+        "titre": "Revue 2023 sur les anti-inflammatoires et l'adaptation musculaire",
+        "url": "https://link.springer.com/article/10.1007/s40141-023-00381-y"
+      }
+    ],
+    "voirAussi": [
+      "velo-froid-recuperation"
+    ]
+  },
+  {
+    "id": "muscu-gainage",
+    "dossier": "muscu",
+    "theme": "force",
+    "titre": "Gainage et renforcement du tronc : ce qu'il apporte vraiment",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo",
+      "natation",
+      "triathlon"
+    ],
+    "motsCles": [
+      "gainage",
+      "tronc",
+      "core",
+      "abdominaux",
+      "planche",
+      "stabilité",
+      "abdos",
+      "ceinture abdominale",
+      "performance sportive",
+      "instabilité"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Le gainage **améliore la force du tronc** de façon fiable. Les effets sur la **performance sportive** (sauts, équilibre, lancers) existent mais sont **variables et plus petits**.\n- Il ne remplace **pas** le squat ou le soulevé de terre, qui sollicitent déjà fortement le tronc.\n- Quelques minutes bien placées suffisent ; il n'y a pas de preuve qu'il faille y consacrer une séance entière.",
+    "recherche": "*(Résumés lus ; aucune méta-analyse n'isole la planche seule.)*\n- Prieske et coll. (2016) : l'entraînement du tronc donne de **grands effets sur la force du tronc** et des effets **petits à moyens** sur la forme physique et les mesures de performance.\n- Une revue de 2012 : l'entraînement de stabilité du tronc n'apporte que des bénéfices **marginaux** à la performance athlétique.\n- Une méta-analyse de 2025 (BMC Sports Science, Medicine and Rehabilitation) : il améliore les qualités athlétiques de base ; l'effet sur la performance spécifique à un sport est **variable**, avec une forte hétérogénéité.\n- Une méta-analyse de 2023 sur la performance spécifique : conclusions non constantes ; il faudrait des programmes plus élaborés.\n- Une méta-analyse de 2025 suggère que le travail sur surface instable améliore plus la force du tronc et le sprint que le gainage classique ; effets non vérifiés.\n- Une méta-analyse chez des sujets sains trouve des gains d'équilibre, de lancer et de sauts verticaux et horizontaux.",
+    "regles": "- Proposer **5 à 10 minutes** de gainage (planches, dead bug, pallof press, portés) **en fin de séance**, 2 à 3 fois par semaine.\n- Insister sur la **qualité** (respiration, dos neutre), pas sur la durée record.\n- Pour un coureur ou un nageur, gainage utile en **complément** : voir [[force-pour-endurants]].\n- Douleur de dos pendant l'exercice : arrêter et voir [[muscu-dos-lombaires]].",
+    "pieges": "- Passer plus de temps sur les abdos que sur les gros mouvements.\n- Penser que les abdos « brûlent le gras du ventre » : non.",
+    "sources": [
+      {
+        "titre": "The impact of core training on overall athletic performance in different sports: a comprehensive meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40319291/"
+      },
+      {
+        "titre": "The effects of isolated and integrated 'core stability' training on athletic performance measures: a systematic review",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/22784233/"
+      },
+      {
+        "titre": "Effects of Trunk Muscle Training on Athletic Performance (Prieske et al., Sports Medicine, 2016)",
+        "url": "https://www.uni-potsdam.de/fileadmin/projects/trainingswissenschaft/ATB-Ver%C3%B6ffentlichungen/Prieske_Muehlbauer_et_al_2016_SM.pdf"
+      },
+      {
+        "titre": "Revue sur l'entraînement du tronc (Sports Medicine, 2021)",
+        "url": "https://link.springer.com/article/10.1007/s40279-021-01637-0"
+      },
+      {
+        "titre": "Méta-analyse 2025 sur l'entraînement du tronc (PMC12048976)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12048976"
+      },
+      {
+        "titre": "Méta-analyse de la stabilité du tronc sur surface instable (PeerJ 2025)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12574590"
+      }
+    ],
+    "voirAussi": [
+      "force-pour-endurants",
+      "muscu-dos-lombaires"
+    ]
+  },
+  {
+    "id": "muscu-grossesse",
+    "dossier": "muscu",
+    "theme": "profils",
+    "titre": "Musculation pendant la grossesse : généralement possible, avec avis médical (orientation)",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "grossesse",
+      "enceinte",
+      "femme enceinte",
+      "postnatal",
+      "musculation enceinte",
+      "trimestre",
+      "contre-indications",
+      "allongée sur le dos",
+      "hypertension gestationnelle",
+      "accouchement"
+    ],
+    "preuve": "pratique",
+    "maj": "2026-12-05",
+    "essentiel": "- Pour une **grossesse sans complication**, la musculation est généralement considérée comme **sûre et utile** (forme physique, bien-être), avec des **adaptations**.\n- Les recommandations officielles ont longtemps **insisté sur le cardio** et peu sur la musculation ; les revues récentes plaident pour l'**inclure**.\n- **Chaque grossesse est différente** : l'**accord du médecin ou de la sage-femme** passe avant tout programme.",
+    "recherche": "*(Résumés lus ; ce sont surtout des revues narratives et des pages d'information, pas de grandes études comparatives.)*\n- Revue de 2024 (*International Journal of Women's Health*) : la musculation est **sûre et efficace** pour maintenir la forme physique pendant la grossesse ; les professionnels de santé devraient la recommander.\n- Chapitre de 2023 : musculation possible en prénatal et postnatal avec **exercices adaptés** ; **précautions** en cas de placenta prævia après 26 semaines, de menace d'accouchement prématuré, de rupture des membranes ou d'hypertension de la grossesse.\n- ACOG (opinion de 2020) : a ajouté des recommandations de musculation ; je n'ai pas relu le texte actuel.\n- Conseils pratiques d'une revue de 2011 : **plus de répétitions**, **éviter l'échec**, éviter les exercices à plat dos **après le premier trimestre** (conseil de plusieurs pays).\n- Une revue de 2015 juge que beaucoup de recommandations antérieures étaient **trop prudentes et peu fondées**.",
+    "regles": "- Dire **d'abord** : « demande l'accord de ton médecin ou de ta sage-femme ».\n- Si l'accord est donné : **charges modérées, 12 à 15 répétitions, 2 à 3 répétitions en réserve**, éviter l'échec, la manœuvre de Valsalva et la position à plat dos après le premier trimestre ; **arrêter** en cas de saignement, douleur, étourdissement, essoufflement important ou contractions.\n- Après l'accouchement : reprise **progressive**, avis médical ; plancher pelvien à surveiller.\n- Voir [[muscu-tension-valsalva]] et [[muscu-femmes-hommes]].",
+    "pieges": "- Poursuivre sans avis médical un programme de charges maximales.\n- Culpabiliser une femme qui ralentit ou arrête.",
+    "sources": [
+      {
+        "titre": "Benefits of Resistance Training During Pregnancy for Maternal and Fetal Health: A Brief Overview",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/38912201/"
+      },
+      {
+        "titre": "Revue sur la musculation pendant la grossesse (PMC11193983)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11193983"
+      },
+      {
+        "titre": "Revue 2015 sur l'exercice pendant la grossesse (PubMed 26210535)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/26210535/"
+      },
+      {
+        "titre": "Chapitre IntechOpen sur la musculation prénatale et postnatale",
+        "url": "https://www.intechopen.com/online-first/85307"
+      },
+      {
+        "titre": "Revue sur la musculation chez la femme enceinte (Quality in Sport)",
+        "url": "https://apcz.umk.pl/QS/article/download/58312/41479/176318"
+      },
+      {
+        "titre": "Version complète de la revue de 2024 (Dove Medical Press)",
+        "url": "https://dovepress.com/benefits-of-resistance-training-during-pregnancy-for-maternal-and-feta-peer-reviewed-fulltext-article-IJWH"
+      }
+    ],
+    "voirAussi": [
+      "muscu-tension-valsalva",
+      "muscu-femmes-hommes"
+    ]
+  },
+  {
+    "id": "muscu-jeunes",
+    "dossier": "muscu",
+    "theme": "profils",
+    "titre": "Musculation pour les enfants et adolescents : sûre si bien encadrée (orientation)",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo",
+      "natation"
+    ],
+    "motsCles": [
+      "enfants",
+      "adolescents",
+      "jeunes",
+      "mineurs",
+      "croissance",
+      "cartilage de croissance",
+      "musculation à 14 ans",
+      "supervision",
+      "technique",
+      "ados",
+      "jeune sportif"
+    ],
+    "preuve": "etabli",
+    "maj": "2026-12-05",
+    "essentiel": "- Une musculation **bien conçue et supervisée** est **relativement sûre** pour les enfants et adolescents, et elle apporte des bénéfices de force et de santé. Ce n'est **pas** « mauvais pour la croissance ».\n- Les accidents des anciennes études venaient de **mauvaise supervision, charges inadaptées, technique ou matériel**.\n- Il n'y a **pas d'âge minimum** à condition que l'exercice soit adapté.",
+    "recherche": "*(Résumés lus ; les positions de référence datent de 2009 à 2014 ; je n'ai pas vérifié si une version plus récente existe.)*\n- Consensus international 2014 (*BJSM*) : adaptation de la position britannique sur la musculation des jeunes.\n- NSCA (mise à jour de 2009) : un programme bien conçu et supervisé est **relativement sûr** ; les blessures étaient liées à des programmes mal gérés ; beaucoup de bénéfices des adultes sont accessibles aux enfants et adolescents.\n- Société canadienne de physiologie de l'exercice : **pas d'âge minimum** si l'entraînement est adapté.\n- Revues sur les blessures : les fractures de la plaque de croissance sont attribuées à un **mauvais usage du matériel**, un **poids inadapté**, une **mauvaise technique** ou un **manque de supervision**.\n- Prudence médicale : l'Académie américaine de pédiatrie déconseille la musculation en cas de **cardiomyopathie** (surtout hypertrophique).\n- Repère d'une revue : débuter à **1 à 2 séries par exercice, 6 à 15 répétitions**.",
+    "regles": "- Pour un mineur : **supervision d'un adulte qualifié**, **technique avant charge**, **pas de test de maximum**, séries de 6 à 15 répétitions, progression lente.\n- **Avis médical** en cas de maladie cardiaque ou de symptômes à l'effort.\n- Pas de **compléments** (créatine, brûleurs, stéroïdes) pour les mineurs ; voir [[muscu-steroides]].\n- Surveiller l'**énergie suffisante** et la fatigue ([[energie-reds]]).",
+    "pieges": "- Dire que la musculation « arrête la croissance » : non démontré.\n- Faire soulever des charges maximales à un adolescent.",
+    "sources": [
+      {
+        "titre": "Position statement on youth resistance training: the 2014 International Consensus",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24055781/"
+      },
+      {
+        "titre": "Youth resistance training: updated position statement paper from the National Strength and Conditioning Association",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19620931/"
+      },
+      {
+        "titre": "Strength training in children and adolescents: raising the bar for young athletes?",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/23015875/"
+      },
+      {
+        "titre": "Resistance training among young athletes: safety, efficacy and injury prevention effects",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19945973/"
+      },
+      {
+        "titre": "Position de la Société canadienne de physiologie de l'exercice sur la musculation des jeunes",
+        "url": "https://sfu.ca/~ryand/kin343/CSEPKids.pdf"
+      },
+      {
+        "titre": "Revue sur la musculation chez les jeunes (PMC3445252)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3445252"
+      }
+    ],
+    "voirAussi": [
+      "muscu-steroides",
+      "energie-reds"
+    ]
+  },
+  {
+    "id": "muscu-maison-elastiques",
+    "dossier": "muscu",
+    "theme": "force",
+    "titre": "S'entraîner à la maison : pompes, tractions, élastiques et charges légères",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "calisthénie",
+      "pompes",
+      "tractions",
+      "élastiques",
+      "bandes élastiques",
+      "entraînement à la maison",
+      "sans matériel",
+      "tubes",
+      "résistance variable",
+      "salle de sport"
+    ],
+    "preuve": "pratique",
+    "maj": "2026-12-05",
+    "essentiel": "- Il n'y a **pas de bonne comparaison directe** entre poids du corps et haltères dans les sources trouvées : la réponse repose sur des données indirectes et du bon sens.\n- Les **élastiques** donnent des gains de **force similaires** aux charges classiques, d'après les méta-analyses sur la force. Les données sur la **masse** manquent.\n- Pour qu'un exercice au poids du corps fasse grossir, il doit être **assez dur** : s'il passe les 30 répétitions faciles, il faut le rendre plus difficile (variante, une seule jambe, tempo, charge).",
+    "recherche": "*(Résumés lus ; aucune méta-analyse « poids du corps contre haltères » n'a été trouvée : les pages grand public rencontrées ne sont pas des sources.)*\n- Une méta-analyse de 2019 (8 études) : l'entraînement élastique n'est pas supérieur ni inférieur à l'entraînement conventionnel pour la force des bras et des jambes.\n- Une revue sur les personnes âgées trouve de grands effets de l'élastique contre l'absence d'entraînement.\n- Un essai de 24 semaines chez des novices : élastiques + poids libres combinés progressent comme les poids libres seuls pour la force et la puissance.\n- Une méta-analyse de 2022 chez des personnes en surpoids compare poids du corps, élastiques et poids libres ; résultats comparatifs non lus.\n- Une méta-analyse de 2026 sur la résistance variable est signalée sans résultats lus.\n- La méta-analyse sur machines et poids libres ([[muscu-equipement-unilateral]]) rappelle que l'**intensité et la proximité de l'échec** comptent plus que l'outil.\n- ACSM 2026 : cité par la presse comme acceptant le poids du corps comme forme de musculation ; à vérifier dans le texte original.",
+    "regles": "- Sans matériel : pompes, tractions ou rowing inversé, squats à une jambe, fentes, ponts fessiers, gainage ; **augmenter la difficulté** avant d'augmenter les répétitions au-delà de 20 à 30.\n- Avec élastiques : choisir une bande qui rend la série **proche de l'échec** en 8 à 20 répétitions.\n- Rester proche de l'échec et progresser (voir [[muscu-charge-repetitions]]).\n- Débutant : aucun besoin de salle pour commencer.",
+    "pieges": "- Dire que le poids du corps « ne construit pas de muscle ».\n- Faire 50 pompes faciles et croire que c'est une séance de masse.",
+    "sources": [
+      {
+        "titre": "Effects of Different Resistance Exercise Forms on Body Composition and Muscle Strength in Overweight and/or Obese Individuals: A Systematic Review and Meta-Analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8895240/"
+      },
+      {
+        "titre": "Méta-analyse sur l'entraînement élastique et conventionnel, force (SAGE Open Medicine, 2019)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6383082"
+      },
+      {
+        "titre": "Elastic resistance training to increase muscle strength in elderly: a systematic review with meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/23562413/"
+      },
+      {
+        "titre": "The Effects of 24 weeks of Resistance Training with Simultaneous Elastic and Free Weight Loading on Muscular Performance of Novice Lifters",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3588619/"
+      },
+      {
+        "titre": "Méta-analyse sur la résistance variable et les poids libres (PubMed 41460711)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/41460711/"
+      },
+      {
+        "titre": "Machines et poids libres : méta-analyse (utile pour l'intensité et l'outil)",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10426227/"
+      }
+    ],
+    "voirAussi": [
+      "muscu-equipement-unilateral",
+      "muscu-charge-repetitions"
+    ]
+  },
+  {
+    "id": "muscu-masse-seche-recomposition",
+    "dossier": "muscu",
+    "theme": "nutrition",
+    "titre": "Prise de masse, sèche et recomposition corporelle : surplus, déficit, vitesse",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "prise de masse",
+      "bulk",
+      "sèche",
+      "perte de graisse",
+      "déficit calorique",
+      "surplus calorique",
+      "recomposition",
+      "garder le muscle en sèche",
+      "concours physique",
+      "culturisme"
+    ],
+    "preuve": "debattu",
+    "maj": "2026-12-05",
+    "essentiel": "- **Prise de masse** : un **petit surplus** suffit. Un gros surplus augmente surtout la **graisse**, pas plus le muscle.\n- **Sèche** : une perte **lente** (environ **0,5 à 1 % du poids par semaine**), des **protéines élevées** et la **musculation continuée** aident à garder le muscle.\n- **Recomposition** (perdre du gras et gagner du muscle en même temps) est **possible** surtout pour les débutants, les personnes qui reprennent et celles avec beaucoup de masse grasse ; plus lente chez les entraînés.",
+    "recherche": "*(Résumés lus ; la plupart des données viennent de petits essais et de revues narratives.)*\n- Slater et coll. (2019, revue) : on ne sait pas si un surplus est **nécessaire** pour maximiser l'hypertrophie ; un surplus trop grand donne un gain de graisse inutile ; dans des données de suralimentation, environ **2 kg de graisse** pour 1 kg de masse maigre sur 100 jours, avec grande variation individuelle.\n- Essai de 2023 (21 sujets, 8 semaines) : à maintien, +5 % et +15 %, une prise de poids plus rapide augmente surtout la **graisse**, pas l'hypertrophie ni la force.\n- Revue sur les sportifs de force en sèche : viser **0,5 à 1 % du poids de perte par semaine**; une perte plus rapide (1,4 % contre 0,7 %) a perdu plus de graisse dans un essai mais le déficit pèse sur la récupération.\n- Protéines en déficit : viser environ **1,6 à 2,2 g/kg** et plus haut en sèche sévère ; la musculation est le principal signal pour **garder le muscle**.\n- Revue sur la recomposition (2020) : possible chez des sujets entraînés avec musculation et alimentation adaptée, avec des gains plus petits que chez les débutants ; un essai de 2026 la montre avec un déficit modéré ou un maintien riche en protéines (2,5 g/kg).",
+    "regles": "- Prise de masse : **surplus modeste** (de l'ordre de quelques centaines de kcal) et gain de poids **lent** ; ne pas pousser un « bulk » sale.\n- Sèche : déficit **modéré**, protéines hautes, **pas de séances supprimées**, arrêt si fatigue, blessure ou troubles de l'alimentation → voir [[energie-reds]].\n- Renvoyer vers un **professionnel** pour tout régime strict, adolescent ou antécédent de trouble alimentaire ; le coach ne prescrit pas de régime.\n- **Pas de chiffre inventé** : utiliser le poids et les objectifs saisis.",
+    "pieges": "- Sèche trop rapide : perte de muscle, fatigue, blessures.\n- « Manger tout ce qui bouge » pour prendre du muscle.",
+    "sources": [
+      {
+        "titre": "Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy Associated With Resistance Training (Slater et al., 2019)",
+        "url": "https://www.frontiersin.org/articles/10.3389/fnut.2019.00131/full"
+      },
+      {
+        "titre": "Essai sur la vitesse de prise de poids chez des pratiquants (Sports Medicine – Open, 2023)",
+        "url": "https://link.springer.com/article/10.1186/s40798-023-00651-y"
+      },
+      {
+        "titre": "Achieving an Optimal Fat Loss Phase in Resistance-Trained Athletes: A Narrative Review",
+        "url": "https://mdpi.com/1276998"
+      },
+      {
+        "titre": "Revue sur la sèche et la protection du muscle (PMC4422265)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4422265"
+      },
+      {
+        "titre": "Revue sur la perte de graisse des athlètes de force (J Int Soc Sports Nutr, 2014)",
+        "url": "https://link.springer.com/article/10.1186/1550-2783-11-20"
+      },
+      {
+        "titre": "Body Recomposition: Can Trained Individuals Build Muscle and Lose Fat at the Same Time?",
+        "url": "https://aminer.org/pub/5ff682a1d4150a363cba821a/body-recomposition-can-trained-individuals-build-muscle-and-lose-fat-at-the"
+      },
+      {
+        "titre": "Essai 2026 sur la recomposition (Eur J Appl Physiol)",
+        "url": "https://link.springer.com/article/10.1007/s00421-026-06209-6"
+      }
+    ],
+    "voirAussi": [
+      "energie-reds"
+    ]
+  },
+  {
+    "id": "muscu-moment-journee",
+    "dossier": "muscu",
+    "theme": "planification",
+    "titre": "Musculation le matin ou le soir : l'heure influence-t-elle les gains ?",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "matin",
+      "soir",
+      "heure d'entraînement",
+      "moment de la journée",
+      "rythme circadien",
+      "testostérone",
+      "cortisol",
+      "après-midi",
+      "séance du matin",
+      "séance du soir",
+      "horaire"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- **L'heure de la séance change peu les gains** de masse et de force. Le meilleur moment est celui qu'on **tient le plus régulièrement**.\n- La **performance** dans la séance est souvent un peu meilleure en **fin de journée** (force, puissance), mais cela ne veut pas dire que l'on progresse plus vite.\n- Une étude longue suggère un petit avantage du soir, non confirmé.",
+    "recherche": "*(Résumés lus ; essais petits et courts, surtout chez des hommes.)*\n- Une étude de 10 semaines : pas de différence de gain de masse entre matin et après-midi ; une étude de 11 semaines chez des hommes non entraînés : même résultat, même si certains signaux cellulaires peuvent dépendre de l'heure.\n- Un essai de 24 semaines en force + endurance : de la 13e à la 24e semaine, les groupes du soir ont pris plus de muscle ; les auteurs notent que l'effet de l'heure n'apparaît qu'après 12 semaines.\n- Une étude d'une séance : le soir augmente certains marqueurs du potentiel d'hypertrophie, mais ce sont des marqueurs aigus, **pas des gains mesurés**.\n- Chez des hommes entraînés, la force, la puissance et l'endurance à plus de 25 % du 1RM sont peu influencées par l'heure, sauf exceptions.\n- Une méta-analyse indique que les **gains de force sont similaires** quelle que soit l'heure ; la force mesurée est plus élevée le soir.",
+    "regles": "- Dire à l'utilisateur de **choisir l'heure qui lui convient** et de la garder stable.\n- Si la séance est tôt : **échauffement un peu plus long** et repas léger avant si possible.\n- Séance tard le soir qui gêne le sommeil : préférer un autre créneau ([[sommeil]]).",
+    "pieges": "- Croire que s'entraîner le matin « brûle plus » ou que le soir « fait mieux grossir ».\n- Changer d'horaire sans cesse.",
+    "sources": [
+      {
+        "titre": "Morphological, molecular and hormonal adaptations to early morning versus afternoon resistance training",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29283292/"
+      },
+      {
+        "titre": "Étude de l'heure d'entraînement et des gains (PubMed 27863207)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27863207/"
+      },
+      {
+        "titre": "Étude sur le moment de la séance (PubMed 19910830)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19910830/"
+      },
+      {
+        "titre": "The Differential Hormonal Milieu of Morning versus Evening May Have an Impact on Muscle Hypertrophic Potential",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5008805/"
+      },
+      {
+        "titre": "Interactions of cortisol, testosterone, and resistance training: influence of circadian rhythms",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20560706/"
+      },
+      {
+        "titre": "Méta-analyse sur l'heure de la séance et la force (PubMed 40621663)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40621663/"
+      }
+    ],
+    "voirAussi": [
+      "sommeil"
+    ]
+  },
+  {
+    "id": "muscu-os-densite",
+    "dossier": "muscu",
+    "theme": "sante",
+    "titre": "Musculation et os : densité osseuse, ostéoporose, après la ménopause (orientation)",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo",
+      "natation"
+    ],
+    "motsCles": [
+      "densité osseuse",
+      "ostéoporose",
+      "ostéopénie",
+      "ménopause",
+      "os",
+      "impact",
+      "charges lourdes",
+      "hanche",
+      "colonne",
+      "fracture",
+      "calcium"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- La musculation **aide à maintenir ou améliorer la densité osseuse**, surtout après la ménopause, aux endroits sollicités (colonne, hanche).\n- La **meilleure intensité** fait débat (moyenne ou élevée) ; la **régularité** (environ 3 fois par semaine) compte.\n- Avant la ménopause, les études favorisent surtout une **combinaison d'impacts et de charges lourdes**.\n- Pour **vélo et natation** (sports sans impact), la musculation est un **complément utile** pour les os.",
+    "recherche": "*(Résumés lus ; hétérogénéité et biais de publication signalés dans plusieurs méta-analyses.)*\n- Méta-analyse de 2025 (femmes ménopausées) : la musculation améliore la densité de la colonne, du col du fémur et de la hanche totale ; **≥ 70 % du 1RM** a un effet significatif sur le col du fémur et la hanche ; régime conseillé : haute intensité, **3 fois par semaine**, durée longue.\n- Une méta-analyse en réseau conclut au contraire qu'une **intensité modérée** était supérieure pour colonne et col fémoral, 3 jours par semaine ; les auteurs réclament de meilleures études.\n- Méta-analyse plus ancienne sur la musculation progressive de haute intensité : petit gain de densité de la colonne (0,006 g/cm²).\n- Revue de 2015 (24 essais) : programmes combinés (musculation et impacts) efficaces au col du fémur et à la colonne.\n- Méta-analyse de 2010 (femmes non ménopausées) : programmes combinant **impacts variés** et charges élevées efficaces pour la hanche et la colonne.\n- Méta-analyse 2021 (ostéoporose/ostéopénie) : effet robuste seulement à la colonne lombaire.",
+    "regles": "- Proposer **2 à 3 séances par semaine** avec squats, soulevés de terre ou presse, poussées et tirages, **progression lente**.\n- Si **ostéoporose connue ou fracture récente** : **avis médical** avant de charger lourd ; éviter les flexions de dos fortement chargées ; privilégier le suivi par un kinésithérapeute.\n- Rappeler qu'**alimentation (calcium, vitamine D, protéines)** et **suivi médical** comptent : le coach ne prescrit pas de complément.\n- Voir aussi [[velo-densite-osseuse]].",
+    "pieges": "- Promettre que la musculation « guérit » l'ostéoporose.\n- Trop vite trop lourd chez une personne fragile.",
+    "sources": [
+      {
+        "titre": "Méta-analyse 2025 sur la musculation et la densité osseuse chez les femmes ménopausées (J Orthop Surg Res)",
+        "url": "https://link.springer.com/article/10.1186/s13018-025-05890-1"
+      },
+      {
+        "titre": "Étude sur la musculation et la densité osseuse (PubMed 40420105)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40420105/"
+      },
+      {
+        "titre": "Impact of high-load resistance training on bone mineral density in osteoporosis and osteopenia: a meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33851269/"
+      },
+      {
+        "titre": "Effects of different impact exercise modalities on bone mineral density in premenopausal women: a meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20013013/"
+      },
+      {
+        "titre": "Méta-analyse de la musculation combinée et de la densité osseuse (PubMed 25603795)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25603795/"
+      },
+      {
+        "titre": "Méta-analyse en réseau sur l'intensité et la densité osseuse (PMC9941565)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9941565"
+      }
+    ],
+    "voirAussi": [
+      "velo-densite-osseuse"
+    ]
+  },
+  {
+    "id": "muscu-periodisation",
+    "dossier": "muscu",
+    "theme": "planification",
+    "titre": "Musculation : périodisation linéaire, ondulée ou libre, faut-il vraiment planifier ?",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "périodisation",
+      "linéaire",
+      "ondulée",
+      "DUP",
+      "mésocycle",
+      "progression",
+      "plan",
+      "planification",
+      "bloc",
+      "cycle",
+      "variation de charge",
+      "progressive overload"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- **Planifier** la variation des charges et du volume aide un peu pour la force, mais **les différences entre modèles sont petites**. Linéaire (charge qui monte semaine après semaine) et ondulée (charges qui varient dans la semaine) donnent des résultats proches.\n- Pour la **masse**, aucune différence nette entre les deux. Le plus important reste la **surcharge progressive** : faire un peu plus (charge, répétitions, séries) au fil du temps.\n- Un petit avantage de l'ondulée sur le **1RM** est signalé dans une méta-analyse, mais d'autres ne le voient pas.",
+    "recherche": "*(Résumés lus ; la plupart des études sont courtes et chez des débutants ou intermédiaires.)*\n- Méta-analyse de 2015 (17 études, 510 participants) : aucune différence de force entre périodisation linéaire et ondulée, haut ou bas du corps ; durée courte et expérience des sujets sont des facteurs de confusion.\n- Méta-analyse de 2022 (35 études, volume égalisé) : léger avantage de l'**ondulée** sur le 1RM (effet de 0,31) ; pas de différence sur l'hypertrophie (0,05).\n- Méta-analyse de 2017 sur linéaire et ondulée quotidienne : effets sur la masse **probablement similaires**.\n- Une mini-revue (2019) estime que les deux modèles sont équivalents pour la masse, mais **seulement pour des sujets non entraînés**.\n- Peu de données sur les sportifs très entraînés et les adolescents.",
+    "regles": "- Pour un débutant ou intermédiaire : **une progression simple** (ajouter 1 répétition ou 1 à 2,5 kg quand les répétitions cibles sont atteintes).\n- Varier la zone de répétitions dans la semaine (une séance lourde, une plus légère) est **un bon choix**, pas une obligation.\n- Prévoir **une semaine plus légère** si la fatigue s'accumule : voir [[musculation-bases]] et [[periodisation]].\n- Garder un carnet de séances : c'est l'outil de planification le plus utile.",
+    "pieges": "- Changer de programme toutes les 2 semaines « pour surprendre le muscle ».\n- Croire qu'un modèle fait gagner des mois : l'écart est faible.",
+    "sources": [
+      {
+        "titre": "Méta-analyse 2015 sur périodisation linéaire et ondulée (PubMed 25268290)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25268290/"
+      },
+      {
+        "titre": "Méta-analyse 2022 sur linéaire et ondulée à volume égal (PubMed 35044672)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35044672/"
+      },
+      {
+        "titre": "Effects of linear and daily undulating periodized resistance training programs on measures of muscle hypertrophy: a systematic review and meta-analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5571788/"
+      },
+      {
+        "titre": "Périodisation et force : méta-analyse (Sports Medicine, 2021)",
+        "url": "https://link.springer.com/10.1007/s40279-021-01636-1"
+      },
+      {
+        "titre": "Periodized Resistance Training for Enhancing Skeletal Muscle Hypertrophy and Strength: A Mini-Review",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6351492/"
+      }
+    ],
+    "voirAussi": [
+      "musculation-bases",
+      "periodisation"
+    ]
+  },
+  {
+    "id": "muscu-proteines-quantite",
+    "dossier": "muscu",
+    "theme": "nutrition",
+    "titre": "Musculation : quelle quantité de protéines viser par kilo de poids pour la masse maigre",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "1",
+      "6 g/kg",
+      "2",
+      "2 g/kg",
+      "apport quotidien",
+      "masse maigre",
+      "gains de muscle",
+      "whey",
+      "déficit calorique",
+      "sèche",
+      "plafond",
+      "musculation"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Avec de la musculation, les gains de masse maigre plafonnent **vers 1,6 g de protéines par kg de poids et par jour** en moyenne ; la limite haute plausible tourne autour de **2,2 g/kg**. Au-delà, pas de gain supplémentaire démontré.\n- Chez les **plus de 65 ans**, les meilleurs effets sont plutôt entre **1,2 et 1,6 g/kg** dans une méta-analyse.\n- En **déficit calorique** (sèche), viser **plus haut** (environ 2 à 2,4 g/kg) protège mieux le muscle.",
+    "recherche": "*(Résumés lus ; seuils moyens issus de méta-analyses, avec une grande variation individuelle.)*\n- **Morton et coll. (2018, *BJSM*)** : 49 études, 1 863 participants ; la supplémentation protéique donne un petit gain de masse maigre de 0,30 kg ; au-delà d'un apport total de **1,62 g/kg/jour**, plus de protéines ne donne pas de gain de masse maigre supplémentaire. L'intervalle de confiance monte à **2,2 g/kg**.\n- Méta-analyse de 2022 (74 essais) : l'effet sur la masse maigre est significatif chez les 65 ans et plus avec 1,2 à 1,59 g/kg/jour et chez les plus jeunes avec **1,6 g/kg/jour ou plus** ; les gains supplémentaires sont **petits**.\n- En restriction calorique, une revue note qu'un déficit de 40 % avec 2,4 g/kg a conservé plus de muscle et perdu plus de graisse qu'avec 1,2 g/kg (étude de 4 semaines) ; les comparaisons haut/bas chez les athlètes restent limitées.\n- Revue de sportifs de force en déficit : fourchette de 1,2 à 2,2 g/kg pour des athlètes à l'équilibre énergétique ou au-dessus ; une revue de 2013 donnait 2,3 à 3,1 g/kg de masse maigre en restriction (chiffres élevés, issus de sportifs de physique).",
+    "regles": "- Repère de base pour un pratiquant : **1,6 à 2,2 g de protéines par kg de poids**, à ajuster à l'appétit et à la tolérance.\n- Pour un utilisateur qui **perd du poids**, viser le haut de la fourchette ; pour un senior, voir [[muscu-seniors-sarcopenie]].\n- **Pas de calcul inventé** : utiliser le poids saisi dans l'application ; en cas de maladie des reins ou de régime spécial, **orienter vers un médecin ou un diététicien**.\n- Voir aussi [[proteines-cafeine]].",
+    "pieges": "- Surcharger en poudre alors que l'alimentation suffit.\n- Prétendre qu'« au-delà de 1,6 g/kg c'est inutile pour tout le monde » : c'est une moyenne.",
+    "sources": [
+      {
+        "titre": "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults (Morton et al., BJSM 2018)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28698222/"
+      },
+      {
+        "titre": "Méta-analyse sur les protéines et la masse musculaire (PMC5867436)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/"
+      },
+      {
+        "titre": "Systematic review and meta-analysis of protein intake to support muscle mass and function in healthy adults",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35187864/"
+      },
+      {
+        "titre": "Revue sur la perte de graisse chez les athlètes de force (Achieving an Optimal Fat Loss Phase in Resistance-Trained Athletes)",
+        "url": "https://mdpi.com/1276998"
+      },
+      {
+        "titre": "Revue sur l'apport protéique en restriction énergétique (PMC4422265)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4422265"
+      },
+      {
+        "titre": "Étude des protéines sur la masse maigre (PMC8978023)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8978023"
+      }
+    ],
+    "voirAussi": [
+      "muscu-seniors-sarcopenie",
+      "proteines-cafeine"
+    ]
+  },
+  {
+    "id": "muscu-proteines-repartition-timing",
+    "dossier": "muscu",
+    "theme": "nutrition",
+    "titre": "Protéines : répartition sur la journée, « fenêtre anabolique » et moment autour de la séance",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "fenêtre anabolique",
+      "après la séance",
+      "répartition",
+      "repas",
+      "petit-déjeuner",
+      "avant la séance",
+      "20 grammes",
+      "shaker",
+      "timing",
+      "le soir",
+      "caséine"
+    ],
+    "preuve": "debattu",
+    "maj": "2026-12-05",
+    "essentiel": "- Ce qui compte le plus : le **total de protéines sur la journée**. Le **moment** autour de la séance a un effet **petit ou nul** sur la masse et la force à long terme.\n- Répartir ses protéines sur **plusieurs repas** est raisonnable et peut apporter un **petit bonus**, mais les revues jugent la preuve limitée.\n- Le plafond de « 20 à 25 g par repas » est **mal étayé** : ce n'est pas un mur.",
+    "recherche": "*(Résumés lus ; peu d'essais longs avec de vraies mesures de muscle.)*\n- Schoenfeld, Aragon et Krieger (2013, méta-analyse du moment) : une fois les facteurs de confusion contrôlés (notamment le **total de protéines**), **aucune différence** pour la force et l'hypertrophie ; l'analyse simple montrait un petit effet sur la masse.\n- Réseau de méta-analyses (2023-2024, 116 essais) : le **moment avant/après l'entraînement** et la **nuit** apparaissent comme des moments favorables ; il manque des essais directs.\n- Méta-analyse de la whey avant l'exercice (2025) : 20 à 40 g semblent augmenter la synthèse des protéines musculaires à **court terme** ; cela ne prouve pas plus de masse à long terme.\n- Répartition : une revue systématique de 15 études (2021) trouve **3 études sur 7** associant une répartition égale à plus de masse ; une autre conclut à une association mais pas assez de preuves sur la force ; un essai chez 26 hommes (petit) favorise un petit-déjeuner riche en protéines.\n- Schoenfeld et Aragon (2018, revue narrative) : le seuil de 20 à 25 g par repas est **mal soutenu**.",
+    "regles": "- Dire d'abord : **atteindre le total quotidien** ([[muscu-proteines-quantite]]).\n- Proposer **3 à 5 repas** avec une source de protéines, sans courir au shaker dans les 30 minutes.\n- Après la séance, manger **dans les 2 à 3 heures** suffit pour la plupart.\n- Séance à jeun le matin : un repas protéiné **peu après** est une bonne idée.",
+    "pieges": "- Acheter des produits « anabolisants » pour une fenêtre de 30 minutes.\n- Manger tout le soir et presque rien le matin.",
+    "sources": [
+      {
+        "titre": "The effect of protein timing on muscle strength and hypertrophy: a meta-analysis (Schoenfeld et al., 2013)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24299050/"
+      },
+      {
+        "titre": "How much protein can the body use in a single meal for muscle-building? Implications for daily protein distribution",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29497353/"
+      },
+      {
+        "titre": "Protein Distribution and Muscle-Related Outcomes: Does the Evidence Support the Concept?",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7285146/"
+      },
+      {
+        "titre": "Revue systématique sur la répartition des protéines et la masse musculaire (PubMed 33550490)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33550490"
+      },
+      {
+        "titre": "Revue systématique de 15 études (Eur J Nutr, 2021)",
+        "url": "https://link.springer.com/article/10.1007/s00394-021-02487-2"
+      },
+      {
+        "titre": "Méta-analyse en réseau sur le moment de la prise de protéines (PubMed 38039960)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/38039960/"
+      }
+    ],
+    "voirAussi": [
+      "muscu-proteines-quantite"
+    ]
+  },
+  {
+    "id": "muscu-proteines-vegetales",
+    "dossier": "muscu",
+    "theme": "nutrition",
+    "titre": "Protéines végétales ou animales pour le muscle : y a-t-il une différence ?",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "végétarien",
+      "végan",
+      "soja",
+      "pois",
+      "whey",
+      "sans viande",
+      "lentilles",
+      "source",
+      "leucine",
+      "origine animale",
+      "origine végétale"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Pour la **force**, protéines végétales et animales donnent des résultats **semblables**. Pour la **masse**, l'avantage de l'animal est **petit** et ne se voit pas dans toutes les analyses.\n- Le **soja** donne des résultats proches de la whey ; les autres sources végétales (pois, riz…) sont **moins étudiées**.\n- Avec un **apport total suffisant** et des sources variées, on peut très bien progresser sans viande.",
+    "recherche": "*(Résumés lus ; la plupart des essais utilisent le soja comme protéine végétale.)*\n- Méta-analyse de 2025 : la protéine végétale est associée à une masse musculaire un peu plus basse que l'animale (SMD de -0,20), surtout chez les jeunes ; pas de différence pour la force (14 essais) ; pas de différence entre soja et lait pour la masse.\n- Méta-analyse de 2021 (Lim et coll.) : la source ne change ni la masse maigre absolue ni la force ; un avantage de l'animal sur le pourcentage de masse maigre.\n- Méta-analyse de 2018 sur soja et whey en musculation : gains similaires de force et de masse, mais seulement 9 études et 266 personnes.\n- Un essai de 2025 : un mélange soja-pois comparable à la whey chez de jeunes hommes.\n- Aucun essai dans l'analyse de 2025 ne mesurait la sarcopénie comme critère.",
+    "regles": "- Pour un végétarien ou végan : viser le **haut de la fourchette** de protéines ([[muscu-proteines-quantite]]), **varier** (soja, légumineuses, céréales, noix) et répartir sur la journée.\n- Une poudre **soja ou mélange pois-riz** est une option commode.\n- Ne pas alarmer : la différence est **petite**.\n- Carences possibles (B12, fer, etc.) : renvoyer vers un professionnel de santé ; le coach ne fait pas de régime.",
+    "pieges": "- Se contenter de 0,8 g/kg en végétal en pensant que « ça pousse pareil ».\n- Dire que le soja a des effets hormonaux problématiques : ce n'est pas le sujet de ces études.",
+    "sources": [
+      {
+        "titre": "Effect of Plant Versus Animal Protein on Muscle Mass, Strength, Physical Performance, and Sarcopenia: A Systematic Review and Meta-analysis of Randomized Controlled Trials",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12166177/"
+      },
+      {
+        "titre": "Animal Protein versus Plant Protein in Supporting Lean Mass and Muscle Strength: A Systematic Review and Meta-Analysis of Randomized Controlled Trials",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7926405/"
+      },
+      {
+        "titre": "Méta-analyse du soja et de la whey en musculation (PubMed 29722584)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29722584/"
+      },
+      {
+        "titre": "Méta-analyse protéines végétales et animales (PubMed 39813010)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39813010/"
+      },
+      {
+        "titre": "Étude sur les protéines végétales et la masse musculaire (PMC12130401)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12130401/"
+      },
+      {
+        "titre": "Essai 2025 sur un mélange végétal et la whey (J Int Soc Sports Nutr)",
+        "url": "https://tandfonline.com/doi/full/10.1080/15502783.2025.2568047"
+      }
+    ],
+    "voirAussi": [
+      "muscu-proteines-quantite"
+    ]
+  },
+  {
+    "id": "muscu-puissance-pliometrie",
+    "dossier": "muscu",
+    "theme": "force",
+    "titre": "Puissance et explosivité : pliométrie, haltérophilie, sauts avec charge",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "puissance",
+      "explosivité",
+      "pliométrie",
+      "sauts",
+      "haltérophilie",
+      "épaulé",
+      "power clean",
+      "jump squat",
+      "squat sauté",
+      "détente verticale",
+      "vitesse",
+      "charge optimale"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- La **pliométrie** (sauts, bonds) et l'**haltérophilie** (épaulé, arraché) améliorent saut, vitesse et puissance. Les deux fonctionnent, avec peu de différences nettes entre elles.\n- La **charge qui donne le plus de puissance dépend de l'exercice** : légère pour un squat sauté, plus lourde pour un épaulé, moyenne pour un squat.\n- Ce sont des exercices **techniques et traumatisants** : progression lente, volume prudent.",
+    "recherche": "*(Résumés lus ; aucune courbe dose-réponse précise pour le sprint trouvée.)*\n- Soriano et coll. (2015, méta-analyse) : charge optimale pour la puissance : **≤ 30 % du 1RM** pour le squat sauté ; **≥ 70 %** pour l'épaulé ; **30 à 70 %** pour le squat.\n- Morris et coll. (2021, 16 études, 427 personnes) : l'haltérophilie fait progresser la **charge soulevée** et le **saut** davantage que la musculation classique ; haltérophilie et pliométrie donnent des progrès similaires en force, puissance et vitesse.\n- Une méta-analyse sur le saut vertical (56 études) décrit des tendances dose-réponse, détails non lus ; une autre sur la pliométrie et la force conclut qu'elle améliore la force dans certains contextes.\n- Une revue de revues (Kons et coll.) trouve des effets de **triviaux à grands** de la pliométrie chez des personnes en bonne santé.\n- Chez des basketteurs, la durée du programme, la fréquence et le nombre de séances ne modulent pas l'effet ; les effets sont plus nets chez les plus âgés.",
+    "regles": "- **Pliométrie** : commencer par de petits sauts de bonne réception, **2 séances par semaine** au plus, **volume faible** (quelques dizaines de contacts), avant la séance de force et **jamais sur jambes épuisées**.\n- **Haltérophilie** : proposer **seulement avec un entraîneur** ; sinon des variantes simples (swing de kettlebell, saut sur box).\n- Pour le **coureur** : voir [[course-force-economie]]. Pour le Hyrox : [[hyrox]].\n- Surfaces amorties, bonnes chaussures, arrêt si douleur au tendon d'Achille ou au genou.",
+    "pieges": "- Faire des sauts à haute intensité tous les jours.\n- Croire qu'un seul type d'exercice « donne de la puissance » : charge et vitesse comptent.",
+    "sources": [
+      {
+        "titre": "The optimal load for maximal power production during lower-body resistance exercises: a meta-analysis (Soriano et al., Sports Medicine, 2015)",
+        "url": "https://link.springer.com/article/10.1007/s40279-015-0341-8"
+      },
+      {
+        "titre": "Comparaison haltérophilie, pliométrie et musculation classique (Morris et al., Sports Medicine, 2021)",
+        "url": "https://link.springer.com/article/10.1007/s40279-021-01627-2"
+      },
+      {
+        "titre": "Determining variables of plyometric training for improving vertical jump height performance: a meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19197203/"
+      },
+      {
+        "titre": "Does plyometric training improve strength performance? A meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19897415/"
+      },
+      {
+        "titre": "Revue de revues sur la pliométrie (Kons et coll.)",
+        "url": "https://link.springer.com/content/pdf/10.1186/s40798-022-00550-8.pdf"
+      },
+      {
+        "titre": "Revue sur l'entraînement pliométrique (Sports Medicine, 2020)",
+        "url": "https://link.springer.com/doi/10.1007/s40279-020-01337-1"
+      }
+    ],
+    "voirAussi": [
+      "course-force-economie",
+      "hyrox"
+    ]
+  },
+  {
+    "id": "muscu-reponse-individuelle",
+    "dossier": "muscu",
+    "theme": "profils",
+    "titre": "« Non-répondeurs » : pourquoi certains progressent plus que d'autres avec le même programme",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "non-répondeur",
+      "répondeur",
+      "variabilité individuelle",
+      "génétique",
+      "je ne progresse pas",
+      "mêmes séances",
+      "résultats différents",
+      "plateau",
+      "bonne réponse",
+      "mesure du muscle"
+    ],
+    "preuve": "debattu",
+    "maj": "2026-12-05",
+    "essentiel": "- Deux personnes qui font le **même programme** ne gagnent **pas la même chose** : la variabilité est **réelle**.\n- Les « vrais non-répondeurs » semblent **rares** ; une grande part de la différence vient du **bruit de mesure** et du choix de la **variable** (masse, force, fonction).\n- Quelqu'un qui stagne a souvent un **problème de volume, de régularité, de sommeil ou d'alimentation** avant un problème de « génétique ».",
+    "recherche": "*(Résumés lus ; plusieurs sources sont des thèses non relues, signalées dans l'intitulé.)*\n- Revue systématique (2023-2024) : taux de non-répondeurs très variables : **0 à 44 %** pour la force, **0 à 84 %** pour la taille du muscle, **0 à 42 %** pour la performance fonctionnelle.\n- Étude 2026 (PLoS One, hommes âgés, 16 semaines) : **82 %** sont répondeurs « robustes ou excellents », **5 %** mauvais répondeurs : les vrais non-répondeurs sont rares.\n- Frontiers 2025 : une grande partie de la variabilité apparente est du **bruit de mesure** ; proposition de **plan intra-individuel** (un côté contre l'autre) pour isoler les vraies réponses.\n- Thèse de Jyväskylä (2026, non évaluée par des pairs) : aucun non-répondeur universel quand plusieurs variables sont analysées ; ajouter du volume (jusqu'à 63 séries par semaine) n'a pas augmenté la masse chez des sujets entraînés.\n- Thèse de master : 42 % de non-répondeurs en force chez les jeunes contre 29 % chez les plus âgés ; beaucoup d'autres facteurs en jeu.",
+    "regles": "- Si l'utilisateur dit « ça ne marche pas pour moi » : **vérifier** régularité, volume, proximité de l'échec, sommeil, protéines, stress **avant** de conclure.\n- **Changer une variable à la fois** et laisser **8 à 12 semaines**.\n- Utiliser les données de l'application (charges, répétitions), pas seulement le miroir.\n- Ne jamais dire « tu es non-répondeur » : c'est rarement vrai.",
+    "pieges": "- Comparer ses résultats à ceux d'un ami avec le même programme.\n- Changer de programme tous les mois.",
+    "sources": [
+      {
+        "titre": "Revue sur la variabilité de la réponse à la musculation (Sports Med Health Sci)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12822940"
+      },
+      {
+        "titre": "Heavy resistance exercise training in older men: A responder and inter-individual variability analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/41563970/"
+      },
+      {
+        "titre": "Within-individual design for assessing true individual responses in resistance training-induced muscle hypertrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11825802/"
+      },
+      {
+        "titre": "Frontiers in Sports and Active Living 2025 : variabilité de la réponse",
+        "url": "https://frontiersin.org/articles/10.3389/fspor.2025.1517190/full"
+      },
+      {
+        "titre": "Étude sur la réponse individuelle à la musculation (PubMed 38708326)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/38708326/"
+      },
+      {
+        "titre": "Thèse de Jyväskylä sur la réponse à la musculation (non évaluée par des pairs)",
+        "url": "https://jyx.jyu.fi/bitstreams/e862558e-9d79-40fc-8eb6-4929f2a5eb76/download"
+      }
+    ],
+    "voirAussi": []
+  },
+  {
+    "id": "muscu-sante-longevite",
+    "dossier": "muscu",
+    "theme": "sante",
+    "titre": "Musculation et santé générale : mortalité, cœur, durée de vie (association, pas preuve de cause)",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo",
+      "natation",
+      "triathlon"
+    ],
+    "motsCles": [
+      "mortalité",
+      "longévité",
+      "santé",
+      "cœur",
+      "cancer",
+      "musculation et santé",
+      "combien de temps par semaine",
+      "30 à 60 minutes",
+      "cardio et musculation",
+      "risque",
+      "espérance de vie"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Les études d'observation associent la musculation à **moins de décès de toutes causes** (environ 15 à 20 % de risque en moins). Le bénéfice est **plus grand quand on la combine avec du cardio**.\n- Le **minimum utile** semble faible : environ **30 à 60 minutes par semaine** de renforcement musculaire.\n- Ce sont des **associations** : les personnes qui s'entraînent sont aussi plus actives, mieux suivies… Cela **ne prouve pas** la cause.",
+    "recherche": "*(Résumés lus ; études d'observation majoritaires.)*\n- Méta-analyse de 2019 : mortalité toutes causes réduite d'environ **21 %** avec la musculation seule et **40 %** avec musculation et cardio ; une seule cohorte pour les événements coronariens (23 % en moins chez des hommes).\n- Méta-analyse de 2022 (*American Journal of Preventive Medicine*) : **15 %** de mortalité toutes causes en moins, **19 %** pour les causes cardiovasculaires (intervalle de confiance qui touche 1,00), **14 %** pour les cancers.\n- Méta-analyse de cohortes sur les activités de renforcement : réduction maximale (10 à 20 %) vers **30 à 60 minutes par semaine**, courbe en J.\n- Revue des revues (2025) : l'exercice combiné aérobie + musculation réduit le plus la mortalité ; lien suggéré entre musculation et mortalité cardiovasculaire (rapport de risque estimé 0,82).\n- Cohorte de personnes âgées : mortalité toutes causes plus basse avec toute musculation, plus basse encore avec cardio en plus.",
+    "regles": "- Pour un sportif d'endurance : rappeler que **1 à 2 séances de force** par semaine sont une bonne **assurance santé** ([[force-pour-endurants]]).\n- Dire « associé à » et non « fait vivre plus longtemps ».\n- Pas de promesse médicale ; maladie connue : **avis médical** avant de changer le programme.",
+    "pieges": "- Présenter ces chiffres comme des garanties.\n- Opposer cardio et musculation : la combinaison est la meilleure.",
+    "sources": [
+      {
+        "titre": "The association of resistance training with mortality: A systematic review and meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/31104484/"
+      },
+      {
+        "titre": "Méta-analyse 2022 sur la musculation et la mortalité (PubMed 35599175)",
+        "url": "https://www.pubmed.gov/35599175/"
+      },
+      {
+        "titre": "Méta-analyse des activités de renforcement musculaire et mortalité (PubMed 35228201)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35228201/"
+      },
+      {
+        "titre": "Revue des revues 2025 sur l'exercice et la mortalité (PubMed 40042073)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40042073/"
+      },
+      {
+        "titre": "Étude sur la musculation et la mortalité (PMC9209691)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9209691"
+      },
+      {
+        "titre": "Étude de cohorte sur la musculation et la mortalité (PMC11147802)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11147802"
+      }
+    ],
+    "voirAussi": [
+      "force-pour-endurants"
+    ]
+  },
+  {
+    "id": "muscu-seniors-sarcopenie",
+    "dossier": "muscu",
+    "theme": "profils",
+    "titre": "Musculation après 60 ans et sarcopénie : surtout la force et la fonction, la masse suit moins",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "seniors",
+      "personnes âgées",
+      "sarcopénie",
+      "perte de muscle",
+      "60 ans",
+      "70 ans",
+      "force de préhension",
+      "équilibre",
+      "chute",
+      "masse musculaire",
+      "fréquence",
+      "intensité"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- À tout âge, la musculation **améliore la force et la fonction** (se lever, marcher, porter). Chez la personne sarcopénique, la **force progresse nettement** ; la **masse musculaire** progresse **moins**.\n- Une dose raisonnable : **2 à 3 séances par semaine**, intensité **modérée à élevée** selon la tolérance, sur **plusieurs mois**.\n- L'important est la **régularité** et la **sécurité**, pas la performance.",
+    "recherche": "*(Résumés lus ; les doses précises viennent d'analyses sur la force de préhension.)*\n- Méta-analyse de 2021 (14 essais, 561 adultes) : amélioration de la masse grasse, de la force de préhension et de la force d'extension du genou, **mais pas de la masse musculaire** des membres.\n- Méta-régression de 2025 : amélioration de la force de préhension et du test SPPB ; l'indice de masse musculaire n'est pas significativement amélioré ; la **fréquence** et l'**intensité** sont des facteurs significatifs.\n- Méta-analyse en réseau bayésienne sur la préhension : environ **3 séances par semaine, à 49 % du 1RM, pendant 19 semaines** ; plages efficaces : 2 à 5 séances, 30 à 75 % du 1RM, 4 à 24 semaines.\n- Revue de janvier 2026 : amélioration de la force (effet 0,71), de la masse maigre (0,22), de la masse grasse et de la préhension ; dose non vérifiée.\n- Limites : peu d'études, maladies associées fréquentes, qui brouillent les doses.",
+    "regles": "- Démarrer **doucement** (charges modérées, 8 à 15 répétitions), **technique d'abord**, progression lente ; ajouter de l'**équilibre** et des mouvements du quotidien (se lever d'une chaise).\n- **Protéines suffisantes** ([[muscu-proteines-quantite]]) et vitamine D selon avis médical.\n- Maladie du cœur, hypertension, douleurs, ostéoporose : **avis médical** ([[muscu-tension-valsalva]], [[muscu-os-densite]]).\n- Voir aussi [[veterans]].",
+    "pieges": "- Se limiter à la marche en pensant que ça suffit pour les muscles.\n- Des charges maximales sans suivi.",
+    "sources": [
+      {
+        "titre": "Dose-response effects of resistance training in sarcopenic older adults: systematic review and meta-analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12590801/"
+      },
+      {
+        "titre": "Optimal dose of resistance training to improve handgrip strength in older adults with sarcopenia: a systematic review and Bayesian model-based network meta-analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12263917/"
+      },
+      {
+        "titre": "Optimizing prescription of resistance training for body composition, muscle strength, and physical performance in older adults with sarcopenia: a systematic review and meta-analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12908291/"
+      },
+      {
+        "titre": "Méta-analyse 2021 de la musculation en cas de sarcopénie (PubMed 34763651)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/34763651/"
+      },
+      {
+        "titre": "Revue 2025 sur la musculation et la sarcopénie (Aging Clin Exp Res)",
+        "url": "https://link.springer.com/10.1007/s40520-025-03235-w"
+      },
+      {
+        "titre": "Revue 2025 sur la musculation chez les sarcopéniques (BMC Geriatrics)",
+        "url": "https://link.springer.com/article/10.1186/s12877-025-06559-4"
+      }
+    ],
+    "voirAussi": [
+      "muscu-proteines-quantite",
+      "muscu-tension-valsalva",
+      "muscu-os-densite",
+      "veterans"
+    ]
+  },
+  {
+    "id": "muscu-steroides",
+    "dossier": "muscu",
+    "theme": "sante",
+    "titre": "Stéroïdes anabolisants (dopage) : ce que montrent les études sur les risques (orientation)",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "stéroïdes",
+      "anabolisants",
+      "dopage",
+      "testostérone",
+      "cure",
+      "risques cardiaques",
+      "cœur",
+      "hypogonadisme",
+      "produits dopants",
+      "androgènes",
+      "cure de testostérone"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- L'usage **prolongé** de stéroïdes anabolisants est associé à des **atteintes du cœur** (muscle cardiaque affaibli, artères abîmées), à l'hypertension et à d'autres troubles.\n- Après l'arrêt, un **hypogonadisme** (production naturelle de testostérone basse) peut durer longtemps, parfois sans retour complet.\n- Les données sont **limitées** (séries de cas, petites cohortes) et brouillées par les autres produits souvent associés.\n- Le coach **ne conseille pas, ne dose pas et ne minimise pas** : il **informe** des risques et **oriente vers un médecin**.",
+    "recherche": "*(Résumés lus ; aucune donnée de dosage n'est reprise volontairement.)*\n- Revue de 2018 : l'exposition androgénique supraphysiologique prolongée provoque une **toxicité cardiovasculaire**, surtout une **cardiomyopathie** et une **athérosclérose**.\n- Étude de 2017 (*Circulation*, 86 utilisateurs de longue durée) : usage long associé à un **dysfonctionnement du myocarde** et à une athérosclérose coronarienne accélérée.\n- Revues : hypertension, maladie coronarienne précoce, arythmies, événements thromboemboliques, insuffisance cardiaque ; fibrose du myocarde ; dyslipidémie.\n- Réversibilité : débattue ; une revue de 2024 note des changements ventriculaires légers persistants plusieurs années après l'arrêt.\n- Autres inquiétudes : neurotoxicité possible, risque de démence chez des utilisateurs vieillissants ; **confusion** par l'hormone de croissance, l'insuline, les hormones thyroïdiennes, le clenbutérol.",
+    "regles": "- Si l'utilisateur en parle : **ne pas faire la morale**, mais **dire que les risques sont sérieux** et qu'il faut **un avis médical** avant toute décision ; proposer un bilan de santé (tension, cœur, bilan sanguin).\n- **Ne jamais** donner de produit, de dose, de cure ou de « protocole de réduction des risques ».\n- En compétition : rappeler le **contrôle antidopage**.\n- Signes d'alerte (douleur thoracique, essoufflement inhabituel, malaise) : **consulter en urgence**.",
+    "pieges": "- Minimiser (« tout le monde en prend »).\n- Donner une information qui ressemble à un conseil de cure.",
+    "sources": [
+      {
+        "titre": "Revue 2018 sur les stéroïdes anabolisants et le risque cardiovasculaire (PMC6358207)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6358207"
+      },
+      {
+        "titre": "Étude Circulation 2017 sur des utilisateurs de longue durée (PMC5614517)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5614517"
+      },
+      {
+        "titre": "Androgen abuse and increased cardiac risk",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/23211503/"
+      },
+      {
+        "titre": "Anabolic-androgenic steroids and cardiovascular risk",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/31478927/"
+      },
+      {
+        "titre": "Anabolic steroids and cardiovascular risk (Sports Medicine, 2012)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/22229259/"
+      },
+      {
+        "titre": "Revue 2020 sur les stéroïdes anabolisants (PMC7444848)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7444848"
+      }
+    ],
+    "voirAussi": []
+  },
+  {
+    "id": "muscu-techniques-intensification",
+    "dossier": "muscu",
+    "theme": "force",
+    "titre": "Musculation : drop sets, repos-pause, supersets et autres techniques d'intensification",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "drop set",
+      "série dégressive",
+      "repos-pause",
+      "rest-pause",
+      "superset",
+      "super série",
+      "techniques avancées",
+      "intensification",
+      "gain de temps",
+      "série à l'échec",
+      "métabolique"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Les **drop sets** (enchaîner des charges décroissantes sans repos) donnent **la même hypertrophie** que des séries classiques, **en moins de temps**. C'est surtout un outil de **gain de temps**.\n- Les techniques « avancées » en général ne font **pas plus grossir** les pratiquants entraînés que des séries classiques à volume comparable.\n- Les preuves pour le **repos-pause** et les **supersets** sont plus minces que pour les drop sets.",
+    "recherche": "*(Résumés lus ; aucun texte intégral lu. Les protocoles varient beaucoup d'une étude à l'autre.)*\n- Une méta-analyse de 2023 (*Sports Medicine – Open*) : drop sets et séries classiques augmentent tous deux l'hypertrophie ; les drop sets sont jugés **efficaces pour qui manque de temps**.\n- Une autre revue de 2023 : pas de différence significative d'hypertrophie, avec des drop sets qui prenaient **la moitié ou le tiers du temps**.\n- Une méta-analyse de 2026 (enregistrée dans PROSPERO) : gains comparables de masse et de force avec les drop sets.\n- Revue de 2019 sur les techniques avancées : certaines augmentent le stress métabolique, mais ce n'est pas une comparaison directe d'hypertrophie.\n- Revue/méta-analyse chez des **sujets entraînés** : à court terme, les techniques avancées **ne produisent pas une hypertrophie supérieure** aux méthodes classiques.\n- Un site d'éducation non évalué par des pairs (Brookbush) annonce plus de force avec les drop sets multiples et le repos-pause ; à **prendre avec prudence**.",
+    "regles": "- Proposer un drop set ou un superset **quand le temps manque** (séance de 45 min), pas comme supplément indispensable.\n- Les placer **en fin de séance** et sur des mouvements **simples et sûrs** (machines, poulies), jamais sur un squat ou un soulevé de terre lourds.\n- Les séries à l'échec avec drop set **fatiguent beaucoup** : limiter à 1 ou 2 par séance et surveiller la récupération ([[surentrainement-fatigue]]).",
+    "pieges": "- Remplacer le volume de séries classiques par des drop sets « pour aller plus vite » sans surveiller le total de séries.\n- Croire à une technique miracle pour « casser un plateau ».",
+    "sources": [
+      {
+        "titre": "Maximizing Muscle Hypertrophy: A Systematic Review of Advanced Resistance Training Techniques and Methods",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/31817252/"
+      },
+      {
+        "titre": "Effects of Drop Sets on Skeletal Muscle Hypertrophy: A Systematic Review and Meta-analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10390395/"
+      },
+      {
+        "titre": "Revue de 2023 sur les drop sets (Sports Medicine – Open)",
+        "url": "https://link.springer.com/doi/10.1186/s40798-023-00620-5"
+      },
+      {
+        "titre": "Méta-analyse sur les techniques avancées chez des sujets entraînés (PMC11022786)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11022786"
+      },
+      {
+        "titre": "Méta-analyse de 2026 sur les drop sets (Sports Medicine – Open)",
+        "url": "https://link.springer.com/article/10.1186/s40798-026-01012-1"
+      },
+      {
+        "titre": "Revue sur les drop sets (PubMed 37523092)",
+        "url": "https://www.pubmed.gov/37523092/"
+      }
+    ],
+    "voirAussi": [
+      "surentrainement-fatigue"
+    ]
+  },
+  {
+    "id": "muscu-tempo-attention",
+    "dossier": "muscu",
+    "theme": "force",
+    "titre": "Musculation : vitesse des répétitions, temps sous tension et « connexion muscle-esprit »",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "tempo",
+      "vitesse d'exécution",
+      "temps sous tension",
+      "répétitions lentes",
+      "descente lente",
+      "connexion muscle-esprit",
+      "mind-muscle connection",
+      "concentration sur le muscle",
+      "focus externe",
+      "focus interne"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Des répétitions **très lentes** (plus de 10 secondes) sont **moins bonnes** pour le muscle. Entre rapide et modéré, **peu de différence**, surtout si les séries sont proches de l'échec.\n- Une **descente un peu plus lente et contrôlée** avec une remontée plus vive est la combinaison jugée la plus favorable, sans preuve solide.\n- Se **concentrer sur le muscle** (focus interne) peut aider un peu pour un petit muscle isolé, d'après un essai ; pour la **force** et à charge lourde, penser au **mouvement ou à l'extérieur** (pousser le sol, la barre) marche mieux.",
+    "recherche": "*(Résumés lus ; une partie des synthèses vient de sites de vulgarisation signalés comme tels.)*\n- Schoenfeld et coll. (2015, méta-analyse) : les durées de répétition **supérieures à 10 s** sont inférieures pour l'hypertrophie ; les auteurs notent le manque d'études contrôlées.\n- Une revue de 2021 conclut que ni un tempo lent ni un tempo rapide ne sont isolément supérieurs ; l'option la plus favorable serait une **phase excentrique plus lente** avec une phase concentrique plus rapide. Une méta-analyse récente (2025) sur la durée de la phase excentrique suggère un possible avantage, mais l'effet exact n'a pas été vérifié dans les extraits lus.\n- Attention : un tempo lent oblige à prendre une **charge plus légère**, ce qui brouille la comparaison.\n- **Focus d'attention** : une méta-analyse de 2021 trouve un effet positif du focus **externe** sur la force **à court terme** ; à long terme, pas de différence globale (avantage de l'externe pour les exercices de jambes). Un essai de 2018 sur des hommes non entraînés a mesuré plus de gonflement du biceps avec un focus interne. C'est **un seul essai**.",
+    "regles": "- Conseiller une **montée contrôlée et une descente d'environ 2 à 3 secondes**, sans rebond ni chronomètre obsessionnel.\n- Ne pas imposer des répétitions de 5 ou 10 secondes pour « plus de brûlure ».\n- Pour les mouvements lourds : un repère simple (« pousse le sol », « tire la barre vers toi »). Pour un exercice d'isolation (curl, élévations), laisser l'utilisateur **sentir le muscle travailler** si ça l'aide.\n- Voir aussi [[muscu-excentrique]] pour les descentes accentuées.",
+    "pieges": "- Faire de longues descentes avec une charge ridicule : la série ne s'approche pas de l'échec.\n- Prétendre que « sentir le muscle » est **la** clé de la croissance.",
+    "sources": [
+      {
+        "titre": "Effect of repetition duration during resistance training on muscle hypertrophy: a systematic review and meta-analysis",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25601394/"
+      },
+      {
+        "titre": "Revue 2021 sur le tempo des répétitions (Sports Medicine)",
+        "url": "https://link.springer.com/article/10.1007/s40279-021-01465-2"
+      },
+      {
+        "titre": "Méta-analyse de Schoenfeld sur la durée des répétitions (Sports Medicine, 2015)",
+        "url": "https://doi.org/10.1007/s40279-015-0304-0"
+      },
+      {
+        "titre": "Acute and Long-Term Effects of Attentional Focus Strategies on Muscular Strength: A Meta-Analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8622562/"
+      },
+      {
+        "titre": "Differential effects of attentional focus strategies during long-term resistance training",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29533715/"
+      },
+      {
+        "titre": "Synthèse de vulgarisation sur le tempo (Stronger by Science, non évaluée par des pairs)",
+        "url": "https://www.strongerbyscience.com/tempo-for-muscle/"
+      }
+    ],
+    "voirAussi": [
+      "muscu-excentrique"
+    ]
+  },
+  {
+    "id": "muscu-tendons",
+    "dossier": "muscu",
+    "theme": "sante",
+    "titre": "Tendons douloureux : charger progressivement (isométrique, lent et lourd) plutôt que se reposer (orientation)",
+    "sports": [
+      "muscu",
+      "hyrox",
+      "course",
+      "velo"
+    ],
+    "motsCles": [
+      "tendinopathie",
+      "tendon",
+      "douleur au tendon",
+      "isométrique",
+      "lent et lourd",
+      "excentrique",
+      "coude",
+      "genou du sauteur",
+      "tendon d'Achille",
+      "épaule",
+      "reprise",
+      "charge progressive"
+    ],
+    "preuve": "probable",
+    "maj": "2026-12-05",
+    "essentiel": "- Pour un **tendon douloureux chronique**, le repos complet n'est généralement **pas la meilleure réponse** : une **charge progressive** (isométrique, puis lent et lourd) est mieux étayée.\n- Les **isométriques** (tenir une position) peuvent **soulager la douleur à court terme** mais ne sont **pas prouvés supérieurs** au travail dynamique.\n- Le **lent et lourd** (HSR) paraît bien adapté à l'adaptation du tendon ; l'**excentrique** n'est pas obligatoire.",
+    "recherche": "*(Résumés lus ; qualité des essais limitée, dose idéale non tranchée.)*\n- Méta-analyse de 2020 d'essais randomisés : l'isométrique **n'est pas supérieur** à l'isotonique pour la tendinopathie chronique, ni à court terme ni après 12 semaines ; elle peut faire partie d'un programme progressif.\n- Revue de 2013 : le HSR semble plus susceptible d'entraîner une **adaptation du tendon** ; une méta-analyse de 2023 : les exercices à **intensité plus élevée, avec charge externe**, sont plus efficaces que le poids du corps seul ; un seuil d'environ **70 %** du maximum est cité pour les adaptations du tendon.\n- Une revue de 2023 : les exercices faits **moins fréquemment, avec des jours de repos**, donnent de meilleurs résultats sur douleur et fonction que des séances quotidiennes ou pluriquotidiennes ; l'association avec le volume est faible.\n- Méta-analyse en réseau sur le tendon rotulien : comparaison excentrique/isométrique/HSR.\n- Une revue exploratoire de 2025 : preuves moins constantes pour l'excentrique chez les athlètes sur les remaniements du tendon.",
+    "regles": "- Douleur au tendon qui **dure plus de quelques jours**, ou qui gêne la vie quotidienne : **orienter vers un kinésithérapeute ou un médecin**.\n- Pour la reprise : **la douleur d'effort tolérable (légère) peut être acceptable**, mais **pas de douleur qui augmente** le lendemain ; voir [[progression-charge-blessures]].\n- Charger **un jour sur deux** plutôt que tous les jours.\n- Ne pas conseiller de **piqûre ou de médicament**.",
+    "pieges": "- S'arrêter des semaines : le tendon se déconditionne.\n- Revenir à pleine charge du jour au lendemain.",
+    "sources": [
+      {
+        "titre": "Effectiveness of isometric exercise in the management of tendinopathy: a systematic review and meta-analysis of randomised trials",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7406028/"
+      },
+      {
+        "titre": "Putting \"Heavy\" into Heavy Slow Resistance",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35084703/"
+      },
+      {
+        "titre": "Revue sur le HSR et l'adaptation du tendon (PubMed 23494258)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/23494258/"
+      },
+      {
+        "titre": "Mixed comparison of intervention with eccentric, isometric, and heavy slow resistance for patellar tendinopathy: a systematic review and network meta-analysis",
+        "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11570476/"
+      },
+      {
+        "titre": "Resistance exercise for tendinopathy: How heavy, how much and how often? (BJSM, 2023)",
+        "url": "https://blogs.bmj.com/bjsm/2023/10/16/resistance-exercise-for-tendinopathy-how-heavy-how-much-and-how-often/"
+      },
+      {
+        "titre": "Méta-analyse de la musculation pour la tendinopathie (Sports Medicine, 2022)",
+        "url": "https://link.springer.com/article/10.1007/s40279-022-01641-y"
+      }
+    ],
+    "voirAussi": [
+      "progression-charge-blessures"
+    ]
+  },
+  {
+    "id": "muscu-tension-valsalva",
+    "dossier": "muscu",
+    "theme": "sante",
+    "titre": "Tension artérielle et respiration (Valsalva) pendant les charges lourdes (orientation)",
+    "sports": [
+      "muscu",
+      "hyrox"
+    ],
+    "motsCles": [
+      "Valsalva",
+      "respiration",
+      "tension artérielle",
+      "hypertension",
+      "bloquer sa respiration",
+      "charges lourdes",
+      "malaise",
+      "syncope",
+      "pression",
+      "soulevé de terre",
+      "expirer"
+    ],
+    "preuve": "debattu",
+    "maj": "2026-12-05",
+    "essentiel": "- Bloquer sa respiration en poussant (**manœuvre de Valsalva**) fait **monter très fort la tension** pendant l'effort et augmente la pression dans le ventre, ce qui **stabilise le dos**.\n- Le danger à **long terme** n'est **pas démontré**, mais les pics de pression sont importants : malaise possible, prudence pour les personnes à tension élevée ou à risque.\n- **Expirer pendant l'effort** réduit nettement le pic de tension.",
+    "recherche": "*(Résumés lus ; échantillons petits, jeunes et en bonne santé.)*\n- Hackett et Chow (2013) : la manœuvre augmente la pression intra-abdominale (possible stabilité du rachis) ; ses risques pour la santé pendant la musculation **ne sont pas confirmés** ; elle seule est associée à de plus grandes variations hémodynamiques.\n- Étude de 1995 (10 hommes) : à 100 % du maximum, glotte fermée : environ **311/284 mmHg** ; avec expiration lente : environ **198/175 mmHg**.\n- Étude de 1985 sur des culturistes : la pression dans le thorax explique une partie du pic de tension ; la compression des vaisseaux s'ajoute.\n- Revue de 2021 (Perry et Lucas) : la manœuvre augmente la tension, diminue transitoirement le débit sanguin cérébral et augmente le risque de syncope ; des pressions de niveau hypertensif sont rares mais potentiellement liées à des lésions cérébrovasculaires.\n- Revue systématique (Blazek, 2019) : développé couché et rowing recommandés aux débutants ou hypertendus ; éviter squats et soulevés de terre lourds avant adaptation.",
+    "regles": "- Conseil général : **respirer pendant les répétitions**, expirer sur l'effort, éviter de rester bloqué longtemps.\n- Pour des **charges maximales**, un blocage bref peut aider la technique chez un pratiquant en bonne santé et expérimenté.\n- **Hypertension, maladie cardiaque, vertiges, antécédent d'AVC, grossesse, personne âgée** : **avis médical** avant les charges lourdes ; éviter les charges maximales.\n- Étourdissement pendant une série : **poser la charge, s'asseoir**.",
+    "pieges": "- Dire qu'il faut « toujours » ou « jamais » bloquer.\n- Pousser lourd en cas de tension mal contrôlée sans suivi.",
+    "sources": [
+      {
+        "titre": "The Valsalva maneuver: its effect on intra-abdominal pressure and safety issues during resistance exercise",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/23222073/"
+      },
+      {
+        "titre": "Influence of breathing technique on arterial blood pressure during heavy weight lifting",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/7741618/"
+      },
+      {
+        "titre": "Arterial blood pressure response to heavy resistance exercise",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/3980383/"
+      },
+      {
+        "titre": "Revue sur la manœuvre de Valsalva et la tension (Sports Medicine – Open, 2021)",
+        "url": "https://link.springer.com/article/10.1186/s40798-021-00314-w"
+      },
+      {
+        "titre": "Revue sur la manœuvre de Valsalva et l'exercice (PMC8160070)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8160070"
+      },
+      {
+        "titre": "Systematic review of intra-abdominal and intrathoracic pressures initiated by the Valsalva manoeuvre during high-intensity resistance exercises (Biology of Sport)",
+        "url": "https://termedia.pl/Systematic-review-of-intra-abdominal-and-intrathoracic-r-npressures-initiated-by-the-Valsalva-manoeuvre-during-r-nhigh-intensity-resistance-exercises,78,38043,0,0.html"
+      }
+    ],
+    "voirAussi": []
+  },
+  {
     "id": "musculation-bases",
     "dossier": "muscu",
     "theme": "force",
