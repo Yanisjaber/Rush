@@ -550,7 +550,8 @@ const styles = StyleSheet.create({
   reglages: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   reduire: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   badgeRecord: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
-  balayage: { width: 84, alignSelf: 'stretch', borderRadius: rayon.carte, alignItems: 'center', justifyContent: 'center' },
+  // Le rouge est carré et glisse SOUS la carte (marge négative = son rayon) : il suit le bord arrondi de la carte sans cran ; le coin droit est arrondi par le conteneur
+  balayage: { width: 84 + rayon.carte, marginLeft: -rayon.carte, paddingLeft: rayon.carte, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
   jalon: { flexDirection: 'row', gap: espace.e3 },
   jalonContenu: { flex: 1, paddingBottom: espace.e3 },
   replie: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 56, borderWidth: 1, borderRadius: rayon.carte, padding: espace.e3 },
