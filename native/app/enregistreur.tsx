@@ -154,7 +154,7 @@ export default function Enregistreur() {
             <Text style={[typo.petit, { color: p.texteDoux }]}>Muscu · prévue aujourd'hui</Text>
           </View>
         </View>
-        <ScrollView contentContainerStyle={{ padding: espace.e4, paddingBottom: espace.e5, gap: espace.e3 }}>
+        <ScrollView contentContainerStyle={{ padding: espace.e3, paddingBottom: espace.e5, gap: espace.e3 }}>
           <ChiffresSeance etiquette="PRÊT À COMMENCER" duree="0:00" series="0" tonnage="0" />
           <Text style={[typo.petit, { color: p.texteDoux }]}>{resumeProg.exercices} exercice{resumeProg.exercices > 1 ? 's' : ''} · {resumeProg.series} séries prévues</Text>
           {programme.exercises.map((e) => (

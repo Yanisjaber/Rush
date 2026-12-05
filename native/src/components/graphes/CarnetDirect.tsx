@@ -148,7 +148,7 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
 const styles = StyleSheet.create({
   carte: { borderRadius: rayon.carte, borderWidth: 1, overflow: 'hidden', paddingBottom: espace.e2 },
   // Les lignes du tableau : un peu de marge sur les côtés, pas de filets (l'air sépare les séries)
-  interne: { marginHorizontal: espace.e2 },
+  interne: { marginHorizontal: espace.e1 },
   // La ligne de la série à faire : surlignée, aux coins arrondis
   encours: { minHeight: 56, borderRadius: rayon.carte },
   entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, padding: espace.e3 },
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   cReps: { flex: 1.2, textAlign: 'center' },
   cPoids: { flex: 1.4, textAlign: 'center' },
   cRir: { flex: 1, textAlign: 'center' },
-  repos: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espace.e1, marginHorizontal: espace.e2, minHeight: 32 },
+  repos: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espace.e1, marginHorizontal: espace.e1, minHeight: 32 },
   filet: { flex: 1, height: StyleSheet.hairlineWidth },
   reposVal: { alignItems: 'center', justifyContent: 'center' },
   // La colonne de la coche, à gauche de la récupération
