@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { chronoRepos } from '@/data/sports/repos';
+import { RoueValeurs } from '@/components/ui/RoueValeurs';
+import { chronoRepos, MINUTES_REPOS, positionsRoues, SECONDES_REPOS, secondesDepuisRoues } from '@/data/sports/repos';
 import { espace } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -52,6 +54,8 @@ function Action({ libelle, onPress, danger, icone }: { libelle: string; onPress:
 export function FeuilleExercice({ ouvert, onFermer, couleur, nom, reposActif, repos, parDefaut, onRepos, onDefaut, onDetail, onSupprimer }: Props) {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
+  const [roues, setRoues] = useState(false); // les roues (minutes, secondes) sous la ligne : pour aller plus vite qu'avec − et +
+  const pos = positionsRoues(repos);
   return (
     <Modal visible={ouvert} transparent animationType="slide" onRequestClose={onFermer}>
       <Pressable accessibilityRole="button" accessibilityLabel="Fermer le menu de l'exercice" onPress={onFermer} style={styles.fond} />
@@ -66,9 +70,23 @@ export function FeuilleExercice({ ouvert, onFermer, couleur, nom, reposActif, re
                 <Text style={[typo.petit, { color: p.texteDoux }]}>{parDefaut ? 'Le repos par défaut de la séance.' : 'Gardé pour cet exercice, aux prochaines séances aussi.'}</Text>
               </View>
               <Pas libelle="Moins 5 secondes de repos" onPress={() => onRepos(Math.max(MIN, repos - PAS))} desactive={repos <= MIN} couleur={couleur} />
-              <Text accessibilityLabel={`Repos de cet exercice : ${chronoRepos(repos)}`} style={[typo.titre3, { color: p.texte, minWidth: 56, textAlign: 'center', fontVariant: ['tabular-nums'] }]}>{chronoRepos(repos)}</Text>
+              <Pressable onPress={() => setRoues((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: roues }} accessibilityLabel={`Repos de cet exercice : ${chronoRepos(repos)}. Toucher pour choisir avec les roues`} hitSlop={6}>
+                <Text style={[typo.titre3, { color: roues ? couleur : p.texte, minWidth: 56, textAlign: 'center', fontVariant: ['tabular-nums'] }]}>{chronoRepos(repos)}</Text>
+              </Pressable>
               <Pas libelle="Plus 5 secondes de repos" onPress={() => onRepos(Math.min(MAX, repos + PAS))} desactive={repos >= MAX} couleur={couleur} />
             </View>
+            {roues ? (
+              <View style={styles.roues}>
+                <View style={styles.colonneRoue}>
+                  <Text style={[typo.micro, { color: p.texteDoux }]}>MIN</Text>
+                  <RoueValeurs valeurs={MINUTES_REPOS} index={pos.minutes} onChange={(m) => onRepos(secondesDepuisRoues(m, pos.secondes))} etiquette="Minutes de repos" couleur={couleur} fond={p.surface2} />
+                </View>
+                <View style={styles.colonneRoue}>
+                  <Text style={[typo.micro, { color: p.texteDoux }]}>SEC</Text>
+                  <RoueValeurs valeurs={SECONDES_REPOS} index={pos.secondes} onChange={(sec) => onRepos(secondesDepuisRoues(pos.minutes, sec))} etiquette="Secondes de repos" couleur={couleur} fond={p.surface2} />
+                </View>
+              </View>
+            ) : null}
             {!parDefaut ? (
               <Pressable onPress={onDefaut} accessibilityRole="button" accessibilityLabel="Reprendre le repos par défaut" style={({ pressed }) => [styles.lien, pressed && { opacity: 0.6 }]}>
                 <Text style={[typo.petit, { color: couleur, fontWeight: '600' }]}>Reprendre le repos par défaut</Text>
@@ -95,5 +113,7 @@ const styles = StyleSheet.create({
   // Juste le signe, sans cercle (zone de toucher de 44 px grâce à hitSlop)
   pas: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   action: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 52, borderWidth: 1, borderRadius: 12, paddingHorizontal: espace.e3 },
+  roues: { flexDirection: 'row', justifyContent: 'center', gap: espace.e5 },
+  colonneRoue: { alignItems: 'center', gap: 4 },
   lien: { minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' },
 });
