@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BoutonReglages } from '@/components/ui/BoutonReglages';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useDecalageBandeau } from '@/components/ui/BandeauSeance';
 import { basculerSport } from '@/data/accueil/menu';
 import { definirSelection, useMenu } from '@/stores/menu';
 import { rayon } from '@/theme/couleurs';
@@ -17,7 +18,7 @@ import { usePalette } from '@/theme/usePalette';
 // `gauche` : un bouton à poser à la place du menu des sports (Santé y met son check-in, le filtre par sport n'y a pas de sens).
 export function BarreSports({ titre, gauche }: { titre: string; gauche?: ReactNode }) {
   const p = usePalette();
-  const haut = useSafeAreaInsets().top;
+  const haut = useSafeAreaInsets().top + useDecalageBandeau(); // + le bandeau « Séance en cours » s'il est affiché (il flotte au-dessus)
   const { familles, selection, filtre } = useMenu();
   const [menuOuvert, setMenuOuvert] = useState(false);
   // Les cases cochées dans le menu ouvert : une copie de travail, appliquée seulement par « Appliquer »

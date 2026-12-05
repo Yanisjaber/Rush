@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { chronoSeance, dureeSeance } from '@/data/sports/seance-directe';
-import type { SeanceEnCours } from '@/stores/seance-en-cours';
+import { useAuth } from '@/stores/auth';
+import { useSeanceEnCours, type SeanceEnCours } from '@/stores/seance-en-cours';
 import { couleurSport } from '@/theme/sports';
 import { police } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -12,6 +13,11 @@ import { usePalette } from '@/theme/usePalette';
 // Seule la bande est colorée, posée juste sous la barre d'état (`haut` = sa hauteur) et PAR-DESSUS les écrans : elle ne redimensionne pas les onglets (ce qui les faisait sauter à chaque changement de page). Toucher le bandeau ramène à la séance.
 // En pause, il le dit et le chrono est figé.
 export const HAUTEUR_BANDEAU = 24;
+
+/** De combien les barres du haut des onglets descendent : la hauteur du bandeau tant qu'une séance est ouverte, sinon 0. */
+export function useDecalageBandeau(): number {
+  return useSeanceEnCours(useAuth().session?.user.id) ? HAUTEUR_BANDEAU : 0;
+}
 
 export function BandeauSeance({ seance, haut }: { seance: SeanceEnCours; haut: number }) {
   const p = usePalette();

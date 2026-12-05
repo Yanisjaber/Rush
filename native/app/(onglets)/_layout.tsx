@@ -1,8 +1,7 @@
-import { useMemo } from 'react';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { View } from 'react-native';
-import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BandeauSeance, HAUTEUR_BANDEAU } from '@/components/ui/BandeauSeance';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BandeauSeance } from '@/components/ui/BandeauSeance';
 import { useAuth } from '@/stores/auth';
 import { useSeanceEnCours } from '@/stores/seance-en-cours';
 import { police } from '@/theme/typo';
@@ -18,15 +17,11 @@ export default function OngletsLayout() {
   const p = usePalette();
   const { filtre } = useMenu();
   const teinte = filtre === 'tout' ? p.texte : couleurSport(p, filtre);
-  // Une séance de muscu est ouverte : le bandeau flotte sous la barre d'état, et les écrans ajoutent sa hauteur à leur marge du haut (sans être redimensionnés)
+  // Une séance de muscu est ouverte : le bandeau flotte sous la barre d'état ; la barre du haut de chaque onglet (BarreSports) descend de sa hauteur
   const insets = useSafeAreaInsets();
   const seance = useSeanceEnCours(useAuth().session?.user.id);
-  const bandeau = !!seance;
-  // Un objet stable : sinon chaque écran des onglets se recalcule à chaque rendu de ce layout (et saute quand on change d'onglet)
-  const insetsEcrans = useMemo(() => (bandeau ? { ...insets, top: insets.top + HAUTEUR_BANDEAU } : insets), [bandeau, insets.top, insets.bottom, insets.left, insets.right]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <View style={{ flex: 1 }}>
-      <SafeAreaInsetsContext.Provider value={insetsEcrans}>
     <NativeTabs tintColor={teinte} labelStyle={{ fontFamily: police.texte600 }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Accueil</NativeTabs.Trigger.Label>
@@ -49,7 +44,6 @@ export default function OngletsLayout() {
         <NativeTabs.Trigger.Icon sf={{ default: 'bubble.left', selected: 'bubble.left.fill' }} md="chat" />
       </NativeTabs.Trigger>
     </NativeTabs>
-      </SafeAreaInsetsContext.Provider>
       {/* Après les onglets : le bandeau se dessine par-dessus */}
       {seance ? <BandeauSeance seance={seance} haut={insets.top} /> : null}
     </View>
