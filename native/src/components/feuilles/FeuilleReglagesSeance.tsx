@@ -67,7 +67,9 @@ export function FeuilleReglagesSeance({ ouvert, onFermer, couleur, repos, onRepo
             <Switch value={vibrer} onValueChange={onVibrer} accessibilityLabel="Vibration de fin de repos" trackColor={{ true: couleur }} />
           </View>
 
-          <BoutonNatif taille="grand" libelle="OK" accessibilityLabel="Fermer les réglages" onPress={onFermer} teinte={couleur} />
+          <View style={{ alignSelf: 'stretch' }}>
+            <BoutonNatif taille="grand" libelle="OK" accessibilityLabel="Fermer les réglages" onPress={onFermer} teinte={couleur} />
+          </View>
         </View>
       </KeyboardAvoidingView>
     </Modal>

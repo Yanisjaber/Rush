@@ -51,10 +51,10 @@ export function BoutonNatif(props: PropsBoutonNatif) {
       accessibilityLabel={props.accessibilityLabel ?? props.libelle}
       accessibilityState={{ disabled: inactif, busy: props.enCours }}
       onAccessibilityTap={inactif ? undefined : declencher}
-      style={grand ? { alignSelf: 'stretch' } : { alignSelf: 'center' }}
+      style={grand ? { alignSelf: 'stretch', width: '100%' } : { alignSelf: 'center' }}
     >
       {/* Un bouton d'Apple « regular » fait environ 34 pt de haut : la marge autour (qui déclenche aussi l'action) ramène la zone de toucher à 44 pt */}
-      <Pressable onPress={inactif ? undefined : declencher} accessible={false} style={{ paddingVertical: grand ? 0 : 5, justifyContent: 'center' }}>
+      <Pressable onPress={inactif ? undefined : declencher} accessible={false} style={{ paddingVertical: grand ? 0 : 5, justifyContent: 'center', ...(grand ? { alignSelf: 'stretch', width: '100%' } : {}) }}>
         {/* Le thème de l'app (clair ou sombre) s'impose au bouton, pas celui du téléphone */}
         <Host matchContents={grand ? false : true} colorScheme={p.fond === clair.fond ? 'light' : 'dark'} style={grand ? { width: '100%', height: 64 } : undefined}>
           <Button onPress={declencher} label={props.enCours ? 'Enregistrement…' : props.libelle} modifiers={modifiers} />
