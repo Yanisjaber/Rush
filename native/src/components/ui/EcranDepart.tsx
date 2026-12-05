@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   page: { flex: 1 },
   haut: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e2, paddingVertical: espace.e2 },
   retour: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  cartes: { padding: espace.e4, paddingBottom: espace.e5, gap: espace.e3 },
+  cartes: { flex: 1, justifyContent: 'center', padding: espace.e4, paddingBottom: espace.e6, gap: espace.e3 },
   carte: { minHeight: 132, borderRadius: rayon.bloc, padding: espace.e4, justifyContent: 'flex-end', gap: espace.e1 },
   titreCarte: { fontFamily: police.titre800, fontSize: 22, lineHeight: 26 },
   liste: { padding: espace.e4, paddingBottom: espace.e5, gap: espace.e3 },
