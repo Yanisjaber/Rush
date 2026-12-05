@@ -80,15 +80,14 @@ export function FeuilleFin({ ouvert, onFermer, couleur, dureeS, series, volume, 
           </View>
           <ChampTexte etiquette="Nom de la séance" value={nom} onChangeText={setNom} maxLength={120} returnKeyType="done" />
           <ChoixEffort valeur={rpe} onChange={setRpe} etiquette="Effort ressenti (facultatif)" />
-          {series === 0 ? <Text style={[typo.petit, { color: p.texteDoux }]}>Aucune série enregistrée : il n'y a rien à garder. Tu peux continuer la séance ou la supprimer.</Text> : null}
           {erreur ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>{erreur}</Text> : null}
           <Pressable
             onPress={enregistrer}
-            disabled={enCours || series === 0}
+            disabled={enCours}
             accessibilityRole="button"
-            accessibilityState={{ disabled: enCours || series === 0 }}
+            accessibilityState={{ disabled: enCours }}
             accessibilityLabel="Enregistrer la séance"
-            style={({ pressed }) => [styles.enregistrer, { backgroundColor: couleur, opacity: series === 0 ? 0.4 : pressed ? 0.8 : 1 }]}
+            style={({ pressed }) => [styles.enregistrer, { backgroundColor: couleur, opacity: pressed ? 0.8 : 1 }]}
           >
             {enCours ? <ActivityIndicator color={p.encreSurCouleur} /> : <Text style={[typo.corpsFort, { color: p.encreSurCouleur }]}>Enregistrer la séance</Text>}
           </Pressable>
