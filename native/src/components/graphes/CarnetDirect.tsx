@@ -74,7 +74,7 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
       </View>
       {lignes.map((s, i) => (
         <Fragment key={s.id}>
-        <View style={[styles.ligne, styles.interne, { minHeight: 40 }]}>
+        <View style={[styles.ligne, styles.interne, { minHeight: 34 }]}>
           <Text style={[typo.corpsFort, styles.cSerie, { color: p.ok, fontVariant: ['tabular-nums'] }]}>{i + 1}</Text>
           <ValeurEditable colonne={styles.cReps} couleurTexte={p.texte} texte={String(s.reps)} brut={brutDe(s).reps} etiquette={`Répétitions de la série ${i + 1}`} couleur={couleur} onEnregistrer={enregistrer(s, 'reps')} />
           <ValeurEditable colonne={styles.cPoids} couleurTexte={p.texte} texte={`${formatNombre(s.weight_kg)} kg`} brut={brutDe(s).poids} etiquette={`Poids de la série ${i + 1}, en kilos`} couleur={couleur} onEnregistrer={enregistrer(s, 'poids')} />
@@ -150,23 +150,23 @@ const styles = StyleSheet.create({
   // Les lignes du tableau : un peu de marge sur les côtés, pas de filets (l'air sépare les séries)
   interne: { marginHorizontal: espace.e1 },
   // La ligne de la série à faire : surlignée, aux coins arrondis
-  encours: { minHeight: 44, borderRadius: rayon.carte },
-  entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e3, paddingTop: espace.e3, paddingBottom: espace.e2 },
+  encours: { minHeight: 38, borderRadius: rayon.carte },
+  entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e3, paddingTop: espace.e2, paddingBottom: espace.e1 },
   accent: { width: 4, height: 22, borderRadius: 2 },
   pastille: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
-  ligne: { flexDirection: 'row', alignItems: 'center', minHeight: 32 },
+  ligne: { flexDirection: 'row', alignItems: 'center', minHeight: 26 },
   centre: { alignItems: 'center', justifyContent: 'center' },
   poubelle: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   cSerie: { flex: 0.9, textAlign: 'center', fontVariant: ['tabular-nums'] },
   cReps: { flex: 1.2, textAlign: 'center' },
   cPoids: { flex: 1.4, textAlign: 'center' },
   cRir: { flex: 1, textAlign: 'center' },
-  repos: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espace.e1, marginHorizontal: espace.e1, minHeight: 24 },
+  repos: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espace.e1, marginHorizontal: espace.e1, minHeight: 18 },
   filet: { flex: 1, height: StyleSheet.hairlineWidth },
   reposVal: { alignItems: 'center', justifyContent: 'center' },
   // La colonne de la coche, à gauche de la récupération
   cCoche: { flex: 0.8, alignItems: 'center' },
   coche: { width: 28, height: 28, borderRadius: 14, borderWidth: 2 },
-  ajouterSerie: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40 },
+  ajouterSerie: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 32 },
   cAction: { flex: 0.9 },
 });

@@ -75,7 +75,7 @@ export function ValeurEditable({ colonne, couleurTexte, texte, brut, etiquette, 
 
 
 const styles = StyleSheet.create({
-  champValeur: { minWidth: 52, height: 32, borderWidth: 2, borderRadius: 12, textAlign: 'center', paddingHorizontal: 6, paddingVertical: 0, textAlignVertical: 'center', fontVariant: ['tabular-nums'] },
+  champValeur: { minWidth: 52, height: 28, borderWidth: 2, borderRadius: 12, textAlign: 'center', paddingHorizontal: 6, paddingVertical: 0, textAlignVertical: 'center', fontVariant: ['tabular-nums'] },
   celluleValeur: { alignItems: 'center', justifyContent: 'center' },
   valeur: { minHeight: 24, borderRadius: 12, paddingHorizontal: 8, justifyContent: 'center' },
 });
