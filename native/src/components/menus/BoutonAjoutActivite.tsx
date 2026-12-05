@@ -40,10 +40,10 @@ export function BoutonAjoutActivite({ haut }: { haut: number }) {
         accessibilityLabel="Enregistrer une activité"
         accessibilityState={{ expanded: ouvert }}
         hitSlop={4}
-        style={({ pressed }) => [styles.rond, { backgroundColor: couleurSport(p, 'muscu'), opacity: pressed ? 0.8 : 1 }]}
+        style={({ pressed }) => [styles.rond, { backgroundColor: p.surface2, borderColor: p.traitFort, opacity: pressed ? 0.7 : 1 }]}
       >
         <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" accessible={false}>
-          <Path d="M12 5v14M5 12h14" stroke={p.encreSurCouleur} strokeWidth={3} strokeLinecap="round" />
+          <Path d="M12 5v14M5 12h14" stroke={p.texteDoux} strokeWidth={2.6} strokeLinecap="round" />
         </Svg>
       </Pressable>
       <Modal visible={ouvert} transparent animationType="fade" onRequestClose={() => setOuvert(false)}>
@@ -72,7 +72,7 @@ export function BoutonAjoutActivite({ haut }: { haut: number }) {
 }
 
 const styles = StyleSheet.create({
-  rond: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginRight: 4 },
+  rond: { width: 38, height: 38, borderRadius: 19, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginRight: 4 },
   panneau: { position: 'absolute', right: 12, width: 260, borderWidth: 1, borderRadius: rayon.bloc, overflow: 'hidden', paddingBottom: 6 },
   ligne: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, marginHorizontal: 6, borderRadius: 14 },
   point: { width: 10, height: 10, borderRadius: 5 },
