@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { espace, fondCarte, rayon } from '@/theme/couleurs';
 import { couleurSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
@@ -18,11 +19,14 @@ interface Props {
   /** La vignette du corps, et ce qui se passe quand on la touche. */
   corps?: ReactNode;
   onCorps?: () => void;
+  /** Bouton pause / reprise à côté de la durée (absent : pas de bouton). */
+  enPause?: boolean;
+  onPause?: () => void;
 }
 
 const ECART = 8; // l'écart de chaque côté d'un filet (le même que `gap` de la ligne)
 
-export function ChiffresSeance({ duree, series, tonnage, etiquette = '', sport = 'muscu', corps, onCorps }: Props) {
+export function ChiffresSeance({ duree, series, tonnage, etiquette = '', sport = 'muscu', corps, onCorps, enPause = false, onPause }: Props) {
   const p = usePalette();
   const couleur = couleurSport(p, sport);
   // Trois parts de MÊME largeur, mesurées : (largeur de la ligne − les filets et les écarts) ÷ nombre de parts
@@ -41,8 +45,19 @@ export function ChiffresSeance({ duree, series, tonnage, etiquette = '', sport =
       ) : null}
       <View style={styles.ligne} onLayout={surMesure}>
         <View style={[styles.duree, largeurPart]}>
-          <Text style={[typo.micro, styles.titreGrand, { color: couleur }]}>DURÉE</Text>
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} maxFontSizeMultiplier={1.2} style={[styles.grand, { color: p.texte }]}>{duree}</Text>
+          <View style={styles.titreDuree}>
+            <Text style={[typo.micro, styles.titreGrand, { color: couleur }]}>{enPause ? 'EN PAUSE' : 'DURÉE'}</Text>
+            {onPause ? (
+              <Pressable onPress={onPause} accessibilityRole="button" accessibilityLabel={enPause ? 'Reprendre la séance' : 'Mettre la séance en pause'} hitSlop={10} style={({ pressed }) => [styles.pause, { borderColor: couleur }, pressed && { opacity: 0.6 }]}>
+                {enPause ? (
+                  <Svg width={10} height={10} viewBox="0 0 24 24" accessible={false}><Path d="M7 4l13 8-13 8z" fill={couleur} /></Svg>
+                ) : (
+                  <Svg width={10} height={10} viewBox="0 0 24 24" accessible={false}><Path d="M6 4h4v16H6zM14 4h4v16h-4z" fill={couleur} /></Svg>
+                )}
+              </Pressable>
+            ) : null}
+          </View>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} maxFontSizeMultiplier={1.2} style={[styles.grand, { color: p.texte, opacity: enPause ? 0.5 : 1 }]}>{duree}</Text>
         </View>
         <View style={[styles.filet, { backgroundColor: p.trait }]} />
         <View style={[styles.droite, largeurPart]}>
@@ -75,6 +90,8 @@ const styles = StyleSheet.create({
   pastille: { width: 8, height: 8, borderRadius: 4 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: ECART },
   duree: { minWidth: 0, alignItems: 'center' },
+  titreDuree: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  pause: { width: 20, height: 20, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   grand: { fontFamily: police.titre800, fontSize: 38, lineHeight: 42, marginTop: -4, fontVariant: ['tabular-nums'] },
   // Le titre colle à son chiffre (pas d'air entre les deux), mais plus grand
   titreGrand: { fontSize: 14, lineHeight: 16, letterSpacing: 1.2 },

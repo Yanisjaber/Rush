@@ -18,6 +18,10 @@ export interface SeanceEnCours {
   courant: string | null;
   /** L'heure de la dernière série validée : le chrono de récupération part de là. */
   dernierTopMs: number | null;
+  /** Si la séance est en pause : depuis quand (ms). Le chrono de durée et le minuteur de repos sont figés. */
+  pauseDepuisMs?: number | null;
+  /** Le temps déjà passé en pause pendant cette séance (ms) : il ne compte pas dans la durée. */
+  pauseTotaleMs?: number;
   /** La dernière série validée (celle dont on mesurera la récupération quand on validera la suivante). */
   derniereSerieId: string | null;
 }
@@ -115,6 +119,18 @@ export function choisirExercice(cle: string) {
 /** Une série vient d'être validée : le chrono de récupération repart de maintenant. */
 export function noterValidation(serieId: string, maintenantMs: number) {
   if (etat) garder({ ...etat, dernierTopMs: maintenantMs, derniereSerieId: serieId });
+}
+
+/** Met la séance en pause : la durée et le minuteur de repos se figent. */
+export function mettreEnPause() {
+  if (etat && etat.pauseDepuisMs == null) garder({ ...etat, pauseDepuisMs: Date.now() });
+}
+
+/** Reprend la séance : le temps de pause est mis de côté (hors durée) et le minuteur de repos repart là où il s'était arrêté. */
+export function reprendreSeance() {
+  if (!etat || etat.pauseDepuisMs == null) return;
+  const pause = Math.max(0, Date.now() - etat.pauseDepuisMs);
+  garder({ ...etat, pauseDepuisMs: null, pauseTotaleMs: (etat.pauseTotaleMs ?? 0) + pause, dernierTopMs: etat.dernierTopMs != null ? etat.dernierTopMs + pause : null });
 }
 
 export const terminerSeance = () => garder(null);

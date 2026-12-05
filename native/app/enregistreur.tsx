@@ -31,7 +31,7 @@ import { useHistoriqueExercices } from '@/hooks/useHistoriqueExercices';
 import { useSeriesSeance } from '@/hooks/useSeriesSeance';
 import { ajoutsChanges } from '@/stores/ajouts';
 import { useAuth } from '@/stores/auth';
-import { ajouterExercice, chargerSeanceEnCours, choisirExercice, demarrerSeance, lireSeanceEnCours, deplacerExercice, noterValidation, replierExercice, retirerExercice, terminerSeance, useSeanceEnCours } from '@/stores/seance-en-cours';
+import { ajouterExercice, chargerSeanceEnCours, choisirExercice, demarrerSeance, lireSeanceEnCours, deplacerExercice, mettreEnPause, noterValidation, reprendreSeance, replierExercice, retirerExercice, terminerSeance, useSeanceEnCours } from '@/stores/seance-en-cours';
 import { espace, rayon } from '@/theme/couleurs';
 import { IconeSport } from '@/components/ui/IconeSport';
 import { couleurSport } from '@/theme/sports';
@@ -157,11 +157,12 @@ export default function Enregistreur() {
   // Le repos visé est atteint : une vibration, une seule fois par série
   const topMs = seance?.dernierTopMs ?? null;
   useEffect(() => {
-    if (topMs != null && maintenant - topMs >= cibleRepos * 1000 && topVibre.current !== topMs) {
+    const hor = seance?.pauseDepuisMs ?? maintenant; // figée pendant la pause : pas de vibration pendant qu'on est en pause
+    if (topMs != null && hor - topMs >= cibleRepos * 1000 && topVibre.current !== topMs) {
       topVibre.current = topMs;
       if (vibrer && reposActif) Vibration.vibrate();
     }
-  }, [maintenant, topMs, cibleRepos, vibrer, reposActif]);
+  }, [maintenant, topMs, cibleRepos, vibrer, reposActif, seance?.pauseDepuisMs]);
 
   useEffect(() => {
     const t = setInterval(() => setMaintenant(Date.now()), 1000);
@@ -237,7 +238,10 @@ export default function Enregistreur() {
     if (nbSeriesVu.current !== -1) animer();
     nbSeriesVu.current = series.length;
   }
-  const duree = dureeSeance(seance.debutMs, maintenant);
+  // En pause, l'horloge est figée au moment de la pause ; le temps déjà passé en pause ne compte pas dans la durée
+  const enPause = seance.pauseDepuisMs != null;
+  const horloge = seance.pauseDepuisMs ?? maintenant;
+  const duree = dureeSeance(seance.debutMs + (seance.pauseTotaleMs ?? 0), horloge);
   const resume = resumeSeance(series);
   const seriesDe = (cle: string) => series.filter((s) => s.exercise_key === cle);
   const lignesCourant = courant ? seriesDe(courant.cle) : [];
@@ -245,7 +249,7 @@ export default function Enregistreur() {
   // Un record battu en direct : le 1RM estimé de l'exercice dépasse tout l'historique (comme dans le récap de la séance)
   const bilan = courant && lignesCourant.length ? bilanExercice(lignesCourant, historiqueTous, courant.cle, seance.id, seance.debutIso) : null;
   const recordEnDirect = bilan?.record ? { rm: bilan.rm, ancienRm: bilan.ancienRm, indexMeilleure: bilan.indexMeilleure } : null;
-  const recup = seance.dernierTopMs != null ? reposMesure(seance.dernierTopMs, maintenant) : null;
+  const recup = seance.dernierTopMs != null ? reposMesure(seance.dernierTopMs, horloge) : null;
 
   // Les lignes à faire de l'exercice courant : valeurs proposées (même numéro de série à la dernière séance), corrigées par ce que tu as saisi
   const restantes = numeroSuivant == null ? 0 : 61 - numeroSuivant; // combien de séries on peut encore ajouter (60 au plus)
@@ -280,15 +284,17 @@ export default function Enregistreur() {
     if (!courant || enCours || k >= nbLignes || k > 0) return; // dans l'ordre : on ne coche pas une série avant celle qui la précède
     const v = validerSerie({ ...brouillonDe(k), repos: '' });
     if (!v.ok) return Alert.alert('Série non ajoutée', v.erreur);
+    if (lireSeanceEnCours()?.pauseDepuisMs != null) reprendreSeance(); // valider une série pendant la pause la reprend
     if (numeroSuivant == null) return Alert.alert('Série non ajoutée', '60 séries au maximum pour un exercice.');
     // La série s'affiche TOUT DE SUITE (coche verte, ligne à faire retirée, récup relancée) ; l'enregistrement se fait derrière. S'il échoue, on remet la ligne et on le dit.
     const maintenantMs = Date.now();
     derniereValidation.current = maintenantMs; // seule une validation à l'instant peut déclencher la célébration d'un record
     // On note le repos visé (le minuteur), jamais le temps entre deux coches : celui-ci inclut la durée de la série elle-même. Validée avant la fin du minuteur : le temps écoulé.
-    const ecoule = reposMesure(seance.dernierTopMs, maintenantMs);
+    const frais = lireSeanceEnCours() ?? seance; // après une reprise, le point de départ du repos a été décalé de la durée de la pause
+    const ecoule = reposMesure(frais.dernierTopMs, maintenantMs);
     const recupMesuree = !reposActif || ecoule == null ? null : Math.min(ecoule, cibleRepos);
     const precedente = series.find((s) => s.id === seance.derniereSerieId);
-    const avant = { id: seance.derniereSerieId, top: seance.dernierTopMs };
+    const avant = { id: frais.derniereSerieId, top: frais.dernierTopMs };
     const saisie = brouillonDe(k);
     const cle = courant.cle;
     const { provisoire, suite } = force.ajouterVite(
@@ -327,7 +333,7 @@ export default function Enregistreur() {
       return Alert.alert('Série non enregistrée', `${r.erreur || "Impossible d'ajouter la série."} La ligne est revenue : revalide-la.`);
     }
     if (lireSeanceEnCours()?.derniereSerieId === provisoire.id) noterValidation(r.serie.id, lireSeanceEnCours()?.dernierTopMs ?? maintenantMs); // l'identifiant provisoire devient le vrai
-    majDureeSortie(userId, seance.id, dureeSeance(seance.debutMs, Date.now())).catch(() => {}); // pour qu'une séance interrompue garde une durée juste
+    majDureeSortie(userId, seance.id, dureeSeance(seance.debutMs + (seance.pauseTotaleMs ?? 0), Date.now())).catch(() => {}); // pour qu'une séance interrompue garde une durée juste
   };
 
   // Décocher une série faite : elle repasse en ligne à faire, avec ses valeurs (elle est retirée de la séance tant qu'on ne la revalide pas)
@@ -382,7 +388,7 @@ export default function Enregistreur() {
   };
 
   const terminer = async (nom: string, rpe: number | null): Promise<string> => {
-    const l = ligneFin(seance.debutIso, dureeSeance(seance.debutMs, Date.now()), { nom, rpe });
+    const l = ligneFin(seance.debutIso, dureeSeance(seance.debutMs + (seance.pauseTotaleMs ?? 0) + (seance.pauseDepuisMs != null ? Date.now() - seance.pauseDepuisMs : 0), Date.now()), { nom, rpe });
     if (!l.ok) return l.erreur;
     const r = await modifierSortie(userId, seance.id, l.ligne);
     if (r.erreur) return r.erreur;
@@ -426,7 +432,7 @@ export default function Enregistreur() {
 
       <ScrollView scrollEnabled={!deplace} contentContainerStyle={{ padding: espace.e4, paddingBottom: espace.e5, gap: espace.e3 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         {/* Le bloc de séance */}
-        <ChiffresSeance corps={<SilhouetteCorps muscles={musclesDeLaSeance(series)} legendes={false} etiquette="Muscles travaillés" />} onCorps={() => router.push('/muscles-seance')} duree={chronoSeance(duree)} series={String(resume.series)} tonnage={formatNombre(resume.volume)} />
+        <ChiffresSeance corps={<SilhouetteCorps muscles={musclesDeLaSeance(series)} legendes={false} etiquette="Muscles travaillés" />} onCorps={() => router.push('/muscles-seance')} enPause={enPause} onPause={() => (enPause ? reprendreSeance() : mettreEnPause())} duree={chronoSeance(duree)} series={String(resume.series)} tonnage={formatNombre(resume.volume)} />
 
         {/* Le fil de la séance */}
         <ListeExercices
