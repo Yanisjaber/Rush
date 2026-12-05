@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { CarteDirect } from '@/components/graphes/CarteDirect';
 import { BoutonNatif } from '@/components/ui/BoutonNatif';
 import { IconeSport } from '@/components/ui/IconeSport';
 import { creerSortie } from '@/data/acces/api';
@@ -187,7 +188,7 @@ export default function EnregistreurActivite() {
               <View style={[styles.filet, { backgroundColor: p.trait }]} />
               <Stat etiquette="D+" valeur={String(resume.denivele)} unite="m" />
             </View>
-            <Trace points={points} couleur={couleur} />
+            <CarteDirect points={points} couleur={couleur} hauteur={240} repli={<Trace points={points} couleur={couleur} />} />
           </>
         ) : null}
       </ScrollView>
@@ -244,7 +245,7 @@ function Stat({ etiquette, valeur, unite }: { etiquette: string; valeur: string;
 const LARGEUR_TRACE = 340;
 const HAUTEUR_TRACE = 130;
 
-/** La trace du parcours, dessinée à l'échelle dans un cadre (sans fond de carte) : un point marque la position actuelle. */
+/** Repli quand la carte native n'est pas là (app pas recompilée) : la trace du parcours dessinée à l'échelle dans un cadre, sans fond de carte. */
 function Trace({ points, couleur }: { points: PointGps[]; couleur: string }) {
   const p = usePalette();
   const chemin = useMemo(() => {
