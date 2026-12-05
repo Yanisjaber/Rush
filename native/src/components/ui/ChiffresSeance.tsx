@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   ligneEtiquette: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   pastille: { width: 8, height: 8, borderRadius: 4 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e2 },
-  duree: { flex: 1 },
+  duree: { flexShrink: 1 },
   grand: { fontFamily: police.titre800, fontSize: 38, lineHeight: 42, marginTop: -4, fontVariant: ['tabular-nums'] },
   // Le titre colle à son chiffre (pas d'air entre les deux), mais plus grand
   titreGrand: { fontSize: 14, lineHeight: 16, letterSpacing: 1.2 },
@@ -73,5 +73,5 @@ const styles = StyleSheet.create({
   filet: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
   droite: { gap: espace.e3, minWidth: 88 },
   moyen: { fontFamily: police.titre800, fontSize: 26, lineHeight: 30, fontVariant: ['tabular-nums'] },
-  corps: { width: 72, alignItems: 'center', justifyContent: 'center' },
+  corps: { marginLeft: 'auto', width: 72, alignItems: 'center', justifyContent: 'center' },
 });
