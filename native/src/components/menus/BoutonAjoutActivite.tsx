@@ -2,6 +2,8 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Easing, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { useAuth } from '@/stores/auth';
+import { useSeanceEnCours } from '@/stores/seance-en-cours';
 import { dateIsoLocale } from '@/data/outils/format';
 import { couleurSport } from '@/theme/sports';
 import { police } from '@/theme/typo';
@@ -43,6 +45,7 @@ export function BoutonAjoutActivite({ haut }: { haut: number }) {
   const [ouvert, setOuvert] = useState(false);
   const [centre, setCentre] = useState({ x: width - 40, y: haut + 26 }); // le centre du bouton à l'écran
   const progres = useRef(new Animated.Value(0)).current;
+  const enCours = useSeanceEnCours(useAuth().session?.user.id) != null; // une séance est déjà en cours : pas d'autre enregistrement en même temps
 
   const ouvrir = () =>
     bouton.current?.measureInWindow((x, y, w, h) => {
@@ -63,6 +66,8 @@ export function BoutonAjoutActivite({ haut }: { haut: number }) {
     if (!s.type) return router.push('/enregistreur');
     router.push({ pathname: '/ajout-sortie', params: { date: dateIsoLocale(), type: s.type } });
   };
+
+  if (enCours && !ouvert) return null;
 
   return (
     <>
