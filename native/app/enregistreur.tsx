@@ -249,23 +249,41 @@ export default function Enregistreur() {
     const v = validerSerie({ ...brouillonDe(k), repos: '' });
     if (!v.ok) return Alert.alert('Série non ajoutée', v.erreur);
     if (numeroSuivant == null) return Alert.alert('Série non ajoutée', '60 séries au maximum pour un exercice.');
-    setEnCours(true);
-    // La récupération se mesure APRÈS une série : le temps depuis la dernière série validée est celui de cette série-là (si on ne l'a pas déjà noté à la main)
+    // La série s'affiche TOUT DE SUITE (coche verte, ligne à faire retirée, récup relancée) ; l'enregistrement se fait derrière. S'il échoue, on remet la ligne et on le dit.
     const maintenantMs = Date.now();
     // On note le repos visé (le minuteur), jamais le temps entre deux coches : celui-ci inclut la durée de la série elle-même. Validée avant la fin du minuteur : le temps écoulé.
     const ecoule = reposMesure(seance.dernierTopMs, maintenantMs);
     const recupMesuree = ecoule == null ? null : Math.min(ecoule, cibleRepos);
     const precedente = series.find((s) => s.id === seance.derniereSerieId);
-    if (precedente && recupMesuree != null && precedente.rest_s == null) {
-      const msg = await force.modifier(precedente.id, { reps: precedente.reps, weight_kg: Number(precedente.weight_kg), rir: precedente.rir ?? null, rest_s: recupMesuree });
-      if (msg) Alert.alert('Récupération non enregistrée', msg);
-    }
-    const r = await force.ajouterEtLire(
-      { activity_id: seance.id, date: seance.debutIso.slice(0, 10), exercise_key: courant.cle, exercise_name: courant.nom, muscle_group: courant.groupe, position: seance.exercices.findIndex((e) => e.cle === courant.cle), set_no: numeroSuivant },
+    const avant = { id: seance.derniereSerieId, top: seance.dernierTopMs };
+    const saisie = brouillonDe(k);
+    const cle = courant.cle;
+    const { provisoire, suite } = force.ajouterVite(
+      { activity_id: seance.id, date: seance.debutIso.slice(0, 10), exercise_key: cle, exercise_name: courant.nom, muscle_group: courant.groupe, position: seance.exercices.findIndex((e) => e.cle === cle), set_no: numeroSuivant },
       { reps: v.reps, weight_kg: v.weight_kg, rir: v.rir, rest_s: null },
     );
-    setEnCours(false);
+    animer();
+    noterValidation(provisoire.id, maintenantMs);
+    retirerLigne(k, 0); // la ligne validée devient une série faite ; une nouvelle ligne seulement si tu appuies sur « Ajouter une série »
+    if (precedente && recupMesuree != null && precedente.rest_s == null && !precedente.id.startsWith('tmp-')) {
+      force.modifier(precedente.id, { reps: precedente.reps, weight_kg: Number(precedente.weight_kg), rir: precedente.rir ?? null, rest_s: recupMesuree }).then((msg) => { if (msg) Alert.alert('Récupération non enregistrée', msg); }).catch(() => {});
+    }
+    const r = await suite;
     if (r.erreur || !r.serie) {
+      // Échec : la série retirée de la liste, la ligne revient avec ses valeurs, le minuteur revient à l'état d'avant
+      animer();
+      setBrouillons((b) => {
+        const rendu: Record<string, Partial<BrutSerie>> = {};
+        for (const [c, val] of Object.entries(b)) {
+          const m = /^(.*)#(\d+)$/.exec(c);
+          if (m && m[1] === cle) rendu[`${cle}#${Number(m[2]) + 1}`] = val;
+          else rendu[c] = val;
+        }
+        rendu[`${cle}#0`] = { reps: saisie.reps, poids: saisie.poids, rir: saisie.rir };
+        return rendu;
+      });
+      setNbAVenir((n) => ({ ...n, [cle]: (n[cle] ?? 0) + 1 }));
+      if (avant.id && avant.top != null) noterValidation(avant.id, avant.top);
       // La séance a-t-elle disparu de ton compte (supprimée ailleurs) ? Alors on en recommence une, au lieu de bloquer chaque série
       if (!(await sortieExiste(userId, seance.id))) {
         terminerSeance();
@@ -273,16 +291,15 @@ export default function Enregistreur() {
         void demarrer([]);
         return Alert.alert('Séance recommencée', "Cette séance n'existait plus sur ton compte : une nouvelle séance vient de démarrer. Refais ta série.");
       }
-      return Alert.alert('Série non ajoutée', r.erreur || "Impossible d'ajouter la série.");
+      return Alert.alert('Série non enregistrée', `${r.erreur || "Impossible d'ajouter la série."} La ligne est revenue : revalide-la.`);
     }
-    noterValidation(r.serie.id, Date.now());
-    retirerLigne(k, 0); // la ligne validée devient une série faite ; une nouvelle ligne seulement si tu appuies sur « Ajouter une série »
+    if (lireSeanceEnCours()?.derniereSerieId === provisoire.id) noterValidation(r.serie.id, lireSeanceEnCours()?.dernierTopMs ?? maintenantMs); // l'identifiant provisoire devient le vrai
     majDureeSortie(userId, seance.id, dureeSeance(seance.debutMs, Date.now())).catch(() => {}); // pour qu'une séance interrompue garde une durée juste
   };
 
   // Décocher une série faite : elle repasse en ligne à faire, avec ses valeurs (elle est retirée de la séance tant qu'on ne la revalide pas)
   const decocher = async (s: SerieForce) => {
-    if (!courant || enCours) return;
+    if (!courant || enCours || s.id.startsWith('tmp-')) return; // une série en cours d'enregistrement ne se décoche pas
     const cle = courant.cle;
     setEnCours(true);
     const msg = await force.supprimer(s.id);
@@ -379,8 +396,8 @@ export default function Enregistreur() {
                       record={recordEnDirect}
                       onDecocher={(s) => void decocher(s)}
                       onReplier={() => { animer(); replierExercice(); }}
-                      onModifier={force.modifier}
-                      onSupprimer={force.supprimer}
+                      onModifier={(id, v) => (id.startsWith('tmp-') ? Promise.resolve('Cette série est en cours d\'enregistrement, réessaie dans un instant.') : force.modifier(id, v))}
+                      onSupprimer={(id) => (id.startsWith('tmp-') ? Promise.resolve('Cette série est en cours d\'enregistrement, réessaie dans un instant.') : force.supprimer(id))}
                     />
                   ) : (
                     <Pressable

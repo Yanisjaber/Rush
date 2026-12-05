@@ -35,6 +35,27 @@ export function useSeriesSeance(id: string, actif: boolean) {
     return { erreur: '', serie: nouvelle };
   }, [userId, majSeries]);
 
+  /**
+   * Ajoute une série EN L'AFFICHANT TOUT DE SUITE (identifiant provisoire « tmp-… »), puis l'enregistre en arrière-plan :
+   * `suite` se résout quand c'est fait (la série provisoire est alors remplacée par la vraie) ou échoue (elle est retirée de la liste, erreur renvoyée).
+   */
+  const ajouterVite = useCallback((base: BaseSerie, v: ValeursSerieBase): { provisoire: SerieForce; suite: Promise<{ erreur: string; serie: SerieForce | null }> } => {
+    const provisoire: SerieForce = { id: `tmp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, ...base, reps: v.reps, weight_kg: v.weight_kg, rir: v.rir ?? undefined, rest_s: null };
+    majSeries((s) => [...s, provisoire]);
+    const suite = (async () => {
+      if (!userId) { majSeries((s) => s.filter((x) => x.id !== provisoire.id)); return { erreur: 'Tu dois être connecté.', serie: null }; }
+      const r = await ajouterSerie(userId, base, v).catch(() => ({ data: null, erreur: "Impossible d'ajouter la série." }));
+      if (r.erreur || !r.data) {
+        majSeries((s) => s.filter((x) => x.id !== provisoire.id));
+        return { erreur: r.erreur || "Impossible d'ajouter la série.", serie: null };
+      }
+      const vraie = r.data;
+      majSeries((s) => s.map((x) => (x.id === provisoire.id ? vraie : x)));
+      return { erreur: '', serie: vraie };
+    })();
+    return { provisoire, suite };
+  }, [userId, majSeries]);
+
   const ajouter = useCallback(async (base: BaseSerie, v: ValeursSerieBase): Promise<string> => (await ajouterEtLire(base, v)).erreur, [ajouterEtLire]);
 
   const modifier = useCallback(async (serieId: string, v: ValeursSerieBase): Promise<string> => {
@@ -54,5 +75,5 @@ export function useSeriesSeance(id: string, actif: boolean) {
     return '';
   }, [userId, majSeries]);
 
-  return { series: courant?.series ?? [], erreur: courant?.erreur ?? '', chargement: !!actif && !!userId && !courant, ajouter, ajouterEtLire, modifier, supprimer };
+  return { series: courant?.series ?? [], erreur: courant?.erreur ?? '', chargement: !!actif && !!userId && !courant, ajouter, ajouterEtLire, ajouterVite, modifier, supprimer };
 }
