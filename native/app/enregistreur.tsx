@@ -51,8 +51,9 @@ const GLISSE = {
   delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
 };
 // Le fond rouge du balayage : invisible au repos et pendant un simple appui (la carte ne doit jamais laisser voir la poubelle), il apparaît en fondu avec le geste
-function ActionSupprimer({ progress, etiquette, fond, children }: { progress: SharedValue<number>; etiquette: string; fond: string; children: ReactNode }) {
-  const style = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0, 0.15, 0.5], [0, 0, 1], 'clamp') }));
+function ActionSupprimer({ progress, translation, etiquette, fond, children }: { progress: SharedValue<number>; translation: SharedValue<number>; etiquette: string; fond: string; children: ReactNode }) {
+  // Le rouge s'élargit avec le doigt : on peut balayer jusqu'au bout de la carte (la poubelle reste collée au bord de la carte)
+  const style = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0, 0.15, 0.5], [0, 0, 1], 'clamp'), width: Math.max(84, -translation.value) }));
   return (
     <Reanimated.View accessible accessibilityLabel={etiquette} style={[styles.balayage, { backgroundColor: fond }, style]}>
       <View pointerEvents="none" style={{ position: 'absolute', left: -rayon.carte, top: 0, bottom: 0, width: rayon.carte, backgroundColor: fond }} />
@@ -448,13 +449,14 @@ export default function Enregistreur() {
                 <View style={styles.jalonContenu}>
                 <ReanimatedSwipeable
                   ref={(r) => { balayes.current[e.cle] = r; }}
-                  overshootRight={false}
+                  overshootRight
+                  overshootFriction={1}
                   rightThreshold={64}
-                  friction={1.6}
+                  friction={1}
                   enabled={!deplace}
                   onSwipeableOpen={() => supprimerExercice(e, lignes.length)} // seule la zone de droite existe : toute ouverture = suppression (la direction renvoyée est inversée selon les versions)
-                  renderRightActions={(progress) => (
-                    <ActionSupprimer progress={progress} etiquette={`Supprimer ${e.nom}`} fond={p.danger}>
+                  renderRightActions={(progress, translation) => (
+                    <ActionSupprimer progress={progress} translation={translation} etiquette={`Supprimer ${e.nom}`} fond={p.danger}>
                       <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
                     </ActionSupprimer>
                   )}
@@ -550,7 +552,7 @@ const styles = StyleSheet.create({
   reduire: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   badgeRecord: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
   // Le rouge est carré à gauche ; un prolongement (voir ActionSupprimer) passe SOUS le bord arrondi de la carte, sans cran. Pas de marge négative : elle fausserait la mesure du balayage (il s'arrêtait net).
-  balayage: { width: 84, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
+  balayage: { width: 84, alignSelf: 'stretch', alignItems: 'flex-start', justifyContent: 'center', paddingLeft: 29 },
   jalon: { flexDirection: 'row', gap: espace.e3 },
   jalonContenu: { flex: 1, paddingBottom: espace.e3 },
   replie: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 56, borderWidth: 1, borderRadius: rayon.carte, padding: espace.e3 },
