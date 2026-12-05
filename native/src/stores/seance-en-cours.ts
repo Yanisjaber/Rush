@@ -88,6 +88,12 @@ export function ajouterExercice(e: ExerciceSeance) {
   garder({ ...etat, exercices: deja ? etat.exercices : [...etat.exercices, { cle: e.cle, nom: e.nom, groupe: e.groupe }], courant: e.cle });
 }
 
+/** Retire un exercice de la séance (ses séries sont supprimées à part, en base) ; s'il était ouvert, plus aucun n'est ouvert. */
+export function retirerExercice(cle: string) {
+  if (!etat) return;
+  garder({ ...etat, exercices: etat.exercices.filter((x) => x.cle !== cle), courant: etat.courant === cle ? null : etat.courant });
+}
+
 /** Referme l'exercice ouvert (aucun exercice courant) : toutes les cartes sont repliées. */
 export function replierExercice() {
   if (etat) garder({ ...etat, courant: null });

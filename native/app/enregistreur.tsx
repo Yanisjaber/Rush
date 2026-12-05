@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -25,7 +26,7 @@ import { useHistoriqueExercices } from '@/hooks/useHistoriqueExercices';
 import { useSeriesSeance } from '@/hooks/useSeriesSeance';
 import { ajoutsChanges } from '@/stores/ajouts';
 import { useAuth } from '@/stores/auth';
-import { ajouterExercice, chargerSeanceEnCours, choisirExercice, demarrerSeance, lireSeanceEnCours, noterValidation, replierExercice, terminerSeance, useSeanceEnCours } from '@/stores/seance-en-cours';
+import { ajouterExercice, chargerSeanceEnCours, choisirExercice, demarrerSeance, lireSeanceEnCours, noterValidation, replierExercice, retirerExercice, terminerSeance, useSeanceEnCours } from '@/stores/seance-en-cours';
 import { espace, rayon } from '@/theme/couleurs';
 import { IconeSport } from '@/components/ui/IconeSport';
 import { couleurSport } from '@/theme/sports';
@@ -55,6 +56,7 @@ export default function Enregistreur() {
   const couleur = couleurSport(p, 'muscu');
   const [erreurDemarrage, setErreurDemarrage] = useState('');
   const lance = useRef(false);
+  const balayes = useRef<Record<string, SwipeableMethods | null>>({}); // les cartes qu'on peut balayer, pour les refermer
   const nbSeriesVu = useRef(-1); // pour animer l'arrivée ou le départ d'une série
   const [picker, setPicker] = useState(false);
   const [fin, setFin] = useState(false);
@@ -322,6 +324,28 @@ export default function Enregistreur() {
     setNbAVenir((n) => ({ ...n, [cle]: (n[cle] ?? nbDefaut) + 1 }));
   };
 
+  // Balayer une carte vers la gauche : supprimer l'exercice (et ses séries) après confirmation
+  const supprimerExercice = (e: ExerciceSeance, nbSeries: number) => {
+    const fermer = () => balayes.current[e.cle]?.close();
+    const faire = async () => {
+      const mesSeries = seriesDe(e.cle);
+      if (mesSeries.some((s) => s.id.startsWith('tmp-'))) { fermer(); return Alert.alert('Exercice non supprimé', 'Une série est en cours d\'enregistrement, réessaie dans un instant.'); }
+      for (const s of mesSeries) {
+        const msg = await force.supprimer(s.id);
+        if (msg) { fermer(); return Alert.alert('Exercice non supprimé', msg); }
+      }
+      animer();
+      retirerExercice(e.cle);
+      setNbAVenir((n) => { const { [e.cle]: _, ...reste } = n; return reste; });
+    };
+    Alert.alert(
+      `Supprimer « ${e.nom} » ?`,
+      nbSeries ? `Ses ${nbSeries} série${nbSeries > 1 ? 's' : ''} disparaissent de la séance.` : 'Il disparaît de la séance.',
+      [{ text: 'Annuler', style: 'cancel', onPress: fermer }, { text: 'Supprimer', style: 'destructive', onPress: () => void faire() }],
+      { onDismiss: fermer },
+    );
+  };
+
   const choisir = (e: Exercice) => {
     animer();
     ajouterExercice({ cle: e.cle, nom: e.nom, groupe: e.groupe });
@@ -378,7 +402,20 @@ export default function Enregistreur() {
             const recordExo = lignes.length ? bilanExercice(lignes, historiqueTous, e.cle, seance.id, seance.debutIso).record : false;
             return (
               <View key={e.cle} style={styles.jalon}>
-                <View style={styles.jalonContenu}>
+                <ReanimatedSwipeable
+                  ref={(r) => { balayes.current[e.cle] = r; }}
+                  overshootRight={false}
+                  rightThreshold={64}
+                  friction={1.6}
+                  onSwipeableOpen={(direction) => { if (direction === 'right') supprimerExercice(e, lignes.length); }}
+                  renderRightActions={() => (
+                    <View style={[styles.balayage, { backgroundColor: p.danger }]}>
+                      <Text style={[typo.corpsFort, { color: '#FFFFFF' }]}>Supprimer</Text>
+                    </View>
+                  )}
+                  containerStyle={styles.jalonContenu}
+                >
+                  <View>
                   {etat === 'courant' ? (
                     <CarnetDirect
                       exercice={e}
@@ -421,7 +458,8 @@ export default function Enregistreur() {
                       {etat === 'fait' ? <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 12.5l4.5 4.5L19 7.5" stroke={p.ok} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" /></Svg> : null}
                     </Pressable>
                   )}
-                </View>
+                  </View>
+                </ReanimatedSwipeable>
               </View>
             );
           })}
@@ -448,6 +486,7 @@ const styles = StyleSheet.create({
   haut: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e2, paddingVertical: espace.e2 },
   reduire: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   badgeRecord: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
+  balayage: { width: 96, alignSelf: 'stretch', marginLeft: espace.e2, borderRadius: rayon.carte, alignItems: 'center', justifyContent: 'center' },
   jalon: { flexDirection: 'row', gap: espace.e3 },
   jalonContenu: { flex: 1, paddingBottom: espace.e3 },
   replie: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 56, borderWidth: 1, borderRadius: rayon.carte, padding: espace.e3 },
