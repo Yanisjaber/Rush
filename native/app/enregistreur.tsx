@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
+import { ActivityIndicator, Alert, LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CarnetDirect } from '@/components/graphes/CarnetDirect';
@@ -35,6 +35,15 @@ import { usePalette } from '@/theme/usePalette';
 //  - le fil de la séance : un point par exercice (fait, en cours, à venir), l'exercice en cours déplié avec son tableau ;
 //  - le gros bouton « Série faite » : il enregistre la série prévue (copie de la précédente, modifiable) et lance la récupération.
 // La séance existe en base dès le démarrage et chaque série y est écrite quand on la valide : rien ne se perd si l'app se ferme (on reprend depuis le « + » du calendrier).
+// L'ouverture et la fermeture d'un exercice glissent : les cartes se déplacent et se redimensionnent en douceur, le contenu apparaît et disparaît en fondu
+const GLISSE = {
+  duration: 320,
+  create: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
+  update: { type: LayoutAnimation.Types.spring, springDamping: 0.82 },
+  delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
+};
+const animer = () => LayoutAnimation.configureNext(GLISSE);
+
 export default function Enregistreur() {
   const p = usePalette();
   const router = useRouter();
@@ -289,6 +298,7 @@ export default function Enregistreur() {
   };
 
   const choisir = (e: Exercice) => {
+    animer();
     ajouterExercice({ cle: e.cle, nom: e.nom, groupe: e.groupe });
     setPicker(false);
   };
@@ -362,13 +372,13 @@ export default function Enregistreur() {
                       onCible={setCibleRepos}
                       record={recordEnDirect}
                       onDecocher={(s) => void decocher(s)}
-                      onReplier={replierExercice}
+                      onReplier={() => { animer(); replierExercice(); }}
                       onModifier={force.modifier}
                       onSupprimer={force.supprimer}
                     />
                   ) : (
                     <Pressable
-                      onPress={() => choisirExercice(e.cle)}
+                      onPress={() => { animer(); choisirExercice(e.cle); }}
                       accessibilityRole="button"
                       accessibilityLabel={`${e.nom}, ${r.series} série${r.series > 1 ? 's' : ''}${etat === 'fait' ? ', fait' : ''}. Reprendre cet exercice`}
                       style={({ pressed }) => [styles.replie, { borderColor: p.trait, backgroundColor: p.surface }, pressed && { opacity: 0.6 }]}
