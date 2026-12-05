@@ -3,8 +3,8 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Easing, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useAuth } from '@/stores/auth';
+import { useActiviteEnCours } from '@/stores/enregistrement-activite';
 import { useSeanceEnCours } from '@/stores/seance-en-cours';
-import { dateIsoLocale } from '@/data/outils/format';
 import { couleurSport } from '@/theme/sports';
 import { police } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -44,10 +44,17 @@ export function BoutonAjoutActivite({ haut }: { haut: number }) {
   const [ouvert, setOuvert] = useState(false);
   const [centre, setCentre] = useState({ x: width - 40, y: haut + 26 }); // le centre du bouton à l'écran
   const progres = useRef(new Animated.Value(0)).current;
-  const enCours = useSeanceEnCours(useAuth().session?.user.id) != null; // une séance est déjà en cours : pas d'autre enregistrement en même temps
+  const userId = useAuth().session?.user.id;
+  const enCours = useSeanceEnCours(userId) != null;
+  const activiteEnCours = useActiviteEnCours(userId).activite; // une séance est déjà en cours : pas d'autre enregistrement en même temps
 
   const rayonArc = Math.min(RAYON_MAX, centre.x - 44);
-  const ouvrir = () =>
+  const ouvrir = () => {
+    // Une activité est déjà en cours : le « + » y ramène directement
+    if (activiteEnCours) return router.push({ pathname: '/enregistreur-activite', params: { type: activiteEnCours.type } });
+    ouvrirEventail();
+  };
+  const ouvrirEventail = () =>
     bouton.current?.measureInWindow((x, y, w, h) => {
       setCentre({ x: x + w / 2, y: y + h / 2 });
       setOuvert(true);
@@ -64,7 +71,7 @@ export function BoutonAjoutActivite({ haut }: { haut: number }) {
   const choisir = (s: Sport) => {
     setOuvert(false);
     if (!s.type) return router.push('/enregistreur');
-    router.push({ pathname: '/ajout-sortie', params: { date: dateIsoLocale(), type: s.type } });
+    router.push({ pathname: '/enregistreur-activite', params: { type: s.type } });
   };
 
   if (enCours && !ouvert) return null;
@@ -76,7 +83,7 @@ export function BoutonAjoutActivite({ haut }: { haut: number }) {
         collapsable={false}
         onPress={ouvrir}
         accessibilityRole="button"
-        accessibilityLabel="Enregistrer une activité"
+        accessibilityLabel={activiteEnCours ? "Revenir à l'activité en cours" : "Enregistrer une activité"}
         accessibilityState={{ expanded: ouvert }}
         hitSlop={4}
         style={({ pressed }) => [styles.rond, { backgroundColor: p.surface2, borderColor: p.traitFort, opacity: pressed ? 0.7 : 1 }]}

@@ -12,7 +12,11 @@
       "supportsTablet": true,
       "bundleIdentifier": "fr.yanisjaber.rush",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": [
+          "location",
+          "bluetooth-central"
+        ]
       }
     },
     "android": {
@@ -38,6 +42,26 @@
         "expo-image-picker",
         {
           "photosPermission": "Rush utilise ta photo pour ton profil."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Rush enregistre ton parcours (course, vélo, ski) même écran verrouillé.",
+          "locationWhenInUsePermission": "Rush enregistre ton parcours pendant ton activité.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": true,
+          "modes": [
+            "central"
+          ],
+          "bluetoothAlwaysPermission": "Rush se connecte à ta ceinture cardio pour afficher et enregistrer ta fréquence cardiaque."
         }
       ],
       "expo-font",

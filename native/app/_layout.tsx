@@ -14,6 +14,7 @@ import { InstrumentSans_500Medium } from '@expo-google-fonts/instrument-sans/500
 import { InstrumentSans_600SemiBold } from '@expo-google-fonts/instrument-sans/600SemiBold';
 import { EcranChargement } from '@/components/ui/EcranChargement';
 import { ZoneClavier } from '@/components/champs/ZoneClavier';
+import '@/services/gps-activite'; // définit la tâche GPS : elle doit exister dès le lancement de l'app, avant que le système la réveille
 import { initAuth, useAuth } from '@/stores/auth';
 import { marquerAccueilCharge, useAccueilCharge } from '@/stores/chargement';
 import { chargerTheme } from '@/stores/theme';
@@ -138,6 +139,8 @@ export default function RootLayout() {
           />
           {/* L'enregistreur de séance de muscu : plein écran par-dessus les onglets, il a sa propre barre du haut */}
           <Stack.Screen name="enregistreur" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />
+          {/* L'enregistreur des autres activités (course, vélo, ski, autres) : chrono, GPS et ceinture cardio */}
+          <Stack.Screen name="enregistreur-activite" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />
           {/* Les muscles de la séance en cours, ouverts depuis la vignette du corps de l'enregistreur */}
           <Stack.Screen name="muscles-seance" options={{ headerShown: false, presentation: 'formSheet', sheetAllowedDetents: [0.68], sheetGrabberVisible: true, sheetCornerRadius: 28 }} />
           {/* Une séance prévue ou une compétition en lecture, avec Modifier et Supprimer */}
