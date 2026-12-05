@@ -107,7 +107,7 @@ export function ValeurRepos({ colonne, couleurTexte, texte, reposS, numero, coul
 
 const styles = StyleSheet.create({
   cellule: { alignItems: 'center', justifyContent: 'center' },
-  nu: { minHeight: 32, paddingHorizontal: 8, justifyContent: 'center' },
+  nu: { minHeight: 16, paddingHorizontal: 6, justifyContent: 'center' },
   pastille: { minHeight: 24, borderRadius: 12, paddingHorizontal: 8, justifyContent: 'center' },
   bulle: { position: 'absolute', width: LARGEUR_BULLE, borderWidth: 1, borderRadius: 8, padding: 10, gap: 8 },
   fleche: { position: 'absolute', width: 12, height: 12, transform: [{ rotate: '45deg' }] },

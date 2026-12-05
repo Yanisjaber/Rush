@@ -114,6 +114,10 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
             {/* L'étoile du record se pose à gauche du numéro, qui reste aligné avec les autres */}
             {record && record.indexMeilleure === i ? <Text accessible={false} style={{ position: 'absolute', right: '50%', marginRight: 9, color: p.record, fontSize: 14 }}>★</Text> : null}
             <Text style={[typo.corpsFort, { color: record && record.indexMeilleure === i ? p.record : p.ok, fontVariant: ['tabular-nums'] }]}>{i + 1}</Text>
+            {/* La récup prise après cette série : en tout petit sous le numéro (touche pour la corriger) */}
+            {s.rest_s != null ? (
+              <ValeurRepos nu colonne={{}} couleurTexte={p.texteDoux} texte={chronoRepos(s.rest_s)} reposS={s.rest_s} numero={i + 1} couleur={couleur} onEnregistrer={enregistrer(s, 'repos')} />
+            ) : null}
           </View>
           <ValeurEditable colonne={styles.cReps} couleurTexte={p.texte} texte={String(s.reps)} brut={brutDe(s).reps} etiquette={`Répétitions de la série ${i + 1}`} couleur={couleur} onEnregistrer={enregistrer(s, 'reps')} />
           <ValeurEditable colonne={styles.cPoids} couleurTexte={p.texte} texte={`${formatNombre(s.weight_kg)} kg`} brut={brutDe(s).poids} etiquette={`Poids de la série ${i + 1}, en kilos`} couleur={couleur} onEnregistrer={enregistrer(s, 'poids')} />
@@ -134,12 +138,6 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
           <View style={styles.repos}>
             <View style={[styles.filet, { backgroundColor: p.trait }]} />
             <ValeurRepos nu colonne={styles.reposVal} couleurTexte={recup >= cibleRepos ? p.ok : couleur} texte={recup >= cibleRepos ? 'RÉCUP TERMINÉE' : `RÉCUP ${chronoRepos(cibleRepos - recup)} · EN COURS`} reposS={cibleRepos} numero={i + 1} couleur={couleur} onEnregistrer={async (t) => { const n = Number(t); if (t !== '' && Number.isFinite(n) && n > 0) onCible(n); return ''; }} />
-            <View style={[styles.filet, { backgroundColor: p.trait }]} />
-          </View>
-        ) : s.rest_s != null ? (
-          <View style={styles.repos}>
-            <View style={[styles.filet, { backgroundColor: p.trait }]} />
-            <ValeurRepos nu colonne={styles.reposVal} couleurTexte={p.texteDoux} texte={`RÉCUP ${chronoRepos(s.rest_s)}`} reposS={s.rest_s} numero={i + 1} couleur={couleur} onEnregistrer={enregistrer(s, 'repos')} />
             <View style={[styles.filet, { backgroundColor: p.trait }]} />
           </View>
         ) : null}
