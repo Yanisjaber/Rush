@@ -65,10 +65,10 @@ const styles = StyleSheet.create({
   ligneEtiquette: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   pastille: { width: 8, height: 8, borderRadius: 4 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e3 },
-  duree: { flex: 1 },
-  grand: { fontFamily: police.titre800, fontSize: 46, lineHeight: 50, fontVariant: ['tabular-nums'] },
+  duree: { flex: 0.8 },
+  grand: { fontFamily: police.titre800, fontSize: 38, lineHeight: 42, fontVariant: ['tabular-nums'] },
   filet: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
-  droite: { gap: espace.e2, minWidth: 76 },
+  droite: { gap: espace.e2, minWidth: 80, flex: 1 },
   moyen: { fontFamily: police.titre800, fontSize: 22, lineHeight: 26, fontVariant: ['tabular-nums'] },
   corps: { width: 72, alignItems: 'center', justifyContent: 'center' },
 });
