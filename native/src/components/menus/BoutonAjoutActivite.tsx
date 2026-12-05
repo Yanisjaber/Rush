@@ -31,9 +31,9 @@ const SPORTS_MENU: Sport[] = [
 ];
 
 const TAILLE_ROND = 46;
-const RAYON_MAX = 250; // l'arc prend toute la place qu'il peut, sans sortir de l'écran à gauche
-// L'arc part du dessous du bouton (100°) et va vers la gauche (180°), en coordonnées d'écran (0° = à droite, 90° = en bas)
-const ANGLE_DEBUT = 100;
+const RAYON_MAX = 175; // l'arc prend toute la place qu'il peut, sans sortir de l'écran à gauche
+// L'arc part du dessous du bouton (90°) et va vers la gauche (180°), en coordonnées d'écran (0° = à droite, 90° = en bas)
+const ANGLE_DEBUT = 90;
 const ANGLE_FIN = 180;
 
 export function BoutonAjoutActivite({ haut }: { haut: number }) {
