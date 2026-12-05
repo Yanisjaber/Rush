@@ -55,6 +55,7 @@ function ActionSupprimer({ progress, etiquette, fond, children }: { progress: Sh
   const style = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0, 0.15, 0.5], [0, 0, 1], 'clamp') }));
   return (
     <Reanimated.View accessible accessibilityLabel={etiquette} style={[styles.balayage, { backgroundColor: fond }, style]}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: -rayon.carte, top: 0, bottom: 0, width: rayon.carte, backgroundColor: fond }} />
       {children}
     </Reanimated.View>
   );
@@ -548,8 +549,8 @@ const styles = StyleSheet.create({
   reglages: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   reduire: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   badgeRecord: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
-  // Le rouge est carré et glisse SOUS la carte (marge négative = son rayon) : il suit le bord arrondi de la carte sans cran ; le coin droit est arrondi par le conteneur
-  balayage: { width: 84 + rayon.carte, marginLeft: -rayon.carte, paddingLeft: rayon.carte, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
+  // Le rouge est carré à gauche ; un prolongement (voir ActionSupprimer) passe SOUS le bord arrondi de la carte, sans cran. Pas de marge négative : elle fausserait la mesure du balayage (il s'arrêtait net).
+  balayage: { width: 84, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
   jalon: { flexDirection: 'row', gap: espace.e3 },
   jalonContenu: { flex: 1, paddingBottom: espace.e3 },
   replie: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 56, borderWidth: 1, borderRadius: rayon.carte, padding: espace.e3 },
