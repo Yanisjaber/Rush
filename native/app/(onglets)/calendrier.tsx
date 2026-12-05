@@ -78,13 +78,15 @@ export default function Calendrier() {
     });
   const { donnees, chargement, erreur, actualisation, recharger } = useDonneesCalendrier(cible.annee, cible.mois);
 
+  // Une séance de muscu encore en cours n'apparaît pas dans le calendrier : elle y entre une fois terminée
+  const enCoursId = useSeanceEnCours(useAuth().session?.user.id)?.id ?? null;
   const grille = useMemo(() => {
     const garde = (x: { sport?: string }) => garderSeance(x, filtre);
     return grilleMois(
       cible.annee,
       cible.mois,
       {
-        seances: donnees.seances.filter(garde),
+        seances: donnees.seances.filter((x) => garde(x) && String(x.id) !== enCoursId),
         planifiees: donnees.planifiees.filter(garde),
         objectifs: donnees.objectifs.filter(garde), // une compétition suit le filtre de sport, comme les séances
         notes: donnees.notes,
@@ -92,11 +94,11 @@ export default function Calendrier() {
         // Sous un sport, on ne voit que les cycles de ce sport et ceux qui concernent tous les sports
         cycles: donnees.cycles.filter((c) => cycleVisible(c, filtre)),
         // Les séries de force ne comptent que pour « Tous » et la musculation
-        series: filtre === 'tout' || filtre === 'muscu' ? donnees.series : [],
+        series: filtre === 'tout' || filtre === 'muscu' ? donnees.series.filter((x) => x.activity_id !== enCoursId) : [],
       },
       maintenant,
     );
-  }, [cible, donnees, filtre, maintenant]);
+  }, [cible, donnees, filtre, maintenant, enCoursId]);
 
   const jours = grille.semaines.flat();
   const dansMois = jours.filter((j) => j.dansMois);

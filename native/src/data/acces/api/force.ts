@@ -49,9 +49,9 @@ export async function chargerProgrammes(userId: string): Promise<Resultat<Progra
   return resultat(r, 'Impossible de charger tes programmes.');
 }
 
-/** Les séries de force faites sur une période (seulement leur date : le calendrier n'en compte que le nombre par jour). */
-export async function chargerSeriesPeriode(userId: string, debutIso: string, finIso: string): Promise<Resultat<{ date: string }[]>> {
-  const r = await sb.from('strength_sets').select('date').eq('user_id', userId).gte('date', debutIso).lte('date', finIso).limit(3000);
+/** Les séries de force faites sur une période (leur date et leur séance : le calendrier en compte le nombre par jour, sauf pour la séance en cours). */
+export async function chargerSeriesPeriode(userId: string, debutIso: string, finIso: string): Promise<Resultat<{ date: string; activity_id: string | null }[]>> {
+  const r = await sb.from('strength_sets').select('date, activity_id').eq('user_id', userId).gte('date', debutIso).lte('date', finIso).limit(3000);
   return resultat(r, 'Impossible de charger tes séries de force.');
 }
 

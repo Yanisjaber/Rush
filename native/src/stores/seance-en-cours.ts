@@ -63,6 +63,8 @@ export async function chargerSeanceEnCours(): Promise<void> {
           courant: typeof lu.courant === 'string' ? lu.courant : null,
           dernierTopMs: typeof lu.dernierTopMs === 'number' ? lu.dernierTopMs : null,
           derniereSerieId: typeof lu.derniereSerieId === 'string' ? lu.derniereSerieId : null,
+          pauseDepuisMs: typeof lu.pauseDepuisMs === 'number' ? lu.pauseDepuisMs : null,
+          pauseTotaleMs: typeof lu.pauseTotaleMs === 'number' ? lu.pauseTotaleMs : 0,
         };
       }
     }

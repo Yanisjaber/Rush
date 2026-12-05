@@ -313,7 +313,7 @@ export interface DonneesCalendrier {
   notes: Note[];
   repos: string[];
   cycles: Cycle[];
-  series: { date: string }[];
+  series: { date: string; activity_id?: string | null }[];
 }
 
 interface Reponse<T> {
@@ -332,7 +332,7 @@ export function assemblerDonnees(
   p: Reponse<Prevue[]>,
   a: Reponse<{ notes: Note[]; repos: string[] }>,
   c: Reponse<Cycle[]>,
-  f: Reponse<{ date: string }[]>,
+  f: Reponse<{ date: string; activity_id?: string | null }[]>,
 ): { donnees: DonneesCalendrier; erreur: string } {
   const prevues = p.data ?? (precedent ? [...precedent.planifiees, ...precedent.objectifs] : []);
   return {
