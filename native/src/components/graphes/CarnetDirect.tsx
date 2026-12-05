@@ -104,7 +104,11 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
       {lignes.map((s, i) => (
         <Fragment key={s.id}>
         <View style={[styles.ligne, styles.interne, { minHeight: 34 }]}>
-          <Text style={[typo.corpsFort, styles.cSerie, { color: record && record.indexMeilleure === i ? p.record : p.ok, fontVariant: ['tabular-nums'] }]}>{i + 1}{record && record.indexMeilleure === i ? '★' : ''}</Text>
+          <View style={[styles.cSerie, styles.centre]}>
+            {/* L'étoile du record se pose à gauche du numéro, qui reste aligné avec les autres */}
+            {record && record.indexMeilleure === i ? <Text accessible={false} style={{ position: 'absolute', right: '50%', marginRight: 9, color: p.record, fontSize: 14 }}>★</Text> : null}
+            <Text style={[typo.corpsFort, { color: record && record.indexMeilleure === i ? p.record : p.ok, fontVariant: ['tabular-nums'] }]}>{i + 1}</Text>
+          </View>
           <ValeurEditable colonne={styles.cReps} couleurTexte={p.texte} texte={String(s.reps)} brut={brutDe(s).reps} etiquette={`Répétitions de la série ${i + 1}`} couleur={couleur} onEnregistrer={enregistrer(s, 'reps')} />
           <ValeurEditable colonne={styles.cPoids} couleurTexte={p.texte} texte={`${formatNombre(s.weight_kg)} kg`} brut={brutDe(s).poids} etiquette={`Poids de la série ${i + 1}, en kilos`} couleur={couleur} onEnregistrer={enregistrer(s, 'poids')} />
           <ValeurEditable colonne={styles.cRir} couleurTexte={p.texte} texte={String(s.rir ?? '—')} brut={brutDe(s).rir} etiquette={`Répétitions en réserve de la série ${i + 1}`} couleur={couleur} onEnregistrer={enregistrer(s, 'rir')} />
