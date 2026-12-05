@@ -1,9 +1,10 @@
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BoutonNatif } from '@/components/ui/BoutonNatif';
 import { ChampTexte } from '@/components/champs/ChampTexte';
 import { chronoRepos } from '@/data/sports/repos';
-import { espace, rayon } from '@/theme/couleurs';
+import { espace } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
@@ -66,9 +67,7 @@ export function FeuilleReglagesSeance({ ouvert, onFermer, couleur, repos, onRepo
             <Switch value={vibrer} onValueChange={onVibrer} accessibilityLabel="Vibration de fin de repos" trackColor={{ true: couleur }} />
           </View>
 
-          <Pressable onPress={onFermer} accessibilityRole="button" accessibilityLabel="Fermer les réglages" style={({ pressed }) => [styles.ok, { backgroundColor: couleur, opacity: pressed ? 0.8 : 1 }]}>
-            <Text style={[typo.corpsFort, { color: p.encreSurCouleur }]}>OK</Text>
-          </Pressable>
+          <BoutonNatif taille="grand" libelle="OK" accessibilityLabel="Fermer les réglages" onPress={onFermer} teinte={couleur} />
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -80,5 +79,4 @@ const styles = StyleSheet.create({
   feuille: { borderTopLeftRadius: 12, borderTopRightRadius: 12, borderWidth: 1, padding: espace.e4, gap: espace.e4 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e3 },
   pas: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  ok: { minHeight: 52, borderRadius: rayon.base, alignItems: 'center', justifyContent: 'center' },
 });
