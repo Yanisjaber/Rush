@@ -148,7 +148,7 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
 const styles = StyleSheet.create({
   carte: { borderRadius: rayon.carte, borderWidth: 1, overflow: 'hidden', paddingBottom: espace.e2 },
   // Les lignes du tableau : un peu de marge sur les côtés, pas de filets (l'air sépare les séries)
-  interne: { marginHorizontal: espace.e1 },
+  interne: { marginLeft: espace.e4, marginRight: espace.e1 },
   // La ligne de la série à faire : surlignée, aux coins arrondis
   encours: { minHeight: 38, borderRadius: rayon.carte },
   entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e3, paddingTop: espace.e2, paddingBottom: espace.e1 },
