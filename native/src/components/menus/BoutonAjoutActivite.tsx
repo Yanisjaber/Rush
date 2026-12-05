@@ -23,12 +23,11 @@ interface Sport {
 }
 
 const SPORTS_MENU: Sport[] = [
-  { nom: 'Muscu', couleur: 'muscu', glyphe: 'M3 9.5v5M6 7v10M18 7v10M21 9.5v5M6 12h12' },
-  { nom: 'Course', couleur: 'course', type: 'Run', glyphe: 'M13 5a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 13 5zM9 21l2.5-6-2.5-2 1.5-5 3.5 1.5 2.5 3M6 12l3-3.5' },
-  { nom: 'Vélo', couleur: 'velo', type: 'Ride', glyphe: 'M6 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM18 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM6 13.5l4-6h5l3 6M10 7.5l2 6' },
-  { nom: 'Natation', couleur: 'natation', type: 'Swim', glyphe: 'M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2.5-1.5 4.5-1.5S19 17 21 17M3 21c2 0 2-1.5 4.5-1.5S10 21 12 21s2.5-1.5 4.5-1.5S19 21 21 21M14 5a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 14 5zM8 13l4-4 3 2.5' },
+  { nom: 'Autres', couleur: 'autre', type: 'Other', glyphe: 'M5 12h.01M12 12h.01M19 12h.01' },
   { nom: 'Ski', couleur: 'NordicSki', type: 'NordicSki', glyphe: 'M3 18l18-5M5 12l4-4 3 3 4-5M16.5 4.5a1.6 1.6 0 1 0 0-3.2' },
-  { nom: 'Hyrox', couleur: 'hyrox', type: 'Hyrox', glyphe: 'M4 17l5-10 4 7 3-4 4 7z' },
+  { nom: 'Vélo', couleur: 'velo', type: 'Ride', glyphe: 'M6 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM18 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM6 13.5l4-6h5l3 6M10 7.5l2 6' },
+  { nom: 'Course', couleur: 'course', type: 'Run', glyphe: 'M13 5a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 13 5zM9 21l2.5-6-2.5-2 1.5-5 3.5 1.5 2.5 3M6 12l3-3.5' },
+  { nom: 'Muscu', couleur: 'muscu', glyphe: 'M3 9.5v5M6 7v10M18 7v10M21 9.5v5M6 12h12' },
 ];
 
 const TAILLE_ROND = 52;
