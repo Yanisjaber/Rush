@@ -85,7 +85,11 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
     <View style={[styles.carte, { borderColor: p.trait, backgroundColor: p.surface }]}>
       <Pressable onPress={onReplier} accessibilityRole="button" accessibilityLabel={`${exercice.nom} : refermer`} style={styles.entete}>
         <View style={[styles.accent, { backgroundColor: couleur }]} />
-        <Text style={[typo.corpsFort, { color: p.texte, flex: 1 }]}>{exercice.nom}</Text>
+        {/* Le même en-tête que la carte repliée (titre, ligne de résumé, mêmes marges) : rien ne bouge quand on ouvre ou ferme */}
+        <View style={{ flex: 1 }}>
+          <Text style={[typo.corpsFort, { color: p.texte }]}>{exercice.nom}</Text>
+          <Text style={[typo.petit, { color: p.texteDoux }]}>{lignes.length ? `${lignes.length} série${lignes.length > 1 ? 's' : ''} · ${formatNombre(lignes.reduce((t, s) => t + Number(s.reps) * Number(s.weight_kg), 0))} kg` : 'Aucune série'}</Text>
+        </View>
         {record ? (
           <View accessible accessibilityLabel={`Record battu : 1RM estimé de ${formatNombre(Math.round(record.rm))} kilos${record.ancienRm ? `, ancien record ${formatNombre(Math.round(record.ancienRm))}` : ''}`}>
             <Animated.View pointerEvents="none" style={[styles.halo, { backgroundColor: p.record, opacity: halo.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] }), transform: [{ scale: halo.interpolate({ inputRange: [0, 1], outputRange: [1, 2.6] }) }] }]} />
@@ -94,7 +98,6 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
             </Animated.View>
           </View>
         ) : null}
-        <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M6 15l6-6 6 6" stroke={p.texteDoux} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
       </Pressable>
       <View style={[styles.ligne, styles.interne]}>
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[typo.micro, styles.cSerie, { color: p.texteDoux }]}>Série</Text>
@@ -193,7 +196,7 @@ const styles = StyleSheet.create({
   interne: { marginLeft: espace.e4, marginRight: espace.e1 },
   // La ligne de la série à faire : surlignée, aux coins arrondis
   encours: { minHeight: 38, borderRadius: rayon.carte },
-  entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e3, paddingTop: espace.e2, paddingBottom: espace.e1 },
+  entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 56, padding: espace.e3 },
   accent: { width: 4, height: 22, borderRadius: 2 },
   halo: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 12 },
   badgeRecord: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
