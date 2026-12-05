@@ -452,7 +452,7 @@ export default function Enregistreur() {
                   rightThreshold={64}
                   friction={1.6}
                   enabled={!deplace}
-                  onSwipeableOpen={(direction) => { if (direction === 'right') supprimerExercice(e, lignes.length); }}
+                  onSwipeableOpen={() => supprimerExercice(e, lignes.length)} // seule la zone de droite existe : toute ouverture = suppression (la direction renvoyée est inversée selon les versions)
                   renderRightActions={(progress) => (
                     <ActionSupprimer progress={progress} etiquette={`Supprimer ${e.nom}`} fond={p.danger}>
                       <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
