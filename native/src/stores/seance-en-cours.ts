@@ -88,6 +88,11 @@ export function ajouterExercice(e: ExerciceSeance) {
   garder({ ...etat, exercices: deja ? etat.exercices : [...etat.exercices, { cle: e.cle, nom: e.nom, groupe: e.groupe }], courant: e.cle });
 }
 
+/** Referme l'exercice ouvert (aucun exercice courant) : toutes les cartes sont repliées. */
+export function replierExercice() {
+  if (etat) garder({ ...etat, courant: null });
+}
+
 export function choisirExercice(cle: string) {
   if (etat && etat.exercices.some((x) => x.cle === cle)) garder({ ...etat, courant: cle });
 }

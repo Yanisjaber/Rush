@@ -45,11 +45,13 @@ interface Props {
   record: { rm: number; ancienRm: number | null; indexMeilleure: number } | null;
   /** Décoche une série faite : elle redevient une ligne à faire. */
   onDecocher: (serie: SerieForce) => void;
+  /** Toucher le nom de l'exercice : referme la carte. */
+  onReplier: () => void;
   onModifier: (id: string, v: ValeursSerieBase) => Promise<string>;
   onSupprimer: (id: string) => Promise<string>;
 }
 
-export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, onValider, onAjouterSerie, onRetirerSerie, peutAjouter, enCours, recup, serieEnRepos, cibleRepos, onCible, record, onDecocher, onModifier, onSupprimer }: Props) {
+export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, onValider, onAjouterSerie, onRetirerSerie, peutAjouter, enCours, recup, serieEnRepos, cibleRepos, onCible, record, onDecocher, onReplier, onModifier, onSupprimer }: Props) {
   const p = usePalette();
   // Le badge RECORD « claque » à chaque nouveau record : il grossit, rebondit, et un halo doré s'élargit puis s'efface
   const pop = useRef(new Animated.Value(record ? 1 : 0)).current;
@@ -81,7 +83,7 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
   const teinte = (saisis: ChampSerie[], champ: ChampSerie) => (saisis.includes(champ) ? p.texte : p.texteDoux);
   return (
     <View style={[styles.carte, { borderColor: p.trait, backgroundColor: p.surface }]}>
-      <View style={styles.entete}>
+      <Pressable onPress={onReplier} accessibilityRole="button" accessibilityLabel={`${exercice.nom} : refermer`} style={styles.entete}>
         <View style={[styles.accent, { backgroundColor: couleur }]} />
         <Text style={[typo.corpsFort, { color: p.texte, flex: 1 }]}>{exercice.nom}</Text>
         {record ? (
@@ -92,7 +94,8 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
             </Animated.View>
           </View>
         ) : null}
-      </View>
+        <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M6 15l6-6 6 6" stroke={p.texteDoux} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+      </Pressable>
       <View style={[styles.ligne, styles.interne]}>
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[typo.micro, styles.cSerie, { color: p.texteDoux }]}>Série</Text>
         <Text style={[typo.micro, styles.cReps, { color: p.texteDoux }]}>Rép.</Text>

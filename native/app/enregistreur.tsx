@@ -23,7 +23,7 @@ import { useHistoriqueExercices } from '@/hooks/useHistoriqueExercices';
 import { useSeriesSeance } from '@/hooks/useSeriesSeance';
 import { ajoutsChanges } from '@/stores/ajouts';
 import { useAuth } from '@/stores/auth';
-import { ajouterExercice, chargerSeanceEnCours, choisirExercice, demarrerSeance, lireSeanceEnCours, noterValidation, terminerSeance, useSeanceEnCours } from '@/stores/seance-en-cours';
+import { ajouterExercice, chargerSeanceEnCours, choisirExercice, demarrerSeance, lireSeanceEnCours, noterValidation, replierExercice, terminerSeance, useSeanceEnCours } from '@/stores/seance-en-cours';
 import { espace, rayon } from '@/theme/couleurs';
 import { IconeSport } from '@/components/ui/IconeSport';
 import { couleurSport } from '@/theme/sports';
@@ -360,6 +360,7 @@ export default function Enregistreur() {
                       onCible={setCibleRepos}
                       record={recordEnDirect}
                       onDecocher={(s) => void decocher(s)}
+                      onReplier={replierExercice}
                       onModifier={force.modifier}
                       onSupprimer={force.supprimer}
                     />
