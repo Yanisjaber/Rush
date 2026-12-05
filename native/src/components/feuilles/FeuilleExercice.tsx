@@ -8,7 +8,7 @@ import { usePalette } from '@/theme/usePalette';
 
 // Le menu d'un exercice ouvert (les trois points de sa carte) : son repos visé (propre à l'exercice, gardé d'une séance à l'autre),
 // le détail de l'exercice (records, évolution, historique) et sa suppression.
-const PAS = 15;
+const PAS = 5;
 const MIN = 15;
 const MAX = 600;
 
@@ -65,9 +65,9 @@ export function FeuilleExercice({ ouvert, onFermer, couleur, nom, reposActif, re
                 <Text style={[typo.corpsFort, { color: p.texte }]}>Repos de cet exercice</Text>
                 <Text style={[typo.petit, { color: p.texteDoux }]}>{parDefaut ? 'Le repos par défaut de la séance.' : 'Gardé pour cet exercice, aux prochaines séances aussi.'}</Text>
               </View>
-              <Pas libelle="Moins 15 secondes de repos" onPress={() => onRepos(Math.max(MIN, repos - PAS))} desactive={repos <= MIN} couleur={couleur} />
+              <Pas libelle="Moins 5 secondes de repos" onPress={() => onRepos(Math.max(MIN, repos - PAS))} desactive={repos <= MIN} couleur={couleur} />
               <Text accessibilityLabel={`Repos de cet exercice : ${chronoRepos(repos)}`} style={[typo.titre3, { color: p.texte, minWidth: 56, textAlign: 'center', fontVariant: ['tabular-nums'] }]}>{chronoRepos(repos)}</Text>
-              <Pas libelle="Plus 15 secondes de repos" onPress={() => onRepos(Math.min(MAX, repos + PAS))} desactive={repos >= MAX} couleur={couleur} />
+              <Pas libelle="Plus 5 secondes de repos" onPress={() => onRepos(Math.min(MAX, repos + PAS))} desactive={repos >= MAX} couleur={couleur} />
             </View>
             {!parDefaut ? (
               <Pressable onPress={onDefaut} accessibilityRole="button" accessibilityLabel="Reprendre le repos par défaut" style={({ pressed }) => [styles.lien, pressed && { opacity: 0.6 }]}>
