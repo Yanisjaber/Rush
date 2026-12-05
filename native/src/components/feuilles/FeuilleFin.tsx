@@ -12,7 +12,7 @@ import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // La feuille « Terminer la séance ? » de l'enregistreur : durée, séries et volume, le nom de la séance, l'effort ressenti de 1 à 10,
-// puis Enregistrer, Continuer ou Supprimer la séance. Les actions renvoient '' si tout s'est bien passé, sinon le message d'erreur.
+// puis Enregistrer, Continuer ou Abandonner la séance. Les actions renvoient '' si tout s'est bien passé, sinon le message d'erreur.
 interface Props {
   ouvert: boolean;
   onFermer: () => void;
@@ -54,10 +54,10 @@ export function FeuilleFin({ ouvert, onFermer, couleur, dureeS, series, volume, 
     if (msg) setErreur(msg); // sinon l'écran se ferme tout seul (la séance est terminée)
   };
   const supprimer = () =>
-    Alert.alert('Supprimer la séance ?', 'La séance et toutes ses séries sont effacées, sans retour possible.', [
+    Alert.alert('Abandonner la séance ?', 'La séance et toutes ses séries sont effacées, sans retour possible.', [
       { text: 'Annuler', style: 'cancel' },
       {
-        text: 'Supprimer la séance',
+        text: 'Abandonner la séance',
         style: 'destructive',
         onPress: async () => {
           setEnCours(true);
@@ -89,9 +89,9 @@ export function FeuilleFin({ ouvert, onFermer, couleur, dureeS, series, volume, 
             <Pressable onPress={onFermer} accessibilityRole="button" accessibilityLabel="Continuer la séance" style={({ pressed }) => [styles.lien, pressed && { opacity: 0.6 }]}>
               <Text style={[typo.petit, { color: p.texteDoux, fontWeight: '600' }]}>Continuer la séance</Text>
             </Pressable>
-            <Pressable onPress={supprimer} disabled={enCours} accessibilityRole="button" accessibilityLabel="Supprimer la séance" style={({ pressed }) => [styles.lien, pressed && { opacity: 0.6 }]}>
-              <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" stroke={p.danger} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
-              <Text style={[typo.petit, { color: p.danger, fontWeight: '600' }]}>Supprimer la séance</Text>
+            <Pressable onPress={supprimer} disabled={enCours} accessibilityRole="button" accessibilityLabel="Abandonner la séance" style={({ pressed }) => [styles.lien, pressed && { opacity: 0.6 }]}>
+              <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M6 6l12 12M18 6L6 18" stroke={p.danger} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+              <Text style={[typo.petit, { color: p.danger, fontWeight: '600' }]}>Abandonner la séance</Text>
             </Pressable>
           </View>
         </View>
