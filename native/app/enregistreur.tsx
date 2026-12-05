@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -129,8 +129,13 @@ export default function Enregistreur() {
   const courantCle = seance?.courant ?? null;
   const courant = seance?.exercices.find((e) => e.cle === courantCle) ?? null;
   // Les séries des séances PASSÉES seulement (celles d'aujourd'hui, déjà écrites en base, ne servent pas de référence)
-  const historiqueBrut = useHistoriqueExercices(courantCle ? [courantCle] : []).series;
-  const historique = historiqueBrut.filter((s) => s.activity_id !== seance?.id);
+  // L'historique de TOUS les exercices de la séance (pour les records des cartes repliées) ; pendant un rechargement on garde le précédent, sans clignoter
+  const clesSeance = useMemo(() => seance?.exercices.map((e) => e.cle) ?? [], [seance?.exercices]);
+  const histo = useHistoriqueExercices(clesSeance);
+  const dernierHisto = useRef<SerieForce[]>([]);
+  if (!histo.chargement) dernierHisto.current = histo.series;
+  const historiqueTous = (histo.chargement ? dernierHisto.current : histo.series).filter((s) => s.activity_id !== seance?.id);
+  const historique = historiqueTous.filter((s) => s.exercise_key === courantCle);
 
   if (erreurDemarrage) {
     return (
@@ -190,7 +195,7 @@ export default function Enregistreur() {
   const lignesCourant = courant ? seriesDe(courant.cle) : [];
   const numeroSuivant = prochainNumero(lignesCourant);
   // Un record battu en direct : le 1RM estimé de l'exercice dépasse tout l'historique (comme dans le récap de la séance)
-  const bilan = courant && lignesCourant.length ? bilanExercice(lignesCourant, historique, courant.cle, seance.id, seance.debutIso) : null;
+  const bilan = courant && lignesCourant.length ? bilanExercice(lignesCourant, historiqueTous, courant.cle, seance.id, seance.debutIso) : null;
   const recordEnDirect = bilan?.record ? { rm: bilan.rm, ancienRm: bilan.ancienRm, indexMeilleure: bilan.indexMeilleure } : null;
   const recup = seance.dernierTopMs != null ? reposMesure(seance.dernierTopMs, maintenant) : null;
 
@@ -332,6 +337,7 @@ export default function Enregistreur() {
             const etat = etatExercice(e.cle, courantCle, series);
             const lignes = seriesDe(e.cle);
             const r = resumeSeance(lignes);
+            const recordExo = lignes.length ? bilanExercice(lignes, historiqueTous, e.cle, seance.id, seance.debutIso).record : false;
             return (
               <View key={e.cle} style={styles.jalon}>
                 <View style={styles.jalonContenu}>
@@ -368,6 +374,11 @@ export default function Enregistreur() {
                         <Text style={[typo.corpsFort, { color: p.texte }]}>{e.nom}</Text>
                         <Text style={[typo.petit, { color: p.texteDoux }]}>{r.series ? `${r.series} série${r.series > 1 ? 's' : ''} · ${formatNombre(r.volume)} kg` : 'Aucune série'}</Text>
                       </View>
+                      {recordExo ? (
+                        <View accessible accessibilityLabel="Record battu sur cet exercice" style={[styles.badgeRecord, { backgroundColor: p.record }]}>
+                          <Text style={[typo.micro, { color: p.encreSurCouleur, letterSpacing: 1 }]}>RECORD</Text>
+                        </View>
+                      ) : null}
                       {etat === 'fait' ? <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 12.5l4.5 4.5L19 7.5" stroke={p.ok} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" /></Svg> : null}
                     </Pressable>
                   )}
@@ -395,6 +406,7 @@ const styles = StyleSheet.create({
   lienRetour: { minHeight: 44, paddingHorizontal: espace.e4, alignItems: 'center', justifyContent: 'center' },
   haut: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e2, paddingVertical: espace.e2 },
   reduire: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  badgeRecord: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
   jalon: { flexDirection: 'row', gap: espace.e3 },
   jalonContenu: { flex: 1, paddingBottom: espace.e3 },
   replie: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 56, borderWidth: 1, borderRadius: rayon.carte, padding: espace.e3 },
