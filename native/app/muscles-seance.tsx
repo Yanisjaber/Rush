@@ -28,8 +28,9 @@ export default function MusclesSeance() {
   const classement = useMemo(() => Object.values(musclesDeLaSeance(force.series)).sort((a, b) => b.pct - a.pct), [force.series]);
   const plus = classement[0]?.pct || 1;
 
+  // Une fenêtre qui monte du bas commence déjà sous la barre d'état : pas de marge de sécurité en haut, le titre est tout en haut
   return (
-    <View style={[styles.page, { backgroundColor: p.fond, paddingTop: insets.top }]}>
+    <View style={[styles.page, { backgroundColor: p.fond }]}>
       <View style={styles.haut}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Retour à la séance" style={({ pressed }) => [styles.retour, pressed && { opacity: 0.6 }]}>
           <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M6 9l6 6 6-6" stroke={p.texte} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" /></Svg>
