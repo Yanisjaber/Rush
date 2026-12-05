@@ -402,6 +402,7 @@ export default function Enregistreur() {
             const recordExo = lignes.length ? bilanExercice(lignes, historiqueTous, e.cle, seance.id, seance.debutIso).record : false;
             return (
               <View key={e.cle} style={styles.jalon}>
+                <View style={styles.jalonContenu}>
                 <ReanimatedSwipeable
                   ref={(r) => { balayes.current[e.cle] = r; }}
                   overshootRight={false}
@@ -413,7 +414,7 @@ export default function Enregistreur() {
                       <Text style={[typo.corpsFort, { color: '#FFFFFF' }]}>Supprimer</Text>
                     </View>
                   )}
-                  containerStyle={styles.jalonContenu}
+                  containerStyle={{ overflow: 'hidden', borderRadius: rayon.carte }}
                 >
                   <View>
                   {etat === 'courant' ? (
@@ -460,6 +461,7 @@ export default function Enregistreur() {
                   )}
                   </View>
                 </ReanimatedSwipeable>
+                </View>
               </View>
             );
           })}
@@ -486,7 +488,7 @@ const styles = StyleSheet.create({
   haut: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e2, paddingVertical: espace.e2 },
   reduire: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   badgeRecord: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
-  balayage: { width: 96, alignSelf: 'stretch', marginLeft: espace.e2, borderRadius: rayon.carte, alignItems: 'center', justifyContent: 'center' },
+  balayage: { width: 96, alignSelf: 'stretch', borderRadius: rayon.carte, alignItems: 'center', justifyContent: 'center' },
   jalon: { flexDirection: 'row', gap: espace.e3 },
   jalonContenu: { flex: 1, paddingBottom: espace.e3 },
   replie: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 56, borderWidth: 1, borderRadius: rayon.carte, padding: espace.e3 },
