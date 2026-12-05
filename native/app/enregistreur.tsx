@@ -73,6 +73,7 @@ export default function Enregistreur() {
   const couleur = couleurSport(p, 'muscu');
   const [erreurDemarrage, setErreurDemarrage] = useState('');
   const lance = useRef(false);
+  const derniereValidation = useRef(0); // l'heure de la dernière série validée à la main (0 = aucune depuis l'ouverture de l'écran)
   const balayes = useRef<Record<string, SwipeableMethods | null>>({}); // les cartes qu'on peut balayer, pour les refermer
   const nbSeriesVu = useRef(-1); // pour animer l'arrivée ou le départ d'une série
   const [picker, setPicker] = useState(false);
@@ -282,6 +283,7 @@ export default function Enregistreur() {
     if (numeroSuivant == null) return Alert.alert('Série non ajoutée', '60 séries au maximum pour un exercice.');
     // La série s'affiche TOUT DE SUITE (coche verte, ligne à faire retirée, récup relancée) ; l'enregistrement se fait derrière. S'il échoue, on remet la ligne et on le dit.
     const maintenantMs = Date.now();
+    derniereValidation.current = maintenantMs; // seule une validation à l'instant peut déclencher la célébration d'un record
     // On note le repos visé (le minuteur), jamais le temps entre deux coches : celui-ci inclut la durée de la série elle-même. Validée avant la fin du minuteur : le temps écoulé.
     const ecoule = reposMesure(seance.dernierTopMs, maintenantMs);
     const recupMesuree = !reposActif || ecoule == null ? null : Math.min(ecoule, cibleRepos);
@@ -538,7 +540,7 @@ export default function Enregistreur() {
       <FeuilleReglagesSeance ouvert={reglages} onFermer={() => setReglages(false)} couleur={couleur} reposActif={reposActif} onReposActif={setReposActif} repos={reposDefaut} onRepos={setReposDefaut} nom={nomSeance} onNom={setNomSeance} vibrer={vibrer} onVibrer={setVibrer} />
       <FeuilleFin ouvert={fin} onFermer={() => setFin(false)} couleur={couleur} dureeS={duree} series={resume.series} volume={resume.volume} nomInitial={nomSeance} onEnregistrer={terminer} onSupprimer={supprimer} />
       {/* Un record battu : la grande célébration */}
-      <CelebrationRecord cle={courant?.cle ?? ''} nom={courant?.nom ?? ''} nbSeries={lignesCourant.length} rm={recordEnDirect?.rm ?? null} ancienRm={recordEnDirect?.ancienRm ?? null} />
+      <CelebrationRecord cle={courant?.cle ?? ''} nom={courant?.nom ?? ''} nbSeries={lignesCourant.length} rm={recordEnDirect?.rm ?? null} ancienRm={recordEnDirect?.ancienRm ?? null} validationMs={derniereValidation.current} />
     </View>
   );
 }

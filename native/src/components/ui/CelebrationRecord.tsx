@@ -16,6 +16,8 @@ interface Props {
   /** Le record du moment (1RM estimé, en kg) et l'ancien ; null = pas de record. */
   rm: number | null;
   ancienRm: number | null;
+  /** L'heure de la dernière série validée à la main : sans validation à l'instant (retour sur une séance, historique qui charge), pas de célébration. */
+  validationMs: number;
 }
 
 const ETINCELLES = Array.from({ length: 30 }, (_, i) => {
@@ -23,7 +25,7 @@ const ETINCELLES = Array.from({ length: 30 }, (_, i) => {
   return { angle, distance: 110 + ((i * 37) % 90), taille: 6 + ((i * 5) % 7), tour: (i % 2 ? 1 : -1) * (180 + ((i * 53) % 360)), gris: i % 4 === 0, rond: i % 3 === 0 };
 });
 
-export function CelebrationRecord({ cle, nom, nbSeries, rm, ancienRm }: Props) {
+export function CelebrationRecord({ cle, nom, nbSeries, rm, ancienRm, validationMs }: Props) {
   const p = usePalette();
   const [actif, setActif] = useState<{ nom: string; rm: number; ancien: number } | null>(null);
   const [affiche, setAffiche] = useState(0);
@@ -43,7 +45,7 @@ export function CelebrationRecord({ cle, nom, nbSeries, rm, ancienRm }: Props) {
     const avant = precedent.current;
     precedent.current = { cle, nb: nbSeries, rm: rmArrondi };
     if (rm == null || rmArrondi == null || ancienRm == null || !avant) return;
-    if (avant.cle === cle && nbSeries > avant.nb && avant.rm !== rmArrondi) setActif({ nom, rm, ancien: ancienRm });
+    if (avant.cle === cle && nbSeries > avant.nb && avant.rm !== rmArrondi && Date.now() - validationMs < 2500) setActif({ nom, rm, ancien: ancienRm });
   }, [cle, nbSeries, rmArrondi]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
