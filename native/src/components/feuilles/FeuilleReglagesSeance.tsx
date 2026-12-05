@@ -54,9 +54,9 @@ export function FeuilleReglagesSeance({ ouvert, onFermer, couleur, reposActif, o
 
           <View style={styles.ligne}>
             <View style={{ flex: 1 }}>
-              <Text style={[typo.corpsFort, { color: p.texte }]}>Récupération</Text>
+              <Text style={[typo.corpsFort, { color: p.texte }]}>Temps de repos</Text>
             </View>
-            <Switch value={reposActif} onValueChange={onReposActif} accessibilityLabel="Récupération" trackColor={{ true: couleur }} />
+            <Switch value={reposActif} onValueChange={onReposActif} accessibilityLabel="Temps de repos" trackColor={{ true: couleur }} />
           </View>
 
           <View style={[styles.ligne, !reposActif && { opacity: 0.35 }]} pointerEvents={reposActif ? 'auto' : 'none'}>

@@ -95,7 +95,7 @@ export function FeuilleExercice({ ouvert, onFermer, couleur, nom, reposActif, re
             </View>
           </View>
         ) : (
-          <Text style={[typo.petit, { color: p.texteDoux }]}>La récupération est désactivée dans les réglages de la séance.</Text>
+          <Text style={[typo.petit, { color: p.texteDoux }]}>Le temps de repos est désactivé dans les réglages de la séance.</Text>
         )}
 
         <View style={{ gap: espace.e2 }}>
