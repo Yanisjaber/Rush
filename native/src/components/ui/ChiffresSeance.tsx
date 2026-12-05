@@ -61,14 +61,14 @@ export function ChiffresSeance({ duree, series, tonnage, etiquette = '', sport =
 }
 
 const styles = StyleSheet.create({
-  carte: { borderRadius: rayon.bloc, padding: espace.e4, gap: espace.e3 },
+  carte: { borderRadius: rayon.bloc, paddingVertical: espace.e3, paddingHorizontal: espace.e4, gap: espace.e2 },
   ligneEtiquette: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   pastille: { width: 8, height: 8, borderRadius: 4 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e3 },
   duree: { flex: 1 },
-  grand: { fontFamily: police.titre800, fontSize: 56, lineHeight: 60, fontVariant: ['tabular-nums'] },
+  grand: { fontFamily: police.titre800, fontSize: 46, lineHeight: 50, fontVariant: ['tabular-nums'] },
   filet: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
-  droite: { gap: espace.e3, minWidth: 84 },
-  moyen: { fontFamily: police.titre800, fontSize: 26, lineHeight: 30, fontVariant: ['tabular-nums'] },
-  corps: { width: 84, alignItems: 'center', justifyContent: 'center' },
+  droite: { gap: espace.e2, minWidth: 76 },
+  moyen: { fontFamily: police.titre800, fontSize: 22, lineHeight: 26, fontVariant: ['tabular-nums'] },
+  corps: { width: 72, alignItems: 'center', justifyContent: 'center' },
 });
