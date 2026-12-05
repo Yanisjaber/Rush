@@ -9,9 +9,12 @@ import { usePalette } from '@/theme/usePalette';
 
 // Le menu d'un exercice ouvert (les trois points de sa carte) : son repos visé (propre à l'exercice, gardé d'une séance à l'autre),
 // le détail de l'exercice (records, évolution, historique) et sa suppression.
-const PAS = 5;
-const MIN = 15;
-const MAX = 600;
+export const PAS_REPOS = 5;
+export const MIN_REPOS = 15;
+export const MAX_REPOS = 600;
+const PAS = PAS_REPOS;
+const MIN = MIN_REPOS;
+const MAX = MAX_REPOS;
 
 interface Props {
   ouvert: boolean;
@@ -26,7 +29,7 @@ interface Props {
   onSupprimer: () => void;
 }
 
-function Pas({ libelle, onPress, desactive, couleur }: { libelle: string; onPress: () => void; desactive: boolean; couleur: string }) {
+export function Pas({ libelle, onPress, desactive, couleur }: { libelle: string; onPress: () => void; desactive: boolean; couleur: string }) {
   const p = usePalette();
   // Rester appuyé fait défiler : après un court délai, le pas se répète. `onPress` change à chaque pas (le repos a bougé) : on garde le dernier.
   const dernier = useRef(onPress);

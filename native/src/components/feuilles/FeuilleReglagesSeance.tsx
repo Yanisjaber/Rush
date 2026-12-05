@@ -1,7 +1,7 @@
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BoutonNatif } from '@/components/ui/BoutonNatif';
+import { MAX_REPOS, MIN_REPOS, Pas, PAS_REPOS } from '@/components/feuilles/FeuilleExercice';
 import { ChampTexte } from '@/components/champs/ChampTexte';
 import { chronoRepos } from '@/data/sports/repos';
 import { espace } from '@/theme/couleurs';
@@ -10,9 +10,9 @@ import { usePalette } from '@/theme/usePalette';
 
 // Les réglages de la séance en cours (le logo en haut de l'enregistreur) : le repos visé du minuteur, le nom de la séance, la vibration de fin de repos.
 // Ils valent pour cette séance ; le nom est repris dans « Terminer la séance ».
-const PAS = 15; // le repos se règle de 15 s en 15 s
-const MIN = 15;
-const MAX = 600;
+const PAS = PAS_REPOS; // le repos se règle de 5 s en 5 s (appui long : ça défile), comme dans le menu d'un exercice
+const MIN = MIN_REPOS;
+const MAX = MAX_REPOS;
 
 interface Props {
   ouvert: boolean;
@@ -27,17 +27,6 @@ interface Props {
   onNom: (nom: string) => void;
   vibrer: boolean;
   onVibrer: (v: boolean) => void;
-}
-
-function Pas({ libelle, onPress, desactive, couleur }: { libelle: string; onPress: () => void; desactive: boolean; couleur: string }) {
-  const p = usePalette();
-  return (
-    <Pressable onPress={onPress} disabled={desactive} accessibilityRole="button" accessibilityState={{ disabled: desactive }} accessibilityLabel={libelle} style={({ pressed }) => [styles.pas, { borderColor: couleur, opacity: desactive ? 0.3 : pressed ? 0.6 : 1 }]}>
-      <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" accessible={false}>
-        <Path d={libelle.startsWith('Moins') ? 'M6 12h12' : 'M12 6v12M6 12h12'} stroke={p.texte} strokeWidth={2.6} strokeLinecap="round" />
-      </Svg>
-    </Pressable>
-  );
 }
 
 export function FeuilleReglagesSeance({ ouvert, onFermer, couleur, reposActif, onReposActif, repos, onRepos, nom, onNom, vibrer, onVibrer }: Props) {
@@ -63,9 +52,9 @@ export function FeuilleReglagesSeance({ ouvert, onFermer, couleur, reposActif, o
             <View style={{ flex: 1 }}>
               <Text style={[typo.corpsFort, { color: p.texte }]}>Repos visé</Text>
             </View>
-            <Pas libelle="Moins 15 secondes de repos" onPress={() => onRepos(Math.max(MIN, repos - PAS))} desactive={repos <= MIN} couleur={couleur} />
+            <Pas libelle="Moins 5 secondes de repos" onPress={() => onRepos(Math.max(MIN, repos - PAS))} desactive={repos <= MIN} couleur={couleur} />
             <Text accessibilityLabel={`Repos visé : ${chronoRepos(repos)}`} style={[typo.titre3, { color: p.texte, minWidth: 56, textAlign: 'center', fontVariant: ['tabular-nums'] }]}>{chronoRepos(repos)}</Text>
-            <Pas libelle="Plus 15 secondes de repos" onPress={() => onRepos(Math.min(MAX, repos + PAS))} desactive={repos >= MAX} couleur={couleur} />
+            <Pas libelle="Plus 5 secondes de repos" onPress={() => onRepos(Math.min(MAX, repos + PAS))} desactive={repos >= MAX} couleur={couleur} />
           </View>
 
           <View style={[styles.ligne, !reposActif && { opacity: 0.35 }]} pointerEvents={reposActif ? 'auto' : 'none'}>
@@ -88,5 +77,4 @@ const styles = StyleSheet.create({
   fond: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' },
   feuille: { borderTopLeftRadius: 12, borderTopRightRadius: 12, borderWidth: 1, padding: espace.e4, gap: espace.e4 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e3 },
-  pas: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 });
