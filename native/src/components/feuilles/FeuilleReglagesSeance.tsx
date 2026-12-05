@@ -18,6 +18,9 @@ interface Props {
   ouvert: boolean;
   onFermer: () => void;
   couleur: string;
+  /** Le suivi de la récupération (minuteur, temps notés) : activé ou non. */
+  reposActif: boolean;
+  onReposActif: (v: boolean) => void;
   repos: number;
   onRepos: (secondes: number) => void;
   nom: string;
@@ -37,7 +40,7 @@ function Pas({ libelle, onPress, desactive, couleur }: { libelle: string; onPres
   );
 }
 
-export function FeuilleReglagesSeance({ ouvert, onFermer, couleur, repos, onRepos, nom, onNom, vibrer, onVibrer }: Props) {
+export function FeuilleReglagesSeance({ ouvert, onFermer, couleur, reposActif, onReposActif, repos, onRepos, nom, onNom, vibrer, onVibrer }: Props) {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
   return (
@@ -49,6 +52,14 @@ export function FeuilleReglagesSeance({ ouvert, onFermer, couleur, repos, onRepo
 
           <View style={styles.ligne}>
             <View style={{ flex: 1 }}>
+              <Text style={[typo.corpsFort, { color: p.texte }]}>Récupération</Text>
+              <Text style={[typo.petit, { color: p.texteDoux }]}>Le minuteur entre les séries et les temps de repos notés. Désactivée, rien n'est affiché ni enregistré.</Text>
+            </View>
+            <Switch value={reposActif} onValueChange={onReposActif} accessibilityLabel="Récupération" trackColor={{ true: couleur }} />
+          </View>
+
+          <View style={[styles.ligne, !reposActif && { opacity: 0.35 }]} pointerEvents={reposActif ? 'auto' : 'none'}>
+            <View style={{ flex: 1 }}>
               <Text style={[typo.corpsFort, { color: p.texte }]}>Repos visé</Text>
               <Text style={[typo.petit, { color: p.texteDoux }]}>Le minuteur entre deux séries ; c'est le repos noté sur chaque série.</Text>
             </View>
@@ -59,7 +70,7 @@ export function FeuilleReglagesSeance({ ouvert, onFermer, couleur, repos, onRepo
 
           <ChampTexte etiquette="Nom de la séance" value={nom} onChangeText={onNom} maxLength={120} returnKeyType="done" />
 
-          <View style={styles.ligne}>
+          <View style={[styles.ligne, !reposActif && { opacity: 0.35 }]} pointerEvents={reposActif ? 'auto' : 'none'}>
             <View style={{ flex: 1 }}>
               <Text style={[typo.corpsFort, { color: p.texte }]}>Vibration de fin de repos</Text>
               <Text style={[typo.petit, { color: p.texteDoux }]}>Le téléphone vibre quand le minuteur arrive à zéro.</Text>

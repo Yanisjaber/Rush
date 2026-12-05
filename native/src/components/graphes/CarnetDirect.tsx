@@ -44,6 +44,8 @@ interface Props {
   /** Un record battu en direct (1RM estimé au-dessus de tout l'historique de l'exercice) : le 1RM, l'ancien et la série qui l'a fait ; sinon null. */
   record: { rm: number; ancienRm: number | null; indexMeilleure: number } | null;
   /** Décoche une série faite : elle redevient une ligne à faire. */
+  /** Faux : la récupération est désactivée (ni minuteur ni temps affichés). */
+  recupActive: boolean;
   onDecocher: (serie: SerieForce) => void;
   /** Toucher le nom de l'exercice : referme la carte. */
   onReplier: () => void;
@@ -51,7 +53,7 @@ interface Props {
   onSupprimer: (id: string) => Promise<string>;
 }
 
-export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, onValider, onAjouterSerie, onRetirerSerie, peutAjouter, enCours, recup, serieEnRepos, cibleRepos, onCible, record, onDecocher, onReplier, onModifier, onSupprimer }: Props) {
+export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, onValider, onAjouterSerie, onRetirerSerie, peutAjouter, enCours, recup, serieEnRepos, cibleRepos, onCible, record, recupActive, onDecocher, onReplier, onModifier, onSupprimer }: Props) {
   const p = usePalette();
   // Le badge RECORD « claque » à chaque nouveau record : il grossit, rebondit, et un halo doré s'élargit puis s'efface
   const pop = useRef(new Animated.Value(record ? 1 : 0)).current;
@@ -119,7 +121,7 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
               <View style={{ width: 16 }} />
             </View>
             {/* La récup prise après cette série : en tout petit, ENTRE ce numéro et le suivant (elle ne prend aucune hauteur de plus ; touche pour la corriger) */}
-            {s.rest_s != null ? (
+            {recupActive && s.rest_s != null ? (
               <View pointerEvents="box-none" style={styles.reposEntre}>
                 <ValeurRepos nu colonne={{}} couleurTexte={p.texteDoux} texte={chronoRepos(s.rest_s)} reposS={s.rest_s} numero={i + 1} couleur={couleur} onEnregistrer={enregistrer(s, 'repos')} />
               </View>
@@ -140,7 +142,7 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
           </View>
         </View>
         {/* Entre les séries : le repos pris (touche pour le corriger) ; sous la dernière série validée, le minuteur qui décompte */}
-        {s.id === serieEnRepos && recup != null && s.rest_s == null ? (
+        {recupActive && s.id === serieEnRepos && recup != null && s.rest_s == null ? (
           <View style={styles.repos}>
             <View style={[styles.filet, { backgroundColor: p.trait }]} />
             <ValeurRepos nu colonne={styles.reposVal} couleurTexte={recup >= cibleRepos ? p.ok : couleur} texte={recup >= cibleRepos ? 'RÉCUP TERMINÉE' : `RÉCUP ${chronoRepos(cibleRepos - recup)} · EN COURS`} reposS={cibleRepos} numero={i + 1} couleur={couleur} onEnregistrer={async (t) => { const n = Number(t); if (t !== '' && Number.isFinite(n) && n > 0) onCible(n); return ''; }} />

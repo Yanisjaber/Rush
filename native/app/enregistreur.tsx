@@ -74,6 +74,7 @@ export default function Enregistreur() {
   const [fin, setFin] = useState(false);
   const [reglages, setReglages] = useState(false);
   const [nomSeance, setNomSeance] = useState('Séance de muscu');
+  const [reposActif, setReposActif] = useState(true); // le suivi de la récupération (minuteur, temps notés)
   const [vibrer, setVibrer] = useState(true); // vibration quand le repos visé est atteint
   const [cibleRepos, setCibleRepos] = useState(120); // le repos visé (2 min par défaut) : le minuteur décompte depuis la coche
   const topVibre = useRef<number | null>(null); // la validation pour laquelle on a déjà vibré
@@ -146,9 +147,9 @@ export default function Enregistreur() {
   useEffect(() => {
     if (topMs != null && maintenant - topMs >= cibleRepos * 1000 && topVibre.current !== topMs) {
       topVibre.current = topMs;
-      if (vibrer) Vibration.vibrate();
+      if (vibrer && reposActif) Vibration.vibrate();
     }
-  }, [maintenant, topMs, cibleRepos, vibrer]);
+  }, [maintenant, topMs, cibleRepos, vibrer, reposActif]);
 
   useEffect(() => {
     const t = setInterval(() => setMaintenant(Date.now()), 1000);
@@ -272,7 +273,7 @@ export default function Enregistreur() {
     const maintenantMs = Date.now();
     // On note le repos visé (le minuteur), jamais le temps entre deux coches : celui-ci inclut la durée de la série elle-même. Validée avant la fin du minuteur : le temps écoulé.
     const ecoule = reposMesure(seance.dernierTopMs, maintenantMs);
-    const recupMesuree = ecoule == null ? null : Math.min(ecoule, cibleRepos);
+    const recupMesuree = !reposActif || ecoule == null ? null : Math.min(ecoule, cibleRepos);
     const precedente = series.find((s) => s.id === seance.derniereSerieId);
     const avant = { id: seance.derniereSerieId, top: seance.dernierTopMs };
     const saisie = brouillonDe(k);
@@ -455,6 +456,7 @@ export default function Enregistreur() {
                       cibleRepos={cibleRepos}
                       onCible={setCibleRepos}
                       record={recordEnDirect}
+                      recupActive={reposActif}
                       onDecocher={(s) => void decocher(s)}
                       onReplier={() => { animer(); replierExercice(); }}
                       onModifier={(id, v) => (id.startsWith('tmp-') ? Promise.resolve('Cette série est en cours d\'enregistrement, réessaie dans un instant.') : force.modifier(id, v))}
@@ -495,7 +497,7 @@ export default function Enregistreur() {
       </View>
 
       <FeuilleExercices ouvert={picker} onFermer={() => setPicker(false)} onChoisir={choisir} deja={seance.exercices.map((e) => e.cle)} couleur={couleur} />
-      <FeuilleReglagesSeance ouvert={reglages} onFermer={() => setReglages(false)} couleur={couleur} repos={cibleRepos} onRepos={setCibleRepos} nom={nomSeance} onNom={setNomSeance} vibrer={vibrer} onVibrer={setVibrer} />
+      <FeuilleReglagesSeance ouvert={reglages} onFermer={() => setReglages(false)} couleur={couleur} reposActif={reposActif} onReposActif={setReposActif} repos={cibleRepos} onRepos={setCibleRepos} nom={nomSeance} onNom={setNomSeance} vibrer={vibrer} onVibrer={setVibrer} />
       <FeuilleFin ouvert={fin} onFermer={() => setFin(false)} couleur={couleur} dureeS={duree} series={resume.series} volume={resume.volume} nomInitial={nomSeance} onEnregistrer={terminer} onSupprimer={supprimer} />
       {/* Un record battu : la grande célébration */}
       <CelebrationRecord cle={courant?.cle ?? ''} nom={courant?.nom ?? ''} nbSeries={lignesCourant.length} rm={recordEnDirect?.rm ?? null} ancienRm={recordEnDirect?.ancienRm ?? null} />
