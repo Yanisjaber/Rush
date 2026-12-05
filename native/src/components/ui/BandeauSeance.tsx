@@ -11,7 +11,7 @@ import { usePalette } from '@/theme/usePalette';
 // Le bandeau « Séance en cours · 12:34 » tout en haut de l'app tant qu'une séance de muscu est ouverte (maquette 1 : bande fine corail, pleine largeur).
 // Seule la bande est colorée : la zone de la barre d'état (`haut` = sa hauteur) garde le fond de la page. Toucher le bandeau ramène à la séance.
 // En pause, il le dit et le chrono est figé.
-export const HAUTEUR_BANDEAU = 32;
+export const HAUTEUR_BANDEAU = 24;
 
 export function BandeauSeance({ seance, haut }: { seance: SeanceEnCours; haut: number }) {
   const p = usePalette();
