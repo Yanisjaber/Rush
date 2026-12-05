@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { useEffect, useRef } from 'react';
 import { Alert, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import type { ValeursSerieBase } from '@/data/acces/api';
 import { brutDe, validerSerie, type BrutSerie } from '@/data/sports/edition-serie';
 import { formatNombre } from '@/data/outils/format';
@@ -49,11 +49,13 @@ interface Props {
   onDecocher: (serie: SerieForce) => void;
   /** Toucher le nom de l'exercice : referme la carte. */
   onReplier: () => void;
+  /** Les trois points : le menu de l'exercice (repos, détail, suppression). */
+  onMenu: () => void;
   onModifier: (id: string, v: ValeursSerieBase) => Promise<string>;
   onSupprimer: (id: string) => Promise<string>;
 }
 
-export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, onValider, onAjouterSerie, onRetirerSerie, peutAjouter, enCours, recup, serieEnRepos, cibleRepos, onCible, record, recupActive, onDecocher, onReplier, onModifier, onSupprimer }: Props) {
+export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, onValider, onAjouterSerie, onRetirerSerie, peutAjouter, enCours, recup, serieEnRepos, cibleRepos, onCible, record, recupActive, onDecocher, onReplier, onMenu, onModifier, onSupprimer }: Props) {
   const p = usePalette();
   // Le badge RECORD « claque » à chaque nouveau record : il grossit, rebondit, et un halo doré s'élargit puis s'efface
   const pop = useRef(new Animated.Value(record ? 1 : 0)).current;
@@ -100,6 +102,9 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
             </Animated.View>
           </View>
         ) : null}
+        <Pressable onPress={onMenu} accessibilityRole="button" accessibilityLabel={`Menu de ${exercice.nom}`} hitSlop={8} style={({ pressed }) => [styles.menu, pressed && { opacity: 0.6 }]}>
+          <Svg width={20} height={20} viewBox="0 0 24 24" fill={p.texteDoux} accessible={false}><Circle cx={12} cy={5} r={1.8} /><Circle cx={12} cy={12} r={1.8} /><Circle cx={12} cy={19} r={1.8} /></Svg>
+        </Pressable>
       </Pressable>
       <View style={[styles.ligne, styles.interne]}>
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[typo.micro, styles.cSerie, { color: p.texteDoux }]}>Série</Text>
@@ -204,6 +209,7 @@ const styles = StyleSheet.create({
   encours: { minHeight: 38, borderRadius: rayon.carte },
   entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 56, padding: espace.e3 },
   accent: { width: 4, height: 22, borderRadius: 2 },
+  menu: { width: 32, height: 40, alignItems: 'center', justifyContent: 'center', marginRight: -8 },
   halo: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 12 },
   badgeRecord: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
   pastille: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },

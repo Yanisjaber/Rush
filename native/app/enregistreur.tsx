@@ -8,6 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CarnetDirect } from '@/components/graphes/CarnetDirect';
 import type { ChampSerie } from '@/components/graphes/PastillesCarnet';
 import { FeuilleExercices } from '@/components/feuilles/FeuilleExercices';
+import { FeuilleExercice } from '@/components/feuilles/FeuilleExercice';
+import { fixerRepos, useReposExercices } from '@/stores/repos-exercices';
 import { FeuilleReglagesSeance } from '@/components/feuilles/FeuilleReglagesSeance';
 import { FeuilleFin } from '@/components/feuilles/FeuilleFin';
 import { BoutonNatif } from '@/components/ui/BoutonNatif';
@@ -76,7 +78,11 @@ export default function Enregistreur() {
   const [nomSeance, setNomSeance] = useState('Séance de muscu');
   const [reposActif, setReposActif] = useState(true); // le suivi de la récupération (minuteur, temps notés)
   const [vibrer, setVibrer] = useState(true); // vibration quand le repos visé est atteint
-  const [cibleRepos, setCibleRepos] = useState(120); // le repos visé (2 min par défaut) : le minuteur décompte depuis la coche
+  const [reposDefaut, setReposDefaut] = useState(120); // le repos visé par défaut (2 min) : le minuteur décompte depuis la coche
+  const reposExos = useReposExercices(); // les repos propres à certains exercices
+  const [menuExo, setMenuExo] = useState(false);
+  // Le repos visé de l'exercice ouvert : le sien s'il en a un, sinon le défaut
+  const cibleRepos = reposExos[seance?.courant ?? ''] ?? reposDefaut;
   const topVibre = useRef<number | null>(null); // la validation pour laquelle on a déjà vibré
   const [maintenant, setMaintenant] = useState(() => Date.now());
   // Ce que tu as touché sur chaque ligne à faire : clé « exercice#indice » ; seuls les champs corrigés y sont (les autres restent des valeurs proposées)
@@ -454,7 +460,8 @@ export default function Enregistreur() {
                       recup={recup}
                       serieEnRepos={seance.derniereSerieId}
                       cibleRepos={cibleRepos}
-                      onCible={setCibleRepos}
+                      onCible={(sec) => fixerRepos(e.cle, sec)}
+                      onMenu={() => setMenuExo(true)}
                       record={recordEnDirect}
                       recupActive={reposActif}
                       onDecocher={(s) => void decocher(s)}
@@ -497,7 +504,22 @@ export default function Enregistreur() {
       </View>
 
       <FeuilleExercices ouvert={picker} onFermer={() => setPicker(false)} onChoisir={choisir} deja={seance.exercices.map((e) => e.cle)} couleur={couleur} />
-      <FeuilleReglagesSeance ouvert={reglages} onFermer={() => setReglages(false)} couleur={couleur} reposActif={reposActif} onReposActif={setReposActif} repos={cibleRepos} onRepos={setCibleRepos} nom={nomSeance} onNom={setNomSeance} vibrer={vibrer} onVibrer={setVibrer} />
+      {courant ? (
+        <FeuilleExercice
+          ouvert={menuExo}
+          onFermer={() => setMenuExo(false)}
+          couleur={couleur}
+          nom={courant.nom}
+          reposActif={reposActif}
+          repos={cibleRepos}
+          parDefaut={reposExos[courant.cle] == null}
+          onRepos={(sec) => fixerRepos(courant.cle, sec)}
+          onDefaut={() => fixerRepos(courant.cle, null)}
+          onDetail={() => { setMenuExo(false); router.push({ pathname: '/exercice', params: { cle: courant.cle, nom: courant.nom } }); }}
+          onSupprimer={() => { setMenuExo(false); supprimerExercice(courant, lignesCourant.length); }}
+        />
+      ) : null}
+      <FeuilleReglagesSeance ouvert={reglages} onFermer={() => setReglages(false)} couleur={couleur} reposActif={reposActif} onReposActif={setReposActif} repos={reposDefaut} onRepos={setReposDefaut} nom={nomSeance} onNom={setNomSeance} vibrer={vibrer} onVibrer={setVibrer} />
       <FeuilleFin ouvert={fin} onFermer={() => setFin(false)} couleur={couleur} dureeS={duree} series={resume.series} volume={resume.volume} nomInitial={nomSeance} onEnregistrer={terminer} onSupprimer={supprimer} />
       {/* Un record battu : la grande célébration */}
       <CelebrationRecord cle={courant?.cle ?? ''} nom={courant?.nom ?? ''} nbSeries={lignesCourant.length} rm={recordEnDirect?.rm ?? null} ancienRm={recordEnDirect?.ancienRm ?? null} />
