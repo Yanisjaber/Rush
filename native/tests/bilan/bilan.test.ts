@@ -20,7 +20,7 @@ test('familleBilan : vélo (VTT et gravel compris) → cyclisme, trail → cours
   assert.equal(familleBilan('TrailRun'), 'course');
   assert.equal(familleBilan('Swim'), 'natation');
   assert.equal(familleBilan('WeightTraining'), 'musculation');
-  assert.equal(familleBilan('Hyrox'), 'hyrox');
+  assert.equal(familleBilan('Hyrox'), 'autre');
   assert.equal(familleBilan('Triathlon'), 'autre'); // plus un sport à part : une course de triathlon se range dans « Autres »
   assert.equal(familleBilan('Soccer'), 'autre');
   assert.equal(familleBilan(null), 'autre');

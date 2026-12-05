@@ -1,7 +1,7 @@
 // Le catalogue de tous les sports de l'app : un type (celui de Strava, stocké dans activities.sport) = un nom, une famille, une couleur.
 // La famille est celle de la barre du haut (course, velo, natation…) ; tout ce qui n'a pas de famille est « autre » et porte un groupe
 // (Hiver, Eau…) qui range la liste de choix. Les types « Hyrox », « Triathlon », « Duathlon » et « Other » sont propres à l'app, Strava ne les envoie pas.
-// Les couleurs : les 5 sports principaux gardent celles de l'app (theme/couleurs.ts), les autres ont une teinte à eux (sombre / clair).
+// Les couleurs : les 4 sports principaux gardent celles de l'app (theme/couleurs.ts), les autres ont une teinte à eux (sombre / clair).
 
 export interface SportCatalogue {
   type: string;
@@ -36,7 +36,7 @@ export const CATALOGUE: readonly SportCatalogue[] = [
   { type: 'HighIntensityIntervalTraining', nom: 'HIIT', court: 'HIIT', famille: 'muscu', groupe: null, couleur: { sombre: '#f04c88', clair: '#bd0f4f' } },
   { type: 'Yoga', nom: 'Yoga', court: 'Yoga', famille: 'muscu', groupe: null, couleur: { sombre: '#bb91f3', clair: '#6416ca' } },
   { type: 'Pilates', nom: 'Pilates', court: 'Pilates', famille: 'muscu', groupe: null, couleur: { sombre: '#d9a5e9', clair: '#942db4' } },
-  { type: 'Hyrox', nom: 'Hyrox', court: 'Hyrox', famille: 'hyrox', groupe: null, couleur: { sombre: '#ffd60a', clair: '#c99a00' } },
+  { type: 'Hyrox', nom: 'Hyrox', court: 'Hyrox', famille: 'autre', groupe: 'Divers', couleur: { sombre: '#ffd60a', clair: '#c99a00' } },
   { type: 'Triathlon', nom: 'Triathlon', court: 'Triathlon', famille: 'autre', groupe: 'Divers', couleur: { sombre: '#f53d68', clair: '#b80a32' } },
   { type: 'Duathlon', nom: 'Duathlon', court: 'Duathlon', famille: 'autre', groupe: 'Divers', couleur: { sombre: '#ff8595', clair: '#e0001e' } },
   { type: 'NordicSki', nom: 'Ski de fond', court: 'Ski de fond', famille: 'autre', groupe: 'Hiver', couleur: { sombre: '#8bcbf9', clair: '#0b81d5' } },
@@ -94,10 +94,10 @@ export function couleurDuType(type: unknown, theme: 'sombre' | 'clair'): string 
 export const GROUPES_AUTRES: readonly string[] = ['Hiver', 'Eau', 'Montagne et marche', 'Raquettes et balles', 'Roulettes', 'Divers'];
 
 /** Les sports de la barre du haut, dans l'ordre de la liste de choix. */
-export const FAMILLES_PRINCIPALES: readonly string[] = ['course', 'velo', 'natation', 'muscu', 'hyrox'];
+export const FAMILLES_PRINCIPALES: readonly string[] = ['course', 'velo', 'natation', 'muscu'];
 
 /** Le sport de base d'une famille de la barre du haut (course → Run…), pour dessiner ou nommer une famille. « autre » donne `Other`. */
-export const TYPE_DE_FAMILLE: Readonly<Record<string, string>> = { course: 'Run', velo: 'Ride', natation: 'Swim', muscu: 'WeightTraining', hyrox: 'Hyrox', autre: 'Other' };
+export const TYPE_DE_FAMILLE: Readonly<Record<string, string>> = { course: 'Run', velo: 'Ride', natation: 'Swim', muscu: 'WeightTraining', autre: 'Other' };
 
 /** Le type du catalogue à dessiner pour un sport donné : un type connu, une famille (course…) ou, à défaut, `Other`. */
 export function typeADessiner(sport: unknown): string {

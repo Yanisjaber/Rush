@@ -100,7 +100,7 @@ type Genre = 'velo' | 'course' | 'natation' | 'muscu' | 'hyrox' | 'glisse' | 'mu
 function genreDe(s: Seance): Genre {
   if (s.sport === 'Triathlon' || s.sport === 'Duathlon') return 'multisport';
   const f = familleAffichage(s.sport);
-  return f === 'velo' ? 'velo' : f === 'course' ? 'course' : f === 'natation' ? 'natation' : f === 'muscu' ? 'muscu' : f === 'hyrox' ? 'hyrox' : s.sport === 'RollerSki' || s.sport === 'NordicSki' ? 'glisse' : 'autre';
+  return f === 'velo' ? 'velo' : f === 'course' ? 'course' : f === 'natation' ? 'natation' : f === 'muscu' ? 'muscu' : s.sport === 'Hyrox' ? 'hyrox' : s.sport === 'RollerSki' || s.sport === 'NordicSki' ? 'glisse' : 'autre';
 }
 
 const moyenne = (v: number[]): number => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0);

@@ -680,7 +680,7 @@ export function sommeilDemo(aujourdhui: Date = new Date(), nombre = 45): Nuit[] 
  * pour Hyrox, les 16 segments d'un test (8 runs d'un kilomètre, 8 stations). Rien pour le reste (muscu…).
  */
 export function toursDemo(s: Seance): Tour[] {
-  if (familleAffichage(s.sport) === 'hyrox') {
+  if (s.sport === 'Hyrox') {
     return testsHyroxDemo()[0].segments.map((t, i) => ({ index: i + 1, name: '', elapsed_time: t, moving_time: t, distance: i % 2 === 0 ? 1000 : 0 }));
   }
   const km = Number(s.distance_km);

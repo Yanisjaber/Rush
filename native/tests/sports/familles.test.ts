@@ -7,7 +7,7 @@ test('familleSport : les types Strava courants', () => {
   assert.equal(familleSport('Ride'), 'velo');
   assert.equal(familleSport('Swim'), 'natation');
   assert.equal(familleSport('WeightTraining'), 'muscu');
-  assert.equal(familleSport('Hyrox'), 'hyrox');
+  assert.equal(familleSport('Hyrox'), 'autre');
 });
 
 test('familleSport : un type inconnu devient « autre »', () => {

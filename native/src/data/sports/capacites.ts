@@ -6,7 +6,7 @@ import { sportDuType } from './catalogue-sports.ts';
 export function aUneDistance(type: string): boolean {
   const s = sportDuType(type);
   if (!s) return true; // un sport que l'app ne connaît pas : on laisse tout saisir
-  if (s.famille === 'muscu' || s.famille === 'hyrox') return false;
+  if (s.famille === 'muscu' || type === 'Hyrox') return false;
   if (s.groupe === 'Raquettes et balles' || type === 'RockClimbing') return false;
   return true;
 }

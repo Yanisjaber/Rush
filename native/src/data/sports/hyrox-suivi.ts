@@ -1,13 +1,12 @@
 // Hyrox : le suivi dans le temps. Séances par semaine, évolution du temps total, part des runs et des stations, dérive des runs.
 // Calculs purs, sans écran (testés dans tests/hyrox-suivi.test.ts). Un test = 16 segments (8 runs d'1 km, 8 stations), voir hyrox.ts.
-import { familleAffichage } from './familles.ts';
 import { cumulParSemaine, type CumulHebdo } from './hebdo.ts';
 import { analyserTest } from './hyrox.ts';
 import type { Seance, TestHyrox } from '../types.ts';
 
 /** Minutes d'entraînement Hyrox par semaine glissante (toutes les séances de type Hyrox, pas seulement les tests complets). */
 export function hyroxParSemaine(seances: Seance[], nbSemaines = 12, aujourdhui: Date = new Date()): CumulHebdo {
-  return cumulParSemaine(seances, (s) => familleAffichage(s.sport) === 'hyrox' && s.moving_time > 0, (s) => s.moving_time / 60, nbSemaines, aujourdhui, 0);
+  return cumulParSemaine(seances, (s) => s.sport === 'Hyrox' && s.moving_time > 0, (s) => s.moving_time / 60, nbSemaines, aujourdhui, 0);
 }
 
 const totalDe = (t: TestHyrox): number => (t.total_s > 0 ? t.total_s : analyserTest(t.segments).total);
