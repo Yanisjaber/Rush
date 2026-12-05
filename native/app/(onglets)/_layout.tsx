@@ -1,4 +1,9 @@
 import { NativeTabs } from 'expo-router/native-tabs';
+import { View } from 'react-native';
+import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BandeauSeance } from '@/components/ui/BandeauSeance';
+import { useAuth } from '@/stores/auth';
+import { useSeanceEnCours } from '@/stores/seance-en-cours';
 import { police } from '@/theme/typo';
 import { useMenu } from '@/stores/menu';
 import { couleurSport } from '@/theme/sports';
@@ -12,7 +17,13 @@ export default function OngletsLayout() {
   const p = usePalette();
   const { filtre } = useMenu();
   const teinte = filtre === 'tout' ? p.texte : couleurSport(p, filtre);
+  // Une séance de muscu est ouverte : le bandeau couvre le haut de l'écran (barre d'état comprise), et les écrans en dessous n'ajoutent plus de marge de barre d'état
+  const insets = useSafeAreaInsets();
+  const seance = useSeanceEnCours(useAuth().session?.user.id);
   return (
+    <View style={{ flex: 1 }}>
+      {seance ? <BandeauSeance seance={seance} haut={insets.top} /> : null}
+      <SafeAreaInsetsContext.Provider value={seance ? { ...insets, top: 0 } : insets}>
     <NativeTabs tintColor={teinte} labelStyle={{ fontFamily: police.texte600 }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Accueil</NativeTabs.Trigger.Label>
@@ -35,5 +46,7 @@ export default function OngletsLayout() {
         <NativeTabs.Trigger.Icon sf={{ default: 'bubble.left', selected: 'bubble.left.fill' }} md="chat" />
       </NativeTabs.Trigger>
     </NativeTabs>
+      </SafeAreaInsetsContext.Provider>
+    </View>
   );
 }
