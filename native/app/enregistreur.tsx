@@ -224,7 +224,9 @@ export default function Enregistreur() {
     setEnCours(true);
     // La récupération se mesure APRÈS une série : le temps depuis la dernière série validée est celui de cette série-là (si on ne l'a pas déjà noté à la main)
     const maintenantMs = Date.now();
-    const recupMesuree = reposMesure(seance.dernierTopMs, maintenantMs);
+    // On note le repos visé (le minuteur), jamais le temps entre deux coches : celui-ci inclut la durée de la série elle-même. Validée avant la fin du minuteur : le temps écoulé.
+    const ecoule = reposMesure(seance.dernierTopMs, maintenantMs);
+    const recupMesuree = ecoule == null ? null : Math.min(ecoule, cibleRepos);
     const precedente = series.find((s) => s.id === seance.derniereSerieId);
     if (precedente && recupMesuree != null && precedente.rest_s == null) {
       const msg = await force.modifier(precedente.id, { reps: precedente.reps, weight_kg: Number(precedente.weight_kg), rir: precedente.rir ?? null, rest_s: recupMesuree });
