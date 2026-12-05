@@ -119,7 +119,7 @@ export function BoutonAjoutActivite({ haut }: { haut: number }) {
                   hitSlop={6}
                   style={({ pressed }) => [styles.pastille, { backgroundColor: couleurSport(p, s.couleur), opacity: pressed ? 0.8 : 1 }]}
                 >
-                  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" accessible={false}>
+                  <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" accessible={false}>
                     <Path d={s.glyphe} stroke={p.encreSurCouleur} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" />
                   </Svg>
                 </Pressable>
