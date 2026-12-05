@@ -9,7 +9,7 @@ import { police } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // Le bandeau « Séance en cours · 12:34 » tout en haut de l'app tant qu'une séance de muscu est ouverte (maquette 1 : bande fine corail, pleine largeur).
-// Seule la bande est colorée : la zone de la barre d'état (`haut` = sa hauteur) garde le fond de la page. Toucher le bandeau ramène à la séance.
+// Seule la bande est colorée, posée juste sous la barre d'état (`haut` = sa hauteur) et PAR-DESSUS les écrans : elle ne redimensionne pas les onglets (ce qui les faisait sauter à chaque changement de page). Toucher le bandeau ramène à la séance.
 // En pause, il le dit et le chrono est figé.
 export const HAUTEUR_BANDEAU = 24;
 
@@ -27,7 +27,7 @@ export function BandeauSeance({ seance, haut }: { seance: SeanceEnCours; haut: n
   const texte = enPause ? `Séance en pause · ${duree}` : `Séance en cours · ${duree}`;
   const encre = p.encreSurCouleur;
   return (
-    <View style={{ paddingTop: haut, backgroundColor: p.fond }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', top: haut, left: 0, right: 0, zIndex: 20 }}>
     <Pressable
       onPress={() => router.push('/enregistreur')}
       accessibilityRole="button"
