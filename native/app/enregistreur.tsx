@@ -15,6 +15,7 @@ import { brutDe, prochainNumero, reposMesure, validerSerie, type BrutSerie } fro
 import type { Exercice } from '@/data/sports/exercices';
 import { resumeProgramme } from '@/data/sports/force';
 import type { SerieForce } from '@/data/types';
+import { CelebrationRecord } from '@/components/ui/CelebrationRecord';
 import { bilanExercice } from '@/data/sports/progression-exercice';
 import { chronoSeance, dureeSeance, etatExercice, exercicesDuProgramme, ligneDemarrage, ligneFin, programmePrevuAujourdhui, resumeSeance, retirerLigneAVenir, serieProposee, type ExerciceSeance } from '@/data/sports/seance-directe';
 import { useDonneesAccueil } from '@/hooks/useDonneesAccueil';
@@ -396,6 +397,8 @@ export default function Enregistreur() {
 
       <FeuilleExercices ouvert={picker} onFermer={() => setPicker(false)} onChoisir={choisir} deja={seance.exercices.map((e) => e.cle)} couleur={couleur} />
       <FeuilleFin ouvert={fin} onFermer={() => setFin(false)} couleur={couleur} dureeS={duree} series={resume.series} volume={resume.volume} onEnregistrer={terminer} onSupprimer={supprimer} />
+      {/* Un record battu : la grande célébration */}
+      <CelebrationRecord cle={courant?.cle ?? ''} nom={courant?.nom ?? ''} nbSeries={lignesCourant.length} rm={recordEnDirect?.rm ?? null} ancienRm={recordEnDirect?.ancienRm ?? null} />
     </View>
   );
 }
