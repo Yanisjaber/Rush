@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { View } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,10 +21,13 @@ export default function OngletsLayout() {
   // Une séance de muscu est ouverte : le bandeau couvre le haut de l'écran (barre d'état comprise), et les écrans en dessous n'ajoutent plus de marge de barre d'état
   const insets = useSafeAreaInsets();
   const seance = useSeanceEnCours(useAuth().session?.user.id);
+  const bandeau = !!seance;
+  // Un objet stable : sinon chaque écran des onglets se recalcule à chaque rendu de ce layout (et saute quand on change d'onglet)
+  const insetsEcrans = useMemo(() => (bandeau ? { ...insets, top: 0 } : insets), [bandeau, insets.top, insets.bottom, insets.left, insets.right]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <View style={{ flex: 1 }}>
       {seance ? <BandeauSeance seance={seance} haut={insets.top} /> : null}
-      <SafeAreaInsetsContext.Provider value={seance ? { ...insets, top: 0 } : insets}>
+      <SafeAreaInsetsContext.Provider value={insetsEcrans}>
     <NativeTabs tintColor={teinte} labelStyle={{ fontFamily: police.texte600 }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Accueil</NativeTabs.Trigger.Label>
