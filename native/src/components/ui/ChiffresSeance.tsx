@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   carte: { borderRadius: rayon.bloc, paddingVertical: espace.e5, paddingHorizontal: espace.e5, gap: espace.e3 },
   ligneEtiquette: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   pastille: { width: 8, height: 8, borderRadius: 4 },
-  ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e3 },
+  ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e2 },
   duree: { flex: 1 },
   grand: { fontFamily: police.titre800, fontSize: 38, lineHeight: 42, marginTop: -4, fontVariant: ['tabular-nums'] },
   // Le titre colle à son chiffre (pas d'air entre les deux), mais plus grand
