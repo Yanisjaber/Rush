@@ -227,9 +227,10 @@ export default function Calendrier() {
               ))}
             </View>
 
-            <LegendeCalendrier />
-
             {detail ? <Detail key={detail.iso} jour={detail} /> : null}
+
+            {/* La légende des points, tout en bas de la page */}
+            <LegendeCalendrier />
           </>
         </View>
       </ScrollView>
