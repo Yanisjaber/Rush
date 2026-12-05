@@ -3,11 +3,12 @@ import Reanimated, { interpolate, useAnimatedStyle, type SharedValue } from 'rea
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CarnetDirect } from '@/components/graphes/CarnetDirect';
 import type { ChampSerie } from '@/components/graphes/PastillesCarnet';
 import { FeuilleExercices } from '@/components/feuilles/FeuilleExercices';
+import { FeuilleReglagesSeance } from '@/components/feuilles/FeuilleReglagesSeance';
 import { FeuilleFin } from '@/components/feuilles/FeuilleFin';
 import { BoutonNatif } from '@/components/ui/BoutonNatif';
 import { ChiffresSeance } from '@/components/ui/ChiffresSeance';
@@ -71,6 +72,9 @@ export default function Enregistreur() {
   const nbSeriesVu = useRef(-1); // pour animer l'arrivée ou le départ d'une série
   const [picker, setPicker] = useState(false);
   const [fin, setFin] = useState(false);
+  const [reglages, setReglages] = useState(false);
+  const [nomSeance, setNomSeance] = useState('Séance de muscu');
+  const [vibrer, setVibrer] = useState(true); // vibration quand le repos visé est atteint
   const [cibleRepos, setCibleRepos] = useState(120); // le repos visé (2 min par défaut) : le minuteur décompte depuis la coche
   const topVibre = useRef<number | null>(null); // la validation pour laquelle on a déjà vibré
   const [maintenant, setMaintenant] = useState(() => Date.now());
@@ -142,9 +146,9 @@ export default function Enregistreur() {
   useEffect(() => {
     if (topMs != null && maintenant - topMs >= cibleRepos * 1000 && topVibre.current !== topMs) {
       topVibre.current = topMs;
-      Vibration.vibrate();
+      if (vibrer) Vibration.vibrate();
     }
-  }, [maintenant, topMs, cibleRepos]);
+  }, [maintenant, topMs, cibleRepos, vibrer]);
 
   useEffect(() => {
     const t = setInterval(() => setMaintenant(Date.now()), 1000);
@@ -397,6 +401,12 @@ export default function Enregistreur() {
             <Text style={[typo.petit, { color: p.texteDoux }]}>Muscu</Text>
           </View>
         </View>
+        <Pressable onPress={() => setReglages(true)} accessibilityRole="button" accessibilityLabel="Réglages de la séance" hitSlop={6} style={({ pressed }) => [styles.reglages, pressed && { opacity: 0.6 }]}>
+          <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" accessible={false}>
+            <Circle cx={12} cy={12} r={3.2} stroke={p.texte} strokeWidth={2} />
+            <Path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke={p.texte} strokeWidth={2} strokeLinecap="round" />
+          </Svg>
+        </Pressable>
         <BoutonNatif libelle="Terminer" accessibilityLabel="Terminer la séance" onPress={() => setFin(true)} teinte={couleur} />
       </View>
 
@@ -485,7 +495,8 @@ export default function Enregistreur() {
       </View>
 
       <FeuilleExercices ouvert={picker} onFermer={() => setPicker(false)} onChoisir={choisir} deja={seance.exercices.map((e) => e.cle)} couleur={couleur} />
-      <FeuilleFin ouvert={fin} onFermer={() => setFin(false)} couleur={couleur} dureeS={duree} series={resume.series} volume={resume.volume} onEnregistrer={terminer} onSupprimer={supprimer} />
+      <FeuilleReglagesSeance ouvert={reglages} onFermer={() => setReglages(false)} couleur={couleur} repos={cibleRepos} onRepos={setCibleRepos} nom={nomSeance} onNom={setNomSeance} vibrer={vibrer} onVibrer={setVibrer} />
+      <FeuilleFin ouvert={fin} onFermer={() => setFin(false)} couleur={couleur} dureeS={duree} series={resume.series} volume={resume.volume} nomInitial={nomSeance} onEnregistrer={terminer} onSupprimer={supprimer} />
       {/* Un record battu : la grande célébration */}
       <CelebrationRecord cle={courant?.cle ?? ''} nom={courant?.nom ?? ''} nbSeries={lignesCourant.length} rm={recordEnDirect?.rm ?? null} ancienRm={recordEnDirect?.ancienRm ?? null} />
     </View>
@@ -497,6 +508,7 @@ const styles = StyleSheet.create({
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: espace.e5, gap: espace.e3 },
   lienRetour: { minHeight: 44, paddingHorizontal: espace.e4, alignItems: 'center', justifyContent: 'center' },
   haut: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e2, paddingVertical: espace.e2 },
+  reglages: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   reduire: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   badgeRecord: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
   balayage: { width: 84, alignSelf: 'stretch', borderRadius: rayon.carte, alignItems: 'center', justifyContent: 'center' },

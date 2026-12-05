@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,6 +19,8 @@ interface Props {
   dureeS: number;
   series: number;
   volume: number;
+  /** Le nom proposé (celui des réglages de la séance) ; par défaut « Séance de muscu ». */
+  nomInitial?: string;
   onEnregistrer: (nom: string, rpe: number | null) => Promise<string>;
   onSupprimer: () => Promise<string>;
 }
@@ -33,10 +35,11 @@ function Chiffre({ valeur, etiquette }: { valeur: string; etiquette: string }) {
   );
 }
 
-export function FeuilleFin({ ouvert, onFermer, couleur, dureeS, series, volume, onEnregistrer, onSupprimer }: Props) {
+export function FeuilleFin({ ouvert, onFermer, couleur, dureeS, series, volume, nomInitial = 'Séance de muscu', onEnregistrer, onSupprimer }: Props) {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
-  const [nom, setNom] = useState('Séance de muscu');
+  const [nom, setNom] = useState(nomInitial);
+  useEffect(() => { if (ouvert) setNom(nomInitial); }, [ouvert, nomInitial]);
   const [rpe, setRpe] = useState<number | null>(null);
   const [erreur, setErreur] = useState('');
   const [enCours, setEnCours] = useState(false);
