@@ -33,17 +33,17 @@ export function ChiffresSeance({ duree, series, tonnage, etiquette = '', sport =
       ) : null}
       <View style={styles.ligne}>
         <View style={styles.duree}>
-          <Text style={[typo.micro, { color: couleur, letterSpacing: 1.2 }]}>DURÉE</Text>
+          <Text style={[typo.micro, styles.titreGrand, { color: couleur }]}>DURÉE</Text>
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} maxFontSizeMultiplier={1.2} style={[styles.grand, { color: p.texte }]}>{duree}</Text>
         </View>
         <View style={[styles.filet, { backgroundColor: p.trait }]} />
         <View style={styles.droite}>
           <View>
-            <Text style={[typo.micro, { color: p.texteDoux, letterSpacing: 1.2 }]}>SÉRIES</Text>
+            <Text style={[typo.micro, styles.titrePetit, { color: p.texteDoux }]}>SÉRIES</Text>
             <Text numberOfLines={1} style={[styles.moyen, { color: p.texte }]}>{series}</Text>
           </View>
           <View>
-            <Text style={[typo.micro, { color: p.texteDoux, letterSpacing: 1.2 }]}>TONNAGE</Text>
+            <Text style={[typo.micro, styles.titrePetit, { color: p.texteDoux }]}>TONNAGE</Text>
             <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.2} style={[styles.moyen, { color: p.texte }]}>
               {tonnage}
               <Text style={[typo.petit, { color: p.texteDoux }]}> kg</Text>
@@ -66,9 +66,12 @@ const styles = StyleSheet.create({
   pastille: { width: 8, height: 8, borderRadius: 4 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e3 },
   duree: { flex: 1 },
-  grand: { fontFamily: police.titre800, fontSize: 58, lineHeight: 62, fontVariant: ['tabular-nums'] },
+  grand: { fontFamily: police.titre800, fontSize: 66, lineHeight: 66, fontVariant: ['tabular-nums'] },
+  // Le titre colle à son chiffre (pas d'air entre les deux), mais plus grand
+  titreGrand: { fontSize: 14, lineHeight: 16, letterSpacing: 1.2 },
+  titrePetit: { fontSize: 12, lineHeight: 14, letterSpacing: 1.2 },
   filet: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
   droite: { gap: espace.e2, minWidth: 80, flex: 1 },
-  moyen: { fontFamily: police.titre800, fontSize: 22, lineHeight: 26, fontVariant: ['tabular-nums'] },
+  moyen: { fontFamily: police.titre800, fontSize: 26, lineHeight: 28, fontVariant: ['tabular-nums'] },
   corps: { width: 72, alignItems: 'center', justifyContent: 'center' },
 });
