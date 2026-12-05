@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
+import Reanimated, { interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -45,6 +46,16 @@ const GLISSE = {
   update: { type: LayoutAnimation.Types.spring, springDamping: 0.82 },
   delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
 };
+// Le fond rouge du balayage : invisible au repos et pendant un simple appui (la carte ne doit jamais laisser voir la poubelle), il apparaît en fondu avec le geste
+function ActionSupprimer({ progress, etiquette, fond, children }: { progress: SharedValue<number>; etiquette: string; fond: string; children: ReactNode }) {
+  const style = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0, 0.15, 0.5], [0, 0, 1], 'clamp') }));
+  return (
+    <Reanimated.View accessible accessibilityLabel={etiquette} style={[styles.balayage, { backgroundColor: fond }, style]}>
+      {children}
+    </Reanimated.View>
+  );
+}
+
 const animer = () => LayoutAnimation.configureNext(GLISSE);
 
 export default function Enregistreur() {
@@ -409,10 +420,10 @@ export default function Enregistreur() {
                   rightThreshold={64}
                   friction={1.6}
                   onSwipeableOpen={(direction) => { if (direction === 'right') supprimerExercice(e, lignes.length); }}
-                  renderRightActions={() => (
-                    <View accessible accessibilityLabel={`Supprimer ${e.nom}`} style={[styles.balayage, { backgroundColor: p.danger }]}>
+                  renderRightActions={(progress) => (
+                    <ActionSupprimer progress={progress} etiquette={`Supprimer ${e.nom}`} fond={p.danger}>
                       <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
-                    </View>
+                    </ActionSupprimer>
                   )}
                   containerStyle={{ overflow: 'hidden', borderRadius: rayon.carte }}
                 >
@@ -444,7 +455,7 @@ export default function Enregistreur() {
                       onPress={() => { animer(); choisirExercice(e.cle); }}
                       accessibilityRole="button"
                       accessibilityLabel={`${e.nom}, ${r.series} série${r.series > 1 ? 's' : ''}${etat === 'fait' ? ', fait' : ''}. Reprendre cet exercice`}
-                      style={({ pressed }) => [styles.replie, { borderColor: p.trait, backgroundColor: p.surface }, pressed && { opacity: 0.6 }]}
+                      style={({ pressed }) => [styles.replie, { borderColor: p.trait, backgroundColor: pressed ? p.surface2 : p.surface }]}
                     >
                       <View style={[styles.accent, { backgroundColor: etat === 'fait' ? couleur : p.traitFort }]} />
                       <View style={{ flex: 1 }}>
