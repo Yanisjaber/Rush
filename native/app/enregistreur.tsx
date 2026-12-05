@@ -527,9 +527,7 @@ export default function Enregistreur() {
           nom={courant.nom}
           reposActif={reposActif}
           repos={cibleRepos}
-          parDefaut={reposExos[courant.cle] == null}
           onRepos={(sec) => fixerRepos(courant.cle, sec)}
-          onDefaut={() => fixerRepos(courant.cle, null)}
           onDetail={() => { setMenuExo(false); router.push({ pathname: '/exercice', params: { cle: courant.cle, nom: courant.nom } }); }}
           onSupprimer={() => { setMenuExo(false); supprimerExercice(courant, lignesCourant.length); }}
         />

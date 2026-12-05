@@ -18,11 +18,9 @@ interface Props {
   couleur: string;
   nom: string;
   reposActif: boolean;
-  /** Le repos visé de cet exercice, et s'il vient du défaut (pas de réglage à lui). */
+  /** Le repos visé de cet exercice (le sien, ou le défaut de la séance). */
   repos: number;
-  parDefaut: boolean;
   onRepos: (secondes: number) => void;
-  onDefaut: () => void;
   onDetail: () => void;
   onSupprimer: () => void;
 }
@@ -49,7 +47,7 @@ function Action({ libelle, onPress, danger, icone }: { libelle: string; onPress:
   );
 }
 
-export function FeuilleExercice({ ouvert, onFermer, couleur, nom, reposActif, repos, parDefaut, onRepos, onDefaut, onDetail, onSupprimer }: Props) {
+export function FeuilleExercice({ ouvert, onFermer, couleur, nom, reposActif, repos, onRepos, onDetail, onSupprimer }: Props) {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
   return (
@@ -63,17 +61,11 @@ export function FeuilleExercice({ ouvert, onFermer, couleur, nom, reposActif, re
             <View style={styles.ligne}>
               <View style={{ flex: 1 }}>
                 <Text style={[typo.corpsFort, { color: p.texte }]}>Repos de cet exercice</Text>
-                <Text style={[typo.petit, { color: p.texteDoux }]}>{parDefaut ? 'Le repos par défaut de la séance.' : 'Gardé pour cet exercice, aux prochaines séances aussi.'}</Text>
               </View>
               <Pas libelle="Moins 5 secondes de repos" onPress={() => onRepos(Math.max(MIN, repos - PAS))} desactive={repos <= MIN} couleur={couleur} />
               <Text accessibilityLabel={`Repos de cet exercice : ${chronoRepos(repos)}`} style={[typo.titre3, { color: p.texte, minWidth: 56, textAlign: 'center', fontVariant: ['tabular-nums'] }]}>{chronoRepos(repos)}</Text>
               <Pas libelle="Plus 5 secondes de repos" onPress={() => onRepos(Math.min(MAX, repos + PAS))} desactive={repos >= MAX} couleur={couleur} />
             </View>
-            {!parDefaut ? (
-              <Pressable onPress={onDefaut} accessibilityRole="button" accessibilityLabel="Reprendre le repos par défaut" style={({ pressed }) => [styles.lien, pressed && { opacity: 0.6 }]}>
-                <Text style={[typo.petit, { color: couleur, fontWeight: '600' }]}>Reprendre le repos par défaut</Text>
-              </Pressable>
-            ) : null}
           </View>
         ) : (
           <Text style={[typo.petit, { color: p.texteDoux }]}>La récupération est désactivée dans les réglages de la séance.</Text>
