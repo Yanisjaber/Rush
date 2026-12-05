@@ -137,6 +137,8 @@ export default function EnregistreurActivite() {
           <IconeSport sport={type} taille={18} />
           <Text accessibilityRole="header" numberOfLines={1} style={[typo.titre3, { color: p.texte, flexShrink: 1 }]}>{nomDuType(type)}</Text>
         </View>
+      </View>
+      <View style={styles.pastilles}>
         <Pastille
           libelle={gps ? 'GPS' : 'GPS éteint'}
           point={gps ? COULEURS_ZONES[2] : undefined}
@@ -282,6 +284,7 @@ function Trace({ points, couleur }: { points: PointGps[]; couleur: string }) {
 const styles = StyleSheet.create({
   page: { flex: 1 },
   haut: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e2, paddingVertical: espace.e2 },
+  pastilles: { flexDirection: 'row', gap: espace.e2, paddingHorizontal: espace.e4, paddingBottom: espace.e2 },
   reduire: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   pastille: { minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 11, borderRadius: 16, borderWidth: 1.5 },
   point: { width: 8, height: 8, borderRadius: 4 },
