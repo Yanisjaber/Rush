@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Alert, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import type { ValeursSerieBase } from '@/data/acces/api';
 import { brutDe, validerSerie, type BrutSerie } from '@/data/sports/edition-serie';
@@ -40,12 +41,30 @@ interface Props {
   /** Le repos visé (secondes) : le minuteur décompte depuis la coche. */
   cibleRepos: number;
   onCible: (secondes: number) => void;
+  /** Un record battu en direct (1RM estimé au-dessus de tout l'historique de l'exercice) : le 1RM, l'ancien et la série qui l'a fait ; sinon null. */
+  record: { rm: number; ancienRm: number | null; indexMeilleure: number } | null;
   onModifier: (id: string, v: ValeursSerieBase) => Promise<string>;
   onSupprimer: (id: string) => Promise<string>;
 }
 
-export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, onValider, onAjouterSerie, onRetirerSerie, peutAjouter, enCours, recup, serieEnRepos, cibleRepos, onCible, onModifier, onSupprimer }: Props) {
+export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, onValider, onAjouterSerie, onRetirerSerie, peutAjouter, enCours, recup, serieEnRepos, cibleRepos, onCible, record, onModifier, onSupprimer }: Props) {
   const p = usePalette();
+  // Le badge RECORD « claque » à chaque nouveau record : il grossit, rebondit, et un halo doré s'élargit puis s'efface
+  const pop = useRef(new Animated.Value(record ? 1 : 0)).current;
+  const halo = useRef(new Animated.Value(0)).current;
+  const rmActuel = record ? Math.round(record.rm * 10) : null; // au 1/10 de kg
+  const dernierRm = useRef<number | null>(rmActuel); // le record déjà montré
+  useEffect(() => {
+    if (rmActuel == null) { dernierRm.current = null; pop.setValue(0); return; }
+    if (dernierRm.current === rmActuel) return;
+    dernierRm.current = rmActuel;
+    pop.setValue(0);
+    halo.setValue(0);
+    Animated.parallel([
+      Animated.spring(pop, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }),
+      Animated.timing(halo, { toValue: 1, duration: 900, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+    ]).start();
+  }, [rmActuel, pop, halo]);
   const enregistrer = (s: SerieForce, champ: ChampSerie) => async (saisie: string): Promise<string> => {
     const r = validerSerie({ ...brutDe(s), [champ]: saisie });
     if (!r.ok) return r.erreur;
@@ -63,6 +82,14 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
       <View style={styles.entete}>
         <View style={[styles.accent, { backgroundColor: couleur }]} />
         <Text style={[typo.corpsFort, { color: p.texte, flex: 1 }]}>{exercice.nom}</Text>
+        {record ? (
+          <View accessible accessibilityLabel={`Record battu : 1RM estimé de ${formatNombre(Math.round(record.rm))} kilos${record.ancienRm ? `, ancien record ${formatNombre(Math.round(record.ancienRm))}` : ''}`}>
+            <Animated.View pointerEvents="none" style={[styles.halo, { backgroundColor: p.record, opacity: halo.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] }), transform: [{ scale: halo.interpolate({ inputRange: [0, 1], outputRange: [1, 2.6] }) }] }]} />
+            <Animated.View style={[styles.badgeRecord, { backgroundColor: p.record, opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }]}>
+              <Text style={[typo.micro, { color: p.encreSurCouleur, letterSpacing: 1 }]}>RECORD</Text>
+            </Animated.View>
+          </View>
+        ) : null}
       </View>
       <View style={[styles.ligne, styles.interne]}>
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[typo.micro, styles.cSerie, { color: p.texteDoux }]}>Série</Text>
@@ -75,7 +102,7 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
       {lignes.map((s, i) => (
         <Fragment key={s.id}>
         <View style={[styles.ligne, styles.interne, { minHeight: 34 }]}>
-          <Text style={[typo.corpsFort, styles.cSerie, { color: p.ok, fontVariant: ['tabular-nums'] }]}>{i + 1}</Text>
+          <Text style={[typo.corpsFort, styles.cSerie, { color: record && record.indexMeilleure === i ? p.record : p.ok, fontVariant: ['tabular-nums'] }]}>{i + 1}</Text>
           <ValeurEditable colonne={styles.cReps} couleurTexte={p.texte} texte={String(s.reps)} brut={brutDe(s).reps} etiquette={`Répétitions de la série ${i + 1}`} couleur={couleur} onEnregistrer={enregistrer(s, 'reps')} />
           <ValeurEditable colonne={styles.cPoids} couleurTexte={p.texte} texte={`${formatNombre(s.weight_kg)} kg`} brut={brutDe(s).poids} etiquette={`Poids de la série ${i + 1}, en kilos`} couleur={couleur} onEnregistrer={enregistrer(s, 'poids')} />
           <ValeurEditable colonne={styles.cRir} couleurTexte={p.texte} texte={String(s.rir ?? '—')} brut={brutDe(s).rir} etiquette={`Répétitions en réserve de la série ${i + 1}`} couleur={couleur} onEnregistrer={enregistrer(s, 'rir')} />
@@ -153,6 +180,8 @@ const styles = StyleSheet.create({
   encours: { minHeight: 38, borderRadius: rayon.carte },
   entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e3, paddingTop: espace.e2, paddingBottom: espace.e1 },
   accent: { width: 4, height: 22, borderRadius: 2 },
+  halo: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 12 },
+  badgeRecord: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
   pastille: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
   ligne: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: 26 },
   centre: { alignItems: 'center', justifyContent: 'center' },

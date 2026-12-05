@@ -14,6 +14,7 @@ import { dateIsoLocale, formatNombre } from '@/data/outils/format';
 import { prochainNumero, reposMesure, validerSerie, type BrutSerie } from '@/data/sports/edition-serie';
 import type { Exercice } from '@/data/sports/exercices';
 import { resumeProgramme } from '@/data/sports/force';
+import { bilanExercice } from '@/data/sports/progression-exercice';
 import { chronoSeance, dureeSeance, etatExercice, exercicesDuProgramme, ligneDemarrage, ligneFin, programmePrevuAujourdhui, resumeSeance, retirerLigneAVenir, serieProposee, type ExerciceSeance } from '@/data/sports/seance-directe';
 import { useDonneesAccueil } from '@/hooks/useDonneesAccueil';
 import { useHistoriqueExercices } from '@/hooks/useHistoriqueExercices';
@@ -187,6 +188,9 @@ export default function Enregistreur() {
   const seriesDe = (cle: string) => series.filter((s) => s.exercise_key === cle);
   const lignesCourant = courant ? seriesDe(courant.cle) : [];
   const numeroSuivant = prochainNumero(lignesCourant);
+  // Un record battu en direct : le 1RM estimé de l'exercice dépasse tout l'historique (comme dans le récap de la séance)
+  const bilan = courant && lignesCourant.length ? bilanExercice(lignesCourant, historique, courant.cle, seance.id, seance.debutIso) : null;
+  const recordEnDirect = bilan?.record ? { rm: bilan.rm, ancienRm: bilan.ancienRm, indexMeilleure: bilan.indexMeilleure } : null;
   const recup = seance.dernierTopMs != null ? reposMesure(seance.dernierTopMs, maintenant) : null;
 
   // Les lignes à faire de l'exercice courant : valeurs proposées (même numéro de série à la dernière séance), corrigées par ce que tu as saisi
@@ -323,6 +327,7 @@ export default function Enregistreur() {
                       serieEnRepos={seance.derniereSerieId}
                       cibleRepos={cibleRepos}
                       onCible={setCibleRepos}
+                      record={recordEnDirect}
                       onModifier={force.modifier}
                       onSupprimer={force.supprimer}
                     />
