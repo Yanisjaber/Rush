@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BoutonAjoutActivite } from '@/components/menus/BoutonAjoutActivite';
 import { BoutonReglages } from '@/components/ui/BoutonReglages';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDecalageBandeau } from '@/components/ui/BandeauSeance';
@@ -81,6 +82,7 @@ export function BarreSports({ titre, gauche }: { titre: string; gauche?: ReactNo
           )}
         </View>
         <View style={styles.droite}>
+          <BoutonAjoutActivite haut={haut} />
           <BoutonReglages />
         </View>
       </View>
