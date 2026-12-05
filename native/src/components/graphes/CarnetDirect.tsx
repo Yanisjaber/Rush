@@ -109,8 +109,8 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
       </View>
       {lignes.map((s, i) => (
         <Fragment key={s.id}>
-        <View style={[styles.ligne, styles.interne, { minHeight: 34 }]}>
-          <View style={[styles.cSerie, styles.centre]}>
+        <View pointerEvents="box-none" style={[styles.ligne, styles.interne, { minHeight: 34, zIndex: lignes.length - i }]}>
+          <View pointerEvents="box-none" style={[styles.cSerie, styles.centre]}>
             {/* L'étoile du record se pose à gauche du numéro (même hauteur), qui reste aligné avec les autres */}
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               {/* Deux cases de même largeur de chaque côté du numéro : l'étoile prend celle de gauche, et le numéro reste exactement centré */}
@@ -118,9 +118,11 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
               <Text style={[typo.corpsFort, { color: record && record.indexMeilleure === i ? p.record : p.ok, fontVariant: ['tabular-nums'] }]}>{i + 1}</Text>
               <View style={{ width: 16 }} />
             </View>
-            {/* La récup prise après cette série : en tout petit sous le numéro (touche pour la corriger) */}
+            {/* La récup prise après cette série : en tout petit, ENTRE ce numéro et le suivant (elle ne prend aucune hauteur de plus ; touche pour la corriger) */}
             {s.rest_s != null ? (
-              <ValeurRepos nu colonne={{}} couleurTexte={p.texteDoux} texte={chronoRepos(s.rest_s)} reposS={s.rest_s} numero={i + 1} couleur={couleur} onEnregistrer={enregistrer(s, 'repos')} />
+              <View pointerEvents="box-none" style={styles.reposEntre}>
+                <ValeurRepos nu colonne={{}} couleurTexte={p.texteDoux} texte={chronoRepos(s.rest_s)} reposS={s.rest_s} numero={i + 1} couleur={couleur} onEnregistrer={enregistrer(s, 'repos')} />
+              </View>
             ) : null}
           </View>
           <ValeurEditable colonne={styles.cReps} couleurTexte={p.texte} texte={String(s.reps)} brut={brutDe(s).reps} etiquette={`Répétitions de la série ${i + 1}`} couleur={couleur} onEnregistrer={enregistrer(s, 'reps')} />
@@ -211,6 +213,7 @@ const styles = StyleSheet.create({
   cPoids: { width: 92, textAlign: 'center' },
   cRir: { width: 68, textAlign: 'center' },
   repos: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espace.e1, marginHorizontal: espace.e1, minHeight: 18 },
+  reposEntre: { position: 'absolute', left: 0, right: 0, bottom: -9, height: 18, alignItems: 'center', justifyContent: 'center' },
   filet: { flex: 1, height: StyleSheet.hairlineWidth },
   reposVal: { alignItems: 'center', justifyContent: 'center' },
   // La colonne de la coche, à gauche de la récupération
