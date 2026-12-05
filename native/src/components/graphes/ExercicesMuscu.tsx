@@ -187,14 +187,14 @@ export function ExercicesMuscu({ series, chargement, erreur, couleur, historique
   </View>;
 }
 const styles = StyleSheet.create({
-  carte: { borderRadius: rayon.base, borderWidth: 1, overflow: 'hidden' },
+  carte: { borderRadius: rayon.bloc, borderWidth: 1, overflow: 'hidden' },
   poubelle: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   titreLigne: { flexDirection: 'row', alignItems: 'center', gap: espace.e2 },
-  boutonModif: { minHeight: 44, minWidth: 44, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  boutonModif: { minHeight: 44, minWidth: 44, paddingHorizontal: 18, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   ajout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 48, borderTopWidth: StyleSheet.hairlineWidth },
   entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, padding: espace.e3 },
   accent: { width: 4, height: 22, borderRadius: 2 },
-  pastille: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
+  pastille: { borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 },
   ligne: { flexDirection: 'row', alignItems: 'center', minHeight: 40 },
   total: { borderTopWidth: 1, minHeight: 44 },
   centre: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
