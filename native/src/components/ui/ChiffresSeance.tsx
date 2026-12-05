@@ -38,11 +38,11 @@ export function ChiffresSeance({ duree, series, tonnage, etiquette = '', sport =
         </View>
         <View style={[styles.filet, { backgroundColor: p.trait }]} />
         <View style={styles.droite}>
-          <View>
+          <View style={styles.centre}>
             <Text style={[typo.micro, styles.titrePetit, { color: p.texteDoux }]}>SÉRIES</Text>
             <Text numberOfLines={1} style={[styles.moyen, { color: p.texte }]}>{series}</Text>
           </View>
-          <View>
+          <View style={styles.centre}>
             <Text style={[typo.micro, styles.titrePetit, { color: p.texteDoux }]}>TONNAGE</Text>
             <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.2} style={[styles.moyen, { color: p.texte }]}>
               {tonnage}
@@ -53,7 +53,7 @@ export function ChiffresSeance({ duree, series, tonnage, etiquette = '', sport =
         {corps ? <View style={[styles.filet, { backgroundColor: p.trait }]} /> : null}
         {corps ? (
           <Pressable onPress={onCorps} accessibilityRole="button" accessibilityLabel="Muscles travaillés : ouvrir le détail" hitSlop={8} style={({ pressed }) => [styles.corps, pressed && { opacity: 0.6 }]}>
-            {corps}
+            <View style={styles.vignette}>{corps}</View>
           </Pressable>
         ) : null}
       </View>
@@ -66,13 +66,15 @@ const styles = StyleSheet.create({
   ligneEtiquette: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   pastille: { width: 8, height: 8, borderRadius: 4 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e2 },
-  duree: { flex: 1 },
+  duree: { flex: 1, flexBasis: 0, minWidth: 0, alignItems: 'center' },
   grand: { fontFamily: police.titre800, fontSize: 38, lineHeight: 42, marginTop: -4, fontVariant: ['tabular-nums'] },
   // Le titre colle à son chiffre (pas d'air entre les deux), mais plus grand
   titreGrand: { fontSize: 14, lineHeight: 16, letterSpacing: 1.2 },
   titrePetit: { fontSize: 12, lineHeight: 14, letterSpacing: 1.2 },
+  centre: { alignItems: 'center' },
+  vignette: { width: '100%', maxWidth: 84 },
   filet: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
-  droite: { flex: 1, gap: espace.e3 },
+  droite: { flex: 1, flexBasis: 0, minWidth: 0, gap: espace.e3, alignItems: 'center' },
   moyen: { fontFamily: police.titre800, fontSize: 26, lineHeight: 30, fontVariant: ['tabular-nums'] },
-  corps: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  corps: { flex: 1, flexBasis: 0, minWidth: 0, alignItems: 'center', justifyContent: 'center' },
 });
