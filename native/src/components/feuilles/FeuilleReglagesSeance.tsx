@@ -4,6 +4,7 @@ import { BoutonNatif } from '@/components/ui/BoutonNatif';
 import { MAX_REPOS, MIN_REPOS, Pas, PAS_REPOS } from '@/components/feuilles/FeuilleExercice';
 import { ChampTexte } from '@/components/champs/ChampTexte';
 import { chronoRepos } from '@/data/sports/repos';
+import { PanneauCeinture } from '@/components/ui/PanneauCeinture';
 import { espace } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -27,9 +28,12 @@ interface Props {
   onNom: (nom: string) => void;
   vibrer: boolean;
   onVibrer: (v: boolean) => void;
+  /** « Cardio Bluetooth » : la FC d'une ceinture s'affiche pendant la séance et sa moyenne est gardée avec la séance. */
+  cardio: boolean;
+  onCardio: (v: boolean) => void;
 }
 
-export function FeuilleReglagesSeance({ ouvert, onFermer, couleur, reposActif, onReposActif, repos, onRepos, nom, onNom, vibrer, onVibrer }: Props) {
+export function FeuilleReglagesSeance({ ouvert, onFermer, couleur, reposActif, onReposActif, repos, onRepos, nom, onNom, vibrer, onVibrer, cardio, onCardio }: Props) {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
   return (
@@ -63,6 +67,14 @@ export function FeuilleReglagesSeance({ ouvert, onFermer, couleur, reposActif, o
             </View>
             <Switch value={vibrer} onValueChange={onVibrer} accessibilityLabel="Vibration de fin de repos" trackColor={{ true: couleur }} />
           </View>
+
+          <View style={styles.ligne}>
+            <View style={{ flex: 1 }}>
+              <Text style={[typo.corpsFort, { color: p.texte }]}>Cardio Bluetooth</Text>
+            </View>
+            <Switch value={cardio} onValueChange={onCardio} accessibilityLabel="Cardio Bluetooth" trackColor={{ true: couleur }} />
+          </View>
+          {cardio ? <PanneauCeinture couleur={couleur} /> : null}
 
           <View style={{ alignSelf: 'stretch' }}>
             <BoutonNatif taille="grand" libelle="OK" accessibilityLabel="Fermer les réglages" onPress={onFermer} teinte={couleur} />

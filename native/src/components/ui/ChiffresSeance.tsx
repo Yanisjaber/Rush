@@ -22,11 +22,13 @@ interface Props {
   /** Bouton pause / reprise à côté de la durée (absent : pas de bouton). */
   enPause?: boolean;
   onPause?: () => void;
+  /** La FC de la ceinture (bpm) : une ligne « ♥ 142 bpm » en haut de la carte ; absent : rien (réglage « Cardio Bluetooth » éteint), null : ceinture pas encore reliée. */
+  fc?: number | null;
 }
 
 const ECART = 8; // l'écart de chaque côté d'un filet (le même que `gap` de la ligne)
 
-export function ChiffresSeance({ duree, series, tonnage, etiquette = '', sport = 'muscu', corps, onCorps, enPause = false, onPause }: Props) {
+export function ChiffresSeance({ duree, series, tonnage, etiquette = '', sport = 'muscu', corps, onCorps, enPause = false, onPause, fc }: Props) {
   const p = usePalette();
   const couleur = couleurSport(p, sport);
   // Trois parts de MÊME largeur, mesurées : (largeur de la ligne − les filets et les écarts) ÷ nombre de parts
@@ -41,6 +43,12 @@ export function ChiffresSeance({ duree, series, tonnage, etiquette = '', sport =
         <View style={styles.ligneEtiquette}>
           <View style={[styles.pastille, { backgroundColor: couleur }]} />
           <Text numberOfLines={1} style={[typo.micro, { color: p.texteDoux }]}>{etiquette}</Text>
+        </View>
+      ) : null}
+      {fc !== undefined ? (
+        <View style={styles.ligneEtiquette} accessible accessibilityLabel={fc == null ? 'Ceinture cardio pas encore reliée' : `Fréquence cardiaque ${fc} battements par minute`}>
+          <Svg width={14} height={14} viewBox="0 0 24 24" accessible={false}><Path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill={p.danger} /></Svg>
+          <Text style={[typo.micro, { color: p.texte }]}>{fc == null ? 'Ceinture non reliée' : `${fc} bpm`}</Text>
         </View>
       ) : null}
       <View style={styles.ligne} onLayout={surMesure}>

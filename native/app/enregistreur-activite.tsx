@@ -12,7 +12,8 @@ import {
 } from '@/data/sports/enregistrement-activite';
 import { nomDuType } from '@/data/sports/catalogue-sports';
 import { arreterGps, demarrerGps } from '@/services/gps-activite';
-import { chercherCeintures, connecterCeinture, deconnecterCeinture, reconnecterDerniere, useCeinture, arreterRecherche } from '@/services/ceinture-cardio';
+import { arreterRecherche, chercherCeintures, deconnecterCeinture, reconnecterDerniere, useCeinture } from '@/services/ceinture-cardio';
+import { PanneauCeinture } from '@/components/ui/PanneauCeinture';
 import { ajoutsChanges } from '@/stores/ajouts';
 import { useAuth } from '@/stores/auth';
 import {
@@ -211,44 +212,11 @@ export default function EnregistreurActivite() {
         <Pressable style={StyleSheet.absoluteFill} onPress={() => { arreterRecherche(); setFenetreCeinture(false); }} accessibilityRole="button" accessibilityLabel="Fermer" />
         <View style={[styles.feuille, { backgroundColor: p.surface, paddingBottom: Math.max(insets.bottom, espace.e4) }]} accessibilityViewIsModal>
           <Text style={[typo.titre3, { color: p.texte }]}>Ceinture cardio</Text>
-          <EtatCeinture />
-          {ceinture.etat === 'connectee' && ceinture.appareil ? (
-            <Pressable onPress={() => void deconnecterCeinture()} accessibilityRole="button" style={({ pressed }) => [styles.ligneCeinture, { backgroundColor: p.surface2, opacity: pressed ? 0.7 : 1 }]}>
-              <Text style={[typo.corpsFort, { color: p.texte, flex: 1 }]}>{ceinture.appareil.nom}</Text>
-              <Text style={[typo.petit, { color: p.texteDoux }]}>Déconnecter</Text>
-            </Pressable>
-          ) : (
-            ceinture.trouves.map((a) => (
-              <Pressable key={a.id} onPress={() => void connecterCeinture(a).then((ok) => ok && setFenetreCeinture(false))} accessibilityRole="button" accessibilityLabel={`Connecter ${a.nom}`} style={({ pressed }) => [styles.ligneCeinture, { backgroundColor: p.surface2, opacity: pressed ? 0.7 : 1 }]}>
-                <Text style={[typo.corpsFort, { color: p.texte, flex: 1 }]}>{a.nom}</Text>
-                <Text style={[typo.petit, { color: couleur }]}>Connecter</Text>
-              </Pressable>
-            ))
-          )}
-          {ceinture.etat !== 'connectee' && ceinture.etat !== 'recherche' ? (
-            <Pressable onPress={() => void chercherCeintures()} accessibilityRole="button" style={({ pressed }) => [styles.relancer, { borderColor: p.traitFort, opacity: pressed ? 0.7 : 1 }]}>
-              <Text style={[typo.corpsFort, { color: p.texte }]}>Rechercher à nouveau</Text>
-            </Pressable>
-          ) : null}
+          <PanneauCeinture couleur={couleur} onConnectee={() => setFenetreCeinture(false)} />
         </View>
       </Modal>
     </View>
   );
-}
-
-/** Ce que dit la fenêtre selon l'état de la ceinture. */
-function EtatCeinture() {
-  const p = usePalette();
-  const { etat, trouves } = useCeinture();
-  const texte =
-    etat === 'recherche' ? (trouves.length ? 'Choisis ta ceinture :' : 'Recherche… mouille les électrodes et mets la ceinture.')
-    : etat === 'connexion' ? 'Connexion…'
-    : etat === 'connectee' ? 'Connectée : ta FC apparaît à l\'écran et part dans l\'activité.'
-    : etat === 'bluetooth-eteint' ? 'Le Bluetooth est éteint : allume-le dans les Réglages de l\'iPhone.'
-    : etat === 'refusee' ? 'Rush n\'a pas le droit d\'utiliser le Bluetooth : autorise-le dans Réglages.'
-    : etat === 'indisponible' ? 'Le Bluetooth n\'est pas disponible dans cette version de l\'app.'
-    : trouves.length ? 'Choisis ta ceinture :' : 'Aucune ceinture trouvée. Mets-la et relance la recherche.';
-  return <Text style={[typo.petit, { color: p.texteDoux }]}>{texte}</Text>;
 }
 
 function Pastille({ libelle, point, onPress, aide, icone }: { libelle: string; point?: string; onPress: () => void; aide: string; icone?: 'coeur' }) {
@@ -330,6 +298,4 @@ const styles = StyleSheet.create({
   bas: { flexDirection: 'row', gap: espace.e3, paddingHorizontal: espace.e4, paddingTop: espace.e3 },
   pause: { minHeight: 56, borderRadius: 28, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   feuille: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: espace.e4, gap: espace.e3 },
-  ligneCeinture: { minHeight: 52, borderRadius: 16, flexDirection: 'row', alignItems: 'center', paddingHorizontal: espace.e4, gap: espace.e3 },
-  relancer: { minHeight: 48, borderRadius: 24, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
 });

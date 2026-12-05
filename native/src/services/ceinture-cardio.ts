@@ -106,6 +106,18 @@ export function arreterRecherche(): void {
   if (s.etat === 'recherche') changer({ etat: s.appareil ? 'connectee' : 'aucune' });
 }
 
+// La séance de muscu n'a pas de points GPS : on garde seulement la moyenne et le maximum de la FC pendant la séance (écrits à la fin).
+let cumul: { n: number; somme: number; max: number } | null = null;
+/** Commence à cumuler la FC (séance de muscu avec « Cardio Bluetooth » activé). */
+export const commencerCumulFc = (): void => {
+  cumul = { n: 0, somme: 0, max: 0 };
+};
+/** Moyenne et maximum de la FC depuis `commencerCumulFc` (null sans mesure). */
+export const lireCumulFc = (): { moyenne: number; max: number } | null => (cumul && cumul.n > 0 ? { moyenne: Math.round(cumul.somme / cumul.n), max: cumul.max } : null);
+export const finirCumulFc = (): void => {
+  cumul = null;
+};
+
 function ecouter(m: BleManager, d: Device) {
   abonnement?.remove();
   abonnement = m.monitorCharacteristicForDevice(d.id, SERVICE_FC, MESURE_FC, (erreur, c) => {
@@ -114,6 +126,11 @@ function ecouter(m: BleManager, d: Device) {
     if (bpm == null) return;
     changer({ bpm });
     ajouterMesure(bpm);
+    if (cumul) {
+      cumul.n += 1;
+      cumul.somme += bpm;
+      cumul.max = Math.max(cumul.max, bpm);
+    }
   });
 }
 
