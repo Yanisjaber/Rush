@@ -50,6 +50,8 @@ export function FeuilleReglagesSeance({ ouvert, onFermer, couleur, reposActif, o
         <View style={[styles.feuille, { backgroundColor: p.surface2, borderColor: p.traitFort, paddingBottom: bas + espace.e3 }]} accessibilityViewIsModal>
           <Text accessibilityRole="header" style={[typo.titre2, { color: p.texte }]}>Réglages de la séance</Text>
 
+          <ChampTexte etiquette="Nom de la séance" value={nom} onChangeText={onNom} maxLength={120} returnKeyType="done" />
+
           <View style={styles.ligne}>
             <View style={{ flex: 1 }}>
               <Text style={[typo.corpsFort, { color: p.texte }]}>Récupération</Text>
@@ -65,8 +67,6 @@ export function FeuilleReglagesSeance({ ouvert, onFermer, couleur, reposActif, o
             <Text accessibilityLabel={`Repos visé : ${chronoRepos(repos)}`} style={[typo.titre3, { color: p.texte, minWidth: 56, textAlign: 'center', fontVariant: ['tabular-nums'] }]}>{chronoRepos(repos)}</Text>
             <Pas libelle="Plus 15 secondes de repos" onPress={() => onRepos(Math.min(MAX, repos + PAS))} desactive={repos >= MAX} couleur={couleur} />
           </View>
-
-          <ChampTexte etiquette="Nom de la séance" value={nom} onChangeText={onNom} maxLength={120} returnKeyType="done" />
 
           <View style={[styles.ligne, !reposActif && { opacity: 0.35 }]} pointerEvents={reposActif ? 'auto' : 'none'}>
             <View style={{ flex: 1 }}>
