@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BoutonNatif } from '@/components/ui/BoutonNatif';
 import { ChampTexte } from '@/components/champs/ChampTexte';
 import { ChoixEffort } from '@/components/champs/ChoixEffort';
 import { formatNombre } from '@/data/outils/format';
@@ -81,16 +82,9 @@ export function FeuilleFin({ ouvert, onFermer, couleur, dureeS, series, volume, 
           <ChampTexte etiquette="Nom de la séance" value={nom} onChangeText={setNom} maxLength={120} returnKeyType="done" />
           <ChoixEffort valeur={rpe} onChange={setRpe} etiquette="Effort ressenti (facultatif)" />
           {erreur ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>{erreur}</Text> : null}
-          <Pressable
-            onPress={enregistrer}
-            disabled={enCours}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: enCours }}
-            accessibilityLabel="Enregistrer la séance"
-            style={({ pressed }) => [styles.enregistrer, { backgroundColor: couleur, opacity: pressed ? 0.8 : 1 }]}
-          >
-            {enCours ? <ActivityIndicator color={p.encreSurCouleur} /> : <Text style={[typo.corpsFort, { color: p.encreSurCouleur }]}>Enregistrer la séance</Text>}
-          </Pressable>
+          <View style={{ alignSelf: 'stretch' }}>
+            <BoutonNatif taille="grand" libelle="Enregistrer la séance" accessibilityLabel="Enregistrer la séance" onPress={enregistrer} teinte={couleur} enCours={enCours} />
+          </View>
           <View style={styles.pied}>
             <Pressable onPress={onFermer} accessibilityRole="button" accessibilityLabel="Continuer la séance" style={({ pressed }) => [styles.lien, pressed && { opacity: 0.6 }]}>
               <Text style={[typo.petit, { color: p.texteDoux, fontWeight: '600' }]}>Continuer la séance</Text>
@@ -111,7 +105,6 @@ const styles = StyleSheet.create({
   feuille: { borderTopLeftRadius: 12, borderTopRightRadius: 12, borderWidth: 1, padding: espace.e4, gap: espace.e3 },
   chiffres: { flexDirection: 'row', gap: espace.e2 },
   chiffre: { flex: 1, borderWidth: 1, borderRadius: rayon.base, padding: espace.e2, gap: 2 },
-  enregistrer: { minHeight: 56, borderRadius: rayon.base, alignItems: 'center', justifyContent: 'center' },
   pied: { flexDirection: 'row', justifyContent: 'space-between' },
   lien: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: espace.e2 },
 });
