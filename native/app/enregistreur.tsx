@@ -403,8 +403,8 @@ export default function Enregistreur() {
         </View>
         <Pressable onPress={() => setReglages(true)} accessibilityRole="button" accessibilityLabel="Réglages de la séance" hitSlop={6} style={({ pressed }) => [styles.reglages, pressed && { opacity: 0.6 }]}>
           <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" accessible={false}>
-            <Circle cx={12} cy={12} r={3.2} stroke={p.texte} strokeWidth={2} />
-            <Path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke={p.texte} strokeWidth={2} strokeLinecap="round" />
+            <Path d="M10.21 4.82 L10.40 1.93 L13.60 1.93 L13.79 4.82 A7.4 7.4 0 0 1 15.81 5.66 L18.00 3.75 L20.25 6.00 L18.34 8.19 A7.4 7.4 0 0 1 19.18 10.21 L22.07 10.40 L22.07 13.60 L19.18 13.79 A7.4 7.4 0 0 1 18.34 15.81 L20.25 18.00 L18.00 20.25 L15.81 18.34 A7.4 7.4 0 0 1 13.79 19.18 L13.60 22.07 L10.40 22.07 L10.21 19.18 A7.4 7.4 0 0 1 8.19 18.34 L6.00 20.25 L3.75 18.00 L5.66 15.81 A7.4 7.4 0 0 1 4.82 13.79 L1.93 13.60 L1.93 10.40 L4.82 10.21 A7.4 7.4 0 0 1 5.66 8.19 L3.75 6.00 L6.00 3.75 L8.19 5.66 A7.4 7.4 0 0 1 10.21 4.82 Z" stroke={p.texte} strokeWidth={2} strokeLinejoin="round" />
+            <Circle cx={12} cy={12} r={3} stroke={p.texte} strokeWidth={2} />
           </Svg>
         </Pressable>
         <BoutonNatif libelle="Terminer" accessibilityLabel="Terminer la séance" onPress={() => setFin(true)} teinte={couleur} />
