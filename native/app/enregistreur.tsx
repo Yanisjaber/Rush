@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CarnetDirect } from '@/components/graphes/CarnetDirect';
 import type { ChampSerie } from '@/components/graphes/PastillesCarnet';
 import { FeuilleExercices } from '@/components/feuilles/FeuilleExercices';
+import { ListeExercices } from '@/components/ui/ListeExercices';
 import { FeuilleExercice } from '@/components/feuilles/FeuilleExercice';
 import { fixerRepos, useReposExercices } from '@/stores/repos-exercices';
 import { FeuilleReglagesSeance } from '@/components/feuilles/FeuilleReglagesSeance';
@@ -30,7 +31,7 @@ import { useHistoriqueExercices } from '@/hooks/useHistoriqueExercices';
 import { useSeriesSeance } from '@/hooks/useSeriesSeance';
 import { ajoutsChanges } from '@/stores/ajouts';
 import { useAuth } from '@/stores/auth';
-import { ajouterExercice, chargerSeanceEnCours, choisirExercice, demarrerSeance, lireSeanceEnCours, noterValidation, replierExercice, retirerExercice, terminerSeance, useSeanceEnCours } from '@/stores/seance-en-cours';
+import { ajouterExercice, chargerSeanceEnCours, choisirExercice, demarrerSeance, lireSeanceEnCours, deplacerExercice, noterValidation, replierExercice, retirerExercice, terminerSeance, useSeanceEnCours } from '@/stores/seance-en-cours';
 import { espace, rayon } from '@/theme/couleurs';
 import { IconeSport } from '@/components/ui/IconeSport';
 import { couleurSport } from '@/theme/sports';
@@ -81,6 +82,7 @@ export default function Enregistreur() {
   const [reposDefaut, setReposDefaut] = useState(120); // le repos visé par défaut (2 min) : le minuteur décompte depuis la coche
   const reposExos = useReposExercices(); // les repos propres à certains exercices
   const [menuExo, setMenuExo] = useState(false);
+  const [deplace, setDeplace] = useState(false); // un exercice est en cours de déplacement : le défilement et le balayage sont coupés
   // Le repos visé de l'exercice ouvert : le sien s'il en a un, sinon le défaut
   const cibleRepos = reposExos[seance?.courant ?? ''] ?? reposDefaut;
   const topVibre = useRef<number | null>(null); // la validation pour laquelle on a déjà vibré
@@ -417,13 +419,25 @@ export default function Enregistreur() {
         <BoutonNatif libelle="Terminer" accessibilityLabel="Terminer la séance" onPress={() => setFin(true)} teinte={couleur} />
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: espace.e4, paddingBottom: espace.e5, gap: espace.e3 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      <ScrollView scrollEnabled={!deplace} contentContainerStyle={{ padding: espace.e4, paddingBottom: espace.e5, gap: espace.e3 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         {/* Le bloc de séance */}
         <ChiffresSeance corps={<SilhouetteCorps muscles={musclesDeLaSeance(series)} legendes={false} etiquette="Muscles travaillés" />} onCorps={() => router.push('/muscles-seance')} duree={chronoSeance(duree)} series={String(resume.series)} tonnage={formatNombre(resume.volume)} />
 
         {/* Le fil de la séance */}
-        <View>
-          {seance.exercices.map((e) => {
+        <ListeExercices
+          cles={seance.exercices.map((x) => x.cle)}
+          onGlisse={setDeplace}
+          onDeplacer={(de, vers) => {
+            animer();
+            deplacerExercice(de, vers);
+            const ordre = seance.exercices.map((x) => x.cle);
+            const [m] = ordre.splice(de, 1);
+            ordre.splice(vers, 0, m);
+            void force.ordonner(ordre).then((msg) => { if (msg) Alert.alert('Ordre non enregistré', msg); });
+          }}
+          rendre={(cle) => {
+            const e = seance.exercices.find((x) => x.cle === cle);
+            if (!e) return null;
             const etat = etatExercice(e.cle, courantCle, series);
             const lignes = seriesDe(e.cle);
             const r = resumeSeance(lignes);
@@ -436,6 +450,7 @@ export default function Enregistreur() {
                   overshootRight={false}
                   rightThreshold={64}
                   friction={1.6}
+                  enabled={!deplace}
                   onSwipeableOpen={(direction) => { if (direction === 'right') supprimerExercice(e, lignes.length); }}
                   renderRightActions={(progress) => (
                     <ActionSupprimer progress={progress} etiquette={`Supprimer ${e.nom}`} fond={p.danger}>
@@ -494,8 +509,8 @@ export default function Enregistreur() {
                 </View>
               </View>
             );
-          })}
-        </View>
+          }}
+        />
       </ScrollView>
 
       {/* Le gros bouton du bas : ajouter un exercice (les séries se valident avec la coche de leur ligne) */}

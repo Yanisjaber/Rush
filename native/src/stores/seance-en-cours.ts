@@ -88,6 +88,15 @@ export function ajouterExercice(e: ExerciceSeance) {
   garder({ ...etat, exercices: deja ? etat.exercices : [...etat.exercices, { cle: e.cle, nom: e.nom, groupe: e.groupe }], courant: e.cle });
 }
 
+/** Change l'ordre des exercices : celui de l'index `de` passe à l'index `vers`. */
+export function deplacerExercice(de: number, vers: number) {
+  if (!etat || de === vers || de < 0 || vers < 0 || de >= etat.exercices.length || vers >= etat.exercices.length) return;
+  const liste = [...etat.exercices];
+  const [e] = liste.splice(de, 1);
+  liste.splice(vers, 0, e);
+  garder({ ...etat, exercices: liste });
+}
+
 /** Retire un exercice de la séance (ses séries sont supprimées à part, en base) ; s'il était ouvert, plus aucun n'est ouvert. */
 export function retirerExercice(cle: string) {
   if (!etat) return;

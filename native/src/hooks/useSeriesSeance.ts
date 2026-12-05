@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ajouterSerie, chargerSeriesSeance, modifierSerie, supprimerSerie, type BaseSerie, type ValeursSerieBase } from '@/data/acces/api';
+import { ajouterSerie, chargerSeriesSeance, modifierSerie, ordonnerExercices, supprimerSerie, type BaseSerie, type ValeursSerieBase } from '@/data/acces/api';
 import { trierSeries } from '@/data/sports/edition-serie';
 import { useAuth } from '@/stores/auth';
 import type { SerieForce } from '@/data/types';
@@ -75,5 +75,13 @@ export function useSeriesSeance(id: string, actif: boolean) {
     return '';
   }, [userId, majSeries]);
 
-  return { series: courant?.series ?? [], erreur: courant?.erreur ?? '', chargement: !!actif && !!userId && !courant, ajouter, ajouterEtLire, ajouterVite, modifier, supprimer };
+  /** Range les exercices dans cet ordre (clés des exercices) : en base et dans la liste affichée. */
+  const ordonner = useCallback(async (ordre: string[]): Promise<string> => {
+    if (!userId) return 'Tu dois être connecté.';
+    majSeries((s) => s.map((x) => ({ ...x, position: Math.max(0, ordre.indexOf(x.exercise_key)) })));
+    const r = await ordonnerExercices(userId, id, ordre);
+    return r.erreur;
+  }, [userId, id, majSeries]);
+
+  return { series: courant?.series ?? [], erreur: courant?.erreur ?? '', chargement: !!actif && !!userId && !courant, ajouter, ajouterEtLire, ajouterVite, modifier, supprimer, ordonner };
 }

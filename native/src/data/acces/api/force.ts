@@ -119,6 +119,16 @@ export async function modifierSerie(userId: string, id: string, v: ValeursSerieB
   return resultat(r, 'Impossible de modifier la série.');
 }
 
+/** Range les exercices d'une séance dans cet ordre : la position de chaque exercice (celle de toutes ses séries) est réécrite. */
+export async function ordonnerExercices(userId: string, activityId: string, ordre: string[]): Promise<Resultat<null>> {
+  if (!UUID.test(activityId)) return { data: null, erreur: 'Séance introuvable.' };
+  for (let i = 0; i < ordre.length; i++) {
+    const r = await sb.from('strength_sets').update({ position: i }).eq('user_id', userId).eq('activity_id', activityId).eq('exercise_key', ordre[i]);
+    if (r.error) return resultat(r, "Impossible de réordonner les exercices.");
+  }
+  return { data: null, erreur: '' };
+}
+
 export async function supprimerSerie(userId: string, id: string): Promise<Resultat<null>> {
   if (!UUID.test(id)) return { data: null, erreur: 'Série introuvable.' };
   const r = await sb.from('strength_sets').delete().eq('id', id).eq('user_id', userId);
