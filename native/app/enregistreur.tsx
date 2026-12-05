@@ -222,7 +222,7 @@ export default function Enregistreur() {
 
   // La coche d'une ligne : la série devient « faite » (numérotée à la suite des séries faites) et la récupération repart
   const serieFaite = async (k: number) => {
-    if (!courant || enCours || k >= nbLignes) return;
+    if (!courant || enCours || k >= nbLignes || k > 0) return; // dans l'ordre : on ne coche pas une série avant celle qui la précède
     const v = validerSerie({ ...brouillonDe(k), repos: '' });
     if (!v.ok) return Alert.alert('Série non ajoutée', v.erreur);
     if (numeroSuivant == null) return Alert.alert('Série non ajoutée', '60 séries au maximum pour un exercice.');

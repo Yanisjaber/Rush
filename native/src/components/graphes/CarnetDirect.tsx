@@ -145,10 +145,11 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
           <View style={[styles.cCoche, styles.centre]}>
             <Pressable
               onPress={() => onValider(k)}
-              disabled={enCours}
+              disabled={enCours || k > 0}
               accessibilityRole="button"
-              accessibilityLabel={`Valider la série ${v.numero}`}
-              style={({ pressed }) => [styles.coche, { borderColor: couleur, opacity: enCours ? 0.4 : pressed ? 0.6 : 1 }]}
+              accessibilityState={{ disabled: enCours || k > 0 }}
+              accessibilityLabel={k > 0 ? `Valider la série ${v.numero} (d'abord la série ${aVenir[0].numero})` : `Valider la série ${v.numero}`}
+              style={({ pressed }) => [styles.coche, { borderColor: couleur, opacity: enCours || k > 0 ? 0.3 : pressed ? 0.6 : 1 }]}
             />
           </View>
           {/* La croix : retire une ligne à faire */}
