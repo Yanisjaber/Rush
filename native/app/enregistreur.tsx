@@ -15,6 +15,8 @@ import { brutDe, prochainNumero, reposMesure, validerSerie, type BrutSerie } fro
 import type { Exercice } from '@/data/sports/exercices';
 import { resumeProgramme } from '@/data/sports/force';
 import type { SerieForce } from '@/data/types';
+import { SilhouetteCorps } from '@/components/corps/SilhouetteCorps';
+import { musclesDeLaSeance } from '@/data/sports/muscles-seance';
 import { CelebrationRecord } from '@/components/ui/CelebrationRecord';
 import { bilanExercice } from '@/data/sports/progression-exercice';
 import { chronoSeance, dureeSeance, etatExercice, exercicesDuProgramme, ligneDemarrage, ligneFin, programmePrevuAujourdhui, resumeSeance, nbSeriesDerniereFois, retirerLigneAVenir, serieProposee, type ExerciceSeance } from '@/data/sports/seance-directe';
@@ -365,7 +367,7 @@ export default function Enregistreur() {
 
       <ScrollView contentContainerStyle={{ padding: espace.e4, paddingBottom: espace.e5, gap: espace.e3 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         {/* Le bloc de séance */}
-        <ChiffresSeance etiquette="" duree={chronoSeance(duree)} series={String(resume.series)} tonnage={formatNombre(resume.volume)} />
+        <ChiffresSeance corps={<SilhouetteCorps muscles={musclesDeLaSeance(series)} legendes={false} etiquette="Muscles travaillés" />} onCorps={() => router.push('/muscles-seance')} duree={chronoSeance(duree)} series={String(resume.series)} tonnage={formatNombre(resume.volume)} />
 
         {/* Le fil de la séance */}
         <View>

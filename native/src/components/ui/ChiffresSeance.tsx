@@ -1,49 +1,60 @@
-import { StyleSheet, Text, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { espace, fondCarte, rayon } from '@/theme/couleurs';
 import { couleurSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// Les trois infos principales de la séance de muscu, en gros : la durée, le nombre de séries et le tonnage.
-// Même carte que les widgets ; la couleur du sport tient dans la pastille de l'étiquette.
+// Les trois infos principales de la séance de muscu : la durée en très gros à gauche, les séries et le tonnage empilés à droite.
+// Facultatif : une petite vignette du corps tout à droite (les muscles travaillés), qu'on touche pour ouvrir la page des muscles.
+// Même carte que les widgets ; la couleur du sport tient dans la pastille de l'étiquette (si on en met une).
 interface Props {
   duree: string;
   series: string;
   tonnage: string;
-  /** Un petit texte au-dessus (« SÉANCE EN COURS », « PRÊT À COMMENCER »). */
-  etiquette: string;
+  /** Un petit texte au-dessus (« PRÊT À COMMENCER ») ; vide, rien n'est écrit. */
+  etiquette?: string;
   sport?: string;
+  /** La vignette du corps, et ce qui se passe quand on la touche. */
+  corps?: ReactNode;
+  onCorps?: () => void;
 }
 
-export function ChiffresSeance({ duree, series, tonnage, etiquette, sport = 'muscu' }: Props) {
+export function ChiffresSeance({ duree, series, tonnage, etiquette = '', sport = 'muscu', corps, onCorps }: Props) {
   const p = usePalette();
-  const colonnes = [
-    { cle: 'duree', nom: 'Durée', valeur: duree, unite: '' },
-    { cle: 'series', nom: 'Séries', valeur: series, unite: '' },
-    { cle: 'tonnage', nom: 'Tonnage', valeur: tonnage, unite: 'kg' },
-  ];
+  const couleur = couleurSport(p, sport);
   return (
-    <View accessible accessibilityLabel={`${etiquette}. Durée ${duree}. ${series} séries. Tonnage ${tonnage} kilos.`} style={[styles.carte, { backgroundColor: fondCarte(p) }]}>
+    <View accessible accessibilityLabel={`${etiquette ? `${etiquette}. ` : ''}Durée ${duree}. ${series} séries. Tonnage ${tonnage} kilos.`} style={[styles.carte, { backgroundColor: fondCarte(p) }]}>
       {etiquette ? (
         <View style={styles.ligneEtiquette}>
-        <View style={[styles.pastille, { backgroundColor: couleurSport(p, sport) }]} />
-        <Text numberOfLines={1} style={[typo.micro, { color: p.texteDoux }]}>
-          {etiquette}
-        </Text>
-      </View>
+          <View style={[styles.pastille, { backgroundColor: couleur }]} />
+          <Text numberOfLines={1} style={[typo.micro, { color: p.texteDoux }]}>{etiquette}</Text>
+        </View>
       ) : null}
-      <View style={styles.colonnes}>
-        {colonnes.map((c) => (
-          <View key={c.cle} style={styles.colonne}>
-            <Text numberOfLines={1} style={[typo.petit, { color: p.texteDoux }]}>
-              {c.nom}
-            </Text>
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} maxFontSizeMultiplier={1.2} style={[styles.valeur, { color: p.texte }]}>
-              {c.valeur}
-              {c.unite ? <Text style={[typo.corpsFort, { color: p.texteDoux }]}> {c.unite}</Text> : null}
+      <View style={styles.ligne}>
+        <View style={styles.duree}>
+          <Text style={[typo.micro, { color: couleur, letterSpacing: 1.2 }]}>DURÉE</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} maxFontSizeMultiplier={1.2} style={[styles.grand, { color: p.texte }]}>{duree}</Text>
+        </View>
+        <View style={[styles.filet, { backgroundColor: p.trait }]} />
+        <View style={styles.droite}>
+          <View>
+            <Text style={[typo.micro, { color: p.texteDoux, letterSpacing: 1.2 }]}>SÉRIES</Text>
+            <Text numberOfLines={1} style={[styles.moyen, { color: p.texte }]}>{series}</Text>
+          </View>
+          <View>
+            <Text style={[typo.micro, { color: p.texteDoux, letterSpacing: 1.2 }]}>TONNAGE</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.2} style={[styles.moyen, { color: p.texte }]}>
+              {tonnage}
+              <Text style={[typo.petit, { color: p.texteDoux }]}> kg</Text>
             </Text>
           </View>
-        ))}
+        </View>
+        {corps ? (
+          <Pressable onPress={onCorps} accessibilityRole="button" accessibilityLabel="Muscles travaillés : ouvrir le détail" hitSlop={8} style={({ pressed }) => [styles.corps, pressed && { opacity: 0.6 }]}>
+            {corps}
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );
@@ -53,7 +64,11 @@ const styles = StyleSheet.create({
   carte: { borderRadius: rayon.bloc, padding: espace.e4, gap: espace.e3 },
   ligneEtiquette: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   pastille: { width: 8, height: 8, borderRadius: 4 },
-  colonnes: { flexDirection: 'row', gap: espace.e3 },
-  colonne: { flex: 1, gap: 2 },
-  valeur: { fontFamily: police.titre800, fontSize: 36, lineHeight: 42, fontVariant: ['tabular-nums'] },
+  ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e3 },
+  duree: { flex: 1 },
+  grand: { fontFamily: police.titre800, fontSize: 60, lineHeight: 64, fontVariant: ['tabular-nums'] },
+  filet: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
+  droite: { gap: espace.e3, minWidth: 92 },
+  moyen: { fontFamily: police.titre800, fontSize: 26, lineHeight: 30, fontVariant: ['tabular-nums'] },
+  corps: { width: 52, alignItems: 'center', justifyContent: 'center' },
 });
