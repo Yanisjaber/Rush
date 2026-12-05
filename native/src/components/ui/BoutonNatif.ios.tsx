@@ -34,7 +34,7 @@ export function BoutonNatif(props: PropsBoutonNatif) {
   // Le grand bouton prend la largeur MESURÉE de son conteneur (en pixels) : un pourcentage ne tient pas partout (dans une feuille, le bouton restait en pilule)
   const [largeur, setLargeur] = useState(0);
   if (!NATIF) return <BoutonNatifJs {...props} />;
-  const { Host, Button } = NATIF.ui;
+  const { Host, Button, Text: TexteNatif } = NATIF.ui;
   const { buttonStyle, controlSize, tint, foregroundStyle, frame, disabled } = NATIF.modifs;
   const grand = props.taille === 'grand';
   const inactif = props.desactive || props.enCours;
@@ -60,7 +60,14 @@ export function BoutonNatif(props: PropsBoutonNatif) {
       <Pressable onPress={inactif ? undefined : declencher} accessible={false} style={{ paddingVertical: grand ? 0 : 5, justifyContent: 'center', ...(grand ? { alignSelf: 'stretch', width: '100%' } : {}) }}>
         {/* Le thème de l'app (clair ou sombre) s'impose au bouton, pas celui du téléphone */}
         <Host matchContents={grand ? false : true} colorScheme={p.fond === clair.fond ? 'light' : 'dark'} style={grand ? { width: largeur || '100%', height: 64 } : undefined}>
-          <Button onPress={declencher} label={props.enCours ? 'Enregistrement…' : props.libelle} modifiers={modifiers} />
+          {grand ? (
+            // Le texte du bouton prend toute la largeur : c'est lui qui étire le verre (un cadre posé sur le bouton ne l'agrandit pas toujours)
+            <Button onPress={declencher} modifiers={modifiers}>
+              <TexteNatif modifiers={[frame({ maxWidth: 10000 })]}>{props.enCours ? 'Enregistrement…' : props.libelle}</TexteNatif>
+            </Button>
+          ) : (
+            <Button onPress={declencher} label={props.enCours ? 'Enregistrement…' : props.libelle} modifiers={modifiers} />
+          )}
         </Host>
         {props.enCours ? <ActivityIndicator color={p.encreSurCouleur} style={{ position: 'absolute', alignSelf: 'center' }} /> : null}
       </Pressable>
