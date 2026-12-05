@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import Reanimated, { interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Alert, LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
+import { ActivityIndicator, Alert, LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, Vibration, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CarnetDirect } from '@/components/graphes/CarnetDirect';
@@ -51,11 +51,11 @@ const GLISSE = {
   delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
 };
 // Le fond rouge du balayage : invisible au repos et pendant un simple appui (la carte ne doit jamais laisser voir la poubelle), il apparaît en fondu avec le geste
-function ActionSupprimer({ progress, translation, etiquette, fond, children }: { progress: SharedValue<number>; translation: SharedValue<number>; etiquette: string; fond: string; children: ReactNode }) {
-  // Le rouge s'élargit avec le doigt : on peut balayer jusqu'au bout de la carte (la poubelle reste collée au bord de la carte)
-  const style = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0, 0.15, 0.5], [0, 0, 1], 'clamp'), width: Math.max(84, -translation.value) }));
+function ActionSupprimer({ progress, largeur, etiquette, fond, children }: { progress: SharedValue<number>; largeur: number; etiquette: string; fond: string; children: ReactNode }) {
+  // Le rouge fait toute la largeur de la carte : le balayage va jusqu'au bout (au-delà du seuil, la carte finit seule de sortir)
+  const style = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0, 0.05, 0.2], [0, 0, 1], 'clamp') }));
   return (
-    <Reanimated.View accessible accessibilityLabel={etiquette} style={[styles.balayage, { backgroundColor: fond }, style]}>
+    <Reanimated.View accessible accessibilityLabel={etiquette} style={[styles.balayage, { backgroundColor: fond, width: largeur }, style]}>
       <View pointerEvents="none" style={{ position: 'absolute', left: -rayon.carte, top: 0, bottom: 0, width: rayon.carte, backgroundColor: fond }} />
       {children}
     </Reanimated.View>
@@ -84,6 +84,7 @@ export default function Enregistreur() {
   const [reposDefaut, setReposDefaut] = useState(120); // le repos visé par défaut (2 min) : le minuteur décompte depuis la coche
   const reposExos = useReposExercices(); // les repos propres à certains exercices
   const [menuExo, setMenuExo] = useState(false);
+  const largeurCarte = useWindowDimensions().width - 2 * espace.e4; // la largeur d'une carte d'exercice (page moins ses marges)
   const [deplace, setDeplace] = useState(false); // un exercice est en cours de déplacement : le défilement et le balayage sont coupés
   // Le repos visé de l'exercice ouvert : le sien s'il en a un, sinon le défaut
   const cibleRepos = reposExos[seance?.courant ?? ''] ?? reposDefaut;
@@ -449,14 +450,13 @@ export default function Enregistreur() {
                 <View style={styles.jalonContenu}>
                 <ReanimatedSwipeable
                   ref={(r) => { balayes.current[e.cle] = r; }}
-                  overshootRight
-                  overshootFriction={1}
-                  rightThreshold={64}
-                  friction={1}
+                  overshootRight={false}
+                  rightThreshold={72}
+                  friction={1.2}
                   enabled={!deplace}
                   onSwipeableOpen={() => supprimerExercice(e, lignes.length)} // seule la zone de droite existe : toute ouverture = suppression (la direction renvoyée est inversée selon les versions)
-                  renderRightActions={(progress, translation) => (
-                    <ActionSupprimer progress={progress} translation={translation} etiquette={`Supprimer ${e.nom}`} fond={p.danger}>
+                  renderRightActions={(progress) => (
+                    <ActionSupprimer progress={progress} largeur={largeurCarte} etiquette={`Supprimer ${e.nom}`} fond={p.danger}>
                       <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
                     </ActionSupprimer>
                   )}
