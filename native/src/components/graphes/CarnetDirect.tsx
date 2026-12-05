@@ -110,7 +110,7 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
       {lignes.map((s, i) => (
         <Fragment key={s.id}>
         <View pointerEvents="box-none" style={[styles.ligne, styles.interne, { minHeight: 34, zIndex: lignes.length - i }]}>
-          <View pointerEvents="box-none" style={[styles.cSerie, styles.centre]}>
+          <View pointerEvents="box-none" style={[styles.cSerie, styles.centre, { alignSelf: 'stretch' }]}>
             {/* L'étoile du record se pose à gauche du numéro (même hauteur), qui reste aligné avec les autres */}
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               {/* Deux cases de même largeur de chaque côté du numéro : l'étoile prend celle de gauche, et le numéro reste exactement centré */}
