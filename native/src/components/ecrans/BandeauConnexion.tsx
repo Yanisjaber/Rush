@@ -32,7 +32,7 @@ export function BandeauConnexion({ onFermer }: { onFermer: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  carte: { flexDirection: 'row', alignItems: 'flex-start', gap: espace.e2, borderRadius: rayon.base, borderWidth: 1, paddingLeft: 16, paddingRight: 4, paddingVertical: 12 },
+  carte: { flexDirection: 'row', alignItems: 'flex-start', gap: espace.e2, borderRadius: rayon.bloc, borderWidth: 1, paddingLeft: 20, paddingRight: 4, paddingVertical: 12 },
   texte: { flex: 1, gap: 4 },
   titre: { fontFamily: police.titre800, fontSize: 18, lineHeight: 22, letterSpacing: -0.2 },
   bouton: { alignSelf: 'flex-start', marginTop: espace.e2 },
