@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Bouton } from '@/components/ui/Bouton';
 import { espace, rayon } from '@/theme/couleurs';
-import { police, typo } from '@/theme/typo';
+import { police } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // Message de l'accueil pour un compte sans connexion : il propose de brancher Strava. Une fois fermé, il ne revient plus.
@@ -16,7 +16,6 @@ export function BandeauConnexion({ onFermer }: { onFermer: () => void }) {
         <Text accessibilityRole="header" style={[styles.titre, { color: p.texte }]}>
           Tes sorties arrivent toutes seules
         </Text>
-        <Text style={[typo.petit, { color: p.texteDoux }]}>Connecte Strava et l'accueil se met à jour après chaque séance.</Text>
         <View style={styles.bouton}>
           <Bouton petit onPress={() => router.push('/parametres/connexions')}>
             Connecter Strava
