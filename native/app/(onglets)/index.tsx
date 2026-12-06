@@ -44,7 +44,7 @@ export default function Accueil() {
 
   // Compte neuf : aucune donnée (même ancienne) et aucune connexion. Une connexion, ou une vieille sortie, suffit à avoir un accueil normal.
   const apercu = useApercuDev(); // développement seulement : simule un compte vide sans toucher au compte
-  const compteVide = apercu !== 'off' || (!!donnees && estCompteVide(donnees));
+  const compteVide = (apercu !== 'off' && apercu !== 'onboarding') || (!!donnees && estCompteVide(donnees));
 
   // Compte neuf qui n'a jamais choisi ses sports : on les lui demande d'abord (voir onboardingNecessaire)
   const onboarding =
@@ -132,7 +132,7 @@ export default function Accueil() {
   };
 
   // Compte neuf qui n'a jamais choisi ses sports : on les lui demande d'abord
-  if (onboarding) return <Onboarding />;
+  if (onboarding || apercu === 'onboarding') return <Onboarding />;
 
   return (
     <View style={[styles.page, { backgroundColor: 'transparent' }]}>

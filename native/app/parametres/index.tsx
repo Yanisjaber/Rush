@@ -11,7 +11,7 @@ import { Pastille } from '@/components/ui/Pastille';
 import type { Connexion } from '@/data/reglages/parametres';
 import { useResumeParametres } from '@/hooks/useResumeParametres';
 import { deconnexion, useAuth } from '@/stores/auth';
-import { modeApercuSuivant, useApercuDev } from '@/stores/apercu-dev';
+import { demarrerParcoursDev, modeApercuSuivant, useApercuDev } from '@/stores/apercu-dev';
 import { definirTheme } from '@/stores/theme';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
@@ -84,11 +84,12 @@ export default function Parametres() {
           <Groupe titre="Développement (invisible en TestFlight)">
             <Ligne
               icone="sports"
-              titre="Aperçu du compte vide"
-              libelle={`Aperçu du compte vide : ${apercu}`}
-              droite={<Text style={[typo.petit, { color: p.texteDoux }]}>{apercu === 'off' ? 'Non' : apercu === 'vide' ? 'Avec sports' : 'Sans sport'}</Text>}
+              titre="Aperçu de l'Accueil neuf"
+              libelle={`Aperçu de l'Accueil neuf : ${apercu}`}
+              droite={<Text style={[typo.petit, { color: p.texteDoux }]}>{{ off: 'Non', onboarding: 'Choix des sports', vide: 'Avec sports', 'vide-sans-sport': 'Sans sport' }[apercu]}</Text>}
               onPress={modeApercuSuivant}
             />
+            <Ligne icone="profil" titre="Aperçu de l'inscription" libelle="Aperçu de l'inscription : connexion, création de compte, code, bienvenue, sans rien créer" onPress={demarrerParcoursDev} />
           </Groupe>
         ) : null}
 

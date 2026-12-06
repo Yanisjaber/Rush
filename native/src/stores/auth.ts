@@ -5,6 +5,7 @@ import { sb } from '@/data/acces/supabase';
 import { stockageSecurise } from '@/data/acces/stockage-securise';
 import { SUPABASE_URL } from '@/config';
 import { cleStockageSession, lireSessionStockee } from '@/data/acces/session-hors-ligne';
+import { finirParcoursDev, parcoursDevActif } from '@/stores/apercu-dev';
 
 // État d'authentification. Trois situations :
 //  - pas encore lu (`pret` faux) : on affiche un écran d'attente ;
@@ -64,6 +65,11 @@ export async function connexion(email: string, motDePasse: string): Promise<{ ok
   const adresse = String(email || '').trim();
   if (!FORMAT_EMAIL.test(adresse)) return { ok: false, message: 'Saisis une adresse e-mail valide.' };
   if (!motDePasse) return { ok: false, message: 'Saisis ton mot de passe.' };
+  // Aperçu du parcours (développement) : « Se connecter » rend simplement ta vraie session
+  if (parcoursDevActif()) {
+    finirParcoursDev();
+    return { ok: true };
+  }
 
   const { error } = await sb.auth.signInWithPassword({ email: adresse, password: motDePasse });
   if (error) {
@@ -88,6 +94,7 @@ export async function inscription(email: string, motDePasse: string): Promise<Re
   const adresse = String(email || '').trim();
   if (!FORMAT_EMAIL.test(adresse)) return { ok: false, message: 'Saisis une adresse e-mail valide.' };
   if (!motDePasse) return { ok: false, message: 'Choisis un mot de passe.' };
+  if (parcoursDevActif()) return { ok: true }; // aperçu : aucun compte n'est créé
   const { data, error } = await sb.auth.signUp({ email: adresse, password: motDePasse });
   if (error) {
     if (error.status === 429) return { ok: false, message: 'Trop de demandes. Réessaie dans quelques minutes.' };
@@ -110,6 +117,7 @@ export async function verifierCode(email: string, code: string): Promise<{ ok: t
   const adresse = String(email || '').trim();
   const jeton = String(code || '').replace(/\D/g, '');
   if (jeton.length !== LONGUEUR_CODE) return { ok: false, message: `Le code a ${LONGUEUR_CODE} chiffres.` };
+  if (parcoursDevActif()) return { ok: true, numero: 1234 }; // aperçu : n'importe quel code de 8 chiffres passe
   retenir = true; // la session va apparaître : on garde l'Accueil caché jusqu'à « Commencer »
   sessionRetenue = null;
   const { data, error } = await sb.auth.verifyOtp({ email: adresse, token: jeton, type: 'signup' });
@@ -134,6 +142,7 @@ export async function verifierCode(email: string, code: string): Promise<{ ok: t
 export async function renvoyerCode(email: string): Promise<Resultat> {
   const adresse = String(email || '').trim();
   if (!FORMAT_EMAIL.test(adresse)) return { ok: false, message: 'Saisis une adresse e-mail valide.' };
+  if (parcoursDevActif()) return { ok: true };
   const { error } = await sb.auth.resend({ type: 'signup', email: adresse });
   if (error) {
     if (error.status === 429) return { ok: false, message: 'Un code vient d\'être envoyé. Attends un peu avant d\'en demander un autre.' };
@@ -144,6 +153,7 @@ export async function renvoyerCode(email: string): Promise<Resultat> {
 
 /** « Commencer » sur l'écran de bienvenue : l'app s'ouvre sur l'Accueil */
 export function terminerBienvenue(): void {
+  if (parcoursDevActif()) return finirParcoursDev('onboarding'); // aperçu : on enchaîne sur le choix des sports simulé
   retenir = false;
   const session = sessionRetenue;
   sessionRetenue = null;

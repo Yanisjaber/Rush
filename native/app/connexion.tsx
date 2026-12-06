@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bouton } from '@/components/ui/Bouton';
 import { ChampTexte } from '@/components/champs/ChampTexte';
 import { connexion } from '@/stores/auth';
+import { useParcoursDev } from '@/stores/apercu-dev';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -15,6 +16,7 @@ import { usePalette } from '@/theme/usePalette';
 export default function Connexion() {
   const p = usePalette();
   const insets = useSafeAreaInsets();
+  const parcoursDev = useParcoursDev();
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [motDePasse, setMotDePasse] = useState('');
@@ -49,6 +51,9 @@ export default function Connexion() {
           Rush
         </Text>
         <Text style={[typo.corps, { color: p.texteDoux, marginBottom: espace.e6 }]}>Ton entraînement et ta récupération, sport par sport.</Text>
+        {parcoursDev ? (
+          <Text style={[typo.petit, { color: p.alerte, marginBottom: espace.e4 }]}>{"Aperçu (développement) : rien n'est créé. « Se connecter » avec n'importe quoi te rend ton compte."}</Text>
+        ) : null}
 
         {/* Les mêmes champs que partout dans l'app (pastille centrée) */}
         <View style={{ gap: espace.e4 }}>

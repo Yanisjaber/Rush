@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bouton } from '@/components/ui/Bouton';
 import { SelecteurSports } from '@/components/champs/SelecteurSports';
 import { useSportsChoisis } from '@/hooks/useSportsChoisis';
+import { apercuApresChoixSports, useApercuDev } from '@/stores/apercu-dev';
 import { espace } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -14,6 +15,8 @@ export function Onboarding() {
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const { choisis, setChoisis, erreur, envoi, appliquer } = useSportsChoisis();
+  const apercu = useApercuDev() === 'onboarding'; // développement : rien n'est enregistré
+  const valider = (l: string[]) => (apercu ? apercuApresChoixSports(l.length > 0) : void appliquer(l));
   const liste = choisis ?? [];
   const basculer = (cle: string) => setChoisis(liste.includes(cle) ? liste.filter((s) => s !== cle) : [...liste, cle]);
 
@@ -35,9 +38,9 @@ export function Onboarding() {
       ) : null}
       <SelecteurSports choisis={liste} onBasculer={basculer} desactive={envoi} />
       <View style={{ gap: espace.e3 }}>
-        <Bouton onPress={() => void appliquer(liste)}>{envoi ? 'Enregistrement…' : liste.length ? 'Continuer' : 'Continuer sans choisir'}</Bouton>
+        <Bouton onPress={() => valider(liste)}>{envoi ? 'Enregistrement…' : liste.length ? 'Continuer' : 'Continuer sans choisir'}</Bouton>
         {liste.length ? (
-          <Bouton variante="discret" onPress={() => void appliquer([])}>
+          <Bouton variante="discret" onPress={() => valider([])}>
             Passer
           </Bouton>
         ) : null}

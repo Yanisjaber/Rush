@@ -15,6 +15,7 @@ import { InstrumentSans_600SemiBold } from '@expo-google-fonts/instrument-sans/6
 import { EcranChargement } from '@/components/ui/EcranChargement';
 import { ZoneClavier } from '@/components/champs/ZoneClavier';
 import '@/services/gps-activite'; // définit la tâche GPS : elle doit exister dès le lancement de l'app, avant que le système la réveille
+import { useParcoursDev } from '@/stores/apercu-dev';
 import { initAuth, useAuth } from '@/stores/auth';
 import { marquerAccueilCharge, useAccueilCharge } from '@/stores/chargement';
 import { chargerTheme } from '@/stores/theme';
@@ -27,6 +28,7 @@ export default function RootLayout() {
   // Le thème est celui choisi dans Paramètres (gardé sur le téléphone) ; sans choix, il suit le téléphone.
   const palette = useColorScheme() === 'light' ? clair : sombre;
   const { pret, session } = useAuth();
+  const parcoursDev = useParcoursDev(); // développement : masque la session pour montrer le parcours d'un nouveau venu
 
   // Lit le thème choisi avant le premier affichage : sinon l'écran clignoterait dans l'autre thème
   const [themePret, setThemePret] = useState(false);
@@ -66,7 +68,7 @@ export default function RootLayout() {
     if (decorPret) void SplashScreen.hideAsync().catch(() => {});
   }, [decorPret]);
 
-  const connecte = !!session;
+  const connecte = !!session && !parcoursDev;
 
   // L'écran de chargement (« À vos marques… ») dure 2,5 s au minimum et reste jusqu'à ce que l'Accueil ait ses données :
   // derrière lui, tout est déjà rempli (pas de spinner). Il repasse aussi après chaque connexion.
