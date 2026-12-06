@@ -23,7 +23,7 @@ export function EtatVide({ hauteur, sports, onPasser }: { hauteur: number; sport
       detail: sportsFaits ? `${nomsSports} · Fait` : 'Ton accueil se compose avec eux',
       aller: () => router.push('/parametres/sports'),
     },
-    { fait: false, titre: 'Récupérer tes séances', detail: 'Strava, ou un fichier GPX, FIT, TCX', aller: () => router.push('/parametres/connexions') },
+    { fait: false, titre: 'Récupérer tes séances', detail: 'Depuis une app, ou un fichier GPX, FIT, TCX', aller: () => router.push('/parametres/connexions') },
   ];
   const courant = pas.findIndex((x) => !x.fait); // le prochain pas à faire, entouré
 

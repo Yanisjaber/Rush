@@ -5,7 +5,7 @@ import { espace, rayon } from '@/theme/couleurs';
 import { police } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// Message de l'accueil pour un compte sans connexion : il propose de brancher Strava. « Plus tard » le ferme, et il ne revient plus.
+// Message de l'accueil pour un compte sans connexion : il propose de brancher une app (Strava aujourd'hui, d'autres demain). « Plus tard » le ferme, et il ne revient plus.
 export function BandeauConnexion({ onFermer }: { onFermer: () => void }) {
   const p = usePalette();
   const router = useRouter();
@@ -17,7 +17,7 @@ export function BandeauConnexion({ onFermer }: { onFermer: () => void }) {
         </Text>
         <View style={styles.bouton}>
           <Bouton petit onPress={() => router.push('/parametres/connexions')}>
-            Connecter Strava
+            Connecter une app
           </Bouton>
           <Bouton petit variante="discret" onPress={onFermer} accessibilityLabel="Plus tard : fermer ce message">
             Plus tard
