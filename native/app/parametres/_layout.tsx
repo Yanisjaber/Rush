@@ -2,9 +2,9 @@ import { Stack } from 'expo-router';
 import { police } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// Ouvrir une section directement (ex. depuis « Trois pas » de l'Accueil) place d'abord la liste des Paramètres dans la pile :
+// Ouvrir une section directement (ex. depuis « Trois pas » de l'Accueil) place d'abord la liste des Paramètres dans la pile (avec `withAnchor: true` côté appel) :
 // sans elle, la section serait seule et iOS n'afficherait aucune flèche de retour.
-export const unstable_settings = { initialRouteName: 'index' };
+export const unstable_settings = { anchor: 'index' };
 
 // Paramètres : une liste, puis un écran par section (Profil, Physiologie, Zones, Sports, Connexions).
 export default function ParametresLayout() {
