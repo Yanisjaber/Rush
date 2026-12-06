@@ -11,6 +11,8 @@ interface Props {
   choisis: string[];
   onBasculer: (cle: string) => void;
   desactive?: boolean;
+  /** Un sport qu'on ne peut pas décocher (le dernier qui reste) : son interrupteur est grisé, sans message */
+  verrouille?: string | null;
 }
 
 // Ce que contient chaque choix (les anciens sports comme Hyrox ou le ski sont rangés dans « Autres »)
@@ -22,7 +24,7 @@ const LIGNES: Record<string, { titre: string; detail: string }> = {
   autre: { titre: 'Autres', detail: 'Hyrox, ski, rando, combat…' },
 };
 
-export function SelecteurSports({ choisis, onBasculer, desactive = false }: Props) {
+export function SelecteurSports({ choisis, onBasculer, desactive = false, verrouille = null }: Props) {
   const p = usePalette();
   const cles = GROUPES_SPORTS.flatMap((g) => g.sports);
   return (
@@ -30,16 +32,17 @@ export function SelecteurSports({ choisis, onBasculer, desactive = false }: Prop
       {cles.map((cle, i) => {
         const actif = choisis.includes(cle);
         const couleur = couleurSport(p, cle);
+        const fige = verrouille === cle;
         const ligne = LIGNES[cle] ?? { titre: SPORTS[cle as CleSport]?.nom ?? cle, detail: '' };
         return (
           <Pressable
             key={cle}
-            disabled={desactive}
+            disabled={desactive || fige}
             onPress={() => onBasculer(cle)}
             accessibilityRole="switch"
-            accessibilityState={{ checked: actif, disabled: desactive }}
-            accessibilityLabel={`${ligne.titre}. ${ligne.detail}`}
-            style={[styles.ligne, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.traitFort }, desactive && { opacity: 0.6 }]}
+            accessibilityState={{ checked: actif, disabled: desactive || fige }}
+            accessibilityLabel={`${ligne.titre}. ${ligne.detail}${fige ? '. Dernier sport : il en faut au moins un.' : ''}`}
+            style={[styles.ligne, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.traitFort }, (desactive || fige) && { opacity: 0.6 }]}
           >
             <View style={[styles.pastille, { backgroundColor: couleur }]} />
             <View style={{ flex: 1 }}>

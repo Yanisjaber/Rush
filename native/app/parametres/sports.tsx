@@ -15,7 +15,6 @@ export default function MesSports() {
   const p = usePalette();
   const { choisis, setChoisis, erreur, envoi, appliquer, lectureEchouee } = useSportsChoisis();
   const [initial, setInitial] = useState<string | null>(null);
-  const [message, setMessage] = useState('');
 
   // Liste enregistrée illisible : on montre seulement l'erreur, car enregistrer maintenant écraserait ta vraie liste
   if (lectureEchouee) {
@@ -44,7 +43,6 @@ export default function MesSports() {
 
   const basculer = (cle: string) => {
     const suite = basculerSport(choisis ?? [], cle);
-    setMessage(suite ? '' : 'Garde au moins un sport.');
     if (suite) setChoisis(suite);
   };
 
@@ -66,13 +64,8 @@ export default function MesSports() {
             <Text style={[typo.petit, { color: p.texte }]}>{erreur}</Text>
           </View>
         ) : null}
-        <SelecteurSports choisis={choisis} onBasculer={basculer} />
+        <SelecteurSports choisis={choisis} onBasculer={basculer} verrouille={choisis.length === 1 ? choisis[0] : null} />
         <BoutonEnregistrer onEnregistrer={enregistrer} envoi={envoi} inactif={!sale} />
-        {message ? (
-          <Text accessibilityLiveRegion="polite" style={[typo.petit, { color: p.alerte }]}>
-            {message}
-          </Text>
-        ) : null}
       </View>
     </EcranSection>
   );
