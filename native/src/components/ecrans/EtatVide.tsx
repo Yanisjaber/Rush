@@ -10,7 +10,7 @@ import { usePalette } from '@/theme/usePalette';
 
 // L'accueil d'un compte neuf (aucune séance, aucun objectif) : deux pas avec une jauge, à la place des widgets vides.
 // 1) les sports (déjà faits si on les a cochés à l'arrivée), 2) récupérer ses séances. Il disparaît dès que le compte a une donnée.
-export function EtatVide({ hauteur, sports }: { hauteur: number; sports: string[] | null }) {
+export function EtatVide({ hauteur, sports, onPasser }: { hauteur: number; sports: string[] | null; onPasser: () => void }) {
   const p = usePalette();
   const router = useRouter();
   const { sportsFaits, faits, total } = pasPremierLancement(sports);
@@ -62,6 +62,10 @@ export function EtatVide({ hauteur, sports }: { hauteur: number; sports: string[
       <Bouton variante="discret" onPress={() => router.push({ pathname: '/ajout-sortie', params: { date: dateIsoLocale() } })}>
         Saisir une séance à la main
       </Bouton>
+      {/* Sortie de l'écran : on ouvre l'Accueil normal, sans rien faire de plus */}
+      <Pressable onPress={onPasser} accessibilityRole="button" accessibilityLabel="Plus tard : ouvrir l'accueil" style={styles.plusTard}>
+        <Text style={[typo.corpsFort, { color: p.texteDoux, textDecorationLine: 'underline' }]}>Plus tard</Text>
+      </Pressable>
     </View>
   );
 }
@@ -73,5 +77,6 @@ const styles = StyleSheet.create({
   segment: { flex: 1, height: 6, borderRadius: 3 },
   carte: { minHeight: cibleTactile + 12, flexDirection: 'row', alignItems: 'center', gap: espace.e3, borderRadius: rayon.bloc, borderWidth: 1.5, paddingHorizontal: espace.e4, paddingVertical: espace.e3 },
   numero: { width: 28, fontFamily: police.titre700, fontSize: 22, lineHeight: 26 },
+  plusTard: { minHeight: cibleTactile, alignItems: 'center', justifyContent: 'center' },
   fleche: { fontSize: 24, lineHeight: 28 },
 });

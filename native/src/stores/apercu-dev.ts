@@ -41,6 +41,11 @@ export function apercuApresChoixSports(avecSports: boolean): void {
   changer({ mode: avecSports ? 'vide' : 'vide-sans-sport' });
 }
 
+/** Quitte l'aperçu de l'Accueil (le bouton « Plus tard » de l'écran Deux pas, en aperçu : rien n'est mémorisé). */
+export function quitterApercuAccueil(): void {
+  changer({ mode: 'off' });
+}
+
 /** Masque la session : l'app montre le parcours d'un nouveau venu (connexion, inscription, code, bienvenue). */
 export function demarrerParcoursDev(): void {
   if (__DEV__) changer({ parcours: true });

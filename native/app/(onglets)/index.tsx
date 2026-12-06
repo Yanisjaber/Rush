@@ -19,10 +19,11 @@ import { construireContexte } from '@/data/accueil/contexte';
 import { bandeauConnexionVisible, compteVide as estCompteVide } from '@/data/accueil/etat-accueil';
 import { disponibles, disponiblesOnglet, ONGLETS_PERSONNALISABLES, WIDGETS, type IdWidget, composerOnglet, compositionAuto, compositionSport, type WidgetPlace } from '@/data/accueil/registre';
 import { onboardingNecessaire } from '@/data/sports/sports-choisis';
-import { useApercuDev } from '@/stores/apercu-dev';
+import { quitterApercuAccueil, useApercuDev } from '@/stores/apercu-dev';
 import { useDonneesAccueil } from '@/hooks/useDonneesAccueil';
 import { useAuth } from '@/stores/auth';
 import { useBandeauConnexion } from '@/stores/bandeau-connexion';
+import { useDepartPasse } from '@/stores/depart-passe';
 import { ajouter, annulerEdition, changerTaille, chargerDisposition, deplacerWidget, demarrerEdition, listeEnEdition, reinitialiserAuto, retirer, terminerEdition, useDisposition } from '@/stores/disposition';
 import { estMultiple, famillesDuFiltre } from '@/data/sports/filtre';
 import { useMenu } from '@/stores/menu';
@@ -43,8 +44,12 @@ export default function Accueil() {
   const contexte = useMemo(() => (donnees ? construireContexte(donnees, filtre) : null), [donnees, filtre]);
 
   // Compte neuf : aucune donnée (même ancienne) et aucune connexion. Une connexion, ou une vieille sortie, suffit à avoir un accueil normal.
+  const { session } = useAuth();
+  const uid = session?.user.id ?? null;
+  const bandeau = useBandeauConnexion(uid);
+  const depart = useDepartPasse(uid); // « Plus tard » sur l'écran Deux pas : on ouvre l'Accueil normal
   const apercu = useApercuDev(); // développement seulement : simule un compte vide sans toucher au compte
-  const compteVide = (apercu !== 'off' && apercu !== 'onboarding') || (!!donnees && estCompteVide(donnees));
+  const compteVide = (apercu !== 'off' && apercu !== 'onboarding') || (!!donnees && estCompteVide(donnees) && depart.passe !== true);
 
   // Compte neuf qui n'a jamais choisi ses sports : on les lui demande d'abord (voir onboardingNecessaire)
   const onboarding =
@@ -59,11 +64,8 @@ export default function Accueil() {
     });
 
   // La disposition (celle de l'utilisateur ou l'automatique) se charge une fois les données là, et se recompose quand ses sports changent
-  const { session } = useAuth();
   const disp = useDisposition();
   const cleFamilles = familles.join(',');
-  const uid = session?.user.id ?? null;
-  const bandeau = useBandeauConnexion(uid);
   useEffect(() => {
     if (donnees && uid && familles.length) void chargerDisposition(uid, familles);
     // cleFamilles : la liste change d'identité à chaque rendu du store, son contenu seul compte
@@ -179,7 +181,7 @@ export default function Accueil() {
                 rendre={(id) => rendre(widgets.find((w) => w.id === id) as WidgetPlace)}
               />
             ) : null}
-            {compteVide && !enEdition ? <EtatVide hauteur={hauteurEcran * 0.62} sports={apercu === 'vide' ? ['course', 'velo', 'natation'] : apercu === 'vide-sans-sport' ? [] : donnees?.sportsChoisis ?? null} /> : null}
+            {compteVide && !enEdition ? <EtatVide hauteur={hauteurEcran * 0.62} onPasser={apercu !== 'off' ? quitterApercuAccueil : depart.passer} sports={apercu === 'vide' ? ['course', 'velo', 'natation'] : apercu === 'vide-sans-sport' ? [] : donnees?.sportsChoisis ?? null} /> : null}
             {enEdition || compteVide ? null : (
               <GrilleWidgets>
                 {widgets.map((w, i) => (
