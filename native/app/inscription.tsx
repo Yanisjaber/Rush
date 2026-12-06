@@ -7,6 +7,7 @@ import { Bouton } from '@/components/ui/Bouton';
 import { CarteChiffre } from '@/components/ui/CarteChiffre';
 import { FondDegrade } from '@/components/ui/FondDegrade';
 import { evaluerMotDePasse } from '@/data/acces/mot-de-passe';
+import { useParcoursDev } from '@/stores/apercu-dev';
 import { inscription, LONGUEUR_CODE, renvoyerCode, terminerBienvenue, verifierCode } from '@/stores/auth';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
@@ -43,7 +44,8 @@ export default function Inscription() {
   const champCode = useRef<ComponentRef<typeof TextInput>>(null);
 
   const eval_ = evaluerMotDePasse(motDePasse, email);
-  const pret = eval_.valide && accord && email.trim().length > 0;
+  const parcoursDev = useParcoursDev(); // aperçu (développement) : tout se valide, même avec de mauvaises infos
+  const pret = parcoursDev || (eval_.valide && accord && email.trim().length > 0);
 
   // Le minuteur du renvoi du code
   useEffect(() => {
@@ -270,7 +272,7 @@ export default function Inscription() {
                 <ActivityIndicator color={p.fond} />
               </View>
             ) : (
-              <Bouton variante="principal" disabled={code.length !== LONGUEUR_CODE} onPress={() => void valider(code)}>
+              <Bouton variante="principal" disabled={code.length !== LONGUEUR_CODE && !parcoursDev} onPress={() => void valider(code)}>
                 Valider
               </Bouton>
             )}

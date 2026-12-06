@@ -62,14 +62,14 @@ const FORMAT_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
  * on ne dit jamais si c'est l'e-mail ou le mot de passe qui est faux.
  */
 export async function connexion(email: string, motDePasse: string): Promise<{ ok: true } | { ok: false; message: string; nonActive?: boolean }> {
-  const adresse = String(email || '').trim();
-  if (!FORMAT_EMAIL.test(adresse)) return { ok: false, message: 'Saisis une adresse e-mail valide.' };
-  if (!motDePasse) return { ok: false, message: 'Saisis ton mot de passe.' };
-  // Aperçu du parcours (développement) : « Se connecter » rend simplement ta vraie session
+  // Aperçu du parcours (développement) : « Se connecter » rend simplement ta vraie session, même avec de mauvaises infos
   if (parcoursDevActif()) {
     finirParcoursDev();
     return { ok: true };
   }
+  const adresse = String(email || '').trim();
+  if (!FORMAT_EMAIL.test(adresse)) return { ok: false, message: 'Saisis une adresse e-mail valide.' };
+  if (!motDePasse) return { ok: false, message: 'Saisis ton mot de passe.' };
 
   const { error } = await sb.auth.signInWithPassword({ email: adresse, password: motDePasse });
   if (error) {
@@ -91,10 +91,10 @@ type Resultat = { ok: true } | { ok: false; message: string };
  * Les règles du mot de passe sont vérifiées par l'écran (`evaluerMotDePasse`) ; Supabase les recontrôle.
  */
 export async function inscription(email: string, motDePasse: string): Promise<Resultat> {
+  if (parcoursDevActif()) return { ok: true }; // aperçu : aucun compte n'est créé, quelles que soient les infos
   const adresse = String(email || '').trim();
   if (!FORMAT_EMAIL.test(adresse)) return { ok: false, message: 'Saisis une adresse e-mail valide.' };
   if (!motDePasse) return { ok: false, message: 'Choisis un mot de passe.' };
-  if (parcoursDevActif()) return { ok: true }; // aperçu : aucun compte n'est créé
   const { data, error } = await sb.auth.signUp({ email: adresse, password: motDePasse });
   if (error) {
     if (error.status === 429) return { ok: false, message: 'Trop de demandes. Réessaie dans quelques minutes.' };
@@ -114,10 +114,10 @@ export const LONGUEUR_CODE = 8;
 
 /** Valide le code à 8 chiffres reçu par e-mail. En cas de succès : le numéro de dossard du nouveau compte (null si illisible). */
 export async function verifierCode(email: string, code: string): Promise<{ ok: true; numero: number | null } | { ok: false; message: string }> {
+  if (parcoursDevActif()) return { ok: true, numero: 1234 }; // aperçu : n'importe quel code passe, même vide
   const adresse = String(email || '').trim();
   const jeton = String(code || '').replace(/\D/g, '');
   if (jeton.length !== LONGUEUR_CODE) return { ok: false, message: `Le code a ${LONGUEUR_CODE} chiffres.` };
-  if (parcoursDevActif()) return { ok: true, numero: 1234 }; // aperçu : n'importe quel code de 8 chiffres passe
   retenir = true; // la session va apparaître : on garde l'Accueil caché jusqu'à « Commencer »
   sessionRetenue = null;
   const { data, error } = await sb.auth.verifyOtp({ email: adresse, token: jeton, type: 'signup' });
@@ -140,9 +140,9 @@ export async function verifierCode(email: string, code: string): Promise<{ ok: t
 
 /** Envoie un nouveau code (le précédent n'est plus valable) */
 export async function renvoyerCode(email: string): Promise<Resultat> {
+  if (parcoursDevActif()) return { ok: true };
   const adresse = String(email || '').trim();
   if (!FORMAT_EMAIL.test(adresse)) return { ok: false, message: 'Saisis une adresse e-mail valide.' };
-  if (parcoursDevActif()) return { ok: true };
   const { error } = await sb.auth.resend({ type: 'signup', email: adresse });
   if (error) {
     if (error.status === 429) return { ok: false, message: 'Un code vient d\'être envoyé. Attends un peu avant d\'en demander un autre.' };
