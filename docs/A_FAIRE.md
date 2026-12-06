@@ -162,7 +162,7 @@ Historique (une ligne par recalcul) :
 
 ## 10. Qualité
 
-- [x] **8/10 · 1,5 j** Premier lancement : écran « Trois pas » (maquette 1 choisie le 6 déc.) codé ; reste à le voir dans le simulateur (compte vide, thèmes sombre et clair)
+- [x] **8/10 · 1,5 j** Premier lancement : écran « Deux pas » (maquette 1 choisie le 6 déc., 3e carte retirée le 7 déc.) codé ; reste à le voir dans le simulateur (compte vide, thèmes sombre et clair)
 - [ ] **7/10 · 1,5 j** Mode hors ligne : vérifier ce que l'app affiche sans réseau et le gérer proprement. **Fait le 6 déc.** : démarrage sans réseau avec jeton expiré ne renvoie plus à la connexion (session du Trousseau gardée). **Reste** : passer écran par écran en mode avion dans le simulateur, bandeau « Pas de connexion » éventuel (8 maquettes)
 - [ ] **7/10 · 2 j** Accessibilité : contrastes, texte agrandi, lecteur d'écran (VoiceOver), cibles ≥ 44 px
 - [x] **6/10 · 0,5 j** Voir la muscu sur de vraies données (jamais vue à l'écran)

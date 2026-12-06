@@ -8,8 +8,8 @@ import { police, typo } from '@/theme/typo';
 import { SPORTS, type CleSport } from '@/theme/sports';
 import { usePalette } from '@/theme/usePalette';
 
-// L'accueil d'un compte neuf (aucune séance, aucun objectif) : trois pas avec une jauge, à la place des widgets vides.
-// 1) les sports (déjà faits si on les a cochés à l'arrivée), 2) récupérer ses séances, 3) fixer un objectif. Il disparaît dès que le compte a une donnée.
+// L'accueil d'un compte neuf (aucune séance, aucun objectif) : deux pas avec une jauge, à la place des widgets vides.
+// 1) les sports (déjà faits si on les a cochés à l'arrivée), 2) récupérer ses séances. Il disparaît dès que le compte a une donnée.
 export function EtatVide({ hauteur, sports }: { hauteur: number; sports: string[] | null }) {
   const p = usePalette();
   const router = useRouter();
@@ -24,14 +24,13 @@ export function EtatVide({ hauteur, sports }: { hauteur: number; sports: string[
       aller: () => router.push('/parametres/sports'),
     },
     { fait: false, titre: 'Récupérer tes séances', detail: 'Strava, ou un fichier GPX, FIT, TCX', aller: () => router.push('/parametres/connexions') },
-    { fait: false, titre: 'Fixer un objectif', detail: 'Une course, une distance, une date', aller: () => router.push('/objectif') },
   ];
   const courant = pas.findIndex((x) => !x.fait); // le prochain pas à faire, entouré
 
   return (
     <View style={[styles.page, { minHeight: hauteur }]}>
       <Text accessibilityRole="header" style={[styles.titre, { color: p.texte }]}>
-        {"Trois pas, et ton accueil s'allume."}
+        {"Deux pas, et ton accueil s'allume."}
       </Text>
       <Text style={[typo.corps, { color: p.texteDoux }]}>{`${faits} sur ${total} de fait.`}</Text>
       <View style={styles.jauge} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
