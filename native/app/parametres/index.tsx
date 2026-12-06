@@ -11,6 +11,7 @@ import { Pastille } from '@/components/ui/Pastille';
 import type { Connexion } from '@/data/reglages/parametres';
 import { useResumeParametres } from '@/hooks/useResumeParametres';
 import { deconnexion, useAuth } from '@/stores/auth';
+import { modeApercuSuivant, useApercuDev } from '@/stores/apercu-dev';
 import { definirTheme } from '@/stores/theme';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
@@ -23,6 +24,7 @@ export default function Parametres() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { session } = useAuth();
+  const apercu = useApercuDev();
   const { resume: resumeBrut, chargement, erreurProfil, erreurConnexions } = useResumeParametres();
   // Une lecture en erreur n'affiche ni « — » ni « non connecté » : on le dit, sans toucher aux autres lignes
   const connexions = erreurConnexions
@@ -77,6 +79,18 @@ export default function Parametres() {
           <Ligne icone="exporter" titre="Exporter mes données" onPress={() => aller('/parametres/export')} />
           <Ligne icone="confidentialite" titre="Confidentialité" onPress={() => aller('/parametres/confidentialite')} />
         </Groupe>
+
+        {__DEV__ ? (
+          <Groupe titre="Développement (invisible en TestFlight)">
+            <Ligne
+              icone="sports"
+              titre="Aperçu du compte vide"
+              libelle={`Aperçu du compte vide : ${apercu}`}
+              droite={<Text style={[typo.petit, { color: p.texteDoux }]}>{apercu === 'off' ? 'Non' : apercu === 'vide' ? 'Avec sports' : 'Sans sport'}</Text>}
+              onPress={modeApercuSuivant}
+            />
+          </Groupe>
+        ) : null}
 
         <Groupe titre="Session">
           <Ligne icone="sortir" titre="Se déconnecter" onPress={() => void deconnexion()} />

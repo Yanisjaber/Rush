@@ -19,6 +19,7 @@ import { construireContexte } from '@/data/accueil/contexte';
 import { bandeauConnexionVisible, compteVide as estCompteVide } from '@/data/accueil/etat-accueil';
 import { disponibles, disponiblesOnglet, ONGLETS_PERSONNALISABLES, WIDGETS, type IdWidget, composerOnglet, compositionAuto, compositionSport, type WidgetPlace } from '@/data/accueil/registre';
 import { onboardingNecessaire } from '@/data/sports/sports-choisis';
+import { useApercuDev } from '@/stores/apercu-dev';
 import { useDonneesAccueil } from '@/hooks/useDonneesAccueil';
 import { useAuth } from '@/stores/auth';
 import { useBandeauConnexion } from '@/stores/bandeau-connexion';
@@ -42,10 +43,12 @@ export default function Accueil() {
   const contexte = useMemo(() => (donnees ? construireContexte(donnees, filtre) : null), [donnees, filtre]);
 
   // Compte neuf : aucune donnée (même ancienne) et aucune connexion. Une connexion, ou une vieille sortie, suffit à avoir un accueil normal.
-  const compteVide = !!donnees && estCompteVide(donnees);
+  const apercu = useApercuDev(); // développement seulement : simule un compte vide sans toucher au compte
+  const compteVide = apercu !== 'off' || (!!donnees && estCompteVide(donnees));
 
   // Compte neuf qui n'a jamais choisi ses sports : on les lui demande d'abord (voir onboardingNecessaire)
   const onboarding =
+    apercu === 'off' &&
     !!donnees &&
     !donnees.erreur &&
     onboardingNecessaire({
@@ -176,7 +179,7 @@ export default function Accueil() {
                 rendre={(id) => rendre(widgets.find((w) => w.id === id) as WidgetPlace)}
               />
             ) : null}
-            {compteVide && !enEdition ? <EtatVide hauteur={hauteurEcran * 0.62} sports={donnees?.sportsChoisis ?? null} /> : null}
+            {compteVide && !enEdition ? <EtatVide hauteur={hauteurEcran * 0.62} sports={apercu === 'vide' ? ['course', 'velo', 'natation'] : apercu === 'vide-sans-sport' ? [] : donnees?.sportsChoisis ?? null} /> : null}
             {enEdition || compteVide ? null : (
               <GrilleWidgets>
                 {widgets.map((w, i) => (
