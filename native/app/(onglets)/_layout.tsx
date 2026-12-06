@@ -5,6 +5,7 @@ import { BandeauSeance } from '@/components/ui/BandeauSeance';
 import { useAuth } from '@/stores/auth';
 import { useSeanceEnCours } from '@/stores/seance-en-cours';
 import { police } from '@/theme/typo';
+import { useBarreOngletsMasquee } from '@/stores/barre-onglets';
 import { useMenu } from '@/stores/menu';
 import { couleurSport } from '@/theme/sports';
 import { usePalette } from '@/theme/usePalette';
@@ -19,10 +20,11 @@ export default function OngletsLayout() {
   const teinte = filtre === 'tout' ? p.texte : couleurSport(p, filtre);
   // Une séance de muscu est ouverte : le bandeau flotte sous la barre d'état ; la barre du haut de chaque onglet (BarreSports) descend de sa hauteur
   const insets = useSafeAreaInsets();
+  const barreMasquee = useBarreOngletsMasquee();
   const seance = useSeanceEnCours(useAuth().session?.user.id);
   return (
     <View style={{ flex: 1 }}>
-    <NativeTabs tintColor={teinte} labelStyle={{ fontFamily: police.texte600 }}>
+    <NativeTabs hidden={barreMasquee} tintColor={teinte} labelStyle={{ fontFamily: police.texte600 }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Accueil</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />

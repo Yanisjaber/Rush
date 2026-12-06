@@ -1,10 +1,12 @@
 import { FondDegrade } from '@/components/ui/FondDegrade';
+import { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bouton } from '@/components/ui/Bouton';
 import { SelecteurSports } from '@/components/champs/SelecteurSports';
 import { useSportsChoisis } from '@/hooks/useSportsChoisis';
 import { apercuApresChoixSports, useApercuDev } from '@/stores/apercu-dev';
+import { masquerBarreOnglets } from '@/stores/barre-onglets';
 import { espace } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -20,37 +22,45 @@ export function Onboarding() {
   const liste = choisis ?? [];
   const basculer = (cle: string) => setChoisis(liste.includes(cle) ? liste.filter((s) => s !== cle) : [...liste, cle]);
 
+  // Pas encore dans l'app : la barre d'onglets du bas disparaît le temps du choix
+  useEffect(() => {
+    masquerBarreOnglets(true);
+    return () => masquerBarreOnglets(false);
+  }, []);
+
+  const n = liste.length;
   return (
     <View style={{ flex: 1 }}>
       <FondDegrade />
-      <ScrollView style={{ backgroundColor: 'transparent' }} contentContainerStyle={[styles.contenu, { paddingTop: insets.top + espace.e5, paddingBottom: insets.bottom + 96 }]}>
-      <Text style={[typo.micro, { color: p.sportCourse }]}>Bienvenue sur Rush</Text>
-      <Text accessibilityRole="header" style={[styles.titre, { color: p.texte }]}>
-        Quels sports pratiques-tu ?
-      </Text>
-      <Text style={[typo.corps, { color: p.texteDoux }]}>
-        Coche tout ce que tu pratiques : ton accueil se compose tout seul avec les bons widgets et les bons onglets. Triathlon ? Coche course, vélo et natation. Tu pourras changer ça quand tu veux dans Paramètres.
-      </Text>
-      {erreur ? (
-        <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>
-          {erreur}
+      <ScrollView style={{ backgroundColor: 'transparent' }} contentContainerStyle={[styles.contenu, { paddingTop: insets.top + espace.e4, paddingBottom: insets.bottom + 168 }]}>
+        <Text style={[typo.micro, { color: p.sportCourse }]}>Bienvenue sur Rush</Text>
+        <Text accessibilityRole="header" style={[styles.titre, { color: p.texte }]}>
+          Quels sports pratiques-tu ?
         </Text>
-      ) : null}
-      <SelecteurSports choisis={liste} onBasculer={basculer} desactive={envoi} />
-      <View style={{ gap: espace.e3 }}>
-        <Bouton onPress={() => valider(liste)}>{envoi ? 'Enregistrement…' : liste.length ? 'Continuer' : 'Continuer sans choisir'}</Bouton>
-        {liste.length ? (
-          <Bouton variante="discret" onPress={() => valider([])}>
-            Passer
-          </Bouton>
+        <Text style={[typo.corps, { color: p.texteDoux }]}>Ton accueil se compose avec eux. Tu pourras changer plus tard.</Text>
+        {erreur ? (
+          <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>
+            {erreur}
+          </Text>
         ) : null}
+        <SelecteurSports choisis={liste} onBasculer={basculer} desactive={envoi} />
+        <Text style={[typo.petit, { color: p.texteMuet }]}>Triathlon ? Active course, vélo et natation.</Text>
+      </ScrollView>
+      {/* Les boutons restent en bas : pas besoin de défiler pour continuer */}
+      <View style={[styles.pied, { paddingBottom: insets.bottom + espace.e4 }]}>
+        <Bouton onPress={() => valider(liste)} disabled={envoi}>
+          {envoi ? 'Enregistrement…' : n ? `Continuer · ${n} sport${n > 1 ? 's' : ''}` : 'Continuer sans choisir'}
+        </Bouton>
+        <Bouton variante="discret" onPress={() => valider([])} disabled={envoi}>
+          Passer
+        </Bouton>
       </View>
-    </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   contenu: { paddingHorizontal: espace.e4, gap: espace.e4 },
-  titre: { fontFamily: police.titre800, fontSize: 40, lineHeight: 42 },
+  titre: { fontFamily: police.titre800, fontSize: 34, lineHeight: 36, letterSpacing: -0.7 },
+  pied: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: espace.e4, paddingTop: espace.e3, gap: espace.e2 },
 });
