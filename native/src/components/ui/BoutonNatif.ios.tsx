@@ -42,7 +42,7 @@ export function BoutonNatif(props: PropsBoutonNatif) {
     buttonStyle('glassProminent'),
     controlSize(grand ? 'extraLarge' : 'regular'),
     tint(props.teinte),
-    foregroundStyle(p.encreSurCouleur),
+    foregroundStyle(props.couleurTexte ?? p.encreSurCouleur),
     ...(grand ? [frame({ maxWidth: 10000 })] : []),
     ...(inactif ? [disabled(true)] : []),
   ];
@@ -69,7 +69,7 @@ export function BoutonNatif(props: PropsBoutonNatif) {
             <Button onPress={declencher} label={props.enCours ? 'Enregistrement…' : props.libelle} modifiers={modifiers} />
           )}
         </Host>
-        {props.enCours ? <ActivityIndicator color={p.encreSurCouleur} style={{ position: 'absolute', alignSelf: 'center' }} /> : null}
+        {props.enCours ? <ActivityIndicator color={props.couleurTexte ?? p.encreSurCouleur} style={{ position: 'absolute', alignSelf: 'center' }} /> : null}
       </Pressable>
     </View>
   );

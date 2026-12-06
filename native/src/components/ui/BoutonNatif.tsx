@@ -16,9 +16,11 @@ export interface PropsBoutonNatif {
   desactive?: boolean;
   /** Un enregistrement est en cours : le bouton se grise et affiche une roue */
   enCours?: boolean;
+  /** Couleur du texte (par défaut l'encre sur couleur) : pour un bouton neutre foncé en thème clair */
+  couleurTexte?: string;
 }
 
-export function BoutonNatif({ libelle, onPress, teinte, taille = 'moyen', accessibilityLabel, desactive, enCours }: PropsBoutonNatif) {
+export function BoutonNatif({ libelle, onPress, teinte, taille = 'moyen', accessibilityLabel, desactive, enCours, couleurTexte }: PropsBoutonNatif) {
   const p = usePalette();
   const grand = taille === 'grand';
   return (
@@ -30,7 +32,7 @@ export function BoutonNatif({ libelle, onPress, teinte, taille = 'moyen', access
       accessibilityState={{ disabled: desactive || enCours, busy: enCours }}
       style={({ pressed }) => [styles.base, grand ? styles.grand : styles.moyen, { backgroundColor: teinte, opacity: desactive || enCours ? 0.6 : pressed ? 0.85 : 1 }]}
     >
-      {enCours ? <ActivityIndicator color={p.encreSurCouleur} /> : <Text style={[grand ? typo.titre3 : typo.petit, { color: p.encreSurCouleur, fontFamily: police.texte600 }]}>{libelle}</Text>}
+      {enCours ? <ActivityIndicator color={couleurTexte ?? p.encreSurCouleur} /> : <Text style={[grand ? typo.titre3 : typo.petit, { color: couleurTexte ?? p.encreSurCouleur, fontFamily: police.texte600 }]}>{libelle}</Text>}
     </Pressable>
   );
 }
