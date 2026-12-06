@@ -1,6 +1,7 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { BoutonNatif } from '@/components/ui/BoutonNatif';
+import { marquerOuvertDepuisAccueil, ouvertDepuisAccueil } from '@/stores/retour-accueil';
 import { usePalette } from '@/theme/usePalette';
 
 // Le bouton « Enregistrer » de toute l'app. Il remplace le bouton + la phrase verte :
@@ -25,17 +26,30 @@ export function BoutonEnregistrer({ onEnregistrer, envoi = false, inactif = fals
   const router = useRouter();
   // Page ouverte depuis l'Accueil (paramètre `depuis=accueil`) : on y retourne directement, pas à la liste des Paramètres
   const { depuis } = useLocalSearchParams<{ depuis?: string }>();
+  const navigation = useNavigation();
   const [fait, setFait] = useState(false);
   const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
     if (minuteur.current) clearTimeout(minuteur.current);
   }, []);
 
+  // Ferme la page. Depuis l'Accueil : on referme tout l'écran « Paramètres » de la pile principale (le parent de la pile des Paramètres),
+  // pas seulement la section, sinon on retombe sur la liste des Paramètres.
+  function fermerPage() {
+    if (depuis === 'accueil' || ouvertDepuisAccueil()) {
+      marquerOuvertDepuisAccueil(false);
+      const racine = navigation.getParent();
+      if (racine?.canGoBack()) return racine.goBack();
+    }
+    if (router.canGoBack()) router.back();
+    else setFait(false);
+  }
+
   async function appuyer() {
     if (fait || envoi || inactif) return;
     if (!(await onEnregistrer())) return;
     setFait(true);
-    if (fermer) minuteur.current = setTimeout(() => (depuis === 'accueil' ? router.dismissTo('/') : router.canGoBack() ? router.back() : setFait(false)), DELAI_FERMETURE_MS);
+    if (fermer) minuteur.current = setTimeout(() => fermerPage(), DELAI_FERMETURE_MS);
     else minuteur.current = setTimeout(() => setFait(false), DELAI_FERMETURE_MS * 2);
   }
 
