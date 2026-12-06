@@ -27,7 +27,7 @@ const pluriel = (n: number, mot: string) => `${n.toLocaleString('fr-FR')} ${mot}
 
 /** La ligne de détail du site : « Sami Jaber · 2 986 activités · synchro 30 oct., 12:55 », ou la phrase d'accroche si Strava n'est pas connecté. */
 export function detailStrava(conn: ConnexionStrava | null, nbActivites: number): string {
-  if (!conn) return 'Importe automatiquement tes activités, puissances et courbes.';
+  if (!conn) return 'Tes sorties arrivent toutes seules, avec leurs puissances et leurs courbes.';
   const date = texteDate(conn.last_sync_at);
   return [conn.athlete_name, pluriel(nbActivites, 'activité'), date ? `synchro ${date}` : ''].filter((x): x is string => !!x).join(' · ');
 }
@@ -128,19 +128,19 @@ export function CarteStrava({ strava, nbActivites, onChange }: Props) {
             <Text style={[typo.corpsFort, { color: p.texte }]}>Déconnecter Strava</Text>
             {confirmer ? (
               <>
-                <Text style={[typo.petit, { color: p.danger }]}>Action irréversible : toutes tes activités, ta charge et tes records seront supprimés. Tu devras tout re-télécharger.</Text>
-                <Bouton variante="discret" disabled={enCours} onPress={() => void deconnecter(true)}>Oui, tout supprimer</Bouton>
+                <Text style={[typo.petit, { color: p.danger }]}>Tout sera effacé : tes activités, ta charge et tes records. Impossible de revenir en arrière.</Text>
+                <Bouton variante="discret" disabled={enCours} onPress={() => void deconnecter(true)}>Oui, tout effacer</Bouton>
                 <Bouton variante="discret" disabled={enCours} onPress={() => setConfirmer(false)}>Non, retour</Bouton>
               </>
             ) : (
               <>
                 <Pressable accessibilityRole="button" disabled={enCours} onPress={() => void deconnecter(false)} style={[styles.option, { borderColor: p.traitFort, backgroundColor: p.fond }]}>
-                  <Text style={[typo.corpsFort, { color: p.texte }]}>Déconnecter seulement</Text>
-                  <Text style={[typo.petit, { color: p.texteDoux }]}>Coupe la synchro mais garde tes données déjà importées. Tu pourras reconnecter sans tout re-télécharger.</Text>
+                  <Text style={[typo.corpsFort, { color: p.texte }]}>Déconnecter, garder mes données</Text>
+                  <Text style={[typo.petit, { color: p.texteDoux }]}>La synchro s'arrête, tes sorties restent. Tu pourras reconnecter sans tout retélécharger.</Text>
                 </Pressable>
                 <Pressable accessibilityRole="button" disabled={enCours} onPress={() => setConfirmer(true)} style={[styles.option, { borderColor: p.danger, backgroundColor: p.fond }]}>
-                  <Text style={[typo.corpsFort, { color: p.texte }]}>Déconnecter et supprimer les données</Text>
-                  <Text style={[typo.petit, { color: p.texteDoux }]}>Coupe la synchro et efface définitivement tes données Strava.</Text>
+                  <Text style={[typo.corpsFort, { color: p.texte }]}>Déconnecter et tout effacer</Text>
+                  <Text style={[typo.petit, { color: p.texteDoux }]}>La synchro s'arrête et tes données Strava sont effacées pour de bon.</Text>
                 </Pressable>
                 <Pressable accessibilityRole="button" onPress={() => setChoix(false)} style={styles.texte}>
                   <Text style={[typo.corpsFort, { color: p.texteDoux }]}>Annuler</Text>
