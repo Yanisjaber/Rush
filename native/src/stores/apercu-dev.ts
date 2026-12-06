@@ -51,6 +51,9 @@ export function finirParcoursDev(vers: ModeApercu = 'off'): void {
   changer({ parcours: false, mode: vers });
 }
 
+/** Un aperçu de l'Accueil est en cours (développement) : les enregistrements de sports ne doivent rien écrire en base. */
+export const apercuAccueilActif = (): boolean => __DEV__ && etat.mode !== 'off';
+
 export const parcoursDevActif = (): boolean => __DEV__ && etat.parcours;
 
 export function useParcoursDev(): boolean {

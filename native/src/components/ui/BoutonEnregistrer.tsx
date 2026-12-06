@@ -26,7 +26,7 @@ export function BoutonEnregistrer({ onEnregistrer, envoi = false, inactif = fals
   const router = useRouter();
   // Page ouverte depuis l'Accueil (paramètre `depuis=accueil`) : on y retourne directement, pas à la liste des Paramètres
   const { depuis } = useLocalSearchParams<{ depuis?: string }>();
-  const navigation = useNavigation();
+  const racine = useNavigation('/'); // la pile principale de l'app (Accueil, Paramètres, séances…)
   const [fait, setFait] = useState(false);
   const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
@@ -36,9 +36,11 @@ export function BoutonEnregistrer({ onEnregistrer, envoi = false, inactif = fals
   // Ferme la page. Depuis l'Accueil : on referme tout l'écran « Paramètres » de la pile principale (le parent de la pile des Paramètres),
   // pas seulement la section, sinon on retombe sur la liste des Paramètres.
   function fermerPage() {
-    if (depuis === 'accueil' || ouvertDepuisAccueil()) {
+    const venaitDeLAccueil = depuis === 'accueil' || ouvertDepuisAccueil();
+    // TEMPORAIRE (debug) : à retirer quand le retour à l'Accueil est vérifié
+    console.log('[retour-accueil]', JSON.stringify({ depuis: depuis ?? null, drapeau: ouvertDepuisAccueil(), racine: !!racine, peutReculer: racine?.canGoBack?.() ?? null }));
+    if (venaitDeLAccueil) {
       marquerOuvertDepuisAccueil(false);
-      const racine = navigation.getParent();
       if (racine?.canGoBack()) return racine.goBack();
     }
     if (router.canGoBack()) router.back();

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { chargerSportsChoisis, enregistrerSportsChoisis } from '@/data/acces/api';
 import { nettoyerSports, sportsCoches } from '@/data/sports/sports-choisis';
+import { apercuAccueilActif } from '@/stores/apercu-dev';
 import { useAuth } from '@/stores/auth';
 import { definirSportsCoches, useMenu } from '@/stores/menu';
 import { sportsModifies, useSportsEtat } from '@/stores/sports';
@@ -44,6 +45,11 @@ export function useSportsChoisis() {
       const propre = nettoyerSports(liste) ?? [];
       setErreur('');
       if (!userId) return false;
+      // Aperçu de l'Accueil (développement) : on fait semblant, rien n'est écrit sur ton vrai compte
+      if (apercuAccueilActif()) {
+        setChoisis(propre);
+        return true;
+      }
       setEnvoi(true);
       const r = await enregistrerSportsChoisis(userId, propre);
       setEnvoi(false);
