@@ -1,12 +1,11 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { StyleSheet, Text, View } from 'react-native';
 import { Bouton } from '@/components/ui/Bouton';
 import { espace, rayon } from '@/theme/couleurs';
 import { police } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// Message de l'accueil pour un compte sans connexion : il propose de brancher Strava. Une fois fermé, il ne revient plus.
+// Message de l'accueil pour un compte sans connexion : il propose de brancher Strava. « Plus tard » le ferme, et il ne revient plus.
 export function BandeauConnexion({ onFermer }: { onFermer: () => void }) {
   const p = usePalette();
   const router = useRouter();
@@ -20,21 +19,18 @@ export function BandeauConnexion({ onFermer }: { onFermer: () => void }) {
           <Bouton petit onPress={() => router.push('/parametres/connexions')}>
             Connecter Strava
           </Bouton>
+          <Bouton petit variante="discret" onPress={onFermer} accessibilityLabel="Plus tard : fermer ce message">
+            Plus tard
+          </Bouton>
         </View>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Fermer ce message" hitSlop={8} onPress={onFermer} style={styles.fermer}>
-        <Svg width={18} height={18} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Path d="M6 6l12 12M18 6L6 18" stroke={p.texteDoux} strokeWidth={2.2} strokeLinecap="round" fill="none" />
-        </Svg>
-      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  carte: { flexDirection: 'row', alignItems: 'flex-start', gap: espace.e2, borderRadius: rayon.bloc, borderWidth: 1, paddingLeft: 20, paddingRight: 4, paddingVertical: 12 },
+  carte: { flexDirection: 'row', alignItems: 'flex-start', gap: espace.e2, borderRadius: rayon.bloc, borderWidth: 1, paddingHorizontal: 20, paddingVertical: 12 },
   texte: { flex: 1, gap: 4 },
   titre: { fontFamily: police.titre800, fontSize: 18, lineHeight: 22, letterSpacing: -0.2 },
-  bouton: { alignSelf: 'flex-start', marginTop: espace.e2 },
-  fermer: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  bouton: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: espace.e2, marginTop: espace.e2 },
 });
