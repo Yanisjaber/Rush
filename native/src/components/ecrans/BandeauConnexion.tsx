@@ -30,7 +30,7 @@ export function BandeauConnexion({ onFermer }: { onFermer: () => void }) {
 
 const styles = StyleSheet.create({
   carte: { flexDirection: 'row', alignItems: 'flex-start', gap: espace.e2, borderRadius: rayon.bloc, borderWidth: 1, paddingHorizontal: 20, paddingVertical: 12 },
-  texte: { flex: 1, gap: 4 },
-  titre: { fontFamily: police.titre800, fontSize: 18, lineHeight: 22, letterSpacing: -0.2 },
-  bouton: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: espace.e2, marginTop: espace.e2 },
+  texte: { flex: 1, gap: 4, alignItems: 'center' },
+  titre: { fontFamily: police.titre800, fontSize: 18, lineHeight: 22, letterSpacing: -0.2, textAlign: 'center' },
+  bouton: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: espace.e2, marginTop: espace.e2 },
 });
