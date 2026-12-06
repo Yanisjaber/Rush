@@ -15,6 +15,8 @@ import { avecAlpha, espace, rayon } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 import type { Note } from '@/data/types';
+import { useToastErreur } from '@/stores/toast';
+import { ToastHote } from '@/components/ui/ToastHote';
 
 // Ce qui s'ouvre en touchant une note du détail d'un jour. D'abord une petite fenêtre qui AFFICHE la note, avec « Modifier » et « Supprimer » (après confirmation) ;
 // « Modifier » passe, dans la même fenêtre, à la feuille d'édition : type, texte, dates, couleur.
@@ -34,6 +36,7 @@ export function FeuilleNote({ note, onFermer }: { note: Note | null; onFermer: (
   const [mode, setMode] = useState<'vue' | 'edition'>('vue');
   const [f, setF] = useState<FormulaireNote | null>(null);
   const [erreur, setErreur] = useState('');
+  useToastErreur(erreur);
   const [enCours, setEnCours] = useState(false);
 
   // À chaque ouverture, on commence par l'affichage, et le formulaire se remplit avec la note touchée
@@ -116,11 +119,7 @@ export function FeuilleNote({ note, onFermer }: { note: Note | null; onFermer: (
                 ))
               )}
             </ScrollView>
-            {erreur ? (
-              <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>
-                {erreur}
-              </Text>
-            ) : null}
+            
             {/* Deux petits boutons côte à côte, à droite : la fenêtre reste légère */}
             <View style={styles.popupBoutons}>
               <Bouton petit variante="discret" onPress={confirmerSuppression}>
@@ -143,11 +142,7 @@ export function FeuilleNote({ note, onFermer }: { note: Note | null; onFermer: (
             <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: espace.e3, paddingBottom: espace.e2 }}>
               <ChampsNote f={f} change={change} sur="surface" />
             </ScrollView>
-            {erreur ? (
-              <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>
-                {erreur}
-              </Text>
-            ) : null}
+            
             <Bouton disabled={enCours} onPress={() => void enregistrer()}>{enCours ? 'Enregistrement…' : 'Enregistrer'}</Bouton>
             <Bouton variante="discret" onPress={confirmerSuppression}>
               Supprimer cette note
@@ -155,7 +150,8 @@ export function FeuilleNote({ note, onFermer }: { note: Note | null; onFermer: (
           </ZoneClavier>
         ) : null}
       </KeyboardAvoidingView>
-    </Modal>
+    <ToastHote />
+</Modal>
   );
 }
 

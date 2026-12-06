@@ -4,6 +4,7 @@ import type { PuceEcart } from '@/data/calendrier/donnees-ecartees';
 import { avecAlpha, espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
 
 // « Compte dans mes calculs » (maquette 3 de claude.ai/artifact/Nth5tKUEcoxCC4Y6rAmBTT, choisie par Yanis le 2 nov. 2026) : une puce par donnée de l'activité.
 // Cochée (✓) : la donnée compte partout. Décochée et barrée : elle est écartée de tous les calculs (forme, niveau, records, charge, totaux), mais gardée en base.
@@ -18,6 +19,7 @@ interface Props {
 
 export function PucesEcart({ puces, couleur, onBasculer, erreur }: Props) {
   const p = usePalette();
+  useToastErreur(erreur);
   return (
     <Bloc titre="Compte dans mes calculs">
       <View style={styles.puces}>
@@ -35,11 +37,7 @@ export function PucesEcart({ puces, couleur, onBasculer, erreur }: Props) {
           </Pressable>
         ))}
       </View>
-      {erreur ? (
-        <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger, marginTop: espace.e2 }]}>
-          {erreur}
-        </Text>
-      ) : (
+      {erreur ? null : (
         <Text style={[typo.petit, { color: p.texteDoux, marginTop: espace.e2 }]}>Touche une puce pour écarter ou remettre la donnée.</Text>
       )}
     </Bloc>

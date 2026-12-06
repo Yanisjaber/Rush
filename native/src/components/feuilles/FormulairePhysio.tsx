@@ -11,6 +11,7 @@ import { useProfilSection } from '@/hooks/useProfilSection';
 import { espace, rayon, type Palette } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { BulleChamp } from '@/components/ui/BulleChamp';
 
 // La couleur d'un bloc : celle de son sport. Le cardiaque n'appartient à aucun sport, il reste neutre.
 function couleurDuBloc(titre: string | undefined, p: Palette): string {
@@ -137,11 +138,6 @@ export function FormulairePhysio() {
       </ScrollView>
 
       <View style={[styles.barreBas, { backgroundColor: p.fond, borderTopColor: p.trait, paddingBottom: Math.max(insets.bottom, espace.e3) }]}>
-        {nbErreurs ? (
-          <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger, marginBottom: espace.e2 }]}>
-            {nbErreurs > 1 ? `${nbErreurs} champs sont à corriger (en rouge).` : 'Un champ est à corriger (en rouge).'}
-          </Text>
-        ) : null}
         <BoutonEnregistrer onEnregistrer={f.enregistrer} envoi={f.envoi} inactif={!f.sale} />
       </View>
     </KeyboardAvoidingView>
@@ -185,9 +181,9 @@ function Ligne({ champ, valeur, erreur, onChange }: { champ: Champ; valeur: stri
       </View>
       <Text style={[typo.petit, { color: p.texteDoux, width: 52 }]}>{champ.unite ?? ''}</Text>
       {erreur ? (
-        <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger, position: 'absolute', right: 0, bottom: -2 }]}>
-          {erreur}
-        </Text>
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: '100%', zIndex: 5 }}>
+          <BulleChamp message={erreur} />
+        </View>
       ) : null}
     </View>
   );

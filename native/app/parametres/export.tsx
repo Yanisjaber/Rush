@@ -9,6 +9,7 @@ import { useAuth } from '@/stores/auth';
 import { espace } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
 
 // Exporter mes données, dans l'app : on coche ce qu'on veut, le fichier JSON est écrit sur le téléphone puis la feuille de partage iOS s'ouvre.
 export default function Export() {
@@ -22,7 +23,9 @@ export default function Export() {
   const [pct, setPct] = useState(0);
   const [etape, setEtape] = useState('');
   const [erreur, setErreur] = useState('');
+  useToastErreur(erreur);
   const [avis, setAvis] = useState('');
+  useToastErreur(avis, 'info');
 
   useEffect(() => {
     if (!userId) return;
@@ -91,8 +94,8 @@ export default function Export() {
           </View>
         ) : (
           <View style={{ gap: espace.e3, marginTop: espace.e3 }}>
-            {erreur ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>{erreur}</Text> : null}
-            {avis ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.alerte }]}>{avis}</Text> : null}
+            
+            
             <Bouton onPress={() => void exporter()} disabled={choisies.length === 0}>Exporter et partager</Bouton>
           </View>
         )}

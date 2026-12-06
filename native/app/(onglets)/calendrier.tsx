@@ -35,6 +35,7 @@ import { couleurSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 import type { Cycle, Note } from '@/data/types';
+import { useToastErreur } from '@/stores/toast';
 
 const nomSport = courtDuType;
 const BARRE_ONGLETS = 72;
@@ -481,6 +482,7 @@ function Detail({ jour }: { jour: JourGrille }) {
   const [cycleOuvert, setCycleOuvert] = useState<Cycle | null>(null); // le cycle qu'on regarde
   const { basculerRepos } = useAjouts();
   const [erreurRepos, setErreurRepos] = useState('');
+  useToastErreur(erreurRepos);
   // Ce que fait chaque ligne du menu : un écran d'ajout pour la date du jour, ou le repos d'un toucher
   const choisirAjout = (c: ChoixAjout) => {
     if (c === 'repos') return void (async () => setErreurRepos(await basculerRepos(jour.iso, !jour.repos)))();
@@ -533,11 +535,7 @@ function Detail({ jour }: { jour: JourGrille }) {
       ) : null}
       {/* Ce que le jour pèse, d'un coup d'œil : temps fait, charge, et la part du prévu, par sport */}
       <ResumeJour jour={jour} />
-      {erreurRepos ? (
-        <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger, marginBottom: 6 }]}>
-          {erreurRepos}
-        </Text>
-      ) : null}
+      
       {jourVide(jour) && !jour.cycles.length ? (
         <Text style={[styles.tiret, { color: p.texteMuet }]}>—</Text>
       ) : (

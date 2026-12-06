@@ -10,6 +10,8 @@ import { COULEURS_ZONE, lireDuree, NOM_METRIQUE, NOM_TYPE, texteCible, texteDure
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
+import { ToastHote } from '@/components/ui/ToastHote';
 
 // La feuille qui crée ou modifie un bloc de séance : son type, sa durée et son intensité (une zone, ou un pourcentage libre) et, pour des intervalles, le nombre
 // de répétitions et la récupération. En dessous, la cible traduite en watts, battements ou allure d'après tes références.
@@ -35,6 +37,7 @@ export function FeuilleBloc({ ouvert, bloc, metriques, sport, reference, onSuppr
   const bas = useSafeAreaInsets().bottom;
   const [f, setF] = useState<FormulaireBloc>(formulaireBlocVide('steady', metriques[0]));
   const [erreur, setErreur] = useState('');
+  useToastErreur(erreur);
 
   // À chaque ouverture : le formulaire du bloc modifié, ou un bloc neuf (continu, dans la première mesure du sport)
   useEffect(() => {
@@ -158,11 +161,7 @@ export function FeuilleBloc({ ouvert, bloc, metriques, sport, reference, onSuppr
             {interval ? segment('Récupération', f.recup, (s) => change({ ...f, recup: s })) : null}
             {interval && apercu(f.recup) ? <Text style={[typo.petit, { color: p.texteDoux }]}>{apercu(f.recup)}</Text> : null}
           </ScrollView>
-          {erreur ? (
-            <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>
-              {erreur}
-            </Text>
-          ) : null}
+          
           <Bouton onPress={valider}>{bloc ? 'Enregistrer le bloc' : 'Ajouter le bloc'}</Bouton>
           {bloc ? (
             <View style={styles.actions}>
@@ -190,7 +189,8 @@ export function FeuilleBloc({ ouvert, bloc, metriques, sport, reference, onSuppr
           ) : null}
         </ZoneClavier>
       </KeyboardAvoidingView>
-    </Modal>
+    <ToastHote />
+</Modal>
   );
 }
 

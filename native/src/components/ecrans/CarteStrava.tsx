@@ -9,6 +9,7 @@ import { lireRetourStrava, messageErreurStrava } from '@/data/acces/strava-oauth
 import { espace, rayon, sombre } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
 
 // La carte Strava des Connexions, la même que sur le site (app/src/lib/parametres/Connexions.svelte) : le bandeau orange avec le logo Strava, le nom et une pastille d'état,
 // une ligne de détail (compte, activités, dernière synchro), « Re-synchroniser » et « Déconnecter », et la mention « Powered by Strava » de la charte Strava.
@@ -45,7 +46,9 @@ export function CarteStrava({ strava, nbActivites, onChange }: Props) {
   const [confirmer, setConfirmer] = useState(false);
   const [enCours, setEnCours] = useState(false);
   const [info, setInfo] = useState('');
+  useToastErreur(info, 'info');
   const [erreur, setErreur] = useState('');
+  useToastErreur(erreur);
 
   // onChange change à chaque rendu de l'écran : on le garde dans une référence pour n'abonner le lien profond qu'une fois (sinon le lien de lancement serait relu en boucle)
   const surChangement = useRef(onChange);
@@ -162,8 +165,8 @@ export function CarteStrava({ strava, nbActivites, onChange }: Props) {
           </View>
         )}
 
-        {erreur ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>{erreur}</Text> : null}
-        {info ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.texteDoux }]}>{info}</Text> : null}
+        
+        
 
         {/* La mention de la charte Strava : logo officiel, petit, jamais modifié */}
         <SvgXml xml={logoPowered} width={146} height={15} accessibilityLabel="Powered by Strava" />

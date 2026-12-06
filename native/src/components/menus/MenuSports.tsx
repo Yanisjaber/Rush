@@ -6,18 +6,19 @@ import { rayon } from '@/theme/couleurs';
 import { couleurSport, SPORTS, type CleSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
+import { ToastHote } from '@/components/ui/ToastHote';
 
 // Le menu du « + » : comme sur le site, un panneau qui descend sous la barre des sports (touche ailleurs pour le fermer).
 // Chaque touche enregistre tout de suite. On garde toujours au moins un sport.
 export function MenuSports({ ouvert, onFermer, haut }: { ouvert: boolean; onFermer: () => void; haut: number }) {
   const p = usePalette();
   const { choisis, erreur, envoi, appliquer } = useSportsChoisis();
-  const [dernier, setDernier] = useState(false);
+  useToastErreur(erreur);
 
   const sport = (cle: string) => {
     if (!choisis) return;
     const suite = basculerSport(choisis, cle);
-    setDernier(suite === null);
     if (suite) void appliquer(suite);
   };
 
@@ -26,16 +27,7 @@ export function MenuSports({ ouvert, onFermer, haut }: { ouvert: boolean; onFerm
       <Pressable style={StyleSheet.absoluteFill} onPress={onFermer} accessibilityLabel="Fermer le menu des sports" accessibilityRole="button" />
       <View accessibilityViewIsModal style={[styles.panneau, { top: haut + 46, backgroundColor: p.surface, borderColor: p.traitFort }]}>
         <ScrollView contentContainerStyle={{ padding: 10 }} showsVerticalScrollIndicator={false}>
-          {dernier ? (
-            <Text accessibilityRole="alert" style={[typo.petit, { color: p.alerte, paddingHorizontal: 8, paddingBottom: 6 }]}>
-              Garde au moins un sport.
-            </Text>
-          ) : null}
-          {erreur ? (
-            <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger, paddingHorizontal: 8, paddingBottom: 6 }]}>
-              {erreur}
-            </Text>
-          ) : null}
+          
           {!choisis ? <Text style={[typo.petit, { color: p.texteDoux, padding: 8 }]}>Chargement…</Text> : null}
           {choisis
             ? GROUPES_SPORTS.map((g) => (
@@ -45,15 +37,16 @@ export function MenuSports({ ouvert, onFermer, haut }: { ouvert: boolean; onFerm
                     const nom = SPORTS[cle as CleSport]?.nom ?? cle;
                     const couleur = couleurSport(p, cle);
                     const actif = choisis.includes(cle);
+                    const fige = actif && choisis.length === 1; // le dernier sport reste coché : ligne grisée, sans message
                     return (
                       <Pressable
                         key={cle}
-                        disabled={envoi}
+                        disabled={envoi || fige}
                         onPress={() => sport(cle)}
                         accessibilityRole="checkbox"
-                        accessibilityState={{ checked: actif }}
+                        accessibilityState={{ checked: actif, disabled: envoi || fige }}
                         accessibilityLabel={nom}
-                        style={({ pressed }) => [styles.ligne, pressed && { backgroundColor: p.surface2 }]}
+                        style={({ pressed }) => [styles.ligne, pressed && { backgroundColor: p.surface2 }, fige && { opacity: 0.6 }]}
                       >
                         <View style={[styles.point, { backgroundColor: couleur }]} />
                         <Text style={[typo.corpsFort, { color: p.texte, flex: 1 }]}>{nom}</Text>
@@ -66,7 +59,8 @@ export function MenuSports({ ouvert, onFermer, haut }: { ouvert: boolean; onFerm
             : null}
         </ScrollView>
       </View>
-    </Modal>
+    <ToastHote />
+</Modal>
   );
 }
 

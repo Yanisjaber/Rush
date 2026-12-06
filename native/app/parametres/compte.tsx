@@ -10,6 +10,7 @@ import { deconnexion } from '@/stores/auth';
 import { espace } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
 
 // Supprimer mon compte : la suppression se fait ici, comme sur le site.
 export default function MonCompte() {
@@ -20,6 +21,7 @@ export default function MonCompte() {
   const [pct, setPct] = useState(0);
   const [etape, setEtape] = useState('');
   const [erreur, setErreur] = useState('');
+  useToastErreur(erreur);
 
   async function supprimer() {
     if (enCours || !confirmationValide(texte)) return;
@@ -55,7 +57,7 @@ export default function MonCompte() {
             <View style={{ gap: espace.e3 }}>
               <Text style={[typo.petit, { color: p.texte }]}>Action définitive : ton compte, tes séances, ton sommeil, tes programmes, tes tests et tes réglages seront effacés, et l'accès de Rush à ton Strava sera retiré. Exporte tes données avant si tu veux les garder.</Text>
               <ChampTexte etiquette={`Pour confirmer, tape ${MOT_CONFIRMATION}`} value={texte} onChangeText={setTexte} autoCapitalize="characters" autoCorrect={false} />
-              {erreur ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>{erreur}</Text> : null}
+              
               <Bouton disabled={!confirmationValide(texte)} onPress={() => void supprimer()}>Supprimer définitivement</Bouton>
               <Bouton variante="discret" onPress={() => { setOuvert(false); setTexte(''); setErreur(''); }}>Annuler</Bouton>
             </View>

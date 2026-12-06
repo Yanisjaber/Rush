@@ -4,6 +4,7 @@ import { valeurValide, type DefMesure } from '@/data/sante/sante-catalogue';
 import { espace, rayon } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { BulleChamp } from '@/components/ui/BulleChamp';
 
 // Un champ numérique pour une mesure du catalogue (poids, calories…). La valeur est vérifiée avec ses bornes avant d'être enregistrée :
 // une faute de frappe (un poids de 700 kg) est refusée avec un message, jamais corrigée en silence. Vider le champ efface la mesure.
@@ -62,9 +63,7 @@ export function ChampMesure({ def, valeur, onChange, aideVisible = true }: Props
         style={[styles.champ, typo.corps, { color: p.texte, backgroundColor: p.surface2, borderColor: erreur ? p.danger : p.contourChamp }]}
       />
       {erreur ? (
-        <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger, marginTop: 4 }]}>
-          {erreur}
-        </Text>
+        <BulleChamp message={erreur} />
       ) : def.aide && aideVisible ? (
         <Text style={[typo.petit, { color: p.texteMuet, marginTop: 4 }]}>{def.aide}</Text>
       ) : null}

@@ -16,6 +16,7 @@ import { espace, rayon } from '@/theme/couleurs';
 import { couleurSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
 
 // Créer ou modifier un cycle d'entraînement : un nom, un début, une fin, une couleur. Au plus deux cycles le même jour : si ce n'est pas possible, on dit lesquels.
 // On y arrive depuis l'écran des cycles (pour créer, ou en touchant un cycle) ou depuis le détail d'un jour du calendrier.
@@ -41,6 +42,7 @@ export default function EcranCycle() {
   const [couleur, setCouleur] = useState(COULEURS_CYCLE[0].hex);
   const [sport, setSport] = useState<string | null>(null); // null : tous les sports
   const [erreur, setErreur] = useState('');
+  useToastErreur(erreur);
   const [enCours, setEnCours] = useState(false);
 
   // Quand on modifie un cycle, le formulaire se remplit une fois qu'il est chargé
@@ -165,11 +167,7 @@ export default function EcranCycle() {
           }}
         />
       </View>
-      {erreur ? (
-        <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>
-          {erreur}
-        </Text>
-      ) : null}
+      
       <BoutonEnregistrer onEnregistrer={enregistrer} envoi={enCours} libelle={existant ? 'Enregistrer' : 'Créer le cycle'} />
       {existant ? (
         <Bouton variante="discret" onPress={confirmerSuppression}>

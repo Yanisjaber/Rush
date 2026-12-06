@@ -10,6 +10,7 @@ import { useParcoursDev } from '@/stores/apercu-dev';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
 
 // Écran de connexion : e-mail et mot de passe.
 // Le mot de passe n'est jamais journalisé ni gardé ailleurs que dans le champ : il part directement à Supabase.
@@ -21,6 +22,7 @@ export default function Connexion() {
   const [email, setEmail] = useState('');
   const [motDePasse, setMotDePasse] = useState('');
   const [erreur, setErreur] = useState('');
+  useToastErreur(erreur);
   const [nonActive, setNonActive] = useState(false); // compte créé mais jamais activé par le code
   const [envoi, setEnvoi] = useState(false);
   const champMdp = useRef<ComponentRef<typeof TextInput>>(null);
@@ -88,11 +90,7 @@ export default function Connexion() {
           />
         </View>
 
-        {erreur ? (
-          <Text accessibilityRole="alert" style={[typo.corpsFort, { color: p.danger, marginTop: espace.e3 }]}>
-            {erreur}
-          </Text>
-        ) : null}
+        
         {nonActive ? (
           <Pressable
             onPress={() => router.push({ pathname: '/inscription', params: { email: email.trim(), etape: 'code' } })}

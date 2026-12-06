@@ -8,6 +8,7 @@ import { useProfilSection } from '@/hooks/useProfilSection';
 import { espace, rayon } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { BulleChamp } from '@/components/ui/BulleChamp';
 
 // Le formulaire d'une section du profil, construit à partir de la définition des champs (data/profil.ts).
 export function FormulaireSection({ id }: { id: string }) {
@@ -62,12 +63,6 @@ export function FormulaireSection({ id }: { id: string }) {
           ))}
         </View>
       ))}
-      {Object.keys(f.erreurs).length ? (
-        // Le champ en erreur peut être hors de l'écran : on le dit près du bouton
-        <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>
-          {Object.keys(f.erreurs).length > 1 ? `${Object.keys(f.erreurs).length} champs sont à corriger (en rouge).` : 'Un champ est à corriger (en rouge).'}
-        </Text>
-      ) : null}
       <BoutonEnregistrer onEnregistrer={f.enregistrer} envoi={f.envoi} inactif={!f.sale} />
     </View>
   );
@@ -113,11 +108,7 @@ function ChampSaisie({ champ, valeur, erreur, onChange }: { champ: Champ; valeur
           maxLength={champ.type === 'texte' ? champ.max : 20}
         />
       )}
-      {erreur ? (
-        <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger, marginTop: 4 }]}>
-          {erreur}
-        </Text>
-      ) : null}
+      <BulleChamp message={erreur} />
     </View>
   );
 }

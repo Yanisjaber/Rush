@@ -8,6 +8,7 @@ import { useAuth } from '@/stores/auth';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
 
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
@@ -18,6 +19,7 @@ export default function Connexions() {
   const userId = session?.user.id ?? null;
   const [etat, setEtat] = useState<{ strava: ConnexionStrava | null; nbActivites: number; nbNuits: number } | null>(null);
   const [erreur, setErreur] = useState('');
+  useToastErreur(erreur);
 
   const charger = useCallback(async () => {
     if (!userId) return;
@@ -36,7 +38,7 @@ export default function Connexions() {
   return (
     <EcranSection>
       <View style={{ gap: espace.e4 }}>
-        {erreur ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>{erreur}</Text> : null}
+        
         {!etat && !erreur ? <ActivityIndicator color={p.texteDoux} /> : null}
         {etat ? <CarteStrava strava={strava} nbActivites={etat?.nbActivites ?? 0} onChange={() => void charger()} /> : null}
         <Bloc titre="Garmin">

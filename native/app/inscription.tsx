@@ -12,6 +12,7 @@ import { inscription, LONGUEUR_CODE, renvoyerCode, terminerBienvenue, verifierCo
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
 
 // Créer un compte, sans quitter l'app, en trois temps :
 //   1. le formulaire (e-mail, mot de passe guidé, case « 15 ans + confidentialité ») ;
@@ -35,6 +36,7 @@ export default function Inscription() {
   const [afficher, setAfficher] = useState(false);
   const [accord, setAccord] = useState(false);
   const [erreur, setErreur] = useState('');
+  useToastErreur(erreur);
   const [envoi, setEnvoi] = useState(false);
   const [code, setCode] = useState('');
   const [attente, setAttente] = useState(0); // secondes avant de pouvoir redemander un code
@@ -214,9 +216,7 @@ export default function Inscription() {
               </Text>
             </Pressable>
 
-            {erreur ? (
-              <Text accessibilityRole="alert" style={[typo.corpsFort, { color: p.danger }]}>{erreur}</Text>
-            ) : null}
+            
 
             {envoi ? (
               <View style={[styles.attente, { backgroundColor: p.texte }]} accessibilityLabel="Création en cours">
@@ -265,7 +265,7 @@ export default function Inscription() {
             </View>
 
             {info ? <Text accessibilityLiveRegion="polite" style={[typo.petit, { color: p.texteDoux }]}>{info}</Text> : null}
-            {erreur ? <Text accessibilityRole="alert" style={[typo.corpsFort, { color: p.danger }]}>{erreur}</Text> : null}
+            
 
             {envoi ? (
               <View style={[styles.attente, { backgroundColor: p.texte }]} accessibilityLabel="Vérification en cours">

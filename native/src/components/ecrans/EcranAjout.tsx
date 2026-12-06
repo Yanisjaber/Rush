@@ -7,6 +7,7 @@ import { BoutonEnregistrer } from '@/components/ui/BoutonEnregistrer';
 import { espace, rayon } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
 
 // Le gabarit des écrans d'ajout du « + » : les champs, l'erreur éventuelle et le bouton d'enregistrement (le titre est celui de l'en-tête de l'écran). Le clavier ne cache jamais les champs
 // (on peut faire défiler, et toucher en dehors d'un champ le ferme).
@@ -23,9 +24,11 @@ export interface Suppression {
 export function EcranAjout({ bouton, enCours, erreur, onValider, action, entete, supprimer, children }: { bouton: string; enCours: boolean; erreur: string; onValider: () => Promise<boolean>; action?: () => void; entete?: ReactNode; supprimer?: Suppression; children: ReactNode }) {
   const p = usePalette();
   const router = useRouter();
+  useToastErreur(erreur);
   const bas = useSafeAreaInsets().bottom;
   const [suppression, setSuppression] = useState(false);
   const [erreurSuppression, setErreurSuppression] = useState('');
+  useToastErreur(erreurSuppression);
   const confirmer = () => {
     if (!supprimer || suppression) return;
     Alert.alert(supprimer.titre, supprimer.message, [
@@ -52,11 +55,7 @@ export function EcranAjout({ bouton, enCours, erreur, onValider, action, entete,
       {/* Toucher à côté d'un champ ferme le clavier (le curseur disparaît, ce qui est tapé reste) ; les champs et les boutons gardent leur propre toucher */}
       <Pressable accessible={false} onPress={Keyboard.dismiss} style={styles.contenu}>
         {children}
-        {erreur ? (
-          <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>
-            {erreur}
-          </Text>
-        ) : null}
+        
         {action ? (
           // Un bouton qui n'enregistre rien (ex. « Choisir un fichier ») : ni coche verte, ni fermeture de la page
           <Bouton disabled={enCours || suppression} onPress={() => { if (!enCours && !suppression) action(); }}>{enCours ? 'Enregistrement…' : bouton}</Bouton>
@@ -65,11 +64,7 @@ export function EcranAjout({ bouton, enCours, erreur, onValider, action, entete,
         )}
         {supprimer ? (
           <View style={{ gap: espace.e2 }}>
-            {erreurSuppression ? (
-              <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>
-                {erreurSuppression}
-              </Text>
-            ) : null}
+            
             <Pressable
               onPress={confirmer}
               disabled={suppression}

@@ -12,6 +12,8 @@ import { useGardeSortie } from '@/hooks/useGardeSortie';
 import { espace } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { BulleChamp } from '@/components/ui/BulleChamp';
+import { useToastErreur } from '@/stores/toast';
 
 // Créer ou modifier un objectif annuel : un sport, ce qu'on mesure, une cible, et pour un objectif de performance (FTP, chrono, 1RM…) la valeur actuelle.
 // On y arrive depuis le Bilan. Pour une modification, le Bilan passe l'objectif en paramètres (id, sport, template, cible, actuel) : pas de nouveau chargement.
@@ -36,6 +38,7 @@ export default function EcranObjectif() {
   const [actuel, setActuel] = useState(id ? unNombre(params.actuel) : '');
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [erreur, setErreur] = useState('');
+  useToastErreur(erreur);
   const [enCours, setEnCours] = useState(false);
   const envoi = useRef(false); // un double appui part deux fois avant que `enCours` ne soit à jour : ce verrou ne bouge pas avec le rendu
   const autoriser = useGardeSortie({ sport, template, cible, actuel });
@@ -137,7 +140,7 @@ export default function EcranObjectif() {
             />
           </View>
         )}
-        {erreurs.template ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger, paddingLeft: 16 }]}>{erreurs.template}</Text> : null}
+        <BulleChamp message={erreurs.template} />
         {m ? (
           <Text style={[typo.petit, { color: p.texteDoux, paddingLeft: 16 }]}>
             {estManuel(m) ? (m.calc === 'manual_lower' ? 'Tu saisis ta performance actuelle : plus elle est basse, mieux c\u2019est.' : m.calc === 'manual_proche' ? 'Tu saisis ta valeur actuelle : on mesure l\u2019écart avec la cible, que tu montes ou que tu descendes.' : 'Tu saisis ta performance actuelle.') : "Calculé automatiquement à partir de tes sorties de l'année."}
@@ -157,7 +160,7 @@ export default function EcranObjectif() {
           placeholder="ex. 1500"
           maxLength={12}
         />
-        {erreurs.cible ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger, paddingLeft: 16 }]}>{erreurs.cible}</Text> : null}
+        <BulleChamp message={erreurs.cible} />
       </View>
       {m && estManuel(m) ? (
         <View style={{ gap: 6 }}>
@@ -171,15 +174,11 @@ export default function EcranObjectif() {
             keyboardType="decimal-pad"
             maxLength={12}
           />
-          {erreurs.actuel ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger, paddingLeft: 16 }]}>{erreurs.actuel}</Text> : null}
+          <BulleChamp message={erreurs.actuel} />
         </View>
       ) : null}
 
-      {erreur ? (
-        <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>
-          {erreur}
-        </Text>
-      ) : null}
+      
       <BoutonEnregistrer onEnregistrer={enregistrer} envoi={enCours} libelle={id ? 'Enregistrer' : "Créer l'objectif"} />
       {id ? (
         <Bouton variante="discret" disabled={enCours} onPress={confirmerSuppression}>

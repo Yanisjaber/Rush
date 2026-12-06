@@ -11,6 +11,8 @@ import { espace, rayon } from '@/theme/couleurs';
 import { couleurSport } from '@/theme/sports';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
+import { ToastHote } from '@/components/ui/ToastHote';
 
 // La fenêtre qui s'ouvre quand un fichier vient d'être lu : le sport et le jour en bandeau (avec le dessin du sport), la carte, le profil d'altitude et les chiffres principaux.
 // Un pop-up (carte centrée sur fond assombri) avec trois choix : Enregistrer tel quel, Modifier (ouvre le formulaire rempli) ou Annuler. Rien n'est écrit tant qu'on n'a pas touché « Enregistrer ».
@@ -31,6 +33,7 @@ interface Props {
 }
 
 export function ApercuImport({ ouvert, apercu, sport, nomSport, quand, km, enCours, erreur, onEnregistrer, onModifier, onAnnuler }: Props) {
+  useToastErreur(erreur);
   const p = usePalette();
   const { top, bottom } = useSafeAreaInsets();
   const hauteurEcran = useWindowDimensions().height;
@@ -53,11 +56,7 @@ export function ApercuImport({ ouvert, apercu, sport, nomSport, quand, km, enCou
                 </View>
               ))}
             </View>
-            {erreur ? (
-              <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>
-                {erreur}
-              </Text>
-            ) : null}
+            
             <View style={styles.boutons}>
               <View style={{ flex: 1 }}>
                 <Bouton variante="discret" onPress={onAnnuler}>
@@ -76,7 +75,8 @@ export function ApercuImport({ ouvert, apercu, sport, nomSport, quand, km, enCou
           </ScrollView>
         </View>
       </View>
-    </Modal>
+    <ToastHote />
+</Modal>
   );
 }
 

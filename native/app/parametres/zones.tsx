@@ -19,6 +19,7 @@ import { useAuth } from '@/stores/auth';
 import { espace, rayon } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
 
 // Paramètres › Zones : trois onglets (puissance, cœur, allure). Les zones partent du calcul depuis ta référence (FTP, FC au seuil, vitesse seuil) et sont toujours réglables :
 // tu règles le début de chaque zone avec − / + (qui répètent en restant appuyé) ou au clavier, et les courbes, le temps par zone et l'analyse suivent partout dans l'app.
@@ -39,8 +40,10 @@ export default function Zones() {
   const [perso, setPerso] = useState<ZonesPerso>({});
   const [enregistre, setEnregistre] = useState('{}');
   const [message, setMessage] = useState('');
+  useToastErreur(message, message.startsWith('Enregistré') ? 'info' : 'erreur');
   const [envoi, setEnvoi] = useState(false);
   const [coach, setCoach] = useState<{ etat: 'repos' | 'calcul' | 'erreur' | 'proposition'; message?: string; resultat?: PropositionZones }>({ etat: 'repos' });
+  useToastErreur(coach.etat === 'erreur' ? coach.message : null);
 
   // Les zones perso du profil, une fois chargé
   useEffect(() => {
@@ -176,7 +179,6 @@ export default function Zones() {
                     {coach.etat === 'calcul' ? 'Le coach calcule…' : 'Faire calculer mes zones par le coach'}
                   </Bouton>
                 ) : null}
-                {coach.etat === 'erreur' ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>{coach.message}</Text> : null}
                   {coach.etat === 'proposition' && coach.resultat ? (
                     <PropositionCoach
                       resultat={coach.resultat}
@@ -200,9 +202,7 @@ export default function Zones() {
 
         <View style={{ gap: espace.e2 }}>
           <BoutonEnregistrer onEnregistrer={() => enregistrer()} envoi={envoi} inactif={!sale} libelle="Enregistrer mes zones" />
-          {message ? (
-            <Text accessibilityRole="alert" style={[typo.petit, { color: message.startsWith('Enregistré') ? p.texteDoux : p.danger }]}>{message}</Text>
-          ) : null}
+          
         </View>
       </View>
     </EcranSection>

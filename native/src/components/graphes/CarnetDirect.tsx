@@ -13,6 +13,7 @@ import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 import { Valeur, ValeurEditable, type ChampSerie } from './PastillesCarnet';
 import { ValeurRepos } from './ValeurRepos';
+import { BulleChamp } from '@/components/ui/BulleChamp';
 
 // Le tableau de l'exercice en cours dans l'enregistreur : les séries déjà faites (toutes modifiables en touchant leur pastille, avec la poubelle) puis
 // les lignes à faire (une ou plusieurs, valeurs proposées en gris). La coche, à gauche de la récupération, valide une ligne ; « + Ajouter une série » en ajoute une.
@@ -194,9 +195,7 @@ export function CarnetDirect({ exercice, lignes, couleur, aVenir, onBrouillon, o
         <Text style={[typo.petit, { color: p.texteMuet, padding: espace.e3 }]}>60 séries au maximum pour un exercice.</Text>
       )}
       {aVenir.map((v, k) => (!validerSerie({ ...v.brouillon, repos: '' }).ok ? (
-        <Text key={`erreur-${k}`} accessibilityRole="alert" style={[typo.petit, { color: p.danger, paddingHorizontal: espace.e3, paddingBottom: espace.e2 }]}>
-          Série {v.numero} : {(validerSerie({ ...v.brouillon, repos: '' }) as { ok: false; erreur: string }).erreur}
-        </Text>
+        <BulleChamp key={`erreur-${k}`} message={`Série ${v.numero} : ${(validerSerie({ ...v.brouillon, repos: '' }) as { ok: false; erreur: string }).erreur}`} />
       ) : null))}
     </View>
   );

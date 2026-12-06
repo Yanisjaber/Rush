@@ -10,6 +10,8 @@ import { chronoSeance } from '@/data/sports/seance-directe';
 import { espace, rayon } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
+import { ToastHote } from '@/components/ui/ToastHote';
 
 // La feuille « Terminer la séance ? » de l'enregistreur : durée, séries et volume, le nom de la séance, l'effort ressenti de 1 à 10,
 // puis Enregistrer, Continuer ou Abandonner la séance. Les actions renvoient '' si tout s'est bien passé, sinon le message d'erreur.
@@ -43,6 +45,7 @@ export function FeuilleFin({ ouvert, onFermer, couleur, dureeS, series, volume, 
   useEffect(() => { if (ouvert) setNom(nomInitial); }, [ouvert, nomInitial]);
   const [rpe, setRpe] = useState<number | null>(null);
   const [erreur, setErreur] = useState('');
+  useToastErreur(erreur);
   const [enCours, setEnCours] = useState(false);
 
   const enregistrer = async () => {
@@ -81,7 +84,7 @@ export function FeuilleFin({ ouvert, onFermer, couleur, dureeS, series, volume, 
           </View>
           <ChampTexte etiquette="Nom de la séance" value={nom} onChangeText={setNom} maxLength={120} returnKeyType="done" />
           <ChoixEffort valeur={rpe} onChange={setRpe} etiquette="Effort ressenti (facultatif)" />
-          {erreur ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>{erreur}</Text> : null}
+          
           <View style={{ alignSelf: 'stretch' }}>
             <BoutonNatif taille="grand" libelle="Enregistrer la séance" accessibilityLabel="Enregistrer la séance" onPress={enregistrer} teinte={couleur} enCours={enCours} />
           </View>
@@ -96,7 +99,8 @@ export function FeuilleFin({ ouvert, onFermer, couleur, dureeS, series, volume, 
           </View>
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    <ToastHote />
+</Modal>
   );
 }
 

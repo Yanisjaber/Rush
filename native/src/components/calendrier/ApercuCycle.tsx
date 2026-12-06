@@ -10,6 +10,8 @@ import { SPORTS, type CleSport } from '@/theme/sports';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 import type { Cycle } from '@/data/types';
+import { useToastErreur } from '@/stores/toast';
+import { ToastHote } from '@/components/ui/ToastHote';
 
 // Ce qui s'ouvre en touchant un cycle du détail d'un jour : une petite fenêtre qui l'AFFICHE (nom, période, avancement ce jour-là), avec « Modifier »
 // (qui ouvre l'écran du cycle) et « Supprimer » (après confirmation). Les séances ne sont jamais touchées par la suppression d'un cycle.
@@ -18,6 +20,7 @@ export function ApercuCycle({ cycle, jour, onFermer, onModifier }: { cycle: Cycl
   const { supprimer } = useEcrituresCycles(); // pas besoin de charger tous les cycles pour en supprimer un
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState('');
+  useToastErreur(erreur);
   // Un autre cycle (ou une réouverture) repart sans l'erreur du précédent
   useEffect(() => {
     setErreur('');
@@ -69,11 +72,7 @@ export function ApercuCycle({ cycle, jour, onFermer, onModifier }: { cycle: Cycl
                 <View style={[styles.remplie, { width: `${Math.round(av.part * 100)}%`, backgroundColor: couleur }]} />
               </View>
             </View>
-            {erreur ? (
-              <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>
-                {erreur}
-              </Text>
-            ) : null}
+            
             {/* Deux petits boutons côte à côte, à droite : la fenêtre reste légère */}
             <View style={styles.boutons}>
               <Bouton petit variante="discret" onPress={confirmerSuppression}>
@@ -86,7 +85,8 @@ export function ApercuCycle({ cycle, jour, onFermer, onModifier }: { cycle: Cycl
           </View>
         </View>
       ) : null}
-    </Modal>
+    <ToastHote />
+</Modal>
   );
 }
 

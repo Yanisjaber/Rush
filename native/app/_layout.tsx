@@ -15,6 +15,7 @@ import { InstrumentSans_600SemiBold } from '@expo-google-fonts/instrument-sans/6
 import { EcranChargement } from '@/components/ui/EcranChargement';
 import { ZoneClavier } from '@/components/champs/ZoneClavier';
 import '@/services/gps-activite'; // définit la tâche GPS : elle doit exister dès le lancement de l'app, avant que le système la réveille
+import { ToastHote } from '@/components/ui/ToastHote';
 import { useParcoursDev } from '@/stores/apercu-dev';
 import { initAuth, useAuth } from '@/stores/auth';
 import { marquerAccueilCharge, useAccueilCharge } from '@/stores/chargement';
@@ -190,6 +191,8 @@ export default function RootLayout() {
       </Stack>
       ) : null}
       </ZoneClavier>
+      {/* Les messages (erreurs, infos) : un toast au-dessus de tout, qui disparaît seul */}
+      <ToastHote />
       {chargementFini ? null : <EcranChargement key={passage} pret={appPrete && (!connecte || accueilCharge || delaiDepasse)} onFin={finChargement} />}
     </GestureHandlerRootView>
   );

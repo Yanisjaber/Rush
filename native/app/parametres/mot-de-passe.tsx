@@ -10,6 +10,8 @@ import { useAuth } from '@/stores/auth';
 import { espace } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { BulleChamp } from '@/components/ui/BulleChamp';
+import { useToastErreur } from '@/stores/toast';
 
 // Changer mon mot de passe, dans l'app : ancien (revérifié), nouveau avec jauge et règles en direct, confirmation.
 export default function MotDePasse() {
@@ -22,6 +24,7 @@ export default function MotDePasse() {
   const [afficher, setAfficher] = useState(false);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState('');
+  useToastErreur(erreur);
   const [fait, setFait] = useState(false);
 
   const evaluation = evaluerMotDePasse(nouveau, email);
@@ -73,13 +76,13 @@ export default function MotDePasse() {
             </View>
 
             <ChampTexte etiquette="Confirmer" sur="surface" value={confirmation} onChangeText={setConfirmation} secureTextEntry={!afficher} autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" returnKeyType="done" onSubmitEditing={() => void enregistrer()} />
-            {confirmation.length > 0 && !identiques ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>Les deux mots de passe ne sont pas identiques.</Text> : null}
+            <BulleChamp message={confirmation.length > 0 && !identiques ? 'Les deux mots de passe ne sont pas identiques.' : null} />
 
             <Pressable onPress={() => setAfficher((a) => !a)} accessibilityRole="button" accessibilityLabel={afficher ? 'Masquer les mots de passe' : 'Afficher les mots de passe'} style={styles.voir}>
               <Text style={[typo.petit, { color: p.texteDoux, fontFamily: police.texte600 }]}>{afficher ? 'Masquer' : 'Afficher'} les mots de passe</Text>
             </Pressable>
 
-            {erreur ? <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>{erreur}</Text> : null}
+            
             <Bouton onPress={() => void enregistrer()} disabled={!pret}>{enCours ? 'Enregistrement…' : 'Changer mon mot de passe'}</Bouton>
           </View>
         )}

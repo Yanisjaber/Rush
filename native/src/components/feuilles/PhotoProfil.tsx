@@ -11,6 +11,7 @@ import { useAuth } from '@/stores/auth';
 import { espace } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
 
 // Choisir, changer ou retirer sa photo de profil. Le sélecteur d'iOS ne donne accès qu'à la photo choisie (aucune permission à demander).
 // La photo est recadrée en carré avant l'envoi et enregistrée tout de suite (pas besoin du bouton Enregistrer du formulaire).
@@ -21,6 +22,7 @@ export function PhotoProfil() {
   const url = useAvatar();
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState('');
+  useToastErreur(erreur);
   const [message, setMessage] = useState('');
   const [aRecadrer, setARecadrer] = useState<{ uri: string; w: number; h: number } | null>(null);
 
@@ -107,11 +109,7 @@ export function PhotoProfil() {
           ) : null}
         </View>
       </View>
-      {erreur ? (
-        <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger, marginTop: espace.e2 }]}>
-          {erreur}
-        </Text>
-      ) : null}
+      
       {message ? (
         <Text accessibilityLiveRegion="polite" style={[typo.petit, { color: p.ok, marginTop: espace.e2 }]}>
           {message}

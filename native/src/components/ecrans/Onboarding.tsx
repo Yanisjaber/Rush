@@ -10,6 +10,7 @@ import { masquerBarreOnglets } from '@/stores/barre-onglets';
 import { espace } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { useToastErreur } from '@/stores/toast';
 
 // Premier écran d'un compte neuf : on coche ses sports, l'Accueil se compose ensuite tout seul.
 // « Passer » enregistre une liste vide : la question n'est plus reposée, on peut changer plus tard dans Paramètres › Mes sports.
@@ -17,6 +18,7 @@ export function Onboarding() {
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const { choisis, setChoisis, erreur, envoi, appliquer } = useSportsChoisis();
+  useToastErreur(erreur);
   const apercu = useApercuDev() === 'onboarding'; // développement : rien n'est enregistré
   const valider = (l: string[]) => (apercu ? apercuApresChoixSports(l.length > 0) : void appliquer(l));
   const liste = choisis ?? [];
@@ -38,11 +40,7 @@ export function Onboarding() {
           Quels sports pratiques-tu ?
         </Text>
         <Text style={[typo.corps, { color: p.texteDoux }]}>Ton accueil se compose avec eux. Tu pourras changer plus tard.</Text>
-        {erreur ? (
-          <Text accessibilityRole="alert" style={[typo.petit, { color: p.danger }]}>
-            {erreur}
-          </Text>
-        ) : null}
+        
         <SelecteurSports choisis={liste} onBasculer={basculer} desactive={envoi} />
       </ScrollView>
       {/* Les boutons restent en bas : pas besoin de défiler pour continuer */}
