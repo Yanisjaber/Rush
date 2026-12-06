@@ -86,7 +86,7 @@ export default function Parametres() {
               icone="sports"
               titre="Aperçu de l'Accueil neuf"
               libelle={`Aperçu de l'Accueil neuf : ${apercu}`}
-              droite={<Text style={[typo.petit, { color: p.texteDoux }]}>{{ off: 'Non', onboarding: 'Choix des sports', vide: 'Avec sports', 'vide-sans-sport': 'Sans sport' }[apercu]}</Text>}
+              droite={<Text style={[typo.petit, { color: p.texteDoux }]}>{{ off: 'Non', onboarding: 'Choix des sports', vide: 'Avec sports', 'vide-sans-sport': 'Sans sport', 'vide-passe': 'Plus tard passé' }[apercu]}</Text>}
               onPress={modeApercuSuivant}
             />
             <Ligne icone="profil" titre="Aperçu de l'inscription" libelle="Aperçu de l'inscription : connexion, création de compte, code, bienvenue, sans rien créer" onPress={demarrerParcoursDev} />

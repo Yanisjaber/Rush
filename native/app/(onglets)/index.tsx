@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AccueilSansDonnee } from '@/components/ecrans/AccueilSansDonnee';
 import { BandeauConnexion } from '@/components/ecrans/BandeauConnexion';
 import { BandeauEdition } from '@/components/ecrans/BandeauEdition';
 import { BarreSports } from '@/components/graphes/BarreSports';
@@ -49,7 +50,10 @@ export default function Accueil() {
   const bandeau = useBandeauConnexion(uid);
   const depart = useDepartPasse(uid); // « Plus tard » sur l'écran Deux pas : on ouvre l'Accueil normal
   const apercu = useApercuDev(); // développement seulement : simule un compte vide sans toucher au compte
-  const compteVide = (apercu !== 'off' && apercu !== 'onboarding') || (!!donnees && estCompteVide(donnees) && depart.passe !== true);
+  const compteVide = apercu === 'vide' || apercu === 'vide-sans-sport' || (!!donnees && estCompteVide(donnees) && depart.passe !== true);
+
+  // « Plus tard » passé sans rien importer : l'Accueil montre un grand message puis des widgets en silhouettes
+  const sansDonnee = apercu === 'vide-passe' || (apercu === 'off' && !!donnees && estCompteVide(donnees) && depart.passe === true);
 
   // Compte neuf qui n'a jamais choisi ses sports : on les lui demande d'abord (voir onboardingNecessaire)
   const onboarding =
@@ -182,7 +186,8 @@ export default function Accueil() {
               />
             ) : null}
             {compteVide && !enEdition ? <EtatVide hauteur={hauteurEcran * 0.62} onPasser={apercu !== 'off' ? quitterApercuAccueil : depart.passer} sports={apercu === 'vide' ? ['course', 'velo', 'natation'] : apercu === 'vide-sans-sport' ? [] : donnees?.sportsChoisis ?? null} /> : null}
-            {enEdition || compteVide ? null : (
+            {sansDonnee && !enEdition ? <AccueilSansDonnee widgets={widgets} /> : null}
+            {enEdition || compteVide || sansDonnee ? null : (
               <GrilleWidgets>
                 {widgets.map((w, i) => (
                   <Emplacement key={w.id} taille={w.taille} seul={seuls[i]}>
@@ -192,7 +197,7 @@ export default function Accueil() {
               </GrilleWidgets>
             )}
             {enEdition ? <BibliothequeWidgets ids={aAjouter} onAjouter={ajouter} /> : null}
-            {!enEdition && !compteVide && disp.pret ? (
+            {!enEdition && !compteVide && !sansDonnee && disp.pret ? (
               <Bouton variante="discret" onPress={() => demarrerEdition(ongletAModifier)}>
                 {nomPersonnaliser}
               </Bouton>

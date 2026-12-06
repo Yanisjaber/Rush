@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 // (affichage seulement, perdu à la fermeture de l'app). Rien n'agit si `__DEV__` est faux : aucun effet dans une build TestFlight.
 //  - mode : ce que montre l'Accueil (choix des sports, ou compte vide avec ou sans sports) ;
 //  - parcours : la session est masquée, l'app montre connexion → inscription → code → bienvenue avec de faux appels serveur.
-export type ModeApercu = 'off' | 'onboarding' | 'vide' | 'vide-sans-sport';
+export type ModeApercu = 'off' | 'onboarding' | 'vide' | 'vide-sans-sport' | 'vide-passe';
 
 interface Etat {
   mode: ModeApercu;
@@ -24,9 +24,9 @@ const changer = (suite: Partial<Etat>) => {
   ecouteurs.forEach((fn) => fn());
 };
 
-const ORDRE: ModeApercu[] = ['off', 'onboarding', 'vide', 'vide-sans-sport'];
+const ORDRE: ModeApercu[] = ['off', 'onboarding', 'vide', 'vide-sans-sport', 'vide-passe'];
 
-/** Passe au mode suivant de l'Accueil : off → choix des sports → vide (3 sports cochés) → vide sans sport → off */
+/** Passe au mode suivant de l'Accueil : off → choix des sports → vide (3 sports cochés) → vide sans sport → « Plus tard » passé (Accueil sans donnée) → off */
 export function modeApercuSuivant(): void {
   changer({ mode: ORDRE[(ORDRE.indexOf(etat.mode) + 1) % ORDRE.length] });
 }
@@ -41,9 +41,9 @@ export function apercuApresChoixSports(avecSports: boolean): void {
   changer({ mode: avecSports ? 'vide' : 'vide-sans-sport' });
 }
 
-/** Quitte l'aperçu de l'Accueil (le bouton « Plus tard » de l'écran Deux pas, en aperçu : rien n'est mémorisé). */
+/** « Plus tard » sur l'écran Deux pas, en aperçu : on montre l'Accueil sans donnée (rien n'est mémorisé). */
 export function quitterApercuAccueil(): void {
-  changer({ mode: 'off' });
+  changer({ mode: 'vide-passe' });
 }
 
 /** Masque la session : l'app montre le parcours d'un nouveau venu (connexion, inscription, code, bienvenue). */
