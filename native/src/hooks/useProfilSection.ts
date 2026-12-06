@@ -54,23 +54,23 @@ export function useProfilSection(id: string) {
     setMessage('');
   }, []);
 
-  const enregistrer = useCallback(async () => {
-    if (!section || envoi || !ligne) return; // sans profil chargé, on n'écrit rien (ça écraserait les vraies valeurs)
+  const enregistrer = useCallback(async (): Promise<boolean> => {
+    if (!section || envoi || !ligne) return false; // sans profil chargé, on n'écrit rien (ça écraserait les vraies valeurs)
     setMessage('');
     setErreur('');
     const { propres, erreurs: e } = validerSection(section, valeurs);
     setErreurs(e);
-    if (Object.keys(e).length) return;
+    if (Object.keys(e).length) return false;
     setEnvoi(true);
     const { colonnes, extras } = versPayload(section, propres, ligne?.extras);
     const r = userId ? await enregistrerProfil(userId, colonnes, extras) : { data: null, erreur: 'Reconnecte-toi.' };
     setEnvoi(false);
     if (r.erreur) {
       setErreur(r.erreur);
-      return;
+      return false;
     }
     appliquer(r.data);
-    setMessage('Enregistré.');
+    return true;
   }, [section, envoi, valeurs, ligne, userId, appliquer]);
 
   const sale = initial !== '' && JSON.stringify(valeurs) !== initial;

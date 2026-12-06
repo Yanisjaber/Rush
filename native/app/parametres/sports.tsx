@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { Bouton } from '@/components/ui/Bouton';
+import { BoutonEnregistrer } from '@/components/ui/BoutonEnregistrer';
 import { EcranSection } from '@/components/ecrans/EcranSection';
 import { SelecteurSports } from '@/components/champs/SelecteurSports';
 import { basculerSport } from '@/data/sports/sports-choisis';
@@ -48,11 +48,10 @@ export default function MesSports() {
     if (suite) setChoisis(suite);
   };
 
-  async function enregistrer() {
-    if (await appliquer(choisis ?? [])) {
-      setInitial(etatActuel);
-      setMessage('Enregistré. Ton Accueil se met à jour.');
-    }
+  async function enregistrer(): Promise<boolean> {
+    if (!(await appliquer(choisis ?? []))) return false;
+    setInitial(etatActuel);
+    return true;
   }
 
   return (
@@ -68,9 +67,9 @@ export default function MesSports() {
           </View>
         ) : null}
         <SelecteurSports choisis={choisis} onBasculer={basculer} />
-        <Bouton onPress={() => void enregistrer()}>{envoi ? 'Enregistrement…' : sale ? 'Enregistrer' : 'Enregistré'}</Bouton>
+        <BoutonEnregistrer onEnregistrer={enregistrer} envoi={envoi} inactif={!sale} />
         {message ? (
-          <Text accessibilityLiveRegion="polite" style={[typo.petit, { color: message.startsWith('Garde') ? p.alerte : p.ok }]}>
+          <Text accessibilityLiveRegion="polite" style={[typo.petit, { color: p.alerte }]}>
             {message}
           </Text>
         ) : null}

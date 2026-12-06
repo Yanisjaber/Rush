@@ -77,15 +77,21 @@ function FormulaireSeance({ prevue }: { prevue: PrevueComplete | null }) {
     setBlocs((liste) => liste.map((b) => (permises.includes(b.metric) ? b : { ...b, metric: permises[0], unit: b.unit })));
   }
 
-  async function enregistrer() {
+  async function enregistrer(): Promise<boolean> {
     const r = validerSeance(f, date, nomSport(f.type), blocs, reference, parcours?.fichier ?? null);
-    if (!r.ok) return setErreur(r.erreur);
+    if (!r.ok) {
+      setErreur(r.erreur);
+      return false;
+    }
     setEnCours(true);
     const e = prevue ? await modifierPrevue(prevue.id, r.ligne) : await creerPrevue(r.ligne);
     setEnCours(false);
-    if (e) return setErreur(e);
+    if (e) {
+      setErreur(e);
+      return false;
+    }
     autoriser();
-    router.back();
+    return true;
   }
 
   // Reprendre la distance et le dénivelé du parcours dans les champs (en mètres pour la natation)
@@ -120,7 +126,7 @@ function FormulaireSeance({ prevue }: { prevue: PrevueComplete | null }) {
         bouton={prevue ? 'Enregistrer' : 'Planifier'}
         enCours={enCours}
         erreur={erreur}
-        onValider={() => void enregistrer()}
+        onValider={enregistrer}
         supprimer={prevue ? { libelle: 'Supprimer la séance', titre: 'Supprimer cette séance ?', message: 'Elle disparaîtra du calendrier. Cette action est définitive.', onConfirmer: () => supprimerPrevue(prevue.id) } : undefined}
       >
         <ChampTexte etiquette="Nom (facultatif)" value={f.nom} onChangeText={(t) => change({ ...f, nom: t })} maxLength={120} placeholder={nomSport(f.type)} returnKeyType="done" />

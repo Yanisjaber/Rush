@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bouton } from '@/components/ui/Bouton';
+import { BoutonEnregistrer } from '@/components/ui/BoutonEnregistrer';
 import { CalendrierPeriode } from '@/components/calendrier/CalendrierPeriode';
 import { ChoixCouleur } from '@/components/champs/ChampsFeuille';
 import { ChampTexte } from '@/components/champs/ChampTexte';
@@ -57,15 +58,21 @@ export default function EcranCycle() {
   // La garde de sortie attend que la fiche soit remplie (sinon le remplissage compterait comme une modification)
   const autoriser = useGardeSortie(id && !rempli ? null : { nom, debut, fin, couleur, sport });
 
-  async function enregistrer() {
+  async function enregistrer(): Promise<boolean> {
     const r = validerCycle({ name: nom, from_date: debut, to_date: fin, color: couleur, sport }, cycles, existant?.id);
-    if (!r.ok) return setErreur(r.erreur);
+    if (!r.ok) {
+      setErreur(r.erreur);
+      return false;
+    }
     setEnCours(true);
     const e = existant ? await modifier(existant.id, r.valeur) : await creer(r.valeur);
     setEnCours(false);
-    if (e) return setErreur(e);
+    if (e) {
+      setErreur(e);
+      return false;
+    }
     autoriser();
-    router.back();
+    return true;
   }
 
   function confirmerSuppression() {
@@ -163,7 +170,7 @@ export default function EcranCycle() {
           {erreur}
         </Text>
       ) : null}
-      <Bouton disabled={enCours} onPress={() => void enregistrer()}>{enCours ? 'Enregistrement…' : existant ? 'Enregistrer' : 'Créer le cycle'}</Bouton>
+      <BoutonEnregistrer onEnregistrer={enregistrer} envoi={enCours} libelle={existant ? 'Enregistrer' : 'Créer le cycle'} />
       {existant ? (
         <Bouton variante="discret" onPress={confirmerSuppression}>
           Supprimer ce cycle

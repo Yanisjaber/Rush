@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, type ScrollViewInstance, type LayoutChangeEvent, KeyboardAvoidingView, type NativeScrollEvent, type NativeSyntheticEvent, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ChampTexte } from '@/components/champs/ChampTexte';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bouton } from '@/components/ui/Bouton';
+import { BoutonEnregistrer } from '@/components/ui/BoutonEnregistrer';
 import { FondDegrade } from '@/components/ui/FondDegrade';
 import { Pastille } from '@/components/ui/Pastille';
 import type { Champ } from '@/data/reglages/profil';
@@ -142,7 +142,7 @@ export function FormulairePhysio() {
             {nbErreurs > 1 ? `${nbErreurs} champs sont à corriger (en rouge).` : 'Un champ est à corriger (en rouge).'}
           </Text>
         ) : null}
-        <Bouton onPress={() => void f.enregistrer()}>{f.envoi ? 'Enregistrement…' : f.sale ? 'Enregistrer' : 'Enregistré'}</Bouton>
+        <BoutonEnregistrer onEnregistrer={f.enregistrer} envoi={f.envoi} inactif={!f.sale} />
       </View>
     </KeyboardAvoidingView>
   );

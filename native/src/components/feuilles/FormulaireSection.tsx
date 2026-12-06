@@ -2,7 +2,7 @@ import { usePreventRemove } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChampTexte } from '@/components/champs/ChampTexte';
-import { Bouton } from '@/components/ui/Bouton';
+import { BoutonEnregistrer } from '@/components/ui/BoutonEnregistrer';
 import type { Champ } from '@/data/reglages/profil';
 import { useProfilSection } from '@/hooks/useProfilSection';
 import { espace, rayon } from '@/theme/couleurs';
@@ -68,12 +68,7 @@ export function FormulaireSection({ id }: { id: string }) {
           {Object.keys(f.erreurs).length > 1 ? `${Object.keys(f.erreurs).length} champs sont à corriger (en rouge).` : 'Un champ est à corriger (en rouge).'}
         </Text>
       ) : null}
-      <Bouton onPress={() => void f.enregistrer()}>{f.envoi ? 'Enregistrement…' : f.sale ? 'Enregistrer' : 'Enregistré'}</Bouton>
-      {f.message ? (
-        <Text accessibilityLiveRegion="polite" style={[typo.petit, { color: p.ok }]}>
-          {f.message}
-        </Text>
-      ) : null}
+      <BoutonEnregistrer onEnregistrer={f.enregistrer} envoi={f.envoi} inactif={!f.sale} />
     </View>
   );
 }

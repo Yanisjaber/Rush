@@ -6,6 +6,7 @@ import { Bloc } from '@/components/feuilles/Bloc';
 import { BarreZones, teinteZone } from '@/components/reglages/BarreZones';
 import { PasZone } from '@/components/reglages/PasZone';
 import { Bouton } from '@/components/ui/Bouton';
+import { BoutonEnregistrer } from '@/components/ui/BoutonEnregistrer';
 import { Pastille } from '@/components/ui/Pastille';
 import { SelecteurSegments } from '@/components/ui/SelecteurSegments';
 import { demanderZonesAuCoach, enregistrerProfil, type PropositionZones } from '@/data/acces/api';
@@ -84,8 +85,8 @@ export default function Zones() {
     deplacer(i, v);
     return true;
   };
-  const enregistrer = async (surcharge?: ZonesPerso) => {
-    if (!ligne || envoi) return;
+  const enregistrer = async (surcharge?: ZonesPerso): Promise<boolean> => {
+    if (!ligne || envoi) return false;
     const source = surcharge ?? perso;
     setEnvoi(true);
     setMessage('');
@@ -99,10 +100,15 @@ export default function Zones() {
     else delete suite.zones_perso;
     const r = userId ? await enregistrerProfil(userId, {}, suite) : { erreur: 'Reconnecte-toi.' };
     setEnvoi(false);
-    if (r.erreur) return setMessage(r.erreur);
+    if (r.erreur) {
+      setMessage(r.erreur);
+      return false;
+    }
     setPerso(zonesPerso);
     setEnregistre(JSON.stringify(zonesPerso));
-    setMessage('Enregistré. Les courbes et le temps par zone utilisent tes zones.');
+    // Le bouton « Enregistrer » montre lui-même la réussite ; seule la proposition du coach (sans bouton) garde une phrase
+    if (surcharge) setMessage('Enregistré. Les courbes et le temps par zone utilisent tes zones.');
+    return true;
   };
 
   const demanderAuCoach = async () => {
@@ -192,14 +198,12 @@ export default function Zones() {
           )}
         </Bloc>
 
-        {sale || message ? (
-          <View style={{ gap: espace.e2 }}>
-            {sale ? <Bouton onPress={() => void enregistrer()} disabled={envoi}>{envoi ? 'Enregistrement…' : 'Enregistrer mes zones'}</Bouton> : null}
-            {message ? (
-              <Text accessibilityRole="alert" style={[typo.petit, { color: message.startsWith('Enregistré') ? p.texteDoux : p.danger }]}>{message}</Text>
-            ) : null}
-          </View>
-        ) : null}
+        <View style={{ gap: espace.e2 }}>
+          <BoutonEnregistrer onEnregistrer={() => enregistrer()} envoi={envoi} inactif={!sale} libelle="Enregistrer mes zones" />
+          {message ? (
+            <Text accessibilityRole="alert" style={[typo.petit, { color: message.startsWith('Enregistré') ? p.texteDoux : p.danger }]}>{message}</Text>
+          ) : null}
+        </View>
       </View>
     </EcranSection>
   );

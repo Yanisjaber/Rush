@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bouton } from '@/components/ui/Bouton';
+import { BoutonEnregistrer } from '@/components/ui/BoutonEnregistrer';
 import { espace, rayon } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -19,7 +20,7 @@ export interface Suppression {
   onConfirmer: () => Promise<string>;
 }
 
-export function EcranAjout({ bouton, enCours, erreur, onValider, entete, supprimer, children }: { bouton: string; enCours: boolean; erreur: string; onValider: () => void; entete?: ReactNode; supprimer?: Suppression; children: ReactNode }) {
+export function EcranAjout({ bouton, enCours, erreur, onValider, action, entete, supprimer, children }: { bouton: string; enCours: boolean; erreur: string; onValider: () => Promise<boolean>; action?: () => void; entete?: ReactNode; supprimer?: Suppression; children: ReactNode }) {
   const p = usePalette();
   const router = useRouter();
   const bas = useSafeAreaInsets().bottom;
@@ -56,7 +57,12 @@ export function EcranAjout({ bouton, enCours, erreur, onValider, entete, supprim
             {erreur}
           </Text>
         ) : null}
-        <Bouton disabled={enCours || suppression} onPress={() => { if (!enCours && !suppression) onValider(); }}>{enCours ? 'Enregistrement…' : bouton}</Bouton>
+        {action ? (
+          // Un bouton qui n'enregistre rien (ex. « Choisir un fichier ») : ni coche verte, ni fermeture de la page
+          <Bouton disabled={enCours || suppression} onPress={() => { if (!enCours && !suppression) action(); }}>{enCours ? 'Enregistrement…' : bouton}</Bouton>
+        ) : (
+          <BoutonEnregistrer onEnregistrer={onValider} envoi={enCours} inactif={suppression} libelle={bouton} />
+        )}
         {supprimer ? (
           <View style={{ gap: espace.e2 }}>
             {erreurSuppression ? (

@@ -80,15 +80,21 @@ function FormulaireSortie({ seance, basculerDonnee }: { seance: Seance | null; b
   const charge = chargeEstimeeSortie(f); // l'estimation, avant même d'enregistrer
   const nomSport = nomDuType;
 
-  async function enregistrer() {
+  async function enregistrer(): Promise<boolean> {
     const r = validerSortie(f, date, aujourdhui, nomSport(f.type), importe);
-    if (!r.ok) return setErreur(r.erreur);
+    if (!r.ok) {
+      setErreur(r.erreur);
+      return false;
+    }
     setEnCours(true);
     const e = seance ? await modifierSortie(seance.id, ligneDeModification(seance, r.ligne)) : await creerSortie(r.ligne);
     setEnCours(false);
-    if (e) return setErreur(e);
+    if (e) {
+      setErreur(e);
+      return false;
+    }
     autoriser();
-    router.back();
+    return true;
   }
 
   const etiquette = (t: string) => <Text style={[typo.petit, styles.etiquette, { color: p.texteDoux }]}>{t}</Text>;
@@ -97,7 +103,7 @@ function FormulaireSortie({ seance, basculerDonnee }: { seance: Seance | null; b
       bouton="Enregistrer"
       enCours={enCours}
       erreur={erreur}
-      onValider={() => void enregistrer()}
+      onValider={enregistrer}
       supprimer={seance && sortieSupprimable(seance) ? { libelle: 'Supprimer cette activité', titre: 'Supprimer cette activité ?', message: 'Elle disparaîtra du calendrier et de tes totaux. Cette action est définitive.', onConfirmer: () => supprimerSortie(seance.id) } : undefined}
     >
       {seance ? <Stack.Screen options={{ title: "Modifier l'activité" }} /> : null}

@@ -21,19 +21,25 @@ export default function EcranAjoutNote() {
     setErreur('');
   };
 
-  async function enregistrer() {
+  async function enregistrer(): Promise<boolean> {
     const r = validerNote(f);
-    if (!r.ok) return setErreur(r.erreur);
+    if (!r.ok) {
+      setErreur(r.erreur);
+      return false;
+    }
     setEnCours(true);
     const e = await creerNote(r.ligne);
     setEnCours(false);
-    if (e) return setErreur(e);
+    if (e) {
+      setErreur(e);
+      return false;
+    }
     autoriser();
-    router.back();
+    return true;
   }
 
   return (
-    <EcranAjout bouton={BOUTON_AJOUT[f.type]} enCours={enCours} erreur={erreur} onValider={() => void enregistrer()}>
+    <EcranAjout bouton={BOUTON_AJOUT[f.type]} enCours={enCours} erreur={erreur} onValider={enregistrer}>
       <ChampsNote f={f} change={change} />
     </EcranAjout>
   );

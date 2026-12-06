@@ -86,7 +86,7 @@ export default function EcranAjoutImport() {
   };
 
   return (
-    <EcranAjout bouton="Choisir un fichier" enCours={enCours} erreur={erreur} onValider={() => void choisir()}>
+    <EcranAjout bouton="Choisir un fichier" enCours={enCours} erreur={erreur} onValider={async () => false} action={() => void choisir()}>
       <Text style={[typo.corps, { color: p.texte }]}>Choisis un fichier .fit, .gpx ou .tcx exporté par ta montre ou ton appli (Garmin, Strava, Wahoo, Coros…).</Text>
       <Text style={[typo.petit, { color: p.texteDoux }]}>
         On lit le sport, le jour et l'heure, la durée, la distance, le dénivelé et la FC moyenne quand le fichier les contient. Tu les vérifies et tu les corriges sur l'écran suivant avant d'enregistrer.

@@ -70,15 +70,21 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
     change({ ...f, type, distance: aUneDistance(type) ? f.distance : '', dplus: aUnDenivele(type) ? f.dplus : '', tours: type === 'Ride' ? f.tours : '', epreuve: (type === 'Ride') === TYPES_EPREUVE_VELO.includes(f.epreuve) ? f.epreuve : '' }); // en vélo : un des trois types ; ailleurs : un texte libre
   }
 
-  async function enregistrer() {
+  async function enregistrer(): Promise<boolean> {
     const r = validerCompetition(f, date, parcours?.fichier ?? null);
-    if (!r.ok) return setErreur(r.erreur);
+    if (!r.ok) {
+      setErreur(r.erreur);
+      return false;
+    }
     setEnCours(true);
     const e = prevue ? await modifierPrevue(prevue.id, r.ligne) : await creerPrevue(r.ligne);
     setEnCours(false);
-    if (e) return setErreur(e);
+    if (e) {
+      setErreur(e);
+      return false;
+    }
     autoriser();
-    router.back();
+    return true;
   }
 
   // La carte du haut : nom, jour et heure, sport, type d'épreuve, distance, et le compte à rebours
@@ -116,7 +122,7 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
         bouton={prevue ? 'Enregistrer' : 'Ajouter la compétition'}
         enCours={enCours}
         erreur={erreur}
-        onValider={() => void enregistrer()}
+        onValider={enregistrer}
         entete={entete}
         supprimer={prevue ? { libelle: 'Supprimer la compétition', titre: 'Supprimer cette compétition ?', message: 'Elle disparaîtra du calendrier. Cette action est définitive.', onConfirmer: () => supprimerPrevue(prevue.id) } : undefined}
       >

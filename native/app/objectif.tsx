@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bouton } from '@/components/ui/Bouton';
+import { BoutonEnregistrer } from '@/components/ui/BoutonEnregistrer';
 import { ChampTexte } from '@/components/champs/ChampTexte';
 import { MenuMesure } from '@/components/menus/MenuMesure';
 import { CATALOGUE, estManuel, modele, NOM_SPORT_BILAN, SPORTS_OBJECTIFS, validerObjectif } from '@/data/bilan/bilan';
@@ -42,19 +43,22 @@ export default function EcranObjectif() {
   const m = modele(sport, template);
   const modeles = CATALOGUE[sport] ?? [];
 
-  async function enregistrer() {
+  async function enregistrer(): Promise<boolean> {
     const r = validerObjectif({ sport, template, cible, actuel });
     setErreurs(r.erreurs);
     setErreur('');
-    if (!r.valeurs || envoi.current) return;
+    if (!r.valeurs || envoi.current) return false;
     envoi.current = true;
     setEnCours(true);
     const e = id ? await modifier(id, r.valeurs) : await creer(annee, r.valeurs);
     envoi.current = false;
     setEnCours(false);
-    if (e) return setErreur(e);
+    if (e) {
+      setErreur(e);
+      return false;
+    }
     autoriser();
-    router.back();
+    return true;
   }
 
   function confirmerSuppression() {
@@ -176,9 +180,7 @@ export default function EcranObjectif() {
           {erreur}
         </Text>
       ) : null}
-      <Bouton disabled={enCours} onPress={() => void enregistrer()}>
-        {enCours ? 'Enregistrement…' : id ? 'Enregistrer' : "Créer l'objectif"}
-      </Bouton>
+      <BoutonEnregistrer onEnregistrer={enregistrer} envoi={enCours} libelle={id ? 'Enregistrer' : "Créer l'objectif"} />
       {id ? (
         <Bouton variante="discret" disabled={enCours} onPress={confirmerSuppression}>
           Supprimer cet objectif
