@@ -44,7 +44,6 @@ export function Onboarding() {
           </Text>
         ) : null}
         <SelecteurSports choisis={liste} onBasculer={basculer} desactive={envoi} />
-        <Text style={[typo.petit, { color: p.texteMuet }]}>Triathlon ? Active course, vélo et natation.</Text>
       </ScrollView>
       {/* Les boutons restent en bas : pas besoin de défiler pour continuer */}
       <View style={[styles.pied, { paddingBottom: insets.bottom + espace.e4 }]}>
