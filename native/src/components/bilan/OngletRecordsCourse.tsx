@@ -163,7 +163,7 @@ export function OngletRecordsCourse({ portee, toutes, annee, maintenant, onOuvri
           </>
         ) : (
           <Text style={[typo.corps, { color: p.texteDoux }]}>
-            Pas encore de {info.nom.toLowerCase()} enregistrée{portee === 'annee' ? ` ${enAnnee(annee, maintenant)}` : ''}. Les courbes de la course se calculent depuis tes flux Strava : lance « Re-synchroniser » dans Réglages › Connexions si tes anciennes courses n'y sont pas.
+            Pas encore de {info.nom.toLowerCase()} enregistrée{portee === 'annee' ? ` ${enAnnee(annee, maintenant)}` : ''}. Les courbes de la course se calculent depuis les flux de tes apps connectées : lance « Re-synchroniser » dans Réglages › Connexions si tes anciennes courses n'y sont pas.
           </Text>
         )}
       </Bloc>

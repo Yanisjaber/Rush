@@ -67,7 +67,7 @@ export default function Parametres() {
         </Groupe>
 
         <Groupe titre="Connexions">
-          <Ligne icone="strava" titre="Strava et synchro" libelle={`Strava et synchro. ${resume.connexions.note || 'Non connecté'}`} droite={<PastilleEtat etat={resume.connexions.etat} />} onPress={() => aller('/parametres/connexions')} />
+          <Ligne icone="strava" titre="Connexions" libelle={`Connexions. ${resume.connexions.note || 'Non connecté'}`} droite={<PastilleEtat etat={resume.connexions.etat} />} onPress={() => aller('/parametres/connexions')} />
         </Groupe>
 
         <Groupe titre="Préférences">

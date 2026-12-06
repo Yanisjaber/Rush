@@ -89,7 +89,7 @@ export function resumeParametres({ ligne, nbSports, nomsSports = [], strava }: E
   };
 
   const connexions: Connexion = !strava
-    ? { etat: 'absente', note: 'Strava non connecté' }
+    ? { etat: 'absente', note: 'Aucune app connectée' }
     : strava.last_sync_status === 'error'
       ? { etat: 'erreur', note: 'Strava : erreur de synchro' }
       : { etat: 'connecte', note: strava.athlete_name ? `Strava · ${strava.athlete_name}` : 'Strava connecté' };
