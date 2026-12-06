@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 import { RondProfil } from '@/components/ui/RondProfil';
 import { useAvatar } from '@/stores/avatar';
-import { marquerOuvertDepuisAccueil } from '@/stores/retour-accueil';
 
 // Le rond de profil qui ouvre les Paramètres (plein écran, avec un bouton retour). Il est en haut à droite de la barre des sports
 // et dans l'en-tête de Santé : la photo du compte, ou une silhouette. Toujours visible, même pour un compte sans sport :
@@ -12,7 +11,7 @@ export function BoutonReglages() {
   const url = useAvatar();
   return (
     <Pressable
-      onPress={() => { marquerOuvertDepuisAccueil(false); router.push('/parametres'); }}
+      onPress={() => router.push('/parametres')}
       accessibilityRole="button"
       accessibilityLabel="Paramètres et profil"
       hitSlop={{ top: 0, bottom: 0, left: 0, right: 4 }}

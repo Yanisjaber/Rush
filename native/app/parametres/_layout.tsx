@@ -1,17 +1,16 @@
 import { Stack } from 'expo-router';
+import { FlecheRetour } from '@/components/ui/FlecheRetour';
 import { police } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
-
-// Ouvrir une section directement (ex. depuis « Trois pas » de l'Accueil) place d'abord la liste des Paramètres dans la pile (avec `withAnchor: true` côté appel) :
-// sans elle, la section serait seule et iOS n'afficherait aucune flèche de retour.
-export const unstable_settings = { anchor: 'index' };
 
 // Paramètres : une liste, puis un écran par section (Profil, Physiologie, Zones, Sports, Connexions).
 export default function ParametresLayout() {
   const p = usePalette();
   return (
     <Stack
-      screenOptions={{
+      screenOptions={({ navigation }) => ({
+        // Section ouverte seule (depuis l'Accueil : « Trois pas », bandeau de connexion) : aucune flèche native, on pose la nôtre, qui ramène à l'Accueil
+        ...(navigation.getState().index > 0 ? {} : { headerLeft: () => <FlecheRetour /> }),
         headerStyle: { backgroundColor: 'transparent' },
         headerTransparent: true, // le dégradé du fond passe derrière l'en-tête (pas de bandeau noir)
         headerTintColor: p.texte,
@@ -19,7 +18,7 @@ export default function ParametresLayout() {
         headerBackButtonDisplayMode: 'minimal',
         headerShadowVisible: false,
         contentStyle: { backgroundColor: p.fond },
-      }}
+      })}
     >
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="profil" options={{ headerShown: false, gestureEnabled: false }} />

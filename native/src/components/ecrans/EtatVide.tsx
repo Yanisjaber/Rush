@@ -7,7 +7,6 @@ import { cibleTactile, espace, fondCarte, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { SPORTS, type CleSport } from '@/theme/sports';
 import { usePalette } from '@/theme/usePalette';
-import { marquerOuvertDepuisAccueil } from '@/stores/retour-accueil';
 
 // L'accueil d'un compte neuf (aucune séance, aucun objectif) : trois pas avec une jauge, à la place des widgets vides.
 // 1) les sports (déjà faits si on les a cochés à l'arrivée), 2) récupérer ses séances, 3) fixer un objectif. Il disparaît dès que le compte a une donnée.
@@ -22,9 +21,9 @@ export function EtatVide({ hauteur, sports }: { hauteur: number; sports: string[
       fait: sportsFaits,
       titre: sportsFaits ? 'Tes sports' : 'Choisir tes sports',
       detail: sportsFaits ? `${nomsSports} · Fait` : 'Ton accueil se compose avec eux',
-      aller: () => { marquerOuvertDepuisAccueil(true); router.push({ pathname: '/parametres/sports', params: { depuis: 'accueil' } }, { withAnchor: true }); },
+      aller: () => router.push('/parametres/sports'),
     },
-    { fait: false, titre: 'Récupérer tes séances', detail: 'Strava, ou un fichier GPX, FIT, TCX', aller: () => { marquerOuvertDepuisAccueil(true); router.push({ pathname: '/parametres/connexions', params: { depuis: 'accueil' } }, { withAnchor: true }); } },
+    { fait: false, titre: 'Récupérer tes séances', detail: 'Strava, ou un fichier GPX, FIT, TCX', aller: () => router.push('/parametres/connexions') },
     { fait: false, titre: 'Fixer un objectif', detail: 'Une course, une distance, une date', aller: () => router.push('/objectif') },
   ];
   const courant = pas.findIndex((x) => !x.fait); // le prochain pas à faire, entouré
