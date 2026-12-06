@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import { BoutonRetour } from '@/components/ui/BoutonRetour';
 import { police } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
@@ -7,7 +8,10 @@ export default function ParametresLayout() {
   const p = usePalette();
   return (
     <Stack
-      screenOptions={{
+      screenOptions={({ navigation }) => ({
+        // Section ouverte directement (ex. depuis « Trois pas » de l'Accueil) : seule dans la pile, iOS n'afficherait aucun retour.
+        // Dans ce cas on pose notre bouton, qui ramène à l'écran d'avant.
+        ...(navigation.getState().index > 0 ? {} : { headerLeft: () => <BoutonRetour /> }),
         headerStyle: { backgroundColor: 'transparent' },
         headerTransparent: true, // le dégradé du fond passe derrière l'en-tête (pas de bandeau noir)
         headerTintColor: p.texte,
@@ -15,7 +19,7 @@ export default function ParametresLayout() {
         headerBackButtonDisplayMode: 'minimal',
         headerShadowVisible: false,
         contentStyle: { backgroundColor: p.fond },
-      }}
+      })}
     >
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="profil" options={{ headerShown: false, gestureEnabled: false }} />
