@@ -8,9 +8,9 @@ import { usePalette } from '@/theme/usePalette';
 // Le bouton « Enregistrer » de toute l'app. Il remplace le bouton + la phrase verte :
 //  - repos : « Enregistrer » (grisé tant que rien n'a changé) ;
 //  - en cours : « Enregistrement… » ;
-//  - réussi : il devient vert avec une coche et « Enregistré » (0,9 s), puis la page se ferme.
+//  - réussi : il devient vert avec une coche et « Enregistré » (0,3 s), puis la page se ferme.
 // `onEnregistrer` rend true si c'est enregistré (sinon le bouton redevient normal et l'écran montre son erreur).
-export const DELAI_FERMETURE_MS = 900;
+export const DELAI_FERMETURE_MS = 300;
 
 interface Props {
   onEnregistrer: () => Promise<boolean>;
