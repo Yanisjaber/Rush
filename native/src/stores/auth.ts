@@ -1,6 +1,10 @@
 import type { Session } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { sb } from '@/data/acces/supabase';
+import { stockageSecurise } from '@/data/acces/stockage-securise';
+import { SUPABASE_URL } from '@/config';
+import { cleStockageSession, lireSessionStockee } from '@/data/acces/session-hors-ligne';
 
 // État d'authentification. Trois situations :
 //  - pas encore lu (`pret` faux) : on affiche un écran d'attente ;
@@ -30,8 +34,13 @@ export async function initAuth(): Promise<void> {
   if (initialise) return;
   initialise = true;
   try {
-    const { data } = await sb.auth.getSession();
-    changer({ session: data.session, pret: true });
+    const { data, error } = await sb.auth.getSession();
+    let session = data.session;
+    // Sans réseau et avec un jeton expiré : on garde la session du Trousseau au lieu de renvoyer vers la connexion
+    if (!session && error && isAuthRetryableFetchError(error)) {
+      session = lireSessionStockee(await stockageSecurise.getItem(cleStockageSession(SUPABASE_URL)));
+    }
+    changer({ session, pret: true });
   } catch {
     changer({ session: null, pret: true });
   }
