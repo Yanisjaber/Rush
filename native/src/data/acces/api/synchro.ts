@@ -4,7 +4,7 @@ import { UUID, type Resultat } from './commun';
 
 // La synchro des flux : combien de sorties ont leur flux seconde par seconde (watts, cardio, vitesse, altitude…) et leurs courbes, et le calcul d'un lot de sorties par la
 // fonction « strava-streams » (elle seule parle à Strava : aucun jeton ne passe par l'app). Toutes les sorties comptent, avec ou sans capteur de puissance
-// (décision de Yanis : on importe tout, même la vitesse). Voir docs/native/SYNCHRO_STRAVA.md.
+// (décision de Yanis : on importe tout, même la vitesse). Voir docs/native/SYNCHRO.md.
 
 export interface CompteurSynchro {
   /** Toutes les sorties du compte. */

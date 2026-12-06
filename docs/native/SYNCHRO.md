@@ -1,6 +1,6 @@
 # Synchro Strava : l'import des flux et des courbes
 
-Écran : Réglages › Connexions › « Flux et courbes des sorties » (`native/app/(onglets)/parametres/synchro.tsx`). Logique : `native/src/hooks/useSynchroStrava.ts`, durées dans `native/src/data/synchro/estimation.ts` (tests : `native/tests/synchro/estimation.test.ts`), accès aux données `native/src/data/acces/api/synchro.ts`. Serveur : Edge Function `strava-streams`.
+Écran : Réglages › Connexions › « Flux et courbes des sorties » (`native/app/(onglets)/parametres/synchro.tsx`). Logique : `native/src/hooks/useSynchro.ts`, durées dans `native/src/data/synchro/estimation.ts` (tests : `native/tests/synchro/estimation.test.ts`), accès aux données `native/src/data/acces/api/synchro.ts`. Serveur : Edge Function `strava-streams`.
 
 ## Pourquoi cet écran
 

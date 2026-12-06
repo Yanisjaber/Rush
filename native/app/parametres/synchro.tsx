@@ -5,7 +5,7 @@ import { EcranSection } from '@/components/ecrans/EcranSection';
 import { Bouton } from '@/components/ui/Bouton';
 import { CarteChiffre } from '@/components/ui/CarteChiffre';
 import { avancement, avancerAffichage, formaterDuree, formaterPourcent, tempsCalcul } from '@/data/synchro/estimation';
-import { TAILLE_LOT, useSynchroStrava, type PhaseSynchro } from '@/hooks/useSynchroStrava';
+import { TAILLE_LOT, useSynchro, type PhaseSynchro } from '@/hooks/useSynchro';
 import { avecAlpha, espace, rayon } from '@/theme/couleurs';
 import { couleurSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
@@ -14,10 +14,10 @@ import { usePalette } from '@/theme/usePalette';
 const nb = (n: number): string => n.toLocaleString('fr-FR');
 
 // La synchro des flux et des courbes (maquette 1 : la carte au grand chiffre). Le pourcentage (« 2,3 % ») est la donnée héros, la barre le suit, et les sorties s'ajoutent une par une
-// à vitesse régulière ; la barre et « environ… de calcul » ne comptent que le temps de calcul. Pas de pause automatique : si Strava atteint sa limite, le calcul s'arrête et un bouton le relance. Calculs : data/synchro/estimation.ts, doc : docs/native/SYNCHRO_STRAVA.md.
-export default function SynchroStrava() {
+// à vitesse régulière ; la barre et « environ… de calcul » ne comptent que le temps de calcul. Pas de pause automatique : si Strava atteint sa limite, le calcul s'arrête et un bouton le relance. Calculs : data/synchro/estimation.ts, doc : docs/native/SYNCHRO.md.
+export default function Synchro() {
   const p = usePalette();
-  const s = useSynchroStrava();
+  const s = useSynchro();
   const couleur = couleurSport(p, 'velo');
   // Le compteur est continu : pendant le calcul il avance 10 fois par seconde à vitesse constante (la vitesse moyenne mesurée), sans sauter à chaque réponse du serveur
   // (il rattrape le chiffre confirmé en glissant). Voir avancerAffichage. Hors calcul, on montre le chiffre confirmé.

@@ -1,6 +1,6 @@
 // Le temps de la synchro des flux et des courbes : le temps de CALCUL (sorties restantes × temps moyen d'une sortie) et l'avancement.
 // Les pauses de Strava (100 demandes par quart d'heure, environ 1 000 par jour) ne sont ni prévues ni comptées : quand la limite est atteinte, le calcul s'arrête.
-// Fonctions pures : voir native/tests/synchro/estimation.test.ts et docs/native/SYNCHRO_STRAVA.md.
+// Fonctions pures : voir native/tests/synchro/estimation.test.ts et docs/native/SYNCHRO.md.
 
 /** Le temps de calcul d'une sortie avant d'en avoir mesuré une vraie : une demande à Strava, le calcul de la courbe, l'écriture. */
 export const SECONDES_PAR_SORTIE_DEFAUT = 2;

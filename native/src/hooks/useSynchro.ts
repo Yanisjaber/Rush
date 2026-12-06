@@ -6,7 +6,7 @@ import { useAuth } from '@/stores/auth';
 // La synchro des flux et des courbes (puissance, cardio, vitesse…), tant que l'écran est ouvert : elle importe les sorties par lots, le plus vite que Strava le permet,
 // et mesure le temps réel d'une sortie pour que « il reste environ… » soit juste. Pas de pause automatique : quand Strava atteint sa limite (100 demandes par quart
 // d'heure), le calcul s'arrête et on le relance à la main. Fermer l'écran l'arrête aussi ; le rouvrir reprend là où il en était (tout est écrit au fur et à mesure).
-// Les durées sont calculées dans data/synchro/estimation.ts. Voir docs/native/SYNCHRO_STRAVA.md.
+// Les durées sont calculées dans data/synchro/estimation.ts. Voir docs/native/SYNCHRO.md.
 
 export type PhaseSynchro = 'chargement' | 'vide' | 'repos' | 'calcul' | 'fini' | 'erreur';
 
@@ -29,7 +29,7 @@ const ESSAIS_MAX = 3;
 const INITIAL: EtatSynchro = { phase: 'chargement', total: 0, faites: 0, secParSortie: SECONDES_PAR_SORTIE_DEFAUT, message: '', courbes: 0 };
 const attendre = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
-export function useSynchroStrava(): EtatSynchro & { demarrer: () => void; arreter: () => void } {
+export function useSynchro(): EtatSynchro & { demarrer: () => void; arreter: () => void } {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const [etat, setEtat] = useState<EtatSynchro>(INITIAL);

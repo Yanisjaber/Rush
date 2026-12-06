@@ -80,7 +80,7 @@ Les watts à cardio égal mesurent la **forme** (l'efficacité aérobie) : ils r
 - **C, fraîcheur à 2 h 30 (35 %)** : découplage cardiaque médian de ces mêmes sorties (`drift_med`, EF = puissance normalisée ÷ FC, 1re contre 2e moitié, voir `_shared/derive.ts`). 12 % = 0, 2 % = 100 (une 2e moitié plus efficace est plafonnée à 100) ;
 
 Preuves : chaque lettre demande 3 sorties (3 sorties de référence avec FC, 3 avec découplage, 3 avec capteur pour la FTP de l'année) et vaut au prorata si moins. Une lettre sans mesure vaut 0 et sa part de preuve aussi. Le volume des sorties longues, le meilleur 2 h / 3 h / 2 h 30 ne comptent plus.
-Les mesures viennent de `rpc_piliers_annuels` (migration `2026-11-03_endurance_puissance_fixe.sql` : `p_ref`, `fc_ref`, `n_fc`, `drift_med`, `n_drift`, puis nettoyée par `2026-11-03_rpc_piliers_nettoyage.sql` : plus de `fat20` ni `n_fat`) ; les notes sont calculées dans `piliers-niveau.ts`. La clé `drift` s'écrit à l'import (`strava-streams`, version des courbes 8) ; les anciennes sorties les reçoivent au recalcul des courbes (écran Synchro, voir `SYNCHRO_STRAVA.md`).
+Les mesures viennent de `rpc_piliers_annuels` (migration `2026-11-03_endurance_puissance_fixe.sql` : `p_ref`, `fc_ref`, `n_fc`, `drift_med`, `n_drift`, puis nettoyée par `2026-11-03_rpc_piliers_nettoyage.sql` : plus de `fat20` ni `n_fat`) ; les notes sont calculées dans `piliers-niveau.ts`. La clé `drift` s'écrit à l'import (`strava-streams`, version des courbes 8) ; les anciennes sorties les reçoivent au recalcul des courbes (écran Synchro, voir `SYNCHRO.md`).
 
 ## Pourquoi la durabilité a été retirée (2026-11-02)
 
