@@ -17,11 +17,11 @@ Chaque tâche porte une étiquette : `**importance/10 · durée en jours**`.
 
 Mise à jour : **6 décembre 2026**. Rythme supposé : 5 jours de travail par semaine.
 
-- **Version de sortie** (tâches ≥ 7/10) : **58,3 jours** restants (20,6 j déjà faits).
-- **Sortie estimée : 26 février 2027** si tout se passe bien.
-- **Fourchette prudente : 22 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
-- Le reste (tâches < 7/10) : 63,2 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
-- Tâches : 75 restantes, 22 faites.
+- **Version de sortie** (tâches ≥ 7/10) : **56,8 jours** restants (22,1 j déjà faits).
+- **Sortie estimée : 24 février 2027** si tout se passe bien.
+- **Fourchette prudente : 19 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
+- Le reste (tâches < 7/10) : 62,9 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
+- Tâches : 73 restantes, 23 faites.
 
 Où part le temps de la version de sortie :
 
@@ -32,7 +32,7 @@ Où part le temps de la version de sortie :
 | 8. Profil, Paramètres et Santé | 9 j |
 | 4. Accueil et widgets | 8 j |
 | 3. Coach IA | 7,5 j |
-| 10. Qualité | 5 j |
+| 10. Qualité | 3,5 j |
 | 5. Calendrier | 1,5 j |
 | 1. Publication et légal | 1,3 j |
 | 2. Compte et sécurité | 1 j |
@@ -44,7 +44,7 @@ Historique (une ligne par recalcul) :
 |---|---|---|---|---|
 | 2026-11-13 | 66 j | 129,4 j | 14 février 2027 | 15 avril 2027 |
 | 2026-12-04 | 58,3 j | 121,5 j | 24 février 2027 | 20 avril 2027 |
-| 2026-12-06 | 58,3 j | 121,5 j | 26 février 2027 | 22 avril 2027 |
+| 2026-12-06 | 56,8 j | 119,7 j | 24 février 2027 | 19 avril 2027 |
 <!-- ESTIMATION:FIN -->
 
 ## 1. Publication et légal
@@ -62,7 +62,6 @@ Historique (une ligne par recalcul) :
 
 - [x] **10/10 · 0,1 j** **(toi)** Révoquer la clé Anthropic collée dans le chat, en recréer une, mettre une limite de dépense
 - [x] **10/10 · 0,1 j** **(toi)** Révoquer les jetons Strava et Whoop restés dans l'historique git (4 déc.)
-- [ ] **6/10 · 0,3 j** Coach : remettre un plafond de dépense mensuel et un plafond de messages par jour avant d'ouvrir l'app à d'autres que les testeurs (supprimés le 8 nov. ; le commentaire de `coach-chat/stockage.ts` dit encore le contraire). Réglages existants : `COACH_BUDGET_MICRO_USD`, `COACH_MESSAGES_PAR_JOUR`
 - [ ] **9/10 · 1 j** Passer toute l'app en ultra sécurisé : **fait le 4 déc.** : RLS testée avec 2 comptes sur la vraie base (0 faille sur 30 tables), Edge Functions, secrets (2 inutiles supprimés), jetons révoqués, fichiers importés (bug GPX/TCX corrigé). **Reste** : (1) Coach IA : relire ce que chaque outil peut lire et les arguments que le modèle peut y mettre (premier regard : les lectures passent par la clé de l'utilisateur, donc la RLS s'applique ; la clé admin ne sert qu'à écrire la conversation et les compteurs) ; (2) logs des fonctions : **fait le 6 déc.** (`strava-ingest`, `strava-webhook`, `oauth-start` n'écrivent plus que des codes ; fonctions redéployées) ; (3) corriger ce qu'on a trouvé (plafond du Coach, `npm audit fix`, voir plus bas) ; (4) regard extérieur, facultatif (à cadrer : outil ou personne)
 - [x] **9/10 · 2 j** Créer son compte directement dans l'app : l'écran de connexion renvoie encore vers le site (« Pas encore de compte ? Crée-le sur le site… / Ouvrir le site »). Inscription, confirmation par e-mail et retour dans l'app, sans navigateur. Écran neuf : 8 maquettes
 - [x] **9/10 · 2,5 j** Section « Sécurité et données » des Paramètres : mot de passe (ancien revérifié, jauge et règles) et export (cases à cocher, fichier JSON + feuille de partage iOS) sont faits dans l'app, comme la confidentialité et la suppression de compte (maquette 4 choisie le 4 déc.)
@@ -163,7 +162,7 @@ Historique (une ligne par recalcul) :
 
 ## 10. Qualité
 
-- [ ] **8/10 · 1,5 j** Premier lancement : écran pour quelqu'un qui n'a aucune donnée (la démo est retirée, cet état vide compte beaucoup) ; 8 maquettes
+- [x] **8/10 · 1,5 j** Premier lancement : écran « Trois pas » (maquette 1 choisie le 6 déc.) codé ; reste à le voir dans le simulateur (compte vide, thèmes sombre et clair)
 - [ ] **7/10 · 1,5 j** Mode hors ligne : vérifier ce que l'app affiche sans réseau et le gérer proprement. **Fait le 6 déc.** : démarrage sans réseau avec jeton expiré ne renvoie plus à la connexion (session du Trousseau gardée). **Reste** : passer écran par écran en mode avion dans le simulateur, bandeau « Pas de connexion » éventuel (8 maquettes)
 - [ ] **7/10 · 2 j** Accessibilité : contrastes, texte agrandi, lecteur d'écran (VoiceOver), cibles ≥ 44 px
 - [x] **6/10 · 0,5 j** Voir la muscu sur de vraies données (jamais vue à l'écran)

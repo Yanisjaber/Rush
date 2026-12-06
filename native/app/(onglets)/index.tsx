@@ -176,7 +176,7 @@ export default function Accueil() {
                 rendre={(id) => rendre(widgets.find((w) => w.id === id) as WidgetPlace)}
               />
             ) : null}
-            {compteVide && !enEdition ? <EtatVide hauteur={hauteurEcran * 0.62} /> : null}
+            {compteVide && !enEdition ? <EtatVide hauteur={hauteurEcran * 0.62} sports={donnees?.sportsChoisis ?? null} /> : null}
             {enEdition || compteVide ? null : (
               <GrilleWidgets>
                 {widgets.map((w, i) => (
