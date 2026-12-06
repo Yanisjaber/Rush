@@ -221,8 +221,7 @@ async function gerer(req: Request, corsHeaders: Record<string, string>): Promise
         .from("activities")
         .upsert(batch, { onConflict: "user_id,strava_id" });
       if (upErr) {
-        console.error(`Upsert batch ${i / BATCH_SIZE} error:`, upErr.message, upErr.details, upErr.hint);
-        console.error("Sample row from failing batch:", JSON.stringify(batch[0]));
+        console.error(`Upsert batch ${i / BATCH_SIZE} error:`, upErr.code ?? "inconnu");
         errors += batch.length;
         if (!firstError) {
           firstError = `${upErr.message}${upErr.details ? ' | ' + upErr.details : ''}${upErr.hint ? ' | hint: ' + upErr.hint : ''}`;
@@ -288,7 +287,7 @@ async function gerer(req: Request, corsHeaders: Record<string, string>): Promise
       first_error_sample: firstErrorSample,
     });
   } catch (e: any) {
-    console.error("strava-ingest unhandled:", e);
+    console.error("strava-ingest unhandled:", e?.name ?? "erreur");
     return json({ error: "internal_error" }, 500);
   }
 }

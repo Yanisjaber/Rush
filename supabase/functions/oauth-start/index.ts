@@ -56,12 +56,12 @@ Deno.serve(async (req) => {
       state, user_id: user.id, provider, return_url: returnUrl,
     });
     if (insErr) {
-      console.error("oauth-start insert failed:", insErr);
+      console.error("oauth-start insert failed:", insErr.code ?? "inconnu");
       return json({ error: "state_insert_failed" }, 500);
     }
     return json({ state });
   } catch (e) {
-    console.error("oauth-start unhandled:", e);
+    console.error("oauth-start unhandled:", (e as Error)?.name ?? "erreur");
     return json({ error: "unexpected" }, 500);
   }
 });

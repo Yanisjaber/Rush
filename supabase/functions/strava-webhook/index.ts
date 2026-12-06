@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
     try {
       await handleEvent(event);
     } catch (e) {
-      console.error("[webhook] handleEvent error:", e);
+      console.error("[webhook] handleEvent error:", (e as Error)?.name ?? "erreur");
     }
   })();
 
@@ -143,7 +143,7 @@ async function handleEvent(event: any) {
   // ===== Désauthorisation =====
   // Si l'athlète a révoqué l'autorisation de l'app via Strava → on supprime la connection.
   if (objectType === "athlete" && updates.authorized === "false") {
-    console.log(`[webhook] deauth annoncée pour athlete ${ownerId} : vérification auprès de Strava`);
+    console.log(`[webhook] deauth annoncée : vérification auprès de Strava`);
     const { data: authConns } = await sb.from("connexions_app").select("*")
       .eq("app", "strava").eq("external_id", String(ownerId));
     for (const c of authConns || []) {
@@ -151,7 +151,7 @@ async function handleEvent(event: any) {
       // Le refresh_token ne marche plus ssi l'accès a vraiment été révoqué.
       const refreshed = await refreshStravaToken(c.refresh_token);
       if (refreshed) {
-        console.warn(`[webhook] deauth ignorée pour user ${c.user_id} : l'accès Strava est toujours valide`);
+        console.warn(`[webhook] deauth ignorée : l'accès Strava est toujours valide`);
         await ecrireRenouvellementStrava(sb, c.user_id, refreshed);
       } else {
         await sb.from("connexions_app").delete().eq("user_id", c.user_id).eq("app", "strava");
@@ -174,7 +174,7 @@ async function handleEvent(event: any) {
     .eq("external_id", String(ownerId));
 
   if (!conns || conns.length === 0) {
-    console.warn(`[webhook] aucune connection pour athlete ${ownerId}`);
+    console.warn(`[webhook] aucune connexion pour cet athlète`);
     return;
   }
 
@@ -198,7 +198,7 @@ async function handleEvent(event: any) {
         last_sync_status: "ok",
       }).eq("user_id", conn.user_id).eq("app", "strava");
     } catch (e: any) {
-      console.error(`[webhook] erreur user ${conn.user_id}:`, e);
+      console.error("[webhook] erreur de traitement :", e?.name ?? "erreur");
       await sb.from("connexions_app").update({
         last_sync_status: "error",
         last_sync_error: String(e?.message || e).slice(0, 500),
@@ -264,7 +264,7 @@ async function handleActivityUpsert(sb: any, conn: any, activityId: number) {
     .from("activities")
     .upsert(row, { onConflict: "user_id,strava_id" });
   if (upErr) throw upErr;
-  console.log(`[webhook] activité ${activityId} (${row.name}) upserted pour user ${conn.user_id}`);
+  console.log("[webhook] activité enregistrée");
 
   // Course Strava (workout_type Ride 11 / Run 1) -> categorie competition,
   // sauf si la categorie a ete choisie par l'utilisateur (jamais ecrasee).
@@ -289,7 +289,7 @@ async function handleActivityDelete(sb: any, userId: string, activityId: number)
     .eq("user_id", userId)
     .eq("strava_id", activityId);
   if (delErr) throw delErr;
-  console.log(`[webhook] activité ${activityId} supprimée pour user ${userId}`);
+  console.log(`[webhook] activité ${activityId} supprimée`);
   // daily_metrics : recalculé par le déclencheur SQL sur `activities`
 }
 
