@@ -18,7 +18,7 @@ export function BandeauConnexion({ onFermer }: { onFermer: () => void }) {
         </Text>
         <Text style={[typo.petit, { color: p.texteDoux }]}>Connecte Strava et l'accueil se met à jour après chaque séance.</Text>
         <View style={styles.bouton}>
-          <Bouton petit onPress={() => router.push('/parametres/connexions', { withAnchor: true })}>
+          <Bouton petit onPress={() => router.push({ pathname: '/parametres/connexions', params: { depuis: 'accueil' } }, { withAnchor: true })}>
             Connecter Strava
           </Bouton>
         </View>

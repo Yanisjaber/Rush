@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { BoutonNatif } from '@/components/ui/BoutonNatif';
 import { usePalette } from '@/theme/usePalette';
@@ -23,6 +23,8 @@ interface Props {
 export function BoutonEnregistrer({ onEnregistrer, envoi = false, inactif = false, libelle = 'Enregistrer', fermer = true }: Props) {
   const p = usePalette();
   const router = useRouter();
+  // Page ouverte depuis l'Accueil (paramètre `depuis=accueil`) : on y retourne directement, pas à la liste des Paramètres
+  const { depuis } = useLocalSearchParams<{ depuis?: string }>();
   const [fait, setFait] = useState(false);
   const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
@@ -33,7 +35,7 @@ export function BoutonEnregistrer({ onEnregistrer, envoi = false, inactif = fals
     if (fait || envoi || inactif) return;
     if (!(await onEnregistrer())) return;
     setFait(true);
-    if (fermer) minuteur.current = setTimeout(() => (router.canGoBack() ? router.back() : setFait(false)), DELAI_FERMETURE_MS);
+    if (fermer) minuteur.current = setTimeout(() => (depuis === 'accueil' ? router.dismissTo('/') : router.canGoBack() ? router.back() : setFait(false)), DELAI_FERMETURE_MS);
     else minuteur.current = setTimeout(() => setFait(false), DELAI_FERMETURE_MS * 2);
   }
 
