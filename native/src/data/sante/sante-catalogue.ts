@@ -129,7 +129,7 @@ export function valeurValide(cle: string, brut: unknown): number | null {
 // --- Les sources et leur priorité --------------------------------------------------------------------------------------------
 
 /** Les sources connues de la table. Quand deux sources donnent la même mesure le même jour, la première de cette liste l'emporte (ta saisie avant l'appareil). */
-export const PRIORITE_SOURCES = ['manual', 'apple_sante', 'withings', 'whoop', 'garmin', 'strava'] as const;
+export const PRIORITE_SOURCES = ['manual', 'apple_sante', 'withings', 'whoop', 'intervals', 'garmin', 'strava'] as const;
 export type SourceMesure = (typeof PRIORITE_SOURCES)[number];
 
 export interface LigneMesure {

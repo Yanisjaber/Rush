@@ -37,7 +37,7 @@ test('valeurValide : bornes, arrondi au pas, virgule française, refus plutôt q
 });
 
 test('resoudreMesures : une valeur par jour et par mesure, la source la plus prioritaire gagne', () => {
-  assert.deepEqual(PRIORITE_SOURCES, ['manual', 'apple_sante', 'withings', 'whoop', 'garmin', 'strava']);
+  assert.deepEqual(PRIORITE_SOURCES, ['manual', 'apple_sante', 'withings', 'whoop', 'intervals', 'garmin', 'strava']);
   const r = resoudreMesures([
     { date: '2026-10-20', metric: 'poids_kg', value: 72.9, source: 'apple_sante' },
     { date: '2026-10-20', metric: 'poids_kg', value: 72.1, source: 'manual' }, // la saisie manuelle l'emporte

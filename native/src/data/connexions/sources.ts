@@ -35,7 +35,7 @@ export const SOURCES: readonly Source[] = [
   { id: 'zwift', nom: 'Zwift', initiale: 'Z', apporte: ['Séances', 'Puissance'], phrase: 'Tes séances vélo en salle.', branchable: false },
   { id: 'swim', nom: 'Swim.com', initiale: 'Sw', apporte: ['Natation'], phrase: 'Tes séances de natation et leurs longueurs.', branchable: false },
   { id: 'tp', nom: 'TrainingPeaks', initiale: 'Tp', apporte: ['Plans', 'Séances'], phrase: 'Tes plans et tes séances TrainingPeaks.', branchable: false },
-  { id: 'inter', nom: 'Intervals.icu', initiale: 'Ic', apporte: ['Séances', 'Forme'], phrase: 'Séances et courbe de forme Intervals.icu.', branchable: false },
+  { id: 'inter', nom: 'Intervals.icu', initiale: 'Ic', apporte: ['Séances', 'Forme', 'Poids', 'Sommeil'], phrase: 'Tes séances Intervals.icu (hors Strava), avec poids, FC de repos, HRV et sommeil. Activé dès que Intervals.icu a approuvé Rush.', branchable: false },
   { id: 'hevy', nom: 'Hevy', initiale: 'He', apporte: ['Muscu'], phrase: 'Exercices, séries et charges du carnet Hevy.', branchable: false },
   { id: 'strong', nom: 'Strong', initiale: 'St', apporte: ['Muscu'], phrase: 'Exercices, séries et charges du carnet Strong.', branchable: false },
   { id: 'igpsport', nom: 'iGPSPORT', initiale: 'iG', apporte: ['Séances', 'Parcours', 'Puissance', 'FC'], phrase: 'Séances et parcours des compteurs iGPSPORT.', branchable: false },
