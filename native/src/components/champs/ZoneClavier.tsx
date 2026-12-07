@@ -28,7 +28,8 @@ export function ZoneClavier({ children, style, modale }: { children: ReactNode; 
     // Un tap dans le champ lui-même garde le clavier (déplacer le curseur, sélectionner)
     champ.measure((_x, _y, largeur, hauteur, px, py) => {
       const dedans = pageX >= px && pageX <= px + largeur && pageY >= py && pageY <= py + hauteur;
-      if (!dedans) Keyboard.dismiss();
+      // Entre le toucher et ce calcul, le doigt a pu mettre un AUTRE champ au premier plan (passer de l'e-mail au mot de passe) : on ne ferme alors rien
+      if (!dedans && TextInput.State.currentlyFocusedInput?.() === champ) Keyboard.dismiss();
     });
   };
 
