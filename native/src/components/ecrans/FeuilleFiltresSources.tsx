@@ -1,13 +1,12 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bouton } from '@/components/ui/Bouton';
-import { SelecteurSegments } from '@/components/ui/SelecteurSegments';
 import { CATEGORIES, nbFiltresActifs, SANS_FILTRE, type Categorie, type FiltresSources } from '@/data/connexions/sources';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// La feuille du bouton de filtre de l'écran Connexions : l'état de la source et sa catégorie (course, vélo, natation, muscu…). Les choix s'appliquent tout de suite derrière la feuille.
+// La feuille du bouton de filtre de l'écran Connexions : la catégorie de la source (course, vélo, natation, muscu…). Le choix s'applique tout de suite derrière la feuille.
 interface Props {
   ouvert: boolean;
   filtres: FiltresSources;
@@ -17,12 +16,6 @@ interface Props {
   onFermer: () => void;
 }
 
-const ETATS: { cle: FiltresSources['etat']; nom: string }[] = [
-  { cle: 'tous', nom: 'Toutes' },
-  { cle: 'connecte', nom: 'Connectées' },
-  { cle: 'disponible', nom: 'Disponibles' },
-  { cle: 'bientot', nom: 'Bientôt' },
-];
 const TOUTES = 'toutes';
 
 export function FeuilleFiltresSources({ ouvert, filtres, nbResultats, onChange, onFermer }: Props) {
@@ -39,8 +32,6 @@ export function FeuilleFiltresSources({ ouvert, filtres, nbResultats, onChange, 
             Filtrer les sources
           </Text>
           <ScrollView showsVerticalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: espace.e3, paddingBottom: espace.e2 }}>
-            {etiquette('État')}
-            <SelecteurSegments options={ETATS.map((e) => ({ cle: e.cle, libelle: e.nom }))} choix={filtres.etat} onChoix={(c) => onChange({ ...filtres, etat: c as FiltresSources['etat'] })} />
             {etiquette('Catégorie')}
             <View accessibilityRole="radiogroup" accessibilityLabel="Filtrer par catégorie" style={styles.grille}>
               {[{ cle: TOUTES, nom: 'Toutes les catégories' }, ...CATEGORIES.map((c) => ({ cle: c as string, nom: c }))].map((v) => {
@@ -48,7 +39,7 @@ export function FeuilleFiltresSources({ ouvert, filtres, nbResultats, onChange, 
                 return (
                   <Pressable
                     key={v.cle}
-                    onPress={() => onChange({ ...filtres, categorie: v.cle === TOUTES ? null : (v.cle as Categorie) })}
+                    onPress={() => onChange({ categorie: v.cle === TOUTES ? null : (v.cle as Categorie) })}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: actif }}
                     accessibilityLabel={v.nom}

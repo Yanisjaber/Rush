@@ -192,21 +192,19 @@ export const FAMILLES: readonly { nom: string; ids: readonly string[] }[] = [
 
 /** Les sources rangées par famille (les familles vides après une recherche disparaissent) ; dans chaque famille : connectées, disponibles, puis bientôt. */
 export function sourcesParFamille(connectees: ReadonlySet<string>, recherche = '', filtres: FiltresSources = SANS_FILTRE): { nom: string; items: { source: Source; etat: EtatSource }[] }[] {
-  const triees = sourcesTriees(connectees, recherche).filter((x) => filtres.etat === 'tous' || x.etat === filtres.etat);
-  const gardees = triees.filter((x) => !filtres.categorie || categoriesDe(x.source.id).includes(filtres.categorie));
+  const gardees = sourcesTriees(connectees, recherche).filter((x) => !filtres.categorie || categoriesDe(x.source.id).includes(filtres.categorie));
   return FAMILLES.map((f) => ({ nom: f.nom, items: gardees.filter((x) => f.ids.includes(x.source.id)) })).filter((f) => f.items.length > 0);
 }
 
-/** Les filtres du bouton à côté de la recherche : un état (ou tous) et une catégorie (ou toutes : une marque est gardée si elle a cette catégorie parmi les siennes). */
+/** Le filtre du bouton à côté de la recherche : une catégorie, ou null pour toutes (une marque est gardée si elle a cette catégorie parmi les siennes). */
 export interface FiltresSources {
-  etat: 'tous' | EtatSource;
   categorie: Categorie | null;
 }
-export const SANS_FILTRE: FiltresSources = { etat: 'tous', categorie: null };
+export const SANS_FILTRE: FiltresSources = { categorie: null };
 
-/** Combien de filtres sont actifs (0, 1 ou 2) : sert au point du bouton. */
+/** Combien de filtres sont actifs (0 ou 1) : sert au point du bouton. */
 export function nbFiltresActifs(f: FiltresSources): number {
-  return (f.etat !== 'tous' ? 1 : 0) + (f.categorie ? 1 : 0);
+  return f.categorie ? 1 : 0;
 }
 
 /** Les sources dans l'ordre d'affichage : connectées d'abord, puis disponibles, puis bientôt ; l'ordre du catalogue sinon. */

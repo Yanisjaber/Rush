@@ -66,17 +66,17 @@ test('chaque source a au moins une catégorie, et seulement des catégories conn
   }
 });
 
-test('les filtres : état, catégorie (une marque peut en avoir plusieurs), avec la recherche', () => {
+test('le filtre par catégorie : une marque peut en avoir plusieurs, la recherche se combine avec', () => {
   const co = new Set(['strava']);
   const ids = (r: ReturnType<typeof sourcesParFamille>) => r.flatMap((f) => f.items.map((i) => i.source.id));
-  assert.deepEqual(ids(sourcesParFamille(co, '', { etat: 'connecte', categorie: null })), ['strava']);
   // Garmin sort sous Natation, sous Muscu et sous Récupération, tout en restant rangé chez les montres
-  for (const k of ['Natation', 'Muscu', 'Récupération'] as const) assert.ok(ids(sourcesParFamille(co, '', { etat: 'tous', categorie: k })).includes('garmin'), k);
-  assert.ok(!ids(sourcesParFamille(co, '', { etat: 'tous', categorie: 'Nutrition' })).includes('garmin'));
-  assert.deepEqual(sourcesParFamille(co, '', { etat: 'tous', categorie: 'Nutrition' }).map((f) => f.nom), ['Nutrition']);
-  assert.deepEqual(sourcesParFamille(co, '', { etat: 'connecte', categorie: 'Hybride' }), []);
-  assert.deepEqual(ids(sourcesParFamille(co, 'finis', { etat: 'bientot', categorie: 'Natation' })), ['finis']);
+  for (const k of ['Natation', 'Muscu', 'Récupération'] as const) assert.ok(ids(sourcesParFamille(co, '', { categorie: k })).includes('garmin'), k);
+  assert.ok(!ids(sourcesParFamille(co, '', { categorie: 'Nutrition' })).includes('garmin'));
+  assert.deepEqual(sourcesParFamille(co, '', { categorie: 'Nutrition' }).map((f) => f.nom), ['Nutrition']);
+  assert.deepEqual(sourcesParFamille(co, '', { categorie: 'Hybride' }).map((f) => f.nom).includes('Plateformes de sport'), true); // HYROX
+  assert.deepEqual(ids(sourcesParFamille(co, 'finis', { categorie: 'Natation' })), ['finis']);
+  assert.deepEqual(ids(sourcesParFamille(co, 'finis', { categorie: 'Muscu' })), []);
   assert.equal(sourcesParFamille(co, '', SANS_FILTRE).reduce((n, f) => n + f.items.length, 0), SOURCES.length);
   assert.equal(nbFiltresActifs(SANS_FILTRE), 0);
-  assert.equal(nbFiltresActifs({ etat: 'bientot', categorie: 'Natation' }), 2);
+  assert.equal(nbFiltresActifs({ categorie: 'Natation' }), 1);
 });
