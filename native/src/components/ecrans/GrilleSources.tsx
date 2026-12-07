@@ -1,12 +1,13 @@
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { LOGOS, TAILLE_LOGO } from '@/data/connexions/logos';
 import { SANS_FILTRE, sourcesParFamille, type EtatSource, type FiltresSources, type Source } from '@/data/connexions/sources';
 import { espace, fondCarte, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // La grille des sources de l'écran Connexions : une tuile par marque (pastille à initiales, nom, état), trois par ligne. Toucher une tuile ouvre sa feuille de détail.
-// Même tuile pour toutes les marques (aucune exception) : pastille à initiales, badge d'état sur son coin, nom, mot d'état. L'état se lit toujours avec une icône ET un mot (jamais la couleur seule). On ne copie pas les logos des marques ; Strava garde son logo dans sa propre carte (CarteStrava).
+// Même tuile pour toutes les marques (aucune exception) : pastille (logo en une seule couleur si on en a un, sinon initiales), badge d'état sur son coin, nom, mot d'état. L'état se lit toujours avec une icône ET un mot (jamais la couleur seule). On ne copie pas les logos des marques ; Strava garde son logo dans sa propre carte (CarteStrava).
 const ESPACE_TUILES = 8;
 
 export function IconeEtat({ etat, couleur, taille = 14 }: { etat: EtatSource; couleur: string; taille?: number }) {
@@ -56,6 +57,7 @@ function BadgeEtat({ etat, source }: { etat: EtatSource; source: Source }) {
 /** La pastille à initiales d'une source. */
 export function PastilleSource({ source, taille = 44 }: { source: Source; taille?: number }) {
   const p = usePalette();
+  const logo = LOGOS[source.id];
   return (
     <View
       accessibilityElementsHidden
@@ -71,9 +73,15 @@ export function PastilleSource({ source, taille = 44 }: { source: Source; taille
         borderColor: p.trait,
       }}
     >
-      <Text allowFontScaling={false} style={{ fontFamily: police.titre700, fontSize: Math.round(taille * 0.4), color: p.texte }}>
-        {source.initiale}
-      </Text>
+      {logo ? (
+        <Svg width={Math.round(taille * (TAILLE_LOGO[source.id] ?? 0.58))} height={Math.round(taille * (TAILLE_LOGO[source.id] ?? 0.58))} viewBox="0 0 24 24">
+          <Path d={logo} fill={p.texte} />
+        </Svg>
+      ) : (
+        <Text allowFontScaling={false} style={{ fontFamily: police.titre700, fontSize: Math.round(taille * 0.4), color: p.texte }}>
+          {source.initiale}
+        </Text>
+      )}
     </View>
   );
 }
