@@ -199,7 +199,7 @@ export default function Accueil() {
             )}
             {enEdition ? <BibliothequeWidgets ids={aAjouter} onAjouter={ajouter} /> : null}
             {!enEdition && !compteVide && !sansDonnee && disp.pret ? (
-              <BoutonNatif libelle={nomPersonnaliser} teinte={p.surface2} couleurTexte={p.texte} onPress={() => demarrerEdition(ongletAModifier)} />
+              <BoutonNatif taille="grand" libelle={nomPersonnaliser} teinte={p.surface2} couleurTexte={p.texte} onPress={() => demarrerEdition(ongletAModifier)} />
             ) : null}
           </>
         )}
