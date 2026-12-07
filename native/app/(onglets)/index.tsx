@@ -8,7 +8,7 @@ import { BandeauConnexion } from '@/components/ecrans/BandeauConnexion';
 import { BandeauEdition } from '@/components/ecrans/BandeauEdition';
 import { BarreSports } from '@/components/graphes/BarreSports';
 import { BibliothequeWidgets } from '@/components/widgets/BibliothequeWidgets';
-import { BoutonVerre } from '@/components/ui/BoutonVerre';
+import { Bouton } from '@/components/ui/Bouton';
 import { EtatVide } from '@/components/ecrans/EtatVide';
 import { FeuilleWidget } from '@/components/feuilles/FeuilleWidget';
 import { Boite, Emplacement, GrilleWidgets } from '@/components/widgets/GrilleWidgets';
@@ -199,7 +199,9 @@ export default function Accueil() {
             )}
             {enEdition ? <BibliothequeWidgets ids={aAjouter} onAjouter={ajouter} /> : null}
             {!enEdition && !compteVide && !sansDonnee && disp.pret ? (
-              <BoutonVerre libelle={nomPersonnaliser} onPress={() => demarrerEdition(ongletAModifier)} />
+              <Bouton variante="discret" onPress={() => demarrerEdition(ongletAModifier)}>
+                {nomPersonnaliser}
+              </Bouton>
             ) : null}
           </>
         )}
