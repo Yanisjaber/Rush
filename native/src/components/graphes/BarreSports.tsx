@@ -1,13 +1,12 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { Animated, Modal, type StyleProp, type ViewStyle, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BoutonAjoutActivite } from '@/components/menus/BoutonAjoutActivite';
 import { BoutonReglages } from '@/components/ui/BoutonReglages';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDecalageBandeau } from '@/components/ui/BandeauSeance';
 import { basculerSport } from '@/data/accueil/menu';
 import { definirSelection, useMenu } from '@/stores/menu';
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { avecAlpha, clair, rayon } from '@/theme/couleurs';
+import { rayon } from '@/theme/couleurs';
 import { couleurSport, SPORTS, type CleSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -22,55 +21,15 @@ import { partsAnneau } from '@/data/outils/anneau';
 // `gauche` : un bouton à poser à la place du menu des sports (Santé y met son check-in, le filtre par sport n'y a pas de sens).
 const CIRCONFERENCE = 2 * Math.PI * 18; // l'anneau mesure 38 pt, trait centré à 18 pt du milieu
 
-const VERRE = isLiquidGlassAvailable();
-const HAUT_RANGEE = 44;
-const OPACITE_VERRE = 0.4; // le verre est volontairement discret : celui de l'en-tête natif des Paramètres se remarque à peine
-const DISTANCE_FONDU = 24; // le flou passe de 0 à 100 % sur 24 pt de défilement
-
-/**
- * La hauteur que le contenu doit laisser libre en haut quand la barre flotte au-dessus de lui (`flotte`) : barre d'état (sauf `sansEncoche`), bandeau de séance éventuel et rangée de 44 pt.
- * `sansEncoche` : pour un défilement sous l'encoche en `contentInsetAdjustmentBehavior="automatic"`, qui ajoute déjà tout seul la place de la barre d'état.
- */
-function Voile({ verre, fond, clair: modeClair, opacite, style }: { verre: boolean; fond: string; clair: boolean; opacite: number; style: StyleProp<ViewStyle> }) {
-  return verre ? (
-    <GlassView glassEffectStyle="regular" colorScheme={modeClair ? 'light' : 'dark'} pointerEvents="none" style={[style, { opacity: opacite }]} />
-  ) : (
-    <View pointerEvents="none" style={[style, { backgroundColor: avecAlpha(fond, 0.5 * (opacite / OPACITE_VERRE)) }]} />
-  );
-}
-
-export function useHautBarreSports(sansEncoche = false): number {
-  const haut = useSafeAreaInsets().top;
-  return (sansEncoche ? 0 : haut) + useDecalageBandeau() + HAUT_RANGEE;
-}
-
-/**
- * Comme l'en-tête natif des pages poussées : le fond de verre n'apparaît que lorsque du contenu passe sous la barre.
- * Retourne `sous` (à passer à `<BarreSports sous>`) et `onScroll` (à poser sur le défilement).
- * `automatique` : le défilement est en `contentInsetAdjustmentBehavior="automatic"` : au repos, iOS le place à -(hauteur de la barre d'état), pas à 0.
- */
-export function useFlouSousBarre(automatique = false) {
-  const haut = useSafeAreaInsets().top;
-  const progres = useRef(new Animated.Value(0)).current; // 0 = pas de flou, 1 = plein flou
-  const repos = automatique ? -haut : 0;
-  const onScroll = useCallback(
-    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const y = e.nativeEvent.contentOffset.y - repos;
-      progres.setValue(Math.min(1, Math.max(0, y / DISTANCE_FONDU))); // le flou apparaît progressivement pendant les premiers points de défilement
-    },
-    [repos, progres],
-  );
-  return { progres, onScroll };
-}
-
-export function BarreSports({ titre, gauche, flotte = false, progres }: { titre: string; gauche?: ReactNode; flotte?: boolean; progres?: Animated.Value }) {
+// Le filtre des sports : le bouton rond (anneau de couleurs) et son menu. Réutilisé par l'en-tête des onglets (EnteteOnglet) et par BarreSports.
+export function FiltreSports() {
   const p = usePalette();
-  const haut = useSafeAreaInsets().top + useDecalageBandeau(); // + le bandeau « Séance en cours » s'il est affiché (il flotte au-dessus)
-  const { familles, selection, filtre } = useMenu();
+  const haut = useSafeAreaInsets().top;
+  const { familles, selection } = useMenu();
   const [menuOuvert, setMenuOuvert] = useState(false);
   // Les cases cochées dans le menu ouvert : une copie de travail, appliquée seulement par « Appliquer »
   const [brouillon, setBrouillon] = useState<string[]>([]);
-  const sansSport = !familles.length;
+  if (!familles.length) return null;
 
   const nom = (f: string) => SPORTS[f as CleSport]?.nom ?? SPORTS.autre.nom;
   const resume = selection.length ? selection.map(nom).join(', ') : 'Tous les sports';
@@ -85,64 +44,42 @@ export function BarreSports({ titre, gauche, flotte = false, progres }: { titre:
   };
 
   return (
-    <View style={[styles.barre, flotte ? styles.flotte : null, { paddingTop: haut }]}>
-      {/* Barre flottante : le contenu défile dessous, on le voit flouté à travers un fond de verre (iOS 26), ou estompé ailleurs */}
-      {flotte ? (
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, progres ? { opacity: progres } : null]}>
-          {/* Comme l'en-tête natif : le flou couvre la rangée et apparaît progressivement avec le défilement */}
-          <Voile verre={VERRE} fond={p.fond} clair={p.fond === clair.fond} opacite={OPACITE_VERRE} style={[StyleSheet.absoluteFill]} />
-        </Animated.View>
-      ) : null}
-      <View style={styles.rangee}>
-        {/* Le titre est centré sur l'écran, quelle que soit la largeur du déclencheur à gauche et des boutons à droite */}
-        <View pointerEvents="none" style={styles.centre}>
-          <Text accessibilityRole="header" numberOfLines={1} style={[styles.titre, { color: p.texte }]}>
-            {titre}
-          </Text>
+    <>
+
+      <Pressable
+        onPress={ouvrirMenu}
+        accessibilityRole="button"
+        accessibilityLabel={`Sports : ${resume}. Changer`}
+        accessibilityState={{ expanded: menuOuvert }}
+        style={({ pressed }) => [styles.declencheur, { opacity: pressed ? 0.7 : 1 }]}
+      >
+        {/* Un anneau coupé en parts égales, une par sport actif, chacune de la couleur du sport (maquette 4 du 7 déc.) ;
+            sur « Tous », le contour neutre, exactement comme le rond de profil. Le symbole du filtre au centre. */}
+        <View style={[styles.anneau, { backgroundColor: p.surface2, borderColor: selection.length ? 'transparent' : p.traitFort }]}>
+          <View style={styles.filtre}>
+            <View style={[styles.trait, { width: 18, backgroundColor: p.texteDoux }]} />
+            <View style={[styles.trait, { width: 12, backgroundColor: p.texteDoux }]} />
+            <View style={[styles.trait, { width: 6, backgroundColor: p.texteDoux }]} />
+          </View>
         </View>
-        <View style={styles.gauche}>
-          {gauche !== undefined ? gauche : sansSport ? null : (
-            <Pressable
-              onPress={ouvrirMenu}
-              accessibilityRole="button"
-              accessibilityLabel={`Sports : ${resume}. Changer`}
-              accessibilityState={{ expanded: menuOuvert }}
-              style={({ pressed }) => [styles.declencheur, { opacity: pressed ? 0.7 : 1 }]}
-            >
-              {/* Un anneau coupé en parts égales, une par sport actif, chacune de la couleur du sport (maquette 4 du 7 déc.) ;
-                  sur « Tous », le contour neutre, exactement comme le rond de profil. Le symbole du filtre au centre. */}
-              <View style={[styles.anneau, { backgroundColor: p.surface2, borderColor: selection.length ? 'transparent' : p.traitFort }]}>
-                <View style={styles.filtre}>
-                  <View style={[styles.trait, { width: 18, backgroundColor: p.texteDoux }]} />
-                  <View style={[styles.trait, { width: 12, backgroundColor: p.texteDoux }]} />
-                  <View style={[styles.trait, { width: 6, backgroundColor: p.texteDoux }]} />
-                </View>
-              </View>
-              {selection.length ? (
-                <Svg width={38} height={38} viewBox="0 0 38 38" style={{ position: 'absolute', left: 2, top: 2 }} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  {partsAnneau(selection.length).map((part, i) => (
-                    <Circle
-                      key={selection[i]}
-                      cx={19}
-                      cy={19}
-                      r={18}
-                      fill="none"
-                      stroke={couleurSport(p, selection[i])}
-                      strokeWidth={2.5}
-                      strokeDasharray={`${(part.longueur / 360) * CIRCONFERENCE} ${CIRCONFERENCE}`}
-                      transform={`rotate(${part.depart} 19 19)`}
-                    />
-                  ))}
-                </Svg>
-              ) : null}
-            </Pressable>
-          )}
-        </View>
-        <View style={styles.droite}>
-          <BoutonAjoutActivite haut={haut} />
-          <BoutonReglages />
-        </View>
-      </View>
+        {selection.length ? (
+          <Svg width={38} height={38} viewBox="0 0 38 38" style={{ position: 'absolute', left: 2, top: 2 }} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {partsAnneau(selection.length).map((part, i) => (
+              <Circle
+                key={selection[i]}
+                cx={19}
+                cy={19}
+                r={18}
+                fill="none"
+                stroke={couleurSport(p, selection[i])}
+                strokeWidth={2.5}
+                strokeDasharray={`${(part.longueur / 360) * CIRCONFERENCE} ${CIRCONFERENCE}`}
+                transform={`rotate(${part.depart} 19 19)`}
+              />
+            ))}
+          </Svg>
+        ) : null}
+      </Pressable>
 
       {/* Le menu des sports : toucher à côté le ferme sans rien changer */}
       <Modal visible={menuOuvert} transparent animationType="fade" onRequestClose={() => setMenuOuvert(false)}>
@@ -169,6 +106,29 @@ export function BarreSports({ titre, gauche, flotte = false, progres }: { titre:
           </Pressable>
         </View>
       </Modal>
+    </>
+  );
+}
+
+export function BarreSports({ titre, gauche }: { titre: string; gauche?: ReactNode }) {
+  const p = usePalette();
+  const haut = useSafeAreaInsets().top + useDecalageBandeau(); // + le bandeau « Séance en cours » s'il est affiché (il flotte au-dessus)
+
+  return (
+    <View style={[styles.barre, { borderBottomColor: p.trait, paddingTop: haut }]}>
+      <View style={styles.rangee}>
+        {/* Le titre est centré sur l'écran, quelle que soit la largeur du déclencheur à gauche et des boutons à droite */}
+        <View pointerEvents="none" style={styles.centre}>
+          <Text accessibilityRole="header" numberOfLines={1} style={[styles.titre, { color: p.texte }]}>
+            {titre}
+          </Text>
+        </View>
+        <View style={styles.gauche}>{gauche !== undefined ? gauche : <FiltreSports />}</View>
+        <View style={styles.droite}>
+          <BoutonAjoutActivite haut={haut} />
+          <BoutonReglages />
+        </View>
+      </View>
     </View>
   );
 }
@@ -197,7 +157,6 @@ function Ligne({ nom, couleur, coche, onPress, role }: { nom: string; couleur: s
 
 const styles = StyleSheet.create({
   barre: {},
-  flotte: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20 },
   rangee: { height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 14 },
   centre: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   titre: { fontFamily: police.titre700, fontSize: 17, lineHeight: 22, letterSpacing: -0.2, maxWidth: '40%' },

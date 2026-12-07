@@ -17,7 +17,7 @@ export default function SanteLayout() {
         contentStyle: { backgroundColor: p.fond },
       }}
     >
-      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="index" />
       <Stack.Screen name="sommeil" options={{ title: 'Sommeil' }} />
       <Stack.Screen name="forme" options={{ title: 'État de forme' }} />
       <Stack.Screen name="pilier" options={{ title: 'Détail' }} />

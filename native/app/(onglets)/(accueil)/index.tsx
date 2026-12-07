@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccueilSansDonnee } from '@/components/ecrans/AccueilSansDonnee';
 import { BandeauConnexion } from '@/components/ecrans/BandeauConnexion';
 import { BandeauEdition } from '@/components/ecrans/BandeauEdition';
-import { BarreSports, useFlouSousBarre, useHautBarreSports } from '@/components/graphes/BarreSports';
+import { EnteteOnglet } from '@/components/menus/EnteteOnglet';
 import { BibliothequeWidgets } from '@/components/widgets/BibliothequeWidgets';
 import { Bouton } from '@/components/ui/Bouton';
 import { EtatVide } from '@/components/ecrans/EtatVide';
@@ -39,8 +39,6 @@ import { COMPOSANTS, WidgetBientot } from '@/widgets/registre-composants';
 export default function Accueil() {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
-  const flou = useFlouSousBarre(true);
-  const hautBarre = useHautBarreSports(true); // le défilement est en « automatic » : iOS ajoute déjà la barre d'état
   const router = useRouter();
   const { filtre, familles } = useMenu();
   const { donnees, chargement, actualisation, recharger } = useDonneesAccueil();
@@ -147,16 +145,15 @@ export default function Accueil() {
   return (
     <View style={[styles.page, { backgroundColor: 'transparent' }]}>
       <FondDegrade />
-      <BarreSports titre="Accueil" flotte progres={flou.progres} />
+      <EnteteOnglet titre="Accueil" />
       <ScrollView
         ref={defile}
         scrollEnabled={!enGlisse}
         scrollEventThrottle={16}
         onScroll={(e) => {
           decalageDefilement.current = e.nativeEvent.contentOffset.y;
-          flou.onScroll(e);
         }}
-        contentContainerStyle={[styles.contenu, { paddingTop: hautBarre + HAUT_PAGE, paddingBottom: 16 + (enEdition ? 100 : 0) }]}
+        contentContainerStyle={[styles.contenu, { paddingBottom: 16 + (enEdition ? 100 : 0) }]}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"

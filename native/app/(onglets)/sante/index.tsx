@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Boite, Emplacement, GrilleWidgets } from '@/components/widgets/GrilleWidgets';
 import { CourbeLissee } from '@/components/graphes/CourbeLissee';
 import { JaugePilier } from '@/components/graphes/JaugePilier';
-import { BarreSports, useFlouSousBarre, useHautBarreSports } from '@/components/graphes/BarreSports';
+import { EnteteOnglet } from '@/components/menus/EnteteOnglet';
 import { BoutonCheckin } from '@/components/ui/BoutonCheckin';
 import { Tuile } from '@/components/ui/Tuile';
 import { CLES_RESSENTI, jusquAuDernierIndice, serieEtatDeForme } from '@/data/sante/forme-sante';
@@ -33,8 +33,6 @@ const BARRE_ONGLETS = 72;
 function Sante() {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
-  const flou = useFlouSousBarre(true);
-  const hautBarre = useHautBarreSports(true); // le défilement est en « automatic » : iOS ajoute déjà la barre d'état
   const router = useRouter();
   const { nuits, chargement, erreur, actualisation, recharger, rechargerSilencieux } = useDonneesSommeil();
   const { metriques, chargement: chargementMetriques, erreur: erreurMetriques, recharger: rechargerMetriques } = useMetriques();
@@ -70,12 +68,10 @@ function Sante() {
   return (
     <View style={[styles.page, { backgroundColor: 'transparent' }]}>
       <FondDegrade />
-      <BarreSports titre="Santé" flotte progres={flou.progres} gauche={<BoutonCheckin reponses={reponses} onPress={() => aller('/sante/checkin')} />} />
+      <EnteteOnglet titre="Santé" gauche={<BoutonCheckin reponses={reponses} onPress={() => aller('/sante/checkin')} />} />
       <ScrollView
-        onScroll={flou.onScroll}
-        scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={[styles.contenu, { paddingTop: hautBarre + HAUT_PAGE, paddingBottom: bas + BARRE_ONGLETS }]}
+        contentContainerStyle={[styles.contenu, { paddingTop: HAUT_PAGE, paddingBottom: bas + BARRE_ONGLETS }]}
         refreshControl={<RefreshControl refreshing={actualisation} onRefresh={() => void Promise.all([recharger(), rechargerMetriques(), rechargerMesures()])} tintColor={p.texteDoux} />}
       >
         <Text style={[typo.micro, { color: p.texteMuet, textTransform: 'capitalize' }]}>{date}</Text>

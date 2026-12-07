@@ -3,7 +3,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BarreSports, useFlouSousBarre, useHautBarreSports } from '@/components/graphes/BarreSports';
+import { EnteteOnglet } from '@/components/menus/EnteteOnglet';
 import { BarresEmpilees } from '@/components/graphes/BarresEmpilees';
 import { BarresHebdo } from '@/components/graphes/BarresHebdo';
 import { BarresMois } from '@/components/graphes/BarresMois';
@@ -91,8 +91,6 @@ export default function Bilan() {
   const p = usePalette();
   const router = useRouter();
   const bas = useSafeAreaInsets().bottom;
-  const hautBarre = useHautBarreSports();
-  const flou = useFlouSousBarre();
   const { filtre } = useMenu();
   // « Aujourd'hui » : l'onglet reste ouvert en arrière-plan, donc on le remet à jour en revenant sur l'écran ou dans l'app (minuit, Nouvel An)
   const [maintenant, setMaintenant] = useState(() => new Date());
@@ -345,11 +343,10 @@ export default function Bilan() {
   return (
     <View style={[styles.page, { backgroundColor: 'transparent' }]}>
       <FondDegrade />
-      <BarreSports titre="Bilan" flotte progres={flou.progres} />
+      <EnteteOnglet titre="Bilan" />
       <ScrollView
-        onScroll={flou.onScroll}
-        scrollEventThrottle={16}
-        contentContainerStyle={[styles.contenu, { paddingTop: hautBarre + HAUT_PAGE, paddingBottom: bas + BARRE_ONGLETS }]}
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={[styles.contenu, { paddingBottom: bas + BARRE_ONGLETS }]}
         refreshControl={<RefreshControl refreshing={actualisation} onRefresh={recharger} tintColor={p.texteDoux} />}
       >
         {/* Pas de titre à l'écran (l'onglet du bas et les pastilles d'année le disent déjà) ; VoiceOver le lit quand même */}

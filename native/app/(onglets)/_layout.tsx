@@ -25,7 +25,7 @@ export default function OngletsLayout() {
   return (
     <View style={{ flex: 1 }}>
     <NativeTabs hidden={barreMasquee} tintColor={teinte} labelStyle={{ fontFamily: police.texte600 }}>
-      <NativeTabs.Trigger name="index">
+      <NativeTabs.Trigger name="(accueil)">
         <NativeTabs.Trigger.Label>Accueil</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
       </NativeTabs.Trigger>
