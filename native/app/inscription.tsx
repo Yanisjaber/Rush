@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChampTexte } from '@/components/champs/ChampTexte';
@@ -135,166 +136,172 @@ export default function Inscription() {
         keyboardDismissMode="interactive"
       >
         {etape === 'formulaire' ? (
-          <View style={{ gap: espace.e4 }}>
-            <View style={{ gap: espace.e2 }}>
-              <Text accessibilityRole="header" style={[styles.titre, { color: p.texte }]}>Créer un compte</Text>
-            </View>
+          <Animated.View entering={FadeIn.duration(280)}>
+            <View style={{ gap: espace.e4 }}>
+              <View style={{ gap: espace.e2 }}>
+                <Text accessibilityRole="header" style={[styles.titre, { color: p.texte }]}>Créer un compte</Text>
+              </View>
 
-            <ChampTexte
-              etiquette="E-mail"
-              value={email}
-              onChangeText={setEmail}
-              placeholder="toi@exemple.fr"
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="email"
-              textContentType="username"
-              keyboardType="email-address"
-              returnKeyType="next"
-              onSubmitEditing={() => champMdp.current?.focus()}
-              accessibilityLabel="Adresse e-mail"
-            />
-
-            <View>
               <ChampTexte
-                ref={champMdp}
-                etiquette="Mot de passe"
-                value={motDePasse}
-                onChangeText={setMotDePasse}
-                placeholder="Choisis un mot de passe"
-                secureTextEntry={!afficher}
+                etiquette="E-mail"
+                value={email}
+                onChangeText={setEmail}
+                placeholder="toi@exemple.fr"
                 autoCapitalize="none"
                 autoCorrect={false}
-                autoComplete="new-password"
-                textContentType="newPassword"
-                returnKeyType="done"
-                accessibilityLabel="Mot de passe"
-                style={{ paddingRight: 96 }}
+                autoComplete="email"
+                textContentType="username"
+                keyboardType="email-address"
+                returnKeyType="next"
+                onSubmitEditing={() => champMdp.current?.focus()}
+                accessibilityLabel="Adresse e-mail"
               />
-              <Pressable
-                onPress={() => setAfficher((a) => !a)}
-                accessibilityRole="button"
-                accessibilityLabel={afficher ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                style={styles.oeil}
-              >
-                <Text style={[typo.petit, { color: p.texteDoux, fontFamily: police.texte600 }]}>{afficher ? 'Masquer' : 'Afficher'}</Text>
-              </Pressable>
-            </View>
 
-            {/* La jauge et les règles qui se cochent en direct */}
-            <View accessibilityLiveRegion="polite" style={{ gap: espace.e2 }}>
-              <View style={styles.jauge} accessible accessibilityLabel={`Solidité du mot de passe : ${eval_.force} sur 4`}>
-                {[1, 2, 3, 4].map((i) => (
-                  <View key={i} style={[styles.segment, { backgroundColor: i <= eval_.force ? p.ok : p.trait }]} />
+              <View>
+                <ChampTexte
+                  ref={champMdp}
+                  etiquette="Mot de passe"
+                  value={motDePasse}
+                  onChangeText={setMotDePasse}
+                  placeholder="Choisis un mot de passe"
+                  secureTextEntry={!afficher}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="new-password"
+                  textContentType="newPassword"
+                  returnKeyType="done"
+                  accessibilityLabel="Mot de passe"
+                  style={{ paddingRight: 96 }}
+                />
+                <Pressable
+                  onPress={() => setAfficher((a) => !a)}
+                  accessibilityRole="button"
+                  accessibilityLabel={afficher ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                  style={styles.oeil}
+                >
+                  <Text style={[typo.petit, { color: p.texteDoux, fontFamily: police.texte600 }]}>{afficher ? 'Masquer' : 'Afficher'}</Text>
+                </Pressable>
+              </View>
+
+              {/* La jauge et les règles qui se cochent en direct */}
+              <View accessibilityLiveRegion="polite" style={{ gap: espace.e2 }}>
+                <View style={styles.jauge} accessible accessibilityLabel={`Solidité du mot de passe : ${eval_.force} sur 4`}>
+                  {[1, 2, 3, 4].map((i) => (
+                    <View key={i} style={[styles.segment, { backgroundColor: i <= eval_.force ? p.ok : p.trait }]} />
+                  ))}
+                </View>
+                {eval_.regles.map((r) => (
+                  <Text key={r.id} style={[typo.petit, { color: r.ok ? p.ok : p.texteMuet }]}>
+                    {r.ok ? '✓ ' : '○ '}
+                    {r.texte}
+                  </Text>
                 ))}
               </View>
-              {eval_.regles.map((r) => (
-                <Text key={r.id} style={[typo.petit, { color: r.ok ? p.ok : p.texteMuet }]}>
-                  {r.ok ? '✓ ' : '○ '}
-                  {r.texte}
-                </Text>
-              ))}
-            </View>
 
-            {/* L'accord : l'interrupteur natif d'iOS, comme sur l'écran des sports */}
-            <View style={styles.accord}>
-              <Switch
-                value={accord}
-                onValueChange={setAccord}
-                trackColor={{ true: p.ok, false: p.trait }}
-                ios_backgroundColor={p.trait}
-                accessibilityLabel="J'ai 15 ans ou plus et j'accepte la politique de confidentialité"
-              />
-              <Text style={[typo.petit, { color: p.texteDoux, flex: 1 }]}>
-                {"J'ai 15 ans ou plus et j'accepte la "}
-                <Text accessibilityRole="link" onPress={() => void Linking.openURL(ADRESSE_CONFIDENTIALITE).catch(() => {})} style={{ color: p.texte, textDecorationLine: 'underline' }}>
-                  politique de confidentialité
+              {/* L'accord : l'interrupteur natif d'iOS, comme sur l'écran des sports */}
+              <View style={styles.accord}>
+                <Switch
+                  value={accord}
+                  onValueChange={setAccord}
+                  trackColor={{ true: p.ok, false: p.trait }}
+                  ios_backgroundColor={p.trait}
+                  accessibilityLabel="J'ai 15 ans ou plus et j'accepte la politique de confidentialité"
+                />
+                <Text style={[typo.petit, { color: p.texteDoux, flex: 1 }]}>
+                  {"J'ai 15 ans ou plus et j'accepte la "}
+                  <Text accessibilityRole="link" onPress={() => void Linking.openURL(ADRESSE_CONFIDENTIALITE).catch(() => {})} style={{ color: p.texte, textDecorationLine: 'underline' }}>
+                    politique de confidentialité
+                  </Text>
+                  .
                 </Text>
-                .
-              </Text>
-            </View>
+              </View>
 
             
 
-            {/* Deux boutons natifs collés : créer le compte, ou revenir à la connexion */}
-            <View style={{ gap: espace.e2 }}>
-              <BoutonNatif taille="grand" libelle="Créer mon compte" teinte={p.texte} couleurTexte={p.fond} desactive={!pret} enCours={envoi} onPress={() => void creer()} />
-              <BoutonNatif taille="grand" libelle="J'ai déjà un compte" teinte={p.surface2} couleurTexte={p.texte} desactive={envoi} onPress={() => router.back()} />
+              {/* Deux boutons natifs collés : créer le compte, ou revenir à la connexion */}
+              <View style={{ gap: espace.e2 }}>
+                <BoutonNatif taille="grand" libelle="Créer mon compte" teinte={p.texte} couleurTexte={p.fond} desactive={!pret} enCours={envoi} onPress={() => void creer()} />
+                <BoutonNatif taille="grand" libelle="J'ai déjà un compte" teinte={p.surface2} couleurTexte={p.texte} desactive={envoi} onPress={() => router.back()} />
+              </View>
             </View>
-          </View>
+          </Animated.View>
         ) : null}
 
         {etape === 'code' ? (
-          <View style={{ gap: espace.e4 }}>
-            <View style={{ gap: espace.e2 }}>
-              <Text accessibilityRole="header" style={[styles.titre, { color: p.texte }]}>Entre ton code</Text>
-              <Text style={[typo.corps, { color: p.texteDoux }]}>Envoyé à {email.trim()}. Il est valable 1 heure.</Text>
-            </View>
-
-            {/* Un seul champ caché reçoit la saisie (et le code proposé par le clavier) ; les cases l'affichent */}
-            <View style={styles.codeZone}>
-              <View style={styles.codeLigne} accessible={false} importantForAccessibility="no-hide-descendants">
-                {Array.from({ length: LONGUEUR_CODE }, (_, i) => i).map((i) => (
-                  <View key={i} style={[styles.codeCase, { backgroundColor: p.surface, borderColor: i === Math.min(code.length, LONGUEUR_CODE - 1) ? p.texte : p.trait }]}>
-                    <Text style={[styles.codeChiffre, { color: p.texte }]}>{code[i] ?? ''}</Text>
-                  </View>
-                ))}
+          <Animated.View entering={FadeIn.duration(280)}>
+            <View style={{ gap: espace.e4 }}>
+              <View style={{ gap: espace.e2 }}>
+                <Text accessibilityRole="header" style={[styles.titre, { color: p.texte }]}>Entre ton code</Text>
+                <Text style={[typo.corps, { color: p.texteDoux }]}>Envoyé à {email.trim()}. Il est valable 1 heure.</Text>
               </View>
-              <TextInput
-                ref={champCode}
-                value={code}
-                onChangeText={gerer}
-                autoFocus
-                keyboardType="number-pad"
-                textContentType="oneTimeCode"
-                autoComplete="sms-otp"
-                maxLength={LONGUEUR_CODE}
-                caretHidden
-                accessibilityLabel={`Code à ${LONGUEUR_CODE} chiffres reçu par e-mail`}
-                style={styles.codeChamp}
-              />
-            </View>
 
-            {info ? <Text accessibilityLiveRegion="polite" style={[typo.petit, { color: p.texteDoux }]}>{info}</Text> : null}
+              {/* Un seul champ caché reçoit la saisie (et le code proposé par le clavier) ; les cases l'affichent */}
+              <View style={styles.codeZone}>
+                <View style={styles.codeLigne} accessible={false} importantForAccessibility="no-hide-descendants">
+                  {Array.from({ length: LONGUEUR_CODE }, (_, i) => i).map((i) => (
+                    <View key={i} style={[styles.codeCase, { backgroundColor: p.surface, borderColor: i === Math.min(code.length, LONGUEUR_CODE - 1) ? p.texte : p.trait }]}>
+                      <Text style={[styles.codeChiffre, { color: p.texte }]}>{code[i] ?? ''}</Text>
+                    </View>
+                  ))}
+                </View>
+                <TextInput
+                  ref={champCode}
+                  value={code}
+                  onChangeText={gerer}
+                  autoFocus
+                  keyboardType="number-pad"
+                  textContentType="oneTimeCode"
+                  autoComplete="sms-otp"
+                  maxLength={LONGUEUR_CODE}
+                  caretHidden
+                  accessibilityLabel={`Code à ${LONGUEUR_CODE} chiffres reçu par e-mail`}
+                  style={styles.codeChamp}
+                />
+              </View>
+
+              {info ? <Text accessibilityLiveRegion="polite" style={[typo.petit, { color: p.texteDoux }]}>{info}</Text> : null}
             
 
-            {/* Boutons natifs (verre liquide sur iOS 26), collés : valider le code, ou en redemander un */}
-            <View style={{ gap: espace.e2 }}>
-              <BoutonNatif taille="grand" libelle="Valider" teinte={p.texte} couleurTexte={p.fond} desactive={code.length !== LONGUEUR_CODE && !parcoursDev} enCours={envoi} onPress={() => void valider(code)} />
-              <BoutonNatif
-                taille="grand"
-                libelle={attente > 0 ? `Renvoyer le code dans 0:${String(attente).padStart(2, '0')}` : 'Renvoyer le code'}
-                teinte={p.surface2}
-                couleurTexte={p.texte}
-                desactive={attente > 0 || envoi}
-                onPress={() => void renvoyer()}
-              />
-            </View>
+              {/* Boutons natifs (verre liquide sur iOS 26), collés : valider le code, ou en redemander un */}
+              <View style={{ gap: espace.e2 }}>
+                <BoutonNatif taille="grand" libelle="Valider" teinte={p.texte} couleurTexte={p.fond} desactive={code.length !== LONGUEUR_CODE && !parcoursDev} enCours={envoi} onPress={() => void valider(code)} />
+                <BoutonNatif
+                  taille="grand"
+                  libelle={attente > 0 ? `Renvoyer le code dans 0:${String(attente).padStart(2, '0')}` : 'Renvoyer le code'}
+                  teinte={p.surface2}
+                  couleurTexte={p.texte}
+                  desactive={attente > 0 || envoi}
+                  onPress={() => void renvoyer()}
+                />
+              </View>
 
-            <View style={[styles.astuce, { backgroundColor: p.surface, borderColor: p.trait }]}>
-              <Text style={[typo.petit, { color: p.texteDoux }]}>
-                <Text style={{ fontFamily: police.texte600, color: p.texte }}>Pas de mail ?</Text> Regarde dans tes spams, ou vérifie l'adresse.
-              </Text>
-              <BoutonNatif
-                libelle="Changer d'adresse e-mail"
-                teinte={p.surface2}
-                couleurTexte={p.texte}
-                onPress={() => {
-                  setErreur('');
-                  setInfo('');
-                  setEtape('formulaire');
-                }}
-              />
+              <View style={[styles.astuce, { backgroundColor: p.surface, borderColor: p.trait }]}>
+                <Text style={[typo.petit, { color: p.texteDoux }]}>
+                  <Text style={{ fontFamily: police.texte600, color: p.texte }}>Pas de mail ?</Text> Regarde dans tes spams, ou vérifie l'adresse.
+                </Text>
+                <BoutonNatif
+                  libelle="Changer d'adresse e-mail"
+                  teinte={p.surface2}
+                  couleurTexte={p.texte}
+                  onPress={() => {
+                    setErreur('');
+                    setInfo('');
+                    setEtape('formulaire');
+                  }}
+                />
+              </View>
             </View>
-          </View>
+          </Animated.View>
         ) : null}
 
         {etape === 'bienvenue' ? (
-          <View style={{ gap: espace.e5 }}>
-            <CarteChiffre etiquette="Bienvenue, dossard n°" valeur={numero != null ? String(numero).padStart(4, '0') : 'Rush'} detail="Compte activé" />
-            <Text style={[typo.corps, { color: p.texteDoux, textAlign: 'center' }]}>Ton compte est prêt. Ensuite, on règle ton profil et tes sports.</Text>
-            <BoutonNatif taille="grand" libelle="Commencer" teinte={p.texte} couleurTexte={p.fond} onPress={terminerBienvenue} />
-          </View>
+          <Animated.View entering={FadeIn.duration(280)}>
+            <View style={{ gap: espace.e5 }}>
+              <CarteChiffre etiquette="Bienvenue, dossard n°" valeur={numero != null ? String(numero).padStart(4, '0') : 'Rush'} detail="Compte activé" />
+              <Text style={[typo.corps, { color: p.texteDoux, textAlign: 'center' }]}>Ton compte est prêt. Ensuite, on règle ton profil et tes sports.</Text>
+              <BoutonNatif taille="grand" libelle="Commencer" teinte={p.texte} couleurTexte={p.fond} onPress={terminerBienvenue} />
+            </View>
+          </Animated.View>
         ) : null}
       </ScrollView>
     </KeyboardAvoidingView>
