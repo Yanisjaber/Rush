@@ -86,6 +86,82 @@ export const SOURCES: readonly Source[] = [
   { id: 'cronometer', nom: 'Cronometer', initiale: 'Cr', apporte: ['Nutrition'], phrase: 'Calories et nutriments depuis Cronometer.', branchable: false },
 ];
 
+/** Ce qu'une source couvre : une marque peut en avoir plusieurs (Garmin fait de la course, du vélo, de la natation, de la muscu et de la récupération). C'est ce que filtre le bouton à côté de la recherche. */
+export type Categorie = 'Course' | 'Vélo' | 'Natation' | 'Muscu' | 'Hybride' | 'Récupération' | 'Nutrition' | 'Plans et analyse';
+export const CATEGORIES: readonly Categorie[] = ['Course', 'Vélo', 'Natation', 'Muscu', 'Hybride', 'Récupération', 'Nutrition', 'Plans et analyse'];
+
+const TOUT_SPORT: readonly Categorie[] = ['Course', 'Vélo', 'Natation'];
+export const CATEGORIES_SOURCE: Record<string, readonly Categorie[]> = {
+  strava: ['Course', 'Vélo', 'Natation', 'Muscu'],
+  komoot: ['Course', 'Vélo'],
+  ridewithgps: ['Vélo'],
+  alltrails: ['Course'],
+  wikiloc: ['Course', 'Vélo'],
+  relive: ['Course', 'Vélo'],
+  hyrox: ['Hybride', 'Course', 'Muscu'],
+  nike: ['Course'],
+  adidas: ['Course'],
+  decathlon: ['Course', 'Vélo'],
+  runkeeper: ['Course'],
+  mapmyrun: ['Course', 'Vélo'],
+  apple: ['Course', 'Vélo', 'Natation', 'Muscu', 'Récupération'],
+  garmin: ['Course', 'Vélo', 'Natation', 'Muscu', 'Récupération'],
+  polar: ['Course', 'Vélo', 'Natation', 'Muscu', 'Récupération'],
+  suunto: TOUT_SPORT,
+  coros: TOUT_SPORT,
+  amazfit: ['Course', 'Vélo', 'Natation', 'Récupération'],
+  huawei: ['Course', 'Vélo', 'Natation', 'Récupération'],
+  samsung: ['Course', 'Vélo', 'Natation', 'Récupération'],
+  withings: ['Course', 'Récupération'],
+  xiaomi: ['Course', 'Récupération'],
+  fitbit: ['Course', 'Natation', 'Récupération'],
+  health: ['Course', 'Vélo', 'Natation', 'Muscu', 'Récupération'],
+  googlefit: ['Course', 'Vélo', 'Récupération'],
+  wahoo: ['Vélo', 'Course'],
+  igpsport: ['Vélo'],
+  bryton: ['Vélo'],
+  hammerhead: ['Vélo'],
+  sigma: ['Vélo'],
+  lezyne: ['Vélo'],
+  magene: ['Vélo'],
+  coospo: ['Vélo', 'Course'],
+  stages: ['Vélo'],
+  stryd: ['Course'],
+  zwift: ['Vélo', 'Course'],
+  rouvy: ['Vélo'],
+  mywhoosh: ['Vélo'],
+  trainerroad: ['Vélo', 'Plans et analyse'],
+  peloton: ['Vélo', 'Course', 'Muscu'],
+  concept2: ['Hybride'],
+  tp: ['Plans et analyse', 'Course', 'Vélo', 'Natation'],
+  inter: ['Plans et analyse', 'Course', 'Vélo', 'Natation'],
+  finalsurge: ['Plans et analyse', 'Course', 'Vélo', 'Natation'],
+  runalyze: ['Plans et analyse', 'Course'],
+  xert: ['Plans et analyse', 'Vélo'],
+  swim: ['Natation'],
+  form: ['Natation'],
+  finis: ['Natation'],
+  myswimpro: ['Natation', 'Plans et analyse'],
+  swimmo: ['Natation'],
+  hevy: ['Muscu'],
+  strong: ['Muscu'],
+  fitbod: ['Muscu'],
+  jefit: ['Muscu'],
+  myfitnesspal: ['Nutrition'],
+  yazio: ['Nutrition'],
+  virtuafood: ['Nutrition'],
+  cronometer: ['Nutrition'],
+  whoop: ['Récupération'],
+  oura: ['Récupération'],
+  elitehrv: ['Récupération'],
+  hrv4: ['Récupération'],
+  sleepcycle: ['Récupération'],
+};
+
+export function categoriesDe(id: string): readonly Categorie[] {
+  return CATEGORIES_SOURCE[id] ?? [];
+}
+
 /** L'état d'une source : connectée si on le sait, disponible si son code existe, sinon bientôt. Seule Strava peut être « connectée » pour l'instant. */
 export function etatSource(s: Source, connectees: ReadonlySet<string>): EtatSource {
   if (connectees.has(s.id)) return 'connecte';
@@ -117,22 +193,20 @@ export const FAMILLES: readonly { nom: string; ids: readonly string[] }[] = [
 /** Les sources rangées par famille (les familles vides après une recherche disparaissent) ; dans chaque famille : connectées, disponibles, puis bientôt. */
 export function sourcesParFamille(connectees: ReadonlySet<string>, recherche = '', filtres: FiltresSources = SANS_FILTRE): { nom: string; items: { source: Source; etat: EtatSource }[] }[] {
   const triees = sourcesTriees(connectees, recherche).filter((x) => filtres.etat === 'tous' || x.etat === filtres.etat);
-  return FAMILLES.filter((f) => !filtres.famille || f.nom === filtres.famille)
-    .map((f) => ({ nom: f.nom, items: triees.filter((x) => f.ids.includes(x.source.id)) }))
-    .filter((f) => f.items.length > 0);
+  const gardees = triees.filter((x) => !filtres.categorie || categoriesDe(x.source.id).includes(filtres.categorie));
+  return FAMILLES.map((f) => ({ nom: f.nom, items: gardees.filter((x) => f.ids.includes(x.source.id)) })).filter((f) => f.items.length > 0);
 }
 
-/** Les filtres du bouton à côté de la recherche : un état (ou tous) et une famille (ou toutes). */
+/** Les filtres du bouton à côté de la recherche : un état (ou tous) et une catégorie (ou toutes : une marque est gardée si elle a cette catégorie parmi les siennes). */
 export interface FiltresSources {
   etat: 'tous' | EtatSource;
-  /** Le nom d'une famille, ou null pour toutes. */
-  famille: string | null;
+  categorie: Categorie | null;
 }
-export const SANS_FILTRE: FiltresSources = { etat: 'tous', famille: null };
+export const SANS_FILTRE: FiltresSources = { etat: 'tous', categorie: null };
 
 /** Combien de filtres sont actifs (0, 1 ou 2) : sert au point du bouton. */
 export function nbFiltresActifs(f: FiltresSources): number {
-  return (f.etat !== 'tous' ? 1 : 0) + (f.famille ? 1 : 0);
+  return (f.etat !== 'tous' ? 1 : 0) + (f.categorie ? 1 : 0);
 }
 
 /** Les sources dans l'ordre d'affichage : connectées d'abord, puis disponibles, puis bientôt ; l'ordre du catalogue sinon. */

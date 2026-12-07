@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { correspond, etatSource, FAMILLES, nbFiltresActifs, SANS_FILTRE, SOURCES, sourcesParFamille, sourcesTriees } from '../../src/data/connexions/sources.ts';
+import { CATEGORIES, categoriesDe, correspond, etatSource, FAMILLES, nbFiltresActifs, SANS_FILTRE, SOURCES, sourcesParFamille, sourcesTriees } from '../../src/data/connexions/sources.ts';
 
 test('identifiants uniques, Strava seule branchable', () => {
   assert.ok(SOURCES.length >= 18);
@@ -58,15 +58,25 @@ test('par famille : Strava en tête de sa famille, les familles vides disparaiss
   assert.deepEqual(sourcesParFamille(new Set(), 'zzzz'), []);
 });
 
-test('les filtres : état, famille, et les deux ensemble avec la recherche', () => {
+test('chaque source a au moins une catégorie, et seulement des catégories connues', () => {
+  for (const s of SOURCES) {
+    const c = categoriesDe(s.id);
+    assert.ok(c.length > 0, `${s.id} sans catégorie`);
+    assert.ok(c.every((k) => CATEGORIES.includes(k)), `${s.id} : catégorie inconnue`);
+  }
+});
+
+test('les filtres : état, catégorie (une marque peut en avoir plusieurs), avec la recherche', () => {
   const co = new Set(['strava']);
-  const connectees = sourcesParFamille(co, '', { etat: 'connecte', famille: null });
-  assert.deepEqual(connectees.map((f) => f.items.map((i) => i.source.id)), [['strava']]);
-  const natation = sourcesParFamille(co, '', { etat: 'tous', famille: 'Natation' });
-  assert.deepEqual(natation.map((f) => f.nom), ['Natation']);
-  assert.deepEqual(sourcesParFamille(co, '', { etat: 'connecte', famille: 'Natation' }), []);
-  assert.deepEqual(sourcesParFamille(co, 'form', { etat: 'bientot', famille: 'Natation' }).map((f) => f.items.map((i) => i.source.id)), [['form']]);
+  const ids = (r: ReturnType<typeof sourcesParFamille>) => r.flatMap((f) => f.items.map((i) => i.source.id));
+  assert.deepEqual(ids(sourcesParFamille(co, '', { etat: 'connecte', categorie: null })), ['strava']);
+  // Garmin sort sous Natation, sous Muscu et sous Récupération, tout en restant rangé chez les montres
+  for (const k of ['Natation', 'Muscu', 'Récupération'] as const) assert.ok(ids(sourcesParFamille(co, '', { etat: 'tous', categorie: k })).includes('garmin'), k);
+  assert.ok(!ids(sourcesParFamille(co, '', { etat: 'tous', categorie: 'Nutrition' })).includes('garmin'));
+  assert.deepEqual(sourcesParFamille(co, '', { etat: 'tous', categorie: 'Nutrition' }).map((f) => f.nom), ['Nutrition']);
+  assert.deepEqual(sourcesParFamille(co, '', { etat: 'connecte', categorie: 'Hybride' }), []);
+  assert.deepEqual(ids(sourcesParFamille(co, 'finis', { etat: 'bientot', categorie: 'Natation' })), ['finis']);
   assert.equal(sourcesParFamille(co, '', SANS_FILTRE).reduce((n, f) => n + f.items.length, 0), SOURCES.length);
   assert.equal(nbFiltresActifs(SANS_FILTRE), 0);
-  assert.equal(nbFiltresActifs({ etat: 'bientot', famille: 'Natation' }), 2);
+  assert.equal(nbFiltresActifs({ etat: 'bientot', categorie: 'Natation' }), 2);
 });

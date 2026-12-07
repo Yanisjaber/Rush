@@ -5,7 +5,7 @@ import { IconeEtat, motEtat, PastilleSource } from '@/components/ecrans/GrilleSo
 import { Bouton } from '@/components/ui/Bouton';
 import { ToastHote } from '@/components/ui/ToastHote';
 import type { ConnexionStrava } from '@/data/acces/api';
-import type { EtatSource, Source } from '@/data/connexions/sources';
+import { categoriesDe, type EtatSource, type Source } from '@/data/connexions/sources';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -52,7 +52,7 @@ export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, onFe
                   </View>
                   <Text style={[typo.corps, { color: p.texteDoux }]}>{source.phrase}</Text>
                   <View style={styles.puces}>
-                    {source.apporte.map((d) => (
+                    {[...categoriesDe(source.id), ...source.apporte.filter((d) => !categoriesDe(source.id).some((c) => c === d))].map((d) => (
                       <View key={d} style={[styles.puce, { borderColor: p.traitFort }]}>
                         <Text style={[typo.micro, { color: p.texteDoux, textTransform: 'none', letterSpacing: 0 }]}>{d}</Text>
                       </View>
