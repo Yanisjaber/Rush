@@ -1,13 +1,13 @@
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { LOGOS, TAILLE_LOGO } from '@/data/connexions/logos';
+import { COULEUR_LOGO, LOGOS, TAILLE_LOGO } from '@/data/connexions/logos';
 import { SANS_FILTRE, sourcesParFamille, type EtatSource, type FiltresSources, type Source } from '@/data/connexions/sources';
 import { espace, fondCarte, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // La grille des sources de l'écran Connexions : une tuile par marque (pastille à initiales, nom, état), trois par ligne. Toucher une tuile ouvre sa feuille de détail.
-// Même tuile pour toutes les marques (aucune exception) : pastille (logo en une seule couleur si on en a un, sinon initiales), badge d'état sur son coin, nom, mot d'état. L'état se lit toujours avec une icône ET un mot (jamais la couleur seule). On ne copie pas les logos des marques ; Strava garde son logo dans sa propre carte (CarteStrava).
+// Même tuile pour toutes les marques (aucune exception) : pastille (logo en une seule couleur si on en a un, qui prend la couleur de la marque quand la source est connectée ; sinon initiales), badge d'état sur son coin, nom, mot d'état. L'état se lit toujours avec une icône ET un mot (jamais la couleur seule). On ne copie pas les logos des marques ; Strava garde son logo dans sa propre carte (CarteStrava).
 const ESPACE_TUILES = 8;
 
 export function IconeEtat({ etat, couleur, taille = 14 }: { etat: EtatSource; couleur: string; taille?: number }) {
@@ -55,7 +55,7 @@ function BadgeEtat({ etat, source }: { etat: EtatSource; source: Source }) {
 }
 
 /** La pastille à initiales d'une source. */
-export function PastilleSource({ source, taille = 44 }: { source: Source; taille?: number }) {
+export function PastilleSource({ source, taille = 44, connecte = false }: { source: Source; taille?: number; connecte?: boolean }) {
   const p = usePalette();
   const logo = LOGOS[source.id];
   return (
@@ -75,7 +75,7 @@ export function PastilleSource({ source, taille = 44 }: { source: Source; taille
     >
       {logo ? (
         <Svg width={Math.round(taille * (TAILLE_LOGO[source.id] ?? 0.58))} height={Math.round(taille * (TAILLE_LOGO[source.id] ?? 0.58))} viewBox="0 0 24 24">
-          <Path d={logo} fill={p.texte} />
+          <Path d={logo} fill={connecte ? COULEUR_LOGO[source.id] ?? p.texte : p.texte} />
         </Svg>
       ) : (
         <Text allowFontScaling={false} style={{ fontFamily: police.titre700, fontSize: Math.round(taille * 0.4), color: p.texte }}>
@@ -122,7 +122,7 @@ export function GrilleSources({ connectees, recherche = '', filtres = SANS_FILTR
                   style={[styles.tuile, { width: largeur, backgroundColor: fondCarte(p), borderColor: etat === 'connecte' ? p.ok : p.trait }]}
                 >
                   <View>
-                    <PastilleSource source={source} taille={50} />
+                    <PastilleSource source={source} taille={50} connecte={etat === 'connecte'} />
                     <BadgeEtat etat={etat} source={source} />
                   </View>
                   <Text numberOfLines={2} style={[typo.corpsFort, styles.nom, { color: p.texte }]}>

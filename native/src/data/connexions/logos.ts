@@ -56,5 +56,5 @@ export const LOGOS: Record<string, string> = { apple: LOGO_SANTE, strava: LOGO_S
 /** Part de la pastille occupée par le logo (0,58 par défaut) ; le logo de Garmin est un mot tout en largeur, il a besoin de plus de place. */
 export const TAILLE_LOGO: Record<string, number> = { garmin: 0.86, samsung: 0.86, adidas: 0.7, huawei: 0.66 };
 
-/** La couleur officielle de chaque logo (charte de la marque). Garmin et Hevy sont noirs : ils gardent la couleur du texte, pour rester lisibles en thème sombre. */
-export const COULEUR_LOGO: Record<string, string> = { apple: '#FF2D55', fitbit: '#00B0B9', komoot: '#6AA127' };
+/** La couleur officielle de chaque logo (charte de la marque), affichée quand la source est connectée. Les logos noirs ou bleu très sombre (Garmin, Hevy, Nike, Adidas, Samsung, AllTrails, Runkeeper, Peloton) gardent la couleur du texte, pour rester lisibles en thème sombre. */
+export const COULEUR_LOGO: Record<string, string> = { apple: '#FF2D55', strava: '#FC4C02', fitbit: '#00B0B9', komoot: '#6AA127', huawei: '#FF0000', xiaomi: '#FF6900', trainerroad: '#DA291C', googlefit: '#4285F4' };

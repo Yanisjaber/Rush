@@ -67,7 +67,7 @@ export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, user
               ) : (
                 <>
                   <View style={styles.entete}>
-                    <PastilleSource source={source} taille={48} />
+                    <PastilleSource source={source} taille={48} connecte={etat === 'connecte'} />
                     <Text accessibilityRole="header" style={[typo.titre2, { color: p.texte, flex: 1 }]}>
                       {source.nom}
                     </Text>
