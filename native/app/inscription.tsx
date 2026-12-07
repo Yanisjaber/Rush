@@ -130,7 +130,7 @@ export default function Inscription() {
       />
       <FondDegrade />
       <ScrollView
-        contentContainerStyle={[styles.contenu, { paddingTop: insets.top + 64, paddingBottom: insets.bottom + espace.e5 }]}
+        contentContainerStyle={[styles.contenu, { paddingTop: insets.top + espace.e5, paddingBottom: insets.bottom + espace.e5 }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
       >
@@ -303,8 +303,8 @@ export default function Inscription() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: 'transparent' },
-  contenu: { paddingHorizontal: espace.e5, maxWidth: 520, width: '100%', alignSelf: 'center' },
-  titre: { fontFamily: police.titre800, fontSize: 36, lineHeight: 40 },
+  contenu: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: espace.e5, maxWidth: 520, width: '100%', alignSelf: 'center' },
+  titre: { fontFamily: police.titre800, fontSize: 36, lineHeight: 40, textAlign: 'center' },
   oeil: { position: 'absolute', right: 6, bottom: 0, height: 48, minWidth: 44, paddingHorizontal: 12, justifyContent: 'center', alignItems: 'center' },
   jauge: { flexDirection: 'row', gap: 4 },
   segment: { flex: 1, height: 5, borderRadius: 3 },
