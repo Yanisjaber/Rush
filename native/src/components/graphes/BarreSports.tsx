@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDecalageBandeau } from '@/components/ui/BandeauSeance';
 import { basculerSport } from '@/data/accueil/menu';
 import { definirSelection, useMenu } from '@/stores/menu';
-import { rayon } from '@/theme/couleurs';
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
+import { avecAlpha, clair, rayon } from '@/theme/couleurs';
 import { couleurSport, SPORTS, type CleSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -21,7 +22,19 @@ import { partsAnneau } from '@/data/outils/anneau';
 // `gauche` : un bouton à poser à la place du menu des sports (Santé y met son check-in, le filtre par sport n'y a pas de sens).
 const CIRCONFERENCE = 2 * Math.PI * 18; // l'anneau mesure 38 pt, trait centré à 18 pt du milieu
 
-export function BarreSports({ titre, gauche }: { titre: string; gauche?: ReactNode }) {
+const VERRE = isLiquidGlassAvailable();
+const HAUT_RANGEE = 44;
+
+/**
+ * La hauteur que le contenu doit laisser libre en haut quand la barre flotte au-dessus de lui (`flotte`) : barre d'état (sauf `sansEncoche`), bandeau de séance éventuel et rangée de 44 pt.
+ * `sansEncoche` : pour un défilement sous l'encoche en `contentInsetAdjustmentBehavior="automatic"`, qui ajoute déjà tout seul la place de la barre d'état.
+ */
+export function useHautBarreSports(sansEncoche = false): number {
+  const haut = useSafeAreaInsets().top;
+  return (sansEncoche ? 0 : haut) + useDecalageBandeau() + HAUT_RANGEE;
+}
+
+export function BarreSports({ titre, gauche, flotte = false }: { titre: string; gauche?: ReactNode; flotte?: boolean }) {
   const p = usePalette();
   const haut = useSafeAreaInsets().top + useDecalageBandeau(); // + le bandeau « Séance en cours » s'il est affiché (il flotte au-dessus)
   const { familles, selection, filtre } = useMenu();
@@ -43,7 +56,15 @@ export function BarreSports({ titre, gauche }: { titre: string; gauche?: ReactNo
   };
 
   return (
-    <View style={[styles.barre, { paddingTop: haut }]}>
+    <View style={[styles.barre, flotte ? styles.flotte : null, { paddingTop: haut }]}>
+      {/* Barre flottante : le contenu défile dessous, on le voit flouté à travers un fond de verre (iOS 26), ou estompé ailleurs */}
+      {flotte ? (
+        VERRE ? (
+          <GlassView glassEffectStyle="regular" colorScheme={p.fond === clair.fond ? 'light' : 'dark'} pointerEvents="none" style={StyleSheet.absoluteFill} />
+        ) : (
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: avecAlpha(p.fond, 0.82) }]} />
+        )
+      ) : null}
       <View style={styles.rangee}>
         {/* Le titre est centré sur l'écran, quelle que soit la largeur du déclencheur à gauche et des boutons à droite */}
         <View pointerEvents="none" style={styles.centre}>
@@ -148,6 +169,7 @@ function Ligne({ nom, couleur, coche, onPress, role }: { nom: string; couleur: s
 
 const styles = StyleSheet.create({
   barre: {},
+  flotte: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20 },
   rangee: { height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 14 },
   centre: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   titre: { fontFamily: police.titre700, fontSize: 17, lineHeight: 22, letterSpacing: -0.2, maxWidth: '40%' },

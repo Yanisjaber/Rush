@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccueilSansDonnee } from '@/components/ecrans/AccueilSansDonnee';
 import { BandeauConnexion } from '@/components/ecrans/BandeauConnexion';
 import { BandeauEdition } from '@/components/ecrans/BandeauEdition';
-import { BarreSports } from '@/components/graphes/BarreSports';
+import { BarreSports, useHautBarreSports } from '@/components/graphes/BarreSports';
 import { BibliothequeWidgets } from '@/components/widgets/BibliothequeWidgets';
 import { Bouton } from '@/components/ui/Bouton';
 import { EtatVide } from '@/components/ecrans/EtatVide';
@@ -39,6 +39,7 @@ import { COMPOSANTS, WidgetBientot } from '@/widgets/registre-composants';
 export default function Accueil() {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
+  const hautBarre = useHautBarreSports(true); // le défilement est en « automatic » : iOS ajoute déjà la barre d'état
   const router = useRouter();
   const { filtre, familles } = useMenu();
   const { donnees, chargement, actualisation, recharger } = useDonneesAccueil();
@@ -145,7 +146,7 @@ export default function Accueil() {
   return (
     <View style={[styles.page, { backgroundColor: 'transparent' }]}>
       <FondDegrade />
-      <BarreSports titre="Accueil" />
+      <BarreSports titre="Accueil" flotte />
       <ScrollView
         ref={defile}
         scrollEnabled={!enGlisse}
@@ -153,7 +154,7 @@ export default function Accueil() {
         onScroll={(e) => {
           decalageDefilement.current = e.nativeEvent.contentOffset.y;
         }}
-        contentContainerStyle={[styles.contenu, { paddingBottom: 16 + (enEdition ? 100 : 0) }]}
+        contentContainerStyle={[styles.contenu, { paddingTop: hautBarre + HAUT_PAGE, paddingBottom: 16 + (enEdition ? 100 : 0) }]}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"

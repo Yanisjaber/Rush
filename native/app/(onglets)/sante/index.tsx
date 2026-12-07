@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Boite, Emplacement, GrilleWidgets } from '@/components/widgets/GrilleWidgets';
 import { CourbeLissee } from '@/components/graphes/CourbeLissee';
 import { JaugePilier } from '@/components/graphes/JaugePilier';
-import { BarreSports } from '@/components/graphes/BarreSports';
+import { BarreSports, useHautBarreSports } from '@/components/graphes/BarreSports';
 import { BoutonCheckin } from '@/components/ui/BoutonCheckin';
 import { Tuile } from '@/components/ui/Tuile';
 import { CLES_RESSENTI, jusquAuDernierIndice, serieEtatDeForme } from '@/data/sante/forme-sante';
@@ -16,6 +16,7 @@ import { useDonneesSommeil } from '@/hooks/useDonneesSommeil';
 import { useMesuresSante } from '@/hooks/useMesuresSante';
 import { useMetriques } from '@/hooks/useMetriques';
 import { espace, rayon } from '@/theme/couleurs';
+import { HAUT_PAGE } from '@/theme/entete';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 import { WidgetEtatDuJour } from '@/widgets/sante/WidgetsSante';
@@ -32,6 +33,7 @@ const BARRE_ONGLETS = 72;
 function Sante() {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
+  const hautBarre = useHautBarreSports(true); // le défilement est en « automatic » : iOS ajoute déjà la barre d'état
   const router = useRouter();
   const { nuits, chargement, erreur, actualisation, recharger, rechargerSilencieux } = useDonneesSommeil();
   const { metriques, chargement: chargementMetriques, erreur: erreurMetriques, recharger: rechargerMetriques } = useMetriques();
@@ -67,10 +69,10 @@ function Sante() {
   return (
     <View style={[styles.page, { backgroundColor: 'transparent' }]}>
       <FondDegrade />
-      <BarreSports titre="Santé" gauche={<BoutonCheckin reponses={reponses} onPress={() => aller('/sante/checkin')} />} />
+      <BarreSports titre="Santé" flotte gauche={<BoutonCheckin reponses={reponses} onPress={() => aller('/sante/checkin')} />} />
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={[styles.contenu, { paddingTop: espace.e4, paddingBottom: bas + BARRE_ONGLETS }]}
+        contentContainerStyle={[styles.contenu, { paddingTop: hautBarre + HAUT_PAGE, paddingBottom: bas + BARRE_ONGLETS }]}
         refreshControl={<RefreshControl refreshing={actualisation} onRefresh={() => void Promise.all([recharger(), rechargerMetriques(), rechargerMesures()])} tintColor={p.texteDoux} />}
       >
         <Text style={[typo.micro, { color: p.texteMuet, textTransform: 'capitalize' }]}>{date}</Text>

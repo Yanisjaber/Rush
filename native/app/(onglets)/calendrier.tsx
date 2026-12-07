@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { BarreSports } from '@/components/graphes/BarreSports';
+import { BarreSports, useHautBarreSports } from '@/components/graphes/BarreSports';
 import { Bloc } from '@/components/feuilles/Bloc';
 import { BulleSemaine, type AncreBulle } from '@/components/calendrier/BulleSemaine';
 import { BoutonPlus } from '@/components/menus/BoutonPlus';
@@ -53,6 +53,7 @@ const dateLongue = (iso: string) => {
 export default function Calendrier() {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
+  const hautBarre = useHautBarreSports();
   const { filtre } = useMenu();
   const maintenant = useAujourdhui(); // suit le changement de jour (minuit, retour au premier plan)
   const aujourdhui = dateIsoLocale(maintenant);
@@ -139,9 +140,9 @@ export default function Calendrier() {
   return (
     <View style={[styles.page, { backgroundColor: 'transparent' }]}>
       <FondDegrade />
-      <BarreSports titre="Calendrier" />
+      <BarreSports titre="Calendrier" flotte />
       <ScrollView
-        contentContainerStyle={[styles.contenu, { paddingBottom: bas + BARRE_ONGLETS }]}
+        contentContainerStyle={[styles.contenu, { paddingTop: hautBarre + HAUT_PAGE, paddingBottom: bas + BARRE_ONGLETS }]}
         refreshControl={<RefreshControl refreshing={actualisation} onRefresh={recharger} tintColor={p.texteDoux} />}
       >
         <View style={styles.navigation}>
