@@ -6,8 +6,9 @@ import { FeuilleFiltresSources } from '@/components/ecrans/FeuilleFiltresSources
 import { FeuilleSource } from '@/components/ecrans/FeuilleSource';
 import { GrilleSources } from '@/components/ecrans/GrilleSources';
 import { lireEtatAppleSante, type EtatAppleSante } from '@/data/acces/apple-sante';
-import { chargerConnexionPolar, chargerConnexionWhoop, chargerConnexionWithings, chargerConnexions, type ConnexionPolar, type ConnexionStrava, type ConnexionWhoop, type ConnexionWithings } from '@/data/acces/api';
+import { chargerConnexionPolar, chargerConnexionIntervals, chargerConnexionWhoop, chargerConnexionWithings, chargerConnexions, type ConnexionPolar, type ConnexionIntervals, type ConnexionStrava, type ConnexionWhoop, type ConnexionWithings } from '@/data/acces/api';
 import { lireRetourPolar } from '@/data/acces/polar-oauth';
+import { lireRetourIntervals } from '@/data/acces/intervals-oauth';
 import { lireRetourWhoop } from '@/data/acces/whoop-oauth';
 import { lireRetourWithings } from '@/data/acces/withings-oauth';
 import { lireRetourStrava } from '@/data/acces/strava-oauth';
@@ -25,6 +26,7 @@ export default function Connexions() {
   const userId = session?.user.id ?? null;
   const [etat, setEtat] = useState<{ strava: ConnexionStrava | null; nbActivites: number; nbNuits: number } | null>(null);
   const [polar, setPolar] = useState<ConnexionPolar | null>(null);
+  const [intervals, setIntervals] = useState<ConnexionIntervals | null>(null);
   const [whoop, setWhoop] = useState<ConnexionWhoop | null>(null);
   const [withings, setWithings] = useState<ConnexionWithings | null>(null);
   const [apple, setApple] = useState<EtatAppleSante>({ actif: false, dernierImport: null });
@@ -60,6 +62,12 @@ export default function Connexions() {
     if (!r.erreur) setWhoop(r.data);
   }, [userId]);
 
+  const chargerIntervals = useCallback(async () => {
+    if (!userId) return;
+    const r = await chargerConnexionIntervals(userId);
+    if (!r.erreur) setIntervals(r.data);
+  }, [userId]);
+
   const chargerApple = useCallback(async () => setApple(await lireEtatAppleSante()), []);
 
   useEffect(() => {
@@ -68,11 +76,17 @@ export default function Connexions() {
     void chargerPolar();
     void chargerWithings();
     void chargerWhoop();
-  }, [charger, chargerApple, chargerPolar, chargerWithings, chargerWhoop]);
+    void chargerIntervals();
+  }, [charger, chargerApple, chargerPolar, chargerWithings, chargerWhoop, chargerIntervals]);
 
   // Retour de Strava par le lien profond (rush://strava…) : on rouvre la feuille de Strava, qui affiche le résultat
   useEffect(() => {
     const retour = (url: string | null | undefined) => {
+      if (lireRetourIntervals(url)) {
+        setOuverte(SOURCES.find((s) => s.id === 'inter') ?? null);
+        void chargerIntervals();
+        return;
+      }
       if (lireRetourWhoop(url)) {
         setOuverte(SOURCES.find((s) => s.id === 'whoop') ?? null);
         void chargerWhoop();
@@ -95,10 +109,10 @@ export default function Connexions() {
     const abonnement = Linking.addEventListener('url', ({ url }) => retour(url));
     void Linking.getInitialURL().then(retour);
     return () => abonnement.remove();
-  }, [charger, chargerPolar, chargerWithings, chargerWhoop]);
+  }, [charger, chargerPolar, chargerWithings, chargerWhoop, chargerIntervals]);
 
   const strava = etat?.strava ?? null;
-  const connectees = useMemo(() => new Set<string>([...(strava ? ['strava'] : []), ...(apple.actif ? ['apple'] : []), ...(polar ? ['polar'] : []), ...(withings ? ['withings'] : []), ...(whoop ? ['whoop'] : [])]), [strava, apple.actif, polar, withings, whoop]);
+  const connectees = useMemo(() => new Set<string>([...(strava ? ['strava'] : []), ...(apple.actif ? ['apple'] : []), ...(polar ? ['polar'] : []), ...(withings ? ['withings'] : []), ...(whoop ? ['whoop'] : []), ...(intervals ? ['inter'] : [])]), [strava, apple.actif, polar, withings, whoop, intervals]);
   const nbActifs = nbFiltresActifs(filtres);
   const nbResultats = sourcesParFamille(connectees, recherche, filtres).reduce((n, f) => n + f.items.length, 0);
 
@@ -125,12 +139,14 @@ export default function Connexions() {
         polar={polar}
         withings={withings}
         whoop={whoop}
+        intervals={intervals}
         onChangeApple={() => void chargerApple()}
         onFermer={() => setOuverte(null)}
         onChange={() => void charger()}
         onChangePolar={() => void chargerPolar()}
         onChangeWithings={() => void chargerWithings()}
         onChangeWhoop={() => void chargerWhoop()}
+        onChangeIntervals={() => void chargerIntervals()}
       />
     </EcranSection>
   );
