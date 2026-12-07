@@ -13,15 +13,14 @@ function poser(p: number | null) {
   ecouteurs.forEach((e) => e());
 }
 
-/** `visible` : faux pour un écran caché (onglet d'à côté, écran sous celui qui est ouvert) : il ne se redessine pas pendant le fondu, le système le met à jour à la fin. */
-export function useProgresFondu(visible: () => boolean = () => true): number | null {
-  return useSyncExternalStore(
-    (e) => {
-      ecouteurs.add(e);
-      return () => void ecouteurs.delete(e);
-    },
-    () => (visible() ? progres : null),
-  );
+// Abonnement défini une fois pour toutes : un nouvel abonnement à chaque redessin de chacun des ~330 composants ralentirait toute l'app
+function abonner(e: () => void) {
+  ecouteurs.add(e);
+  return () => void ecouteurs.delete(e);
+}
+const lireProgres = () => progres;
+export function useProgresFondu(): number | null {
+  return useSyncExternalStore(abonner, lireProgres);
 }
 
 /** Vrai tant qu'un fondu est en cours (le thème du système n'a alors pas encore basculé). */
