@@ -181,7 +181,7 @@ export function FeuilleBloc({ ouvert, bloc, metriques, sport, reference, onSuppr
                 </Bouton>
               ) : null}
               {onSupprimer ? (
-                <Bouton petit variante="discret" onPress={confirmerSuppression}>
+                <Bouton petit variante="danger" onPress={confirmerSuppression}>
                   Supprimer
                 </Bouton>
               ) : null}

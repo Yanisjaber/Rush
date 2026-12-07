@@ -170,7 +170,7 @@ export default function EcranCycle() {
       
       <BoutonEnregistrer onEnregistrer={enregistrer} envoi={enCours} libelle={existant ? 'Enregistrer' : 'Créer le cycle'} />
       {existant ? (
-        <Bouton variante="discret" onPress={confirmerSuppression}>
+        <Bouton variante="danger" onPress={confirmerSuppression}>
           Supprimer ce cycle
         </Bouton>
       ) : null}

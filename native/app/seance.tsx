@@ -39,6 +39,7 @@ import { couleurSport } from '@/theme/sports';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 import { useToastErreur } from '@/stores/toast';
+import { Bouton } from '@/components/ui/Bouton';
 
 // Le détail d'une sortie réalisée (maquette « Pages qu'on balaie ») : la carte en plein fond (ou, sans GPS, une carte), les trois chiffres clés, puis le profil d'altitude ; balayer vers la gauche ouvre la page 2 (toutes les infos, sans carte : rubriques, tours, notes et données). On y arrive depuis le calendrier. Une activité saisie à la main peut être modifiée (crayon) et supprimée
 // (en bas de la page 2) ; celles de Strava appartiennent à Strava.
@@ -227,15 +228,9 @@ export default function Seance() {
         {supprimable ? (
           <View style={{ gap: espace.e2 }}>
             
-            <Pressable
-              onPress={confirmerSuppression}
-              disabled={enCours}
-              accessibilityRole="button"
-              accessibilityLabel="Supprimer l'activité"
-              style={({ pressed }) => [styles.supprimer, { borderColor: p.danger, opacity: pressed || enCours ? 0.6 : 1 }]}
-            >
-              <Text style={[typo.corpsFort, { color: p.danger }]}>{enCours ? 'Suppression…' : 'Supprimer cette activité'}</Text>
-            </Pressable>
+            <Bouton variante="danger" onPress={confirmerSuppression} disabled={enCours} accessibilityLabel="Supprimer l'activité">
+              {enCours ? 'Suppression…' : 'Supprimer cette activité'}
+            </Bouton>
           </View>
         ) : null}
       </PageDetailsSortie>
@@ -296,5 +291,4 @@ const styles = StyleSheet.create({
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: espace.e5 },
   tuiles: { flexDirection: 'row', gap: espace.e2 },
   notes: { borderRadius: rayon.base, padding: espace.e3, gap: 4 },
-  supprimer: { minHeight: 44, borderRadius: rayon.base, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });

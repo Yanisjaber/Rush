@@ -38,7 +38,7 @@ export function Bouton(props: PropsBouton) {
           enabled={!inactif}
           colors={{
             containerColor: principal ? p.texte : p.surface2,
-            contentColor: principal ? p.fond : p.texte,
+            contentColor: principal ? p.fond : props.variante === 'danger' ? p.danger : p.texte,
             disabledContainerColor: p.trait,
             disabledContentColor: p.texteMuet,
           }}

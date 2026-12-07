@@ -6,9 +6,9 @@ import { usePalette } from '@/theme/usePalette';
 
 // Un bouton. Toujours au moins 44 pt de haut (cible tactile). Version JS : web et repli. Sur iOS, Bouton.ios.tsx dessine le vrai bouton SwiftUI
 // (verre liquide d'iOS 26) ; sur Android, Bouton.android.tsx le vrai bouton Material (Jetpack Compose).
-// variante : 'principal' (aplat clair) ou 'discret' (contour).
+// variante : 'principal' (aplat clair), 'discret' (contour) ou 'danger' (contour et texte rouges : suppression).
 export interface PropsBouton {
-  variante?: 'principal' | 'discret';
+  variante?: 'principal' | 'discret' | 'danger';
   onPress: () => void;
   children: ReactNode;
   accessibilityLabel?: string;
@@ -23,6 +23,7 @@ export function Bouton({ variante = 'principal', onPress, children, accessibilit
   const styles = {
     principal: { fond: p.texte, texte: p.fond, contour: undefined },
     discret: { fond: 'transparent', texte: p.texte, contour: p.traitFort },
+    danger: { fond: 'transparent', texte: p.danger, contour: p.danger },
   }[variante];
 
   return (

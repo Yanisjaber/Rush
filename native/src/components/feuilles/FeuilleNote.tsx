@@ -122,7 +122,7 @@ export function FeuilleNote({ note, onFermer }: { note: Note | null; onFermer: (
             
             {/* Deux petits boutons côte à côte, à droite : la fenêtre reste légère */}
             <View style={styles.popupBoutons}>
-              <Bouton petit variante="discret" onPress={confirmerSuppression}>
+              <Bouton petit variante="danger" onPress={confirmerSuppression}>
                 {enCours ? 'Suppression…' : 'Supprimer'}
               </Bouton>
               <Bouton petit onPress={() => setMode('edition')}>
@@ -144,7 +144,7 @@ export function FeuilleNote({ note, onFermer }: { note: Note | null; onFermer: (
             </ScrollView>
             
             <Bouton disabled={enCours} onPress={() => void enregistrer()}>{enCours ? 'Enregistrement…' : 'Enregistrer'}</Bouton>
-            <Bouton variante="discret" onPress={confirmerSuppression}>
+            <Bouton variante="danger" onPress={confirmerSuppression}>
               Supprimer cette note
             </Bouton>
           </ZoneClavier>

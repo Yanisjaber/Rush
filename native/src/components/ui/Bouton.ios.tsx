@@ -43,7 +43,7 @@ export function Bouton(props: PropsBouton) {
     buttonStyle(principal ? 'glassProminent' : 'glass'),
     controlSize(petit ? 'regular' : 'extraLarge'),
     tint(principal ? p.texte : p.surface2),
-    foregroundStyle(principal ? p.fond : p.texte),
+    foregroundStyle(principal ? p.fond : props.variante === 'danger' ? p.danger : p.texte),
     ...(petit ? [] : [frame({ maxWidth: 10000 })]),
     ...(inactif ? [disabled(true)] : []),
   ];

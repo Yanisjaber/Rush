@@ -75,7 +75,7 @@ export function ApercuCycle({ cycle, jour, onFermer, onModifier }: { cycle: Cycl
             
             {/* Deux petits boutons côte à côte, à droite : la fenêtre reste légère */}
             <View style={styles.boutons}>
-              <Bouton petit variante="discret" onPress={confirmerSuppression}>
+              <Bouton petit variante="danger" onPress={confirmerSuppression}>
                 {enCours ? 'Suppression…' : 'Supprimer'}
               </Bouton>
               <Bouton petit onPress={() => onModifier(cycle)}>

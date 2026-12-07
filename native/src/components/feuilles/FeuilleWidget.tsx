@@ -43,7 +43,7 @@ export function FeuilleWidget({ id, taille, onTaille, onSupprimer, onFermer }: P
               </Pressable>
             ))}
           </View>
-          <Bouton variante="discret" onPress={() => onSupprimer(id)} accessibilityLabel={`Supprimer ${def.nom}`}>
+          <Bouton variante="danger" onPress={() => onSupprimer(id)} accessibilityLabel={`Supprimer ${def.nom}`}>
             Supprimer
           </Bouton>
           <Bouton variante="discret" onPress={onFermer}>

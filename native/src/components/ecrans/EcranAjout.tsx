@@ -65,15 +65,9 @@ export function EcranAjout({ bouton, enCours, erreur, onValider, action, entete,
         {supprimer ? (
           <View style={{ gap: espace.e2 }}>
             
-            <Pressable
-              onPress={confirmer}
-              disabled={suppression}
-              accessibilityRole="button"
-              accessibilityLabel={supprimer.libelle}
-              style={({ pressed }) => [styles.supprimer, { borderColor: p.danger, opacity: pressed || suppression ? 0.6 : 1 }]}
-            >
-              <Text style={[typo.corpsFort, { color: p.danger }]}>{suppression ? 'Suppression…' : supprimer.libelle}</Text>
-            </Pressable>
+            <Bouton variante="danger" onPress={confirmer} disabled={suppression} accessibilityLabel={supprimer.libelle}>
+              {suppression ? 'Suppression…' : supprimer.libelle}
+            </Bouton>
           </View>
         ) : null}
       </Pressable>
@@ -85,5 +79,4 @@ export function EcranAjout({ bouton, enCours, erreur, onValider, action, entete,
 const styles = StyleSheet.create({
   contenu: { padding: espace.e4, gap: espace.e4 },
   entete: { paddingHorizontal: espace.e4, paddingTop: espace.e2, paddingBottom: espace.e3, gap: espace.e3 },
-  supprimer: { minHeight: 44, borderRadius: rayon.base, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });

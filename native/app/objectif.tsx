@@ -181,7 +181,7 @@ export default function EcranObjectif() {
       
       <BoutonEnregistrer onEnregistrer={enregistrer} envoi={enCours} libelle={id ? 'Enregistrer' : "Créer l'objectif"} />
       {id ? (
-        <Bouton variante="discret" disabled={enCours} onPress={confirmerSuppression}>
+        <Bouton variante="danger" disabled={enCours} onPress={confirmerSuppression}>
           Supprimer cet objectif
         </Bouton>
       ) : null}
