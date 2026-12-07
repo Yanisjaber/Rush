@@ -1,7 +1,9 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 import { RondProfil } from '@/components/ui/RondProfil';
+import { useDossard } from '@/hooks/useDossard';
 import { useAvatar } from '@/stores/avatar';
+import { useAuth } from '@/stores/auth';
 
 // Le rond de profil qui ouvre les Paramètres (plein écran, avec un bouton retour). Il est en haut à droite de la barre des sports
 // et dans l'en-tête de Santé : la photo du compte, ou une silhouette. Toujours visible, même pour un compte sans sport :
@@ -9,6 +11,7 @@ import { useAvatar } from '@/stores/avatar';
 export function BoutonReglages() {
   const router = useRouter();
   const url = useAvatar();
+  useDossard(useAuth().session?.user.id); // précharge le numéro de dossard : « Mon compte » l'affiche dès son ouverture
   return (
     <Pressable
       onPress={() => router.push('/parametres')}
