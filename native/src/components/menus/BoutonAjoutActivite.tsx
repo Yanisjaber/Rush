@@ -36,7 +36,8 @@ const RAYON_MAX = 175; // l'arc prend toute la place qu'il peut, sans sortir de 
 const ANGLE_DEBUT = 90;
 const ANGLE_FIN = 180;
 
-export function BoutonAjoutActivite({ haut }: { haut: number }) {
+// `nu` : dans l'en-tête natif des onglets, iOS 26 pose déjà ses boutons dans une pastille de verre : pas de second rond autour du « + ».
+export function BoutonAjoutActivite({ haut, nu = false }: { haut: number; nu?: boolean }) {
   const p = usePalette();
   const router = useRouter();
   const { width } = useWindowDimensions();
@@ -86,7 +87,7 @@ export function BoutonAjoutActivite({ haut }: { haut: number }) {
         accessibilityLabel={activiteEnCours ? "Revenir à l'activité en cours" : "Enregistrer une activité"}
         accessibilityState={{ expanded: ouvert }}
         hitSlop={4}
-        style={({ pressed }) => [styles.rond, { backgroundColor: p.surface2, borderColor: p.traitFort, opacity: pressed ? 0.7 : 1 }]}
+        style={({ pressed }) => [styles.rond, nu ? { borderColor: 'transparent' } : { backgroundColor: p.surface2, borderColor: p.traitFort }, { opacity: pressed ? 0.7 : 1 }]}
       >
         <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" accessible={false}>
           <Path d="M12 5v14M5 12h14" stroke={p.texteDoux} strokeWidth={2.6} strokeLinecap="round" />

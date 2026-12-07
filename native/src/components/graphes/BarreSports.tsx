@@ -22,7 +22,8 @@ import { partsAnneau } from '@/data/outils/anneau';
 const CIRCONFERENCE = 2 * Math.PI * 18; // l'anneau mesure 38 pt, trait centré à 18 pt du milieu
 
 // Le filtre des sports : le bouton rond (anneau de couleurs) et son menu. Réutilisé par l'en-tête des onglets (EnteteOnglet) et par BarreSports.
-export function FiltreSports() {
+// `nu` : dans l'en-tête natif des onglets, iOS 26 pose déjà le bouton dans une pastille de verre : pas de fond ni de contour propres autour de l'anneau.
+export function FiltreSports({ nu = false }: { nu?: boolean }) {
   const p = usePalette();
   const haut = useSafeAreaInsets().top;
   const { familles, selection } = useMenu();
@@ -55,7 +56,7 @@ export function FiltreSports() {
       >
         {/* Un anneau coupé en parts égales, une par sport actif, chacune de la couleur du sport (maquette 4 du 7 déc.) ;
             sur « Tous », le contour neutre, exactement comme le rond de profil. Le symbole du filtre au centre. */}
-        <View style={[styles.anneau, { backgroundColor: p.surface2, borderColor: selection.length ? 'transparent' : p.traitFort }]}>
+        <View style={[styles.anneau, { backgroundColor: nu ? 'transparent' : p.surface2, borderColor: selection.length || nu ? 'transparent' : p.traitFort }]}>
           <View style={styles.filtre}>
             <View style={[styles.trait, { width: 18, backgroundColor: p.texteDoux }]} />
             <View style={[styles.trait, { width: 12, backgroundColor: p.texteDoux }]} />

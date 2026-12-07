@@ -18,7 +18,7 @@ export function EnteteOnglet({ titre, gauche }: { titre: string; gauche?: ReactN
     <Stack.Screen
       options={{
         ...optionsEntete(p, titre, true),
-        headerLeft: () => <View>{gauche !== undefined ? gauche : <FiltreSports />}</View>,
+        headerLeft: () => <View>{gauche !== undefined ? gauche : <FiltreSports nu />}</View>,
         headerRight: () => <OutilsDroite />,
       }}
     />
@@ -29,7 +29,7 @@ function OutilsDroite() {
   const haut = useSafeAreaInsets().top;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-      <BoutonAjoutActivite haut={haut} />
+      <BoutonAjoutActivite haut={haut} nu />
       <BoutonReglages />
     </View>
   );
