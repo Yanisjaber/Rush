@@ -1,7 +1,7 @@
 import { FondDegrade } from '@/components/ui/FondDegrade';
 import { useRouter, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Bouton } from '@/components/ui/Bouton';
@@ -12,6 +12,7 @@ import type { Connexion } from '@/data/reglages/parametres';
 import { useResumeParametres } from '@/hooks/useResumeParametres';
 import { deconnexion, useAuth } from '@/stores/auth';
 import { demarrerParcoursDev, modeApercuSuivant, useApercuDev } from '@/stores/apercu-dev';
+import { useAvatar } from '@/stores/avatar';
 import { definirTheme } from '@/stores/theme';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
@@ -35,6 +36,7 @@ export default function Parametres() {
   const resume = { ...resumeBrut, connexions };
   const aller = (vers: Href) => router.push(vers);
   const email = session?.user.email ?? null;
+  const photo = useAvatar(); // la photo de profil (lien temporaire) ; sans photo, l'initiale
   const initiale = (resume.prenom || email || 'R').trim().charAt(0).toUpperCase();
 
   return (
@@ -50,9 +52,13 @@ export default function Parametres() {
 
         {/* L'identité du compte : avatar, prénom (s'il existe) et e-mail, dans une carte */}
         <View accessible accessibilityLabel={`${resume.prenom || 'Sans prénom'}, ${email ?? ''}`} style={[styles.entete, { backgroundColor: p.surface, borderColor: p.trait }]}>
-          <View style={[styles.avatar, { backgroundColor: p.texte }]}>
-            <Text style={[styles.initiale, { color: p.fond }]}>{initiale}</Text>
-          </View>
+          {photo ? (
+            <Image source={{ uri: photo }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.avatar} resizeMode="cover" />
+          ) : (
+            <View style={[styles.avatar, { backgroundColor: p.texte }]}>
+              <Text style={[styles.initiale, { color: p.fond }]}>{initiale}</Text>
+            </View>
+          )}
           <View style={{ flex: 1, minWidth: 0 }}>
             {resume.prenom ? <Text numberOfLines={1} style={[typo.titre3, { color: p.texte }]}>{resume.prenom}</Text> : null}
             <Text numberOfLines={1} style={[typo.corps, { color: p.texteDoux }]}>{email ?? ''}</Text>
