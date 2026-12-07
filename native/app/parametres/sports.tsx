@@ -53,7 +53,7 @@ export default function MesSports() {
   }
 
   return (
-    <EcranSection>
+    <EcranSection sports={choisis}>
       <View style={{ gap: espace.e4 }}>
         <View accessible accessibilityLabel={`${choisis.length} sport${choisis.length > 1 ? 's' : ''} coché${choisis.length > 1 ? 's' : ''}. Ils composent ton Accueil et la barre du haut.`} style={styles.compteur}>
           <Text style={[styles.nombre, { color: p.texte }]}>{choisis.length}</Text>
