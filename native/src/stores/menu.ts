@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { filtreDeSelection } from '@/data/sports/filtre';
 import * as SecureStore from 'expo-secure-store';
+import { ajouterAuFiltre } from '@/data/accueil/menu';
 import { cleFiltreMemoire, ecrireFiltre, lireFiltre } from '@/data/sports/filtre-memoire';
 import { selectionDeDepart } from '@/data/sports/sports-choisis';
 
@@ -80,10 +81,10 @@ export function definirSelection(selection: string[]) {
   ecouteurs.forEach((fn) => fn());
 }
 
-/** Impose ce seul sport comme filtre (depuis le Coach, par exemple). Un sport absent du menu est ignoré. */
+/** Le coach envoie sur un sport : il s'ajoute au filtre sans retirer les autres (voir ajouterAuFiltre). Un sport absent du menu est ignoré. */
 export function imposerFiltre(famille: string) {
   if (!etat.familles.includes(famille)) return;
-  definirSelection([famille]);
+  definirSelection(ajouterAuFiltre(etat.selection, famille));
 }
 
 /** Le menu courant : les sports de la barre, la sélection cochée et le filtre qui en découle (« tout », « course » ou « course+velo »). Un sport retiré de la barre sort de la sélection. */

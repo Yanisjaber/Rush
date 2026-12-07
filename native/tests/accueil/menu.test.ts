@@ -49,3 +49,14 @@ test('selectionDuFiltre : relit les sports cochés, sans ceux retirés de la bar
   assert.deepEqual(selectionDuFiltre('course+velo', BARRE), ['course', 'velo']);
   assert.deepEqual(selectionDuFiltre('course+hyrox', BARRE), ['course']);
 });
+
+test('ajouterAuFiltre : le coach ajoute le sport sans retirer les autres', async () => {
+  const { ajouterAuFiltre } = await import('../../src/data/accueil/menu.ts');
+  assert.deepEqual(ajouterAuFiltre(['velo'], 'course'), ['velo', 'course']);
+  assert.deepEqual(ajouterAuFiltre(['velo', 'course'], 'course'), ['velo', 'course']);
+});
+
+test('ajouterAuFiltre : sur « Tous », rien ne change', async () => {
+  const { ajouterAuFiltre } = await import('../../src/data/accueil/menu.ts');
+  assert.deepEqual(ajouterAuFiltre([], 'course'), []);
+});
