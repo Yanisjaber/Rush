@@ -45,7 +45,7 @@ export function useDonneesAccueil(): {
   useEffect(() => {
     // Les sources suivent les sports choisis puis les données du compte
     if (!donnees) return;
-    definirSources(famillesDe({ ...donnees, sportsChoisis: null }), donnees.sportsChoisis);
+    definirSources(famillesDe({ ...donnees, sportsChoisis: null }), donnees.sportsChoisis, userId);
   }, [donnees]);
 
   // Dit à l'écran de chargement que l'Accueil est rempli : il peut s'effacer

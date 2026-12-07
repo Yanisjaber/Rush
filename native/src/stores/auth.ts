@@ -6,6 +6,7 @@ import { stockageSecurise } from '@/data/acces/stockage-securise';
 import { SUPABASE_URL } from '@/config';
 import { cleStockageSession, lireSessionStockee } from '@/data/acces/session-hors-ligne';
 import { finirParcoursDev, parcoursDevActif } from '@/stores/apercu-dev';
+import { reinitialiserDepartFiltre } from '@/stores/menu';
 
 // État d'authentification. Trois situations :
 //  - pas encore lu (`pret` faux) : on affiche un écran d'attente ;
@@ -169,6 +170,7 @@ export async function deconnexion(local = false): Promise<void> {
     // Même sans réponse du serveur, la session locale est effacée par le client
   }
   changer({ session: null });
+  reinitialiserDepartFiltre(); // le prochain compte repart de ses propres sports
 }
 
 const abonner = (fn: () => void) => {

@@ -89,3 +89,12 @@ export function basculerSport(liste: string[], cle: string): string[] | null {
   if (!liste.includes(cle)) return [...liste, cle];
   return liste.length > 1 ? liste.filter((s) => s !== cle) : null;
 }
+
+/**
+ * Le filtre par sport proposé au départ : les sports que l'utilisateur a choisis (vélo et course → le filtre montre vélo et course).
+ * Rien de choisi, ou tous les sports choisis = « Tous » (liste vide). L'utilisateur le change quand il veut dans le menu des sports.
+ */
+export function selectionDeDepart(choisis: unknown, tous: readonly string[] = SPORTS_A_CHOISIR): string[] {
+  const liste = (nettoyerSports(choisis) ?? []).filter((s) => tous.includes(s));
+  return liste.length === 0 || liste.length >= tous.length ? [] : liste;
+}

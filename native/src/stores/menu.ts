@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { filtreDeSelection } from '@/data/sports/filtre';
+import { selectionDeDepart } from '@/data/sports/sports-choisis';
 
 // État du menu des sports : les sports proposés et ceux qui sont cochés (un, plusieurs ou aucun = « Tous »). Partagé par tous les écrans
 // (on coche « Course » sur l'Accueil, le Calendrier reste sur « Course »).
@@ -25,11 +26,28 @@ function abonner(fn: () => void) {
   };
 }
 
-/** Après le chargement des données : le menu reste le même (ses sports sont fixes). Gardée pour les appelants existants. */
-export function definirSources(_donnees: string[], _coches: string[] | null) {}
+// Le filtre par sport démarre sur les sports choisis du compte (décision du 7 déc. 2026) : vélo et course choisis → le filtre montre vélo et course.
+// Une seule fois par compte et par ouverture de l'app (sinon chaque rechargement des données effacerait le filtre que l'utilisateur vient de régler) ;
+// et à chaque changement de ses sports dans Mes sports. Le menu reste libre : on peut changer le filtre à tout moment.
+let departPour: string | null = null;
 
-/** L'utilisateur vient de cocher ou décocher un sport dans ses préférences : le menu ne change pas (ses sports sont fixes). */
-export function definirSportsCoches(_coches: string[]) {}
+/** Après le chargement des données : au premier chargement d'un compte, le filtre prend ses sports choisis (null = jamais choisis : « Tous »). */
+export function definirSources(_donnees: string[], coches: string[] | null, userId: string | null = null) {
+  if (!userId || departPour === userId) return;
+  departPour = userId;
+  definirSelection(selectionDeDepart(coches));
+}
+
+/** L'utilisateur vient de cocher ou décocher un sport dans ses préférences : le filtre se recale sur ses sports. */
+export function definirSportsCoches(coches: string[]) {
+  definirSelection(selectionDeDepart(coches));
+}
+
+/** À la déconnexion : le prochain compte repart de ses propres sports. */
+export function reinitialiserDepartFiltre() {
+  departPour = null;
+  definirSelection([]);
+}
 
 /** Applique la sélection de sports cochés dans le menu (liste vide ou tout coché = « Tous »). Un sport absent de la barre est ignoré. */
 export function definirSelection(selection: string[]) {
