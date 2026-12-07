@@ -276,17 +276,16 @@ export default function Inscription() {
               <Text style={[typo.petit, { color: p.texteDoux }]}>
                 <Text style={{ fontFamily: police.texte600, color: p.texte }}>Pas de mail ?</Text> Regarde dans tes spams, ou vérifie l'adresse.
               </Text>
-              <Pressable
+              <BoutonNatif
+                libelle="Changer d'adresse e-mail"
+                teinte={p.surface2}
+                couleurTexte={p.texte}
                 onPress={() => {
                   setErreur('');
                   setInfo('');
                   setEtape('formulaire');
                 }}
-                accessibilityRole="link"
-                style={styles.lien}
-              >
-                <Text style={[typo.petit, { color: p.texte, textDecorationLine: 'underline', fontFamily: police.texte600 }]}>Changer d'adresse e-mail</Text>
-              </Pressable>
+              />
             </View>
           </View>
         ) : null}
@@ -318,5 +317,5 @@ const styles = StyleSheet.create({
   codeCase: { flex: 1, maxWidth: 44, height: 56, borderRadius: rayon.l, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   codeChiffre: { fontFamily: police.titre800, fontSize: 26, fontVariant: ['tabular-nums'] },
   codeChamp: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: 0.02, fontSize: 40 },
-  astuce: { borderWidth: 1, borderRadius: rayon.l, padding: espace.e3, gap: espace.e1 },
+  astuce: { borderWidth: 1, borderRadius: rayon.l, padding: espace.e3, gap: espace.e3, alignItems: "flex-start" },
 });
