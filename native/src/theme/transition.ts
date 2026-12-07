@@ -33,7 +33,7 @@ export const figer = (k: number) => poser(k);
 export const degeler = () => poser(null);
 
 const DUREE = 1000; // assez long pour que l'œil voie un vrai fondu
-const PAS_MIN = 33; // au plus ~30 redessins par seconde : assez fluide pour un fondu, sans noyer l'app
+const PAS_MIN = 70; // au plus ~14 redessins par seconde : moins de charge, donc moins de saccades
 const doux = (t: number) => t * t * (3 - 2 * t); // départ et arrivée en douceur
 
 /** Fait glisser la palette de `depart` vers `cible` (0 = sombre, 1 = clair). Un second appel en cours de route repart de là où on en est. */
