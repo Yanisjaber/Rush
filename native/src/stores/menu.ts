@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { filtreDeSelection } from '@/data/sports/filtre';
+import * as SecureStore from 'expo-secure-store';
+import { cleFiltreMemoire, ecrireFiltre, lireFiltre } from '@/data/sports/filtre-memoire';
 import { selectionDeDepart } from '@/data/sports/sports-choisis';
 
 // État du menu des sports : les sports proposés et ceux qui sont cochés (un, plusieurs ou aucun = « Tous »). Partagé par tous les écrans
@@ -26,16 +28,32 @@ function abonner(fn: () => void) {
   };
 }
 
-// Le filtre par sport démarre sur les sports choisis du compte (décision du 7 déc. 2026) : vélo et course choisis → le filtre montre vélo et course.
-// Une seule fois par compte et par ouverture de l'app (sinon chaque rechargement des données effacerait le filtre que l'utilisateur vient de régler) ;
-// et à chaque changement de ses sports dans Mes sports. Le menu reste libre : on peut changer le filtre à tout moment.
-let departPour: string | null = null;
+// Le filtre par sport se SOUVIENT de ton dernier réglage (décision du 7 déc. 2026) : il est écrit sur le téléphone à chaque changement (une clé par compte,
+// rien en base) et relu à chaque ouverture de l'app. Tout premier lancement (rien d'écrit) : il démarre sur les sports choisis du compte
+// (vélo et course choisis → le filtre montre vélo et course). Quand tu changes tes sports dans Mes sports, il se recale sur eux.
+// Le menu reste libre : on peut changer le filtre à tout moment.
+let departPour: string | null = null; // le compte dont le filtre est déjà initialisé (une seule fois par ouverture de l'app)
+let version = 0; // monte à chaque changement : une lecture lente de la mémoire ne doit pas écraser ce que l'utilisateur vient de régler
 
-/** Après le chargement des données : au premier chargement d'un compte, le filtre prend ses sports choisis (null = jamais choisis : « Tous »). */
+function memoriser() {
+  if (!departPour) return;
+  void SecureStore.setItemAsync(cleFiltreMemoire(departPour), ecrireFiltre(etat.selection)).catch(() => {});
+}
+
+/** Après le chargement des données : au premier chargement d'un compte, on relit son dernier filtre ; sinon (jamais réglé), ses sports choisis. */
 export function definirSources(_donnees: string[], coches: string[] | null, userId: string | null = null) {
   if (!userId || departPour === userId) return;
   departPour = userId;
-  definirSelection(selectionDeDepart(coches));
+  const vue = version;
+  const parDefaut = selectionDeDepart(coches);
+  SecureStore.getItemAsync(cleFiltreMemoire(userId))
+    .then((brut) => {
+      if (departPour !== userId || version !== vue) return; // changé entre-temps (autre compte, ou réglage de l'utilisateur)
+      definirSelection(lireFiltre(brut, etat.familles) ?? parDefaut);
+    })
+    .catch(() => {
+      if (departPour === userId && version === vue) definirSelection(parDefaut);
+    });
 }
 
 /** L'utilisateur vient de cocher ou décocher un sport dans ses préférences : le filtre se recale sur ses sports. */
@@ -43,10 +61,12 @@ export function definirSportsCoches(coches: string[]) {
   definirSelection(selectionDeDepart(coches));
 }
 
-/** À la déconnexion : le prochain compte repart de ses propres sports. */
+/** À la déconnexion : le prochain compte repart de ses propres sports (la mémoire du compte qui part reste sur le téléphone). */
 export function reinitialiserDepartFiltre() {
   departPour = null;
-  definirSelection([]);
+  version++;
+  etat = { ...etat, selection: [] };
+  ecouteurs.forEach((fn) => fn());
 }
 
 /** Applique la sélection de sports cochés dans le menu (liste vide ou tout coché = « Tous »). Un sport absent de la barre est ignoré. */
@@ -54,7 +74,9 @@ export function definirSelection(selection: string[]) {
   let propre = etat.familles.filter((f) => selection.includes(f));
   if (propre.length === etat.familles.length) propre = []; // tous les sports cochés = « Tous »
   if (propre.length === etat.selection.length && propre.every((f, i) => f === etat.selection[i])) return;
+  version++;
   etat = { ...etat, selection: propre };
+  memoriser();
   ecouteurs.forEach((fn) => fn());
 }
 
