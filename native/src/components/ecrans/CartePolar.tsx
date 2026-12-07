@@ -9,7 +9,7 @@ import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // La carte Polar de la feuille des Connexions : connecter (Polar Flow s'ouvre, puis le lien profond rush://polar ramène dans l'app), synchroniser, déconnecter.
-// Polar ne donne que les 30 derniers jours : on le dit une fois, sans phrase en plus.
+// Polar ne donne que les 30 derniers jours : la phrase de la source le dit déjà (data/connexions/sources.ts).
 const texteDate = (iso: string | null): string => {
   if (!iso) return '';
   const d = new Date(iso);
@@ -94,7 +94,7 @@ export function CartePolar({ polar, onChange }: Props) {
 
   return (
     <View style={{ gap: espace.e3 }}>
-      {polar ? <Text style={[typo.petit, { color: polar.last_sync_status === 'error' ? p.danger : p.texteMuet }]}>{polar.last_sync_status === 'error' ? 'Dernière synchro en erreur' : polar.last_sync_at ? `Dernière synchro : ${texteDate(polar.last_sync_at)}` : 'Pas encore synchronisé'}</Text> : <Text style={[typo.petit, { color: p.texteMuet }]}>Polar ne donne que les 30 derniers jours.</Text>}
+      {polar ? <Text style={[typo.petit, { color: polar.last_sync_status === 'error' ? p.danger : p.texteMuet }]}>{polar.last_sync_status === 'error' ? 'Dernière synchro en erreur' : polar.last_sync_at ? `Dernière synchro : ${texteDate(polar.last_sync_at)}` : 'Pas encore synchronisé'}</Text> : null}
       {enCours ? <ActivityIndicator color={p.texteDoux} /> : null}
       {polar ? (
         <>
