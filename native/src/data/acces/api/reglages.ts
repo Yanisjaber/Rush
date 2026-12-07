@@ -84,3 +84,21 @@ export async function enregistrerLayout(userId: string, layout: unknown): Promis
   }
   return { erreur: '' };
 }
+
+// ---------------------------------------------------------------------------
+// Filtre par sport de l'app mobile (user_preferences.filtre_sports) : le menu du haut se retrouve tel que tu l'as laissé, sur tous tes appareils.
+// ---------------------------------------------------------------------------
+
+/** Le filtre enregistré (brut : à nettoyer avec filtreDepuisBase). `data` vaut null si aucune ligne ou jamais réglé ; `erreur` non vide si la lecture échoue. */
+export async function chargerFiltreSports(userId: string): Promise<Resultat<unknown>> {
+  const r = await sb.from('user_preferences').select('filtre_sports').eq('user_id', userId).maybeSingle();
+  if (r.error) return { data: null, erreur: 'Impossible de charger ton filtre.' };
+  return { data: (r.data as { filtre_sports?: unknown } | null)?.filtre_sports ?? null, erreur: '' };
+}
+
+/** Enregistre le filtre ([] = Tous). N'écrit que la colonne `filtre_sports` de la ligne de l'utilisateur connecté. */
+export async function enregistrerFiltreSports(userId: string, selection: string[]): Promise<{ erreur: string }> {
+  const r = await sb.from('user_preferences').upsert({ user_id: userId, filtre_sports: selection, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+  if (r.error) return { erreur: "Impossible d'enregistrer ton filtre." };
+  return { erreur: '' };
+}

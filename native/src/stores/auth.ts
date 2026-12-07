@@ -6,7 +6,7 @@ import { stockageSecurise } from '@/data/acces/stockage-securise';
 import { SUPABASE_URL } from '@/config';
 import { cleStockageSession, lireSessionStockee } from '@/data/acces/session-hors-ligne';
 import { finirParcoursDev, parcoursDevActif } from '@/stores/apercu-dev';
-import { reinitialiserDepartFiltre } from '@/stores/menu';
+import { envoyerFiltreMaintenant, reinitialiserDepartFiltre } from '@/stores/menu';
 
 // État d'authentification. Trois situations :
 //  - pas encore lu (`pret` faux) : on affiche un écran d'attente ;
@@ -164,6 +164,7 @@ export function terminerBienvenue(): void {
 
 /** `local` : ne ferme que la session de ce téléphone (après une suppression de compte, le serveur ne connaît plus l'utilisateur). */
 export async function deconnexion(local = false): Promise<void> {
+  envoyerFiltreMaintenant(); // le dernier réglage du filtre part en base tant que la session existe encore
   try {
     await (local ? sb.auth.signOut({ scope: 'local' }) : sb.auth.signOut());
   } catch {
