@@ -9,9 +9,12 @@ export type ModeApercu = 'off' | 'onboarding' | 'vide' | 'vide-sans-sport' | 'vi
 interface Etat {
   mode: ModeApercu;
   parcours: boolean;
+  /** Les sports « cochés » dans l'aperçu : ceux choisis sur l'écran Bienvenue simulé (par défaut trois sports). */
+  sports: string[];
 }
 
-let etat: Etat = { mode: 'off', parcours: false };
+const SPORTS_APERCU = ['course', 'velo', 'natation'];
+let etat: Etat = { mode: 'off', parcours: false, sports: SPORTS_APERCU };
 const ecouteurs = new Set<() => void>();
 const abonner = (fn: () => void) => {
   ecouteurs.add(fn);
@@ -37,8 +40,13 @@ export function useApercuDev(): ModeApercu {
 }
 
 /** Après « Continuer » ou « Passer » sur le choix des sports simulé : on enchaîne sur l'Accueil vide, sans rien enregistrer. */
-export function apercuApresChoixSports(avecSports: boolean): void {
-  changer({ mode: avecSports ? 'vide' : 'vide-sans-sport' });
+export function apercuApresChoixSports(sports: string[]): void {
+  changer({ mode: sports.length ? 'vide' : 'vide-sans-sport', sports });
+}
+
+/** Les sports de l'aperçu de l'Accueil neuf (ceux que tu viens de cocher sur l'écran Bienvenue simulé). */
+export function useSportsApercu(): string[] {
+  return useSyncExternalStore(abonner, () => etat.sports, () => etat.sports);
 }
 
 /** « Pas maintenant » sur l'écran Deux pas, en aperçu : on montre l'Accueil sans donnée (rien n'est mémorisé). */

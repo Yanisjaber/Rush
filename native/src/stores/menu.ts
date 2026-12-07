@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { filtreDeSelection } from '@/data/sports/filtre';
 import * as SecureStore from 'expo-secure-store';
+import { apercuAccueilActif } from '@/stores/apercu-dev';
 import { ajouterAuFiltre } from '@/data/accueil/menu';
 import { cleFiltreMemoire, ecrireFiltre, lireFiltre } from '@/data/sports/filtre-memoire';
 import { selectionDeDepart } from '@/data/sports/sports-choisis';
@@ -37,7 +38,7 @@ let departPour: string | null = null; // le compte dont le filtre est déjà ini
 let version = 0; // monte à chaque changement : une lecture lente de la mémoire ne doit pas écraser ce que l'utilisateur vient de régler
 
 function memoriser() {
-  if (!departPour) return;
+  if (!departPour || apercuAccueilActif()) return; // pendant un aperçu de développement, ton vrai filtre enregistré n'est pas touché
   void SecureStore.setItemAsync(cleFiltreMemoire(departPour), ecrireFiltre(etat.selection)).catch(() => {});
 }
 

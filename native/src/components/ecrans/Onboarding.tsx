@@ -6,6 +6,7 @@ import { Bouton } from '@/components/ui/Bouton';
 import { SelecteurSports } from '@/components/champs/SelecteurSports';
 import { useSportsChoisis } from '@/hooks/useSportsChoisis';
 import { apercuApresChoixSports, useApercuDev } from '@/stores/apercu-dev';
+import { definirSportsCoches } from '@/stores/menu';
 import { masquerBarreOnglets } from '@/stores/barre-onglets';
 import { espace } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
@@ -20,7 +21,12 @@ export function Onboarding() {
   const { choisis, setChoisis, erreur, envoi, appliquer } = useSportsChoisis();
   useToastErreur(erreur);
   const apercu = useApercuDev() === 'onboarding'; // développement : rien n'est enregistré
-  const valider = (l: string[]) => (apercu ? apercuApresChoixSports(l.length > 0) : void appliquer(l));
+  // En aperçu : rien n'est enregistré, mais l'Accueil suivant montre bien TES sports cochés, et le filtre de la barre démarre dessus
+  const valider = (l: string[]) => {
+    if (!apercu) return void appliquer(l);
+    definirSportsCoches(l);
+    apercuApresChoixSports(l);
+  };
   const liste = choisis ?? [];
   const basculer = (cle: string) => setChoisis(liste.includes(cle) ? liste.filter((s) => s !== cle) : [...liste, cle]);
 

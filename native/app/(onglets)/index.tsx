@@ -20,7 +20,7 @@ import { construireContexte } from '@/data/accueil/contexte';
 import { bandeauConnexionVisible, compteVide as estCompteVide } from '@/data/accueil/etat-accueil';
 import { disponibles, disponiblesOnglet, ONGLETS_PERSONNALISABLES, WIDGETS, type IdWidget, composerOnglet, compositionAuto, compositionSport, type WidgetPlace } from '@/data/accueil/registre';
 import { onboardingNecessaire } from '@/data/sports/sports-choisis';
-import { quitterApercuAccueil, useApercuDev } from '@/stores/apercu-dev';
+import { quitterApercuAccueil, useApercuDev, useSportsApercu } from '@/stores/apercu-dev';
 import { useDonneesAccueil } from '@/hooks/useDonneesAccueil';
 import { useAuth } from '@/stores/auth';
 import { useBandeauConnexion } from '@/stores/bandeau-connexion';
@@ -49,7 +49,8 @@ export default function Accueil() {
   const uid = session?.user.id ?? null;
   const bandeau = useBandeauConnexion(uid);
   const depart = useDepartPasse(uid); // « Pas maintenant » sur l'écran Deux pas : on ouvre l'Accueil normal
-  const apercu = useApercuDev(); // développement seulement : simule un compte vide sans toucher au compte
+  const apercu = useApercuDev();
+  const sportsApercu = useSportsApercu(); // développement seulement : simule un compte vide sans toucher au compte
   const compteVide = apercu === 'vide' || apercu === 'vide-sans-sport' || (!!donnees && estCompteVide(donnees) && depart.passe !== true);
 
   // « Pas maintenant » passé sans rien importer : l'Accueil montre un grand message puis des widgets en silhouettes
@@ -185,7 +186,7 @@ export default function Accueil() {
                 rendre={(id) => rendre(widgets.find((w) => w.id === id) as WidgetPlace)}
               />
             ) : null}
-            {compteVide && !enEdition ? <EtatVide hauteur={hauteurEcran * 0.62} onPasser={apercu !== 'off' ? quitterApercuAccueil : depart.passer} sports={apercu === 'vide' ? ['course', 'velo', 'natation'] : apercu === 'vide-sans-sport' ? [] : donnees?.sportsChoisis ?? null} /> : null}
+            {compteVide && !enEdition ? <EtatVide hauteur={hauteurEcran * 0.62} onPasser={apercu !== 'off' ? quitterApercuAccueil : depart.passer} sports={apercu === 'vide' ? sportsApercu : apercu === 'vide-sans-sport' ? [] : donnees?.sportsChoisis ?? null} /> : null}
             {sansDonnee && !enEdition ? <AccueilSansDonnee widgets={widgets} /> : null}
             {enEdition || compteVide || sansDonnee ? null : (
               <GrilleWidgets>
