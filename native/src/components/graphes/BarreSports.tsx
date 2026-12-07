@@ -105,7 +105,7 @@ export function BarreSports({ titre, gauche }: { titre: string; gauche?: ReactNo
               <Ligne key={f} nom={nom(f)} couleur={couleurSport(p, f)} coche={brouillon.includes(f)} onPress={() => setBrouillon((b) => {
                   const suite = basculerSport(b, f);
                   // Tous les sports cochés d'un coup : on bascule direct sur « Tous les sports »
-                  return suite && suite.length >= familles.length ? [] : suite;
+                  return suite.length >= familles.length ? [] : suite;
                 })} role="checkbox" />
             ))}
           </ScrollView>
