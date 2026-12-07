@@ -8,9 +8,11 @@ export default function ParametresLayout() {
   const p = usePalette();
   return (
     <Stack
-      screenOptions={({ navigation }) => ({
-        // Section ouverte seule (depuis l'Accueil : « Trois pas », bandeau de connexion) : aucune flèche native, on pose la nôtre, qui ramène à l'Accueil
-        ...(navigation.getState().index > 0 ? {} : { headerLeft: () => <FlecheRetour /> }),
+      screenOptions={({ navigation, route }) => ({
+        // Première page de la pile des Paramètres (la liste « Mon compte », ou une section ouverte seule depuis l'Accueil : « Trois pas », bandeau de connexion) :
+        // iOS ne dessine aucune flèche native, on pose la nôtre, qui ramène en arrière. Le choix se fait page par page (et non d'après la page affichée),
+        // sinon la liste perd sa flèche quand on revient d'une section.
+        ...(navigation.getState().routes[0]?.key === route.key ? { headerLeft: () => <FlecheRetour /> } : {}),
         ...optionsEntete(p, undefined, true), // le dégradé du fond passe derrière l'en-tête (pas de bandeau noir)
         contentStyle: { backgroundColor: p.fond },
       })}
