@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'r
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Bouton } from '@/components/ui/Bouton';
-import { BoutonRetour } from '@/components/ui/BoutonRetour';
+import { BoutonRond } from '@/components/ui/BoutonRond';
 import { CadreWidget } from '@/components/widgets/CadreWidget';
 import { Pastille } from '@/components/ui/Pastille';
 import type { Connexion } from '@/data/reglages/parametres';
@@ -41,14 +41,20 @@ export default function Parametres() {
     <View style={{ flex: 1 }}>
       <FondDegrade />
       <ScrollView style={{ backgroundColor: 'transparent' }} contentContainerStyle={[styles.contenu, { paddingTop: insets.top + espace.e4, paddingBottom: insets.bottom + 72 }]}>
-        <BoutonRetour />
+        {/* La barre du haut : retour en rond de verre à gauche, titre centré (le vide à droite a la même largeur que le rond) */}
+        <View style={styles.barre}>
+          <BoutonRond libelle="Retour" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          <Text accessibilityRole="header" numberOfLines={1} style={[typo.titre3, styles.titreBarre, { color: p.texte }]}>Mon compte</Text>
+          <View style={{ width: 44 }} />
+        </View>
 
-        <View accessible accessibilityRole="header" accessibilityLabel={`Mon compte, ${resume.prenom || 'sans prénom'}, ${email ?? ''}`} style={styles.entete}>
+        {/* L'identité du compte : avatar, prénom (s'il existe) et e-mail, dans une carte */}
+        <View accessible accessibilityLabel={`${resume.prenom || 'Sans prénom'}, ${email ?? ''}`} style={[styles.entete, { backgroundColor: p.surface, borderColor: p.trait }]}>
           <View style={[styles.avatar, { backgroundColor: p.texte }]}>
             <Text style={[styles.initiale, { color: p.fond }]}>{initiale}</Text>
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[typo.titre1, { color: p.texte }]}>Mon compte</Text>
+            {resume.prenom ? <Text numberOfLines={1} style={[typo.titre3, { color: p.texte }]}>{resume.prenom}</Text> : null}
             <Text numberOfLines={1} style={[typo.corps, { color: p.texteDoux }]}>{email ?? ''}</Text>
           </View>
         </View>
@@ -195,9 +201,11 @@ function PastilleEtat({ etat }: { etat: Connexion['etat'] }) {
 
 const styles = StyleSheet.create({
   contenu: { paddingHorizontal: espace.e4, gap: espace.e4 },
-  entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e4 },
-  avatar: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
-  initiale: { fontFamily: police.titre800, fontSize: 34, lineHeight: 40 },
+  barre: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
+  titreBarre: { flex: 1, textAlign: 'center' },
+  entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, borderWidth: 1, borderRadius: rayon.bloc, padding: 14 },
+  avatar: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  initiale: { fontFamily: police.titre800, fontSize: 22, lineHeight: 28 },
   groupe: { borderWidth: 1, borderRadius: rayon.carte, overflow: 'hidden' },
   ligne: { minHeight: 56, paddingHorizontal: 14, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 12 },
   icone: { width: 32, height: 32, borderRadius: rayon.l, alignItems: 'center', justifyContent: 'center' },
