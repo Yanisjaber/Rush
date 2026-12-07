@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import { lignesSeancesApple, type EntrainementApple, type SeanceExistante } from '../sante/seances-apple';
 import { lignesDepuisApple, type EchantillonMesure, type EchantillonSommeil, type MesuresBrutes } from '../sante/apple-sante';
 import { sb } from './supabase';
 
@@ -12,7 +13,20 @@ interface Lecteur {
   isHealthDataAvailable(): boolean | Promise<boolean>;
   requestAuthorization(demande: { toRead: readonly string[] }): Promise<boolean>;
   queryQuantitySamples(id: string, options: { limit: number; unit?: string; filter?: { date?: { startDate?: Date; endDate?: Date } }; ascending?: boolean }): Promise<readonly { quantity: number; startDate: Date; endDate: Date }[]>;
+  queryWorkoutSamples(options: { limit: number; filter?: { date?: { startDate?: Date; endDate?: Date } }; ascending?: boolean }): Promise<readonly EntrainementBrut[]>;
   queryCategorySamples(id: string, options: { limit: number; filter?: { date?: { startDate?: Date; endDate?: Date } }; ascending?: boolean }): Promise<readonly { value: number; startDate: Date; endDate: Date }[]>;
+}
+
+/** Un entraînement tel que la bibliothèque le rend (seuls les champs utilisés). */
+interface EntrainementBrut {
+  uuid?: string;
+  workoutActivityType: number;
+  startDate: Date;
+  endDate: Date;
+  duration?: { quantity: number; unit: string };
+  totalDistance?: { quantity: number; unit: string };
+  totalEnergyBurned?: { quantity: number; unit: string };
+  getStatistic?(type: string, unite?: string): Promise<{ averageQuantity?: { quantity: number } } | undefined>;
 }
 
 function charger(): Lecteur | null {
@@ -35,7 +49,9 @@ const Q = {
   vo2max: 'HKQuantityTypeIdentifierVO2Max',
 } as const;
 /** Les types qu'on demande à lire : exactement ceux de la liste ci-dessus, rien d'autre. */
-export const TYPES_LUS: readonly string[] = [SOMMEIL, ...Object.values(Q)];
+const ENTRAINEMENTS = 'HKWorkoutTypeIdentifier';
+const FC = 'HKQuantityTypeIdentifierHeartRate';
+export const TYPES_LUS: readonly string[] = [SOMMEIL, ...Object.values(Q), ENTRAINEMENTS, FC];
 
 const CLE_ACTIF = 'rush.apple-sante.actif';
 const CLE_DERNIER = 'rush.apple-sante.dernier';
@@ -118,23 +134,88 @@ export async function lireApple(jours = 60): Promise<MesuresBrutes | null> {
   return { sommeil, hrv, fcRepos, respiration, spo2, poids, masseGrasse, vo2max };
 }
 
+const enSecondes = (q: { quantity: number; unit: string }): number => (q.unit === 'min' ? q.quantity * 60 : q.unit === 'hr' || q.unit === 'h' ? q.quantity * 3600 : q.quantity);
+const enMetres = (q: { quantity: number; unit: string }): number => (q.unit === 'km' ? q.quantity * 1000 : q.unit === 'mi' ? q.quantity * 1609.344 : q.quantity);
+const enKcal = (q: { quantity: number; unit: string }): number => (q.unit === 'kJ' ? q.quantity / 4.184 : q.unit === 'J' ? q.quantity / 4184 : q.quantity);
+
+/** Lit les entraînements de Santé sur les N derniers jours (avec la FC moyenne de chacun quand la montre l'a mesurée). */
+export async function lireEntrainements(jours = 60): Promise<EntrainementApple[]> {
+  const h = charger();
+  if (!h || !appleSanteDisponible()) return [];
+  try {
+    const depuis = new Date(Date.now() - jours * 86_400_000);
+    const r = await h.queryWorkoutSamples({ limit: 0, ascending: true, filter: { date: { startDate: depuis } } });
+    const sortie: EntrainementApple[] = [];
+    for (const w of r) {
+      let fc: number | null = null;
+      try {
+        const st = await w.getStatistic?.(FC, 'count/min');
+        fc = st?.averageQuantity?.quantity ?? null;
+      } catch {
+        fc = null;
+      }
+      sortie.push({
+        uuid: String(w.uuid ?? `${w.startDate.getTime()}-${w.workoutActivityType}`),
+        type: w.workoutActivityType,
+        debut: w.startDate,
+        fin: w.endDate,
+        dureeSec: w.duration ? enSecondes(w.duration) : (w.endDate.getTime() - w.startDate.getTime()) / 1000,
+        distanceM: w.totalDistance ? enMetres(w.totalDistance) : null,
+        energieKcal: w.totalEnergyBurned ? enKcal(w.totalEnergyBurned) : null,
+        fcMoyenne: fc,
+      });
+    }
+    return sortie;
+  } catch {
+    return []; // entraînements refusés ou absents : le reste de l'import continue
+  }
+}
+
+/** Ajoute les séances Apple absentes de Rush : jamais une sortie déjà là (Strava, saisie, import), jamais deux fois la même. */
+async function importerSeances(userId: string, jours: number): Promise<{ ajoutees: number; doublons: number; lus: number; erreur: string }> {
+  const entrainements = await lireEntrainements(jours);
+  if (entrainements.length === 0) return { ajoutees: 0, doublons: 0, lus: 0, erreur: '' };
+  const depuis = new Date(Date.now() - (jours + 2) * 86_400_000).toISOString();
+  const r = await sb.from('activities').select('start_date_local,elapsed_time,moving_time,client_id,source').eq('user_id', userId).gte('start_date_local', depuis).limit(5000);
+  if (r.error) {
+    console.error('[app/apple-sante] lecture séances', r.error.code || '');
+    return { ajoutees: 0, doublons: 0, lus: entrainements.length, erreur: "Impossible de comparer avec tes séances. Réessaie." };
+  }
+  const existantes = (r.data ?? []) as (SeanceExistante & { client_id: string | null; source: string | null })[];
+  const dejaImportes = new Set(existantes.filter((x) => x.source === 'apple_sante' && x.client_id).map((x) => x.client_id as string));
+  const { lignes, doublons } = lignesSeancesApple(entrainements, existantes, dejaImportes);
+  for (let i = 0; i < lignes.length; i += 100) {
+    const lot = lignes.slice(i, i + 100).map((l) => ({ ...l, user_id: userId }));
+    const w = await sb.from('activities').insert(lot);
+    // 23505 : l'index unique a refusé une séance déjà écrite entre-temps (autre appareil) : rien de grave
+    if (w.error && w.error.code !== '23505') {
+      console.error('[app/apple-sante] écriture séances', w.error.code || '');
+      return { ajoutees: i, doublons, lus: entrainements.length, erreur: "Impossible d'enregistrer tes séances Apple. Réessaie." };
+    }
+  }
+  return { ajoutees: lignes.length, doublons, lus: entrainements.length, erreur: '' };
+}
+
 const PAQUET = 400;
 
 /** Importe les N derniers jours : lit Santé, calcule les lignes, les envoie (une ligne par jour, mesure et source : relancer l'import remplace, ne double pas). */
-export async function importerAppleSante(userId: string, jours = 60): Promise<{ lignes: number; jours: number; erreur: string; lus: string }> {
+export async function importerAppleSante(userId: string, jours = 60): Promise<{ lignes: number; jours: number; seances: number; doublons: number; erreur: string; lus: string }> {
   const brut = await lireApple(jours);
-  if (!brut) return { lignes: 0, jours: 0, erreur: "Apple Santé n'est pas disponible sur cet appareil.", lus: '' };
+  if (!brut) return { lignes: 0, jours: 0, seances: 0, doublons: 0, erreur: "Apple Santé n'est pas disponible sur cet appareil.", lus: '' };
   // Ce que Santé a renvoyé, type par type : sert à voir si c'est l'accès (tout à 0) ou la période (quelques types vides).
   const lus = `sommeil ${brut.sommeil?.length ?? 0} · HRV ${brut.hrv?.length ?? 0} · FC repos ${brut.fcRepos?.length ?? 0} · poids ${brut.poids?.length ?? 0} · VO2max ${brut.vo2max?.length ?? 0}`;
   const lignes = lignesDepuisApple(brut);
+  const seances = await importerSeances(userId, jours);
+  const lusTout = `${lus} · séances ${seances.lus}`;
+  if (seances.erreur) return { lignes: 0, jours: 0, seances: seances.ajoutees, doublons: seances.doublons, erreur: seances.erreur, lus: lusTout };
   for (let i = 0; i < lignes.length; i += PAQUET) {
     const lot = lignes.slice(i, i + PAQUET).map((l) => ({ user_id: userId, date: l.date, metric: l.metric, value: l.value, source: 'apple_sante' }));
     const r = await sb.from('health_metrics').upsert(lot, { onConflict: 'user_id,date,metric,source' });
     if (r.error) {
       console.error('[app/apple-sante] import', r.error.code || '');
-      return { lignes: i, jours: 0, erreur: "Impossible d'enregistrer tes données Santé. Réessaie.", lus };
+      return { lignes: i, jours: 0, seances: seances.ajoutees, doublons: seances.doublons, erreur: "Impossible d'enregistrer tes données Santé. Réessaie.", lus: lusTout };
     }
   }
   await SecureStore.setItemAsync(CLE_DERNIER, new Date().toISOString());
-  return { lignes: lignes.length, jours: new Set(lignes.map((l) => l.date)).size, erreur: '', lus };
+  return { lignes: lignes.length, jours: new Set(lignes.map((l) => l.date)).size, seances: seances.ajoutees, doublons: seances.doublons, erreur: '', lus: lusTout };
 }

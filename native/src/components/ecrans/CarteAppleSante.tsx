@@ -41,7 +41,10 @@ export function CarteAppleSante({ userId, etat, onChange }: Props) {
     const r = await importerAppleSante(userId, JOURS_IMPORT);
     setEnCours(false);
     if (r.erreur) return setErreur(r.erreur);
-    setResultat(r.lignes === 0 ? `Santé n'a rien renvoyé (${r.lus}). Vérifie l'accès dans Réglages › Santé › Accès aux données › Rush.` : `${r.jours} jour${r.jours > 1 ? 's' : ''} importé${r.jours > 1 ? 's' : ''}.`);
+    const parties: string[] = [];
+    if (r.jours > 0) parties.push(`${r.jours} jour${r.jours > 1 ? 's' : ''} de santé`);
+    if (r.seances > 0) parties.push(`${r.seances} séance${r.seances > 1 ? 's' : ''}`);
+    setResultat(parties.length > 0 ? `Importé : ${parties.join(' et ')}.${r.doublons > 0 ? ` ${r.doublons} déjà dans Rush.` : ''}` : r.doublons > 0 ? 'Tout était déjà dans Rush.' : `Santé n'a rien renvoyé (${r.lus}). Vérifie l'accès dans Réglages › Santé › Accès aux données › Rush.`);
     void chargerMesures(userId);
     onChange();
   }
