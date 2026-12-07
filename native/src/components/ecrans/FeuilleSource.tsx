@@ -1,0 +1,90 @@
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CarteStrava } from '@/components/ecrans/CarteStrava';
+import { IconeEtat, motEtat, PastilleSource } from '@/components/ecrans/GrilleSources';
+import { Bouton } from '@/components/ui/Bouton';
+import { ToastHote } from '@/components/ui/ToastHote';
+import type { ConnexionStrava } from '@/data/acces/api';
+import type { EtatSource, Source } from '@/data/connexions/sources';
+import { espace, rayon } from '@/theme/couleurs';
+import { police, typo } from '@/theme/typo';
+import { usePalette } from '@/theme/usePalette';
+
+// La feuille de détail d'une source (on y arrive en touchant sa tuile dans la grille).
+// Strava : sa carte complète (connexion, synchro, déconnexion), la même logique qu'avant. Les autres : ce que la source apporte et son état.
+interface Props {
+  source: Source | null;
+  etat: EtatSource;
+  strava: ConnexionStrava | null;
+  nbActivites: number;
+  nbNuits: number;
+  onFermer: () => void;
+  /** Relit les connexions (après une connexion ou une déconnexion de Strava). */
+  onChange: () => void;
+}
+
+export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, onFermer, onChange }: Props) {
+  const p = usePalette();
+  const bas = useSafeAreaInsets().bottom;
+  const couleurEtat = etat === 'connecte' ? p.ok : p.texteDoux;
+  return (
+    <Modal visible={!!source} transparent animationType="fade" onRequestClose={onFermer}>
+      <Pressable accessibilityLabel="Fermer" accessibilityRole="button" onPress={onFermer} style={styles.fond} />
+      <View style={styles.conteneur} pointerEvents="box-none">
+        <View style={[styles.feuille, { backgroundColor: p.surface2, borderColor: p.traitFort, paddingBottom: bas + espace.e4 }]}>
+          <View style={[styles.poignee, { backgroundColor: p.traitFort }]} />
+          {source ? (
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: espace.e3 }}>
+              {source.id === 'strava' ? (
+                // la carte Strava est complète : elle garde sa bannière, son état et ses boutons
+                <CarteStrava strava={strava} nbActivites={nbActivites} onChange={onChange} avantNaviguer={onFermer} />
+              ) : (
+                <>
+                  <View style={styles.entete}>
+                    <PastilleSource source={source} taille={48} />
+                    <Text accessibilityRole="header" style={[typo.titre2, { color: p.texte, flex: 1 }]}>
+                      {source.nom}
+                    </Text>
+                  </View>
+                  <View accessible accessibilityLabel={`${source.nom} : ${motEtat(etat)}`} style={[styles.pastilleEtat, { borderColor: etat === 'connecte' ? p.ok : p.traitFort }]}>
+                    <IconeEtat etat={etat} couleur={couleurEtat} />
+                    <Text style={[typo.petit, { fontFamily: police.texte600, color: couleurEtat }]}>{etat === 'connecte' ? 'Connecté' : etat === 'disponible' ? 'Disponible' : 'Bientôt'}</Text>
+                  </View>
+                  <Text style={[typo.corps, { color: p.texteDoux }]}>{source.phrase}</Text>
+                  <View style={styles.puces}>
+                    {source.apporte.map((d) => (
+                      <View key={d} style={[styles.puce, { borderColor: p.traitFort }]}>
+                        <Text style={[typo.micro, { color: p.texteDoux, textTransform: 'none', letterSpacing: 0 }]}>{d}</Text>
+                      </View>
+                    ))}
+                    {source.id === 'garmin' && nbNuits > 0 ? (
+                      <View style={[styles.puce, { borderColor: p.traitFort }]}>
+                        <Text style={[typo.micro, { color: p.texteDoux, textTransform: 'none', letterSpacing: 0 }]}>{`${nbNuits} nuit${nbNuits > 1 ? 's' : ''} importée${nbNuits > 1 ? 's' : ''}`}</Text>
+                      </View>
+                    ) : null}
+                  </View>
+                  {etat === 'bientot' ? <Text style={[typo.petit, { color: p.texteMuet }]}>Pas encore disponible : la connexion demande un accès à débloquer chez la marque.</Text> : null}
+                </>
+              )}
+              <Bouton variante="discret" onPress={onFermer}>
+                Fermer
+              </Bouton>
+            </ScrollView>
+          ) : null}
+        </View>
+      </View>
+      <ToastHote />
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  fond: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.55)' },
+  conteneur: { flex: 1, justifyContent: 'flex-end' },
+  feuille: { maxHeight: '92%', borderTopWidth: 1, borderTopLeftRadius: rayon.bloc, borderTopRightRadius: rayon.bloc, paddingHorizontal: espace.e4, paddingTop: 10, gap: espace.e3 },
+  poignee: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginBottom: 4 },
+  entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e3 },
+  pastilleEtat: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: rayon.rond, paddingHorizontal: 12, minHeight: 28 },
+  puces: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  puce: { borderWidth: 1, borderRadius: rayon.rond, paddingHorizontal: 10, minHeight: 28, justifyContent: 'center' },
+});

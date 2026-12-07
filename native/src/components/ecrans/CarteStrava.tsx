@@ -37,9 +37,11 @@ interface Props {
   nbActivites: number;
   /** Relit les connexions (après une déconnexion). */
   onChange: () => void;
+  /** Appelé juste avant d'ouvrir l'écran de synchro (la feuille qui contient la carte se ferme d'abord). */
+  avantNaviguer?: () => void;
 }
 
-export function CarteStrava({ strava, nbActivites, onChange }: Props) {
+export function CarteStrava({ strava, nbActivites, onChange, avantNaviguer }: Props) {
   const p = usePalette();
   const router = useRouter();
   const [choix, setChoix] = useState(false);
@@ -153,7 +155,14 @@ export function CarteStrava({ strava, nbActivites, onChange }: Props) {
           <View style={styles.actions}>
             {strava ? (
               <>
-                <Bouton onPress={() => router.push('/parametres/synchro')}>Re-synchroniser</Bouton>
+                <Bouton
+                  onPress={() => {
+                    avantNaviguer?.();
+                    router.push('/parametres/synchro');
+                  }}
+                >
+                  Re-synchroniser
+                </Bouton>
                 {enErreur ? <Bouton variante="discret" disabled={enCours} onPress={() => void connecter()}>Reconnecter Strava</Bouton> : null}
                 <Bouton variante="discret" onPress={() => setChoix(true)}>
                   Déconnecter

@@ -1,24 +1,26 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { Bloc } from '@/components/feuilles/Bloc';
-import { CarteStrava } from '@/components/ecrans/CarteStrava';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Linking, Text, View } from 'react-native';
 import { EcranSection } from '@/components/ecrans/EcranSection';
+import { FeuilleSource } from '@/components/ecrans/FeuilleSource';
+import { GrilleSources } from '@/components/ecrans/GrilleSources';
 import { chargerConnexions, type ConnexionStrava } from '@/data/acces/api';
+import { lireRetourStrava } from '@/data/acces/strava-oauth';
+import { etatSource, resumeSources, type Source, SOURCES } from '@/data/connexions/sources';
 import { useAuth } from '@/stores/auth';
-import { espace, rayon } from '@/theme/couleurs';
-import { police, typo } from '@/theme/typo';
+import { espace } from '@/theme/couleurs';
+import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 import { useToastErreur } from '@/stores/toast';
 
-const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
-
-// Les connexions du compte : la carte Strava (la même que sur le site, voir CarteStrava) et Garmin (bientôt, avec les nuits déjà importées).
+// Les connexions du compte : une grille de toutes les sources qu'on veut dans Rush (catalogue : data/connexions/sources.ts).
+// Toucher une tuile ouvre sa feuille ; celle de Strava contient sa carte complète (connexion, synchro, déconnexion, voir CarteStrava).
 export default function Connexions() {
   const p = usePalette();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const [etat, setEtat] = useState<{ strava: ConnexionStrava | null; nbActivites: number; nbNuits: number } | null>(null);
   const [erreur, setErreur] = useState('');
+  const [ouverte, setOuverte] = useState<Source | null>(null);
   useToastErreur(erreur);
 
   const charger = useCallback(async () => {
@@ -32,37 +34,43 @@ export default function Connexions() {
     void charger();
   }, [charger]);
 
+  // Retour de Strava par le lien profond (rush://strava…) : on rouvre la feuille de Strava, qui affiche le résultat
+  useEffect(() => {
+    const retour = (url: string | null | undefined) => {
+      if (!lireRetourStrava(url)) return;
+      setOuverte(SOURCES.find((s) => s.id === 'strava') ?? null);
+      void charger();
+    };
+    const abonnement = Linking.addEventListener('url', ({ url }) => retour(url));
+    void Linking.getInitialURL().then(retour);
+    return () => abonnement.remove();
+  }, [charger]);
+
   const strava = etat?.strava ?? null;
-  const nuits = etat?.nbNuits ?? 0;
+  const connectees = useMemo(() => new Set<string>(strava ? ['strava'] : []), [strava]);
 
   return (
     <EcranSection>
       <View style={{ gap: espace.e4 }}>
-        
         {!etat && !erreur ? <ActivityIndicator color={p.texteDoux} /> : null}
-        {etat ? <CarteStrava strava={strava} nbActivites={etat?.nbActivites ?? 0} onChange={() => void charger()} /> : null}
-        <Bloc titre="Garmin">
-          <View accessible accessibilityLabel="Garmin : bientôt disponible" style={styles.statut}>
-            <View style={[styles.pastille, { backgroundColor: p.traitFort }]} />
-            <Text style={[styles.mot, { color: p.texteDoux }]}>Bientôt</Text>
-          </View>
-          {nuits > 0 ? (
-            <View style={styles.puces}>
-              <View style={[styles.puce, { borderColor: p.traitFort }]}>
-                <Text style={[typo.petit, { color: p.texteDoux }]}>{pluriel(nuits, 'nuit')} importée{nuits > 1 ? 's' : ''}</Text>
-              </View>
-            </View>
-          ) : null}
-        </Bloc>
+        {etat ? (
+          <>
+            <Text style={[typo.corps, { color: p.texteDoux }]}>
+              Branche tes montres et tes apps : tes séances arrivent toutes seules. {resumeSources(connectees)}.
+            </Text>
+            <GrilleSources connectees={connectees} onChoisir={setOuverte} />
+          </>
+        ) : null}
       </View>
+      <FeuilleSource
+        source={ouverte}
+        etat={ouverte ? etatSource(ouverte, connectees) : 'bientot'}
+        strava={strava}
+        nbActivites={etat?.nbActivites ?? 0}
+        nbNuits={etat?.nbNuits ?? 0}
+        onFermer={() => setOuverte(null)}
+        onChange={() => void charger()}
+      />
     </EcranSection>
   );
 }
-
-const styles = StyleSheet.create({
-  statut: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  pastille: { width: 22, height: 22, borderRadius: 11 },
-  mot: { fontSize: 26, lineHeight: 30, fontFamily: police.titre700 },
-  puces: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
-  puce: { borderWidth: 1, borderRadius: rayon.rond, paddingHorizontal: 12, minHeight: 32, justifyContent: 'center', maxWidth: '100%' },
-});
