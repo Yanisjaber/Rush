@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { lignesDepuisApple, nuitsDepuisSommeil, PHASE_SOMMEIL as P, type EchantillonSommeil } from '../../src/data/sante/apple-sante.ts';
+import { fusionnerNuits, lignesDepuisApple, nuitsDepuisApple, nuitsDepuisSommeil, PHASE_SOMMEIL as P, type EchantillonSommeil } from '../../src/data/sante/apple-sante.ts';
 
 // Les dates sont en heure locale du processus : on construit tout avec new Date(a, m, j, h, min), sans fuseau fixé.
 const d = (j: number, h: number, min = 0) => new Date(2026, 10, j, h, min);
@@ -84,6 +84,37 @@ test('les lignes écrites : sommeil, HRV et respiration de la nuit, FC de repos 
 test('une valeur absurde est ignorée, rien de plus', () => {
   const lignes = lignesDepuisApple({ poids: [{ quantity: 700, startDate: d(4, 8) }], fcRepos: [{ quantity: 12, startDate: d(4, 9) }, { quantity: 55, startDate: d(5, 9) }] });
   assert.deepEqual(lignes.map((l) => [l.date, l.metric, l.value]), [['2026-11-05', 'fc_repos_bpm', 55]]);
+});
+
+test('les nuits Apple se lisent comme des nuits Garmin, et ne remplacent jamais une nuit Garmin', () => {
+  const lignes = lignesDepuisApple({ sommeil: nuit, hrv: [{ quantity: 50, startDate: d(4, 3) }], fcRepos: [{ quantity: 52, startDate: d(4, 9) }] });
+  const apple = nuitsDepuisApple(lignes);
+  assert.equal(apple.length, 1);
+  assert.equal(apple[0].date, '2026-11-04');
+  assert.equal(apple[0].total_sec, 460 * 60);
+  assert.equal(apple[0].deep_sec, 90 * 60);
+  assert.equal(apple[0].bedtime, '2026-11-03 23:00');
+  assert.equal(apple[0].wake_time, '2026-11-04 07:00');
+  assert.equal(apple[0].hrv_avg, 50);
+  assert.equal(apple[0].resting_heart_rate, 52);
+
+  const garmin = { ...apple[0], date: '2026-11-04', total_sec: 1, hrv_avg: 70 };
+  const fusion = fusionnerNuits([garmin], apple);
+  assert.equal(fusion.length, 1);
+  assert.equal(fusion[0].total_sec, 1);
+  // Garmin a une HRV : celle d'Apple (SDNN) n'est pas mélangée dans la série
+  const autreJour = { ...apple[0], date: '2026-11-05' };
+  const f2 = fusionnerNuits([garmin], [autreJour]);
+  assert.deepEqual(f2.map((n) => [n.date, n.hrv_avg]), [['2026-11-05', null], ['2026-11-04', 70]]);
+  // Sans HRV Garmin, on garde celle d'Apple
+  const f3 = fusionnerNuits([], [autreJour]);
+  assert.equal(f3[0].hrv_avg, 50);
+});
+
+test('un coucher après minuit reste le même jour', () => {
+  const tard = [s(P.leger, d(4, 1), d(4, 8))];
+  const [n] = nuitsDepuisApple(lignesDepuisApple({ sommeil: tard }));
+  assert.equal(n.bedtime, '2026-11-04 01:00');
 });
 
 test('sans données, rien à écrire', () => {

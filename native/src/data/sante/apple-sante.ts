@@ -4,6 +4,7 @@
 // Règle de la date : une nuit appartient au jour de son RÉVEIL (une nuit du 3 au 4 est la nuit du 4).
 // Chaque valeur est vérifiée avec les bornes du catalogue avant d'être gardée : une valeur absurde est ignorée, pas corrigée.
 
+import type { Nuit } from '../types.ts';
 import { valeurValide, type LigneMesure } from './sante-catalogue.ts';
 
 /** Les valeurs de HKCategoryValueSleepAnalysis (iOS 16 et plus pour les phases). */
@@ -168,4 +169,71 @@ export function lignesDepuisApple(brut: MesuresBrutes): LigneMesure[] {
 /** Heure locale d'un instant, en minutes depuis minuit (22 h 30 = 1350). Un coucher après minuit reste dans la journée du coucher : on garde la valeur brute. */
 export function minutesDepuisMinuit(d: Date): number {
   return d.getHours() * 60 + d.getMinutes();
+}
+
+const deuxChiffres = (n: number) => String(n).padStart(2, '0');
+const heure = (min: number) => `${deuxChiffres(Math.floor(min / 60))}:${deuxChiffres(min % 60)}`;
+const veille = (date: string): string => {
+  const [a, m, j] = date.split('-').map(Number);
+  return jourLocal(new Date(a, m - 1, j - 1));
+};
+
+/**
+ * Les nuits « à la Garmin » reconstruites depuis les lignes Apple Santé de `health_metrics`, pour que l'onglet Sommeil et l'état de forme les lisent comme les autres.
+ * Seules les dates qui ont un sommeil Apple comptent. La HRV d'Apple est une SDNN (les autres montres donnent une RMSSD) : les deux ne se comparent pas,
+ * on ne les mélange donc pas dans une même série (voir `fusionnerNuits`).
+ */
+export function nuitsDepuisApple(lignes: readonly LigneMesure[]): Nuit[] {
+  const parJour = new Map<string, Record<string, number>>();
+  for (const l of lignes) {
+    if (l.source !== 'apple_sante') continue;
+    const jour = parJour.get(l.date) ?? {};
+    jour[l.metric] = l.value;
+    parJour.set(l.date, jour);
+  }
+  const nuits: Nuit[] = [];
+  for (const [date, m] of parJour) {
+    if (!(m.sommeil_total_min > 0)) continue;
+    const sec = (cle: string) => (m[cle] == null ? null : Math.round(m[cle] * 60));
+    const coucher = m.sommeil_debut_min;
+    const reveil = m.sommeil_fin_min;
+    nuits.push({
+      date,
+      // Un coucher à 23 h pour un réveil à 7 h : la veille. Un coucher à 1 h pour un réveil à 8 h : le même jour.
+      bedtime: coucher == null ? null : `${coucher >= (reveil ?? 1440) ? veille(date) : date} ${heure(coucher)}`,
+      wake_time: reveil == null ? null : `${date} ${heure(reveil)}`,
+      total_sec: sec('sommeil_total_min'),
+      deep_sec: sec('sommeil_profond_min'),
+      light_sec: sec('sommeil_leger_min'),
+      rem_sec: sec('sommeil_rem_min'),
+      awake_sec: sec('sommeil_eveil_min'),
+      awake_count: null,
+      restless_count: null,
+      avg_stress: null,
+      avg_heart_rate: null,
+      resting_heart_rate: m.fc_repos_bpm ?? null,
+      body_battery_change: null,
+      hrv_avg: m.hrv_nuit_ms ?? null,
+      hrv_status: null,
+      resp_avg: m.resp_nuit ?? null,
+      resp_min: null,
+      resp_max: null,
+      spo2_avg: m.spo2_nuit ?? null,
+      score: null,
+      score_qualifier: null,
+      segments: null,
+    });
+  }
+  return nuits.sort((x, y) => (x.date < y.date ? 1 : -1));
+}
+
+/**
+ * Les nuits à afficher : celles de Garmin, plus celles d'Apple pour les dates où Garmin n'a rien. Si le compte a des nuits Garmin avec une HRV,
+ * on ne prend d'Apple que le sommeil (pas sa HRV SDNN) pour ne pas fausser la référence de HRV. Plus récent d'abord.
+ */
+export function fusionnerNuits(garmin: readonly Nuit[], apple: readonly Nuit[]): Nuit[] {
+  const dates = new Set(garmin.map((n) => n.date));
+  const hrvGarmin = garmin.some((n) => n.hrv_avg != null);
+  const ajoutees = apple.filter((n) => !dates.has(n.date)).map((n) => (hrvGarmin ? { ...n, hrv_avg: null } : n));
+  return [...garmin, ...ajoutees].sort((x, y) => (x.date < y.date ? 1 : -1));
 }

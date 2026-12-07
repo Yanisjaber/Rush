@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { chargerSommeil } from '@/data/acces/api';
+import { chargerMesuresSante, chargerSommeil } from '@/data/acces/api';
+import { fusionnerNuits, nuitsDepuisApple } from '@/data/sante/apple-sante';
 import type { Nuit } from '@/data/types';
 import { useAuth } from '@/stores/auth';
 
@@ -20,8 +21,10 @@ export function useDonneesSommeil(): {
 
   const charger = useCallback(async () => {
     if (!userId) return;
-    const r = await chargerSommeil(userId, 90);
-    setReel({ userId, nuits: r.data ?? [], erreur: r.erreur });
+    const [r, mesures] = await Promise.all([chargerSommeil(userId, 90), chargerMesuresSante(userId, 90)]);
+    // Les nuits d'Apple Santé complètent celles de Garmin pour les dates où Garmin n'a rien. Un échec de la lecture des mesures ne cache pas les nuits Garmin.
+    const apple = nuitsDepuisApple(mesures.data ?? []);
+    setReel({ userId, nuits: fusionnerNuits(r.data ?? [], apple), erreur: r.erreur });
   }, [userId]);
 
   useEffect(() => {
