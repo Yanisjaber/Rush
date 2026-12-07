@@ -115,7 +115,7 @@ Rédigé le 7 déc. 2026 d'après `ACCES_API.md` et `SOURCES_ACTIVITES.md`. Rien
 |---|---|---|---|
 | Wahoo (bac à sable) | 7 déc. 2026 | attendue sous 5 à 7 jours | formulaire envoyé depuis le portail |
 | Wahoo (production) | | | demande séparée, après les tests |
-| COROS | | | |
+| COROS | 7 déc. 2026 | file revue chaque mois, ils contactent si retenu | formulaire Feishu envoyé ; exigent une page de connexion et une page de support sur le site ; prévenir 1 semaine avant la mise en ligne |
 | Komoot | | | |
 
 Une fois un accès accordé : créer `<partenaire>-oauth-callback` et `<partenaire>-sync` sur le modèle de `whoop-*` (OAuth avec jeton de renouvellement) ou de `intervals-*` (sans renouvellement), puis la carte dans Connexions.
