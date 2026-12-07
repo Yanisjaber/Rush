@@ -19,6 +19,7 @@ import { ToastHote } from '@/components/ui/ToastHote';
 import { useParcoursDev } from '@/stores/apercu-dev';
 import { initAuth, useAuth } from '@/stores/auth';
 import { marquerAccueilCharge, useAccueilCharge } from '@/stores/chargement';
+import { reinitialiserDepartFiltre } from '@/stores/menu';
 import { chargerTheme } from '@/stores/theme';
 import { clair, sombre } from '@/theme/couleurs';
 
@@ -95,7 +96,10 @@ export default function RootLayout() {
     }
   }
   useEffect(() => {
-    if (!connecte) marquerAccueilCharge(false);
+    if (!connecte) {
+      marquerAccueilCharge(false);
+      reinitialiserDepartFiltre(); // plus connecté (déconnexion, session expirée ou révoquée) : aucun filtre ne reste en mémoire
+    }
   }, [connecte]);
   // Garde-fou : si les données tardent plus de 5 s, on affiche l'app quand même
   useEffect(() => {

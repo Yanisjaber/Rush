@@ -1,5 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { useAuth } from '@/stores/auth';
+import { useParcoursDev } from '@/stores/apercu-dev';
 import { useMenu } from '@/stores/menu';
 import { couleurSport } from '@/theme/sports';
 import { melange } from '@/theme/couleurs';
@@ -20,7 +22,11 @@ const LUEURS = [
 export function FondDegrade() {
   const p = usePalette();
   const { filtre } = useMenu();
-  const halo = filtre === 'tout' ? p.sportNeutre : couleurSport(p, filtre);
+  // Hors connexion (pages Connexion et Inscription), aucun filtre n'est lu : le fond reste neutre, jamais teinté par un sport
+  const { session } = useAuth();
+  const parcoursDev = useParcoursDev();
+  const connecte = !!session && !parcoursDev;
+  const halo = !connecte || filtre === 'tout' ? p.sportNeutre : couleurSport(p, filtre);
   const sombre = p.fond === '#0c0d10';
   const haut = sombre ? '#181b23' : '#ffffff'; // le haut de page, un peu plus clair que le fond
   const force = sombre ? 0.24 : 0.4; // en clair il faut plus d'opacité pour que la couleur ressorte sur le blanc
