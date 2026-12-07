@@ -1,7 +1,9 @@
 import { useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { RondProfil } from '@/components/ui/RondProfil';
 import { useDossard } from '@/hooks/useDossard';
+import { prechargerProfil } from '@/hooks/useResumeParametres';
 import { useAvatar } from '@/stores/avatar';
 import { useAuth } from '@/stores/auth';
 
@@ -11,7 +13,11 @@ import { useAuth } from '@/stores/auth';
 export function BoutonReglages() {
   const router = useRouter();
   const url = useAvatar();
-  useDossard(useAuth().session?.user.id); // précharge le numéro de dossard : « Mon compte » l'affiche dès son ouverture
+  const userId = useAuth().session?.user.id;
+  useDossard(userId); // précharge le numéro de dossard et le profil (prénom) : « Mon compte » les affiche dès son ouverture
+  useEffect(() => {
+    if (userId) void prechargerProfil(userId).catch(() => {});
+  }, [userId]);
   return (
     <Pressable
       onPress={() => router.push('/parametres')}
