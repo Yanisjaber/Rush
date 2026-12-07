@@ -26,7 +26,7 @@ const changer = (suite: Partial<Etat>) => {
 
 const ORDRE: ModeApercu[] = ['off', 'onboarding', 'vide', 'vide-sans-sport', 'vide-passe'];
 
-/** Passe au mode suivant de l'Accueil : off → choix des sports → vide (3 sports cochés) → vide sans sport → « Plus tard » passé (Accueil sans donnée) → off */
+/** Passe au mode suivant de l'Accueil : off → choix des sports → vide (3 sports cochés) → vide sans sport → « Pas maintenant » passé (Accueil sans donnée) → off */
 export function modeApercuSuivant(): void {
   changer({ mode: ORDRE[(ORDRE.indexOf(etat.mode) + 1) % ORDRE.length] });
 }
@@ -41,7 +41,7 @@ export function apercuApresChoixSports(avecSports: boolean): void {
   changer({ mode: avecSports ? 'vide' : 'vide-sans-sport' });
 }
 
-/** « Plus tard » sur l'écran Deux pas, en aperçu : on montre l'Accueil sans donnée (rien n'est mémorisé). */
+/** « Pas maintenant » sur l'écran Deux pas, en aperçu : on montre l'Accueil sans donnée (rien n'est mémorisé). */
 export function quitterApercuAccueil(): void {
   changer({ mode: 'vide-passe' });
 }

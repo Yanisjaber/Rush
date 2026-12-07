@@ -48,11 +48,11 @@ export default function Accueil() {
   const { session } = useAuth();
   const uid = session?.user.id ?? null;
   const bandeau = useBandeauConnexion(uid);
-  const depart = useDepartPasse(uid); // « Plus tard » sur l'écran Deux pas : on ouvre l'Accueil normal
+  const depart = useDepartPasse(uid); // « Pas maintenant » sur l'écran Deux pas : on ouvre l'Accueil normal
   const apercu = useApercuDev(); // développement seulement : simule un compte vide sans toucher au compte
   const compteVide = apercu === 'vide' || apercu === 'vide-sans-sport' || (!!donnees && estCompteVide(donnees) && depart.passe !== true);
 
-  // « Plus tard » passé sans rien importer : l'Accueil montre un grand message puis des widgets en silhouettes
+  // « Pas maintenant » passé sans rien importer : l'Accueil montre un grand message puis des widgets en silhouettes
   const sansDonnee = apercu === 'vide-passe' || (apercu === 'off' && !!donnees && estCompteVide(donnees) && depart.passe === true);
 
   // Compte neuf qui n'a jamais choisi ses sports : on les lui demande d'abord (voir onboardingNecessaire)

@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { useCallback, useEffect, useState } from 'react';
 
-// L'écran « Deux pas » d'un compte neuf peut être passé (« Plus tard ») : l'Accueil normal s'ouvre alors, même sans donnée.
+// L'écran « Deux pas » d'un compte neuf peut être passé (« Pas maintenant ») : l'Accueil normal s'ouvre alors, même sans donnée.
 // Le choix est retenu sur le téléphone (une clé par compte, rien en base) ; il ne revient pas.
 const cle = (userId: string) => `rush-depart-passe-${userId}`;
 

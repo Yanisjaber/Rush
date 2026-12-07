@@ -63,8 +63,8 @@ export function EtatVide({ hauteur, sports, onPasser }: { hauteur: number; sport
         Saisir une séance à la main
       </Bouton>
       {/* Sortie de l'écran : on ouvre l'Accueil normal, sans rien faire de plus */}
-      <Pressable onPress={onPasser} accessibilityRole="button" accessibilityLabel="Plus tard : ouvrir l'accueil" style={styles.plusTard}>
-        <Text style={[typo.corpsFort, { color: p.texteDoux, textDecorationLine: 'underline' }]}>Plus tard</Text>
+      <Pressable onPress={onPasser} accessibilityRole="button" accessibilityLabel="Pas maintenant : ouvrir l'accueil" style={styles.plusTard}>
+        <Text style={[typo.corpsFort, { color: p.texteDoux, textDecorationLine: 'underline' }]}>Pas maintenant</Text>
       </Pressable>
     </View>
   );
