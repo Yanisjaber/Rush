@@ -6,7 +6,7 @@ export const RETOUR_APP_INTERVALS = 'rush://intervals';
  * Identifiant public de l'application Intervals.icu (le secret reste côté serveur). Vide tant que la demande d'accès OAuth n'est pas approuvée
  * (l'app est « EN ATTENTE ») : la connexion est alors refusée proprement au lieu d'ouvrir une page d'erreur.
  */
-export const CLIENT_ID_INTERVALS = '';
+export const CLIENT_ID_INTERVALS = '2247';
 // Lecture seule : activités et bien-être, rien d'autre
 const SCOPES_INTERVALS = 'ACTIVITY:READ,WELLNESS:READ';
 
