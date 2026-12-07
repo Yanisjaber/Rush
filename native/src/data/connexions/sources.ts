@@ -4,7 +4,7 @@
 
 export type EtatSource = 'connecte' | 'disponible' | 'bientot';
 
-export type DonneeSource = 'Séances' | 'Parcours' | 'Puissance' | 'FC' | 'Sommeil' | 'Récupération' | 'Muscu' | 'Natation' | 'Plans' | 'Forme';
+export type DonneeSource = 'Séances' | 'Parcours' | 'Puissance' | 'FC' | 'Sommeil' | 'Récupération' | 'Muscu' | 'Natation' | 'Nutrition' | 'Plans' | 'Forme';
 
 export interface Source {
   id: string;
@@ -77,6 +77,12 @@ export const SOURCES: readonly Source[] = [
   { id: 'elitehrv', nom: 'Elite HRV', initiale: 'Eh', apporte: ['Récupération', 'FC'], phrase: 'Variabilité cardiaque et récupération Elite HRV.', branchable: false },
   { id: 'hrv4', nom: 'HRV4Training', initiale: 'Hv', apporte: ['Récupération', 'FC'], phrase: 'Variabilité cardiaque et récupération HRV4Training.', branchable: false },
   { id: 'sleepcycle', nom: 'Sleep Cycle', initiale: 'Sc', apporte: ['Sommeil'], phrase: 'Tes nuits mesurées par Sleep Cycle.', branchable: false },
+  { id: 'googlefit', nom: 'Google Fit', initiale: 'Gf', apporte: ['Séances', 'FC', 'Sommeil'], phrase: 'Séances, fréquence cardiaque et sommeil enregistrés dans Google Fit.', branchable: false },
+  { id: 'swimmo', nom: 'Swimmo', initiale: 'Sm', apporte: ['Natation'], phrase: 'Tes séances de natation Swimmo.', branchable: false },
+  { id: 'hyrox', nom: 'HYROX', initiale: 'Hy', apporte: ['Séances'], phrase: 'Tes résultats de courses HYROX.', branchable: false },
+  { id: 'myfitnesspal', nom: 'MyFitnessPal', initiale: 'Mf', apporte: ['Nutrition'], phrase: 'Ce que tu manges, repas par repas, depuis MyFitnessPal.', branchable: false },
+  { id: 'yazio', nom: 'Yazio', initiale: 'Ya', apporte: ['Nutrition'], phrase: 'Ce que tu manges, repas par repas, depuis Yazio.', branchable: false },
+  { id: 'cronometer', nom: 'Cronometer', initiale: 'Cr', apporte: ['Nutrition'], phrase: 'Calories et nutriments depuis Cronometer.', branchable: false },
 ];
 
 /** L'état d'une source : connectée si on le sait, disponible si son code existe, sinon bientôt. Seule Strava peut être « connectée » pour l'instant. */
@@ -96,13 +102,14 @@ export function correspond(s: Source, recherche: string): boolean {
 
 /** Les familles affichées en sections, dans l'ordre. Chaque source est dans une seule famille (un test le vérifie). */
 export const FAMILLES: readonly { nom: string; ids: readonly string[] }[] = [
-  { nom: 'Plateformes de sport', ids: ['strava', 'komoot', 'ridewithgps', 'alltrails', 'wikiloc', 'relive', 'nike', 'adidas', 'decathlon', 'runkeeper', 'mapmyrun'] },
-  { nom: 'Montres et bracelets', ids: ['apple', 'garmin', 'polar', 'suunto', 'coros', 'amazfit', 'huawei', 'samsung', 'withings', 'xiaomi', 'fitbit', 'health'] },
+  { nom: 'Plateformes de sport', ids: ['strava', 'komoot', 'ridewithgps', 'alltrails', 'wikiloc', 'relive', 'hyrox', 'nike', 'adidas', 'decathlon', 'runkeeper', 'mapmyrun'] },
+  { nom: 'Montres et bracelets', ids: ['apple', 'garmin', 'polar', 'suunto', 'coros', 'amazfit', 'huawei', 'samsung', 'withings', 'xiaomi', 'fitbit', 'health', 'googlefit'] },
   { nom: 'Compteurs et capteurs', ids: ['wahoo', 'igpsport', 'bryton', 'hammerhead', 'sigma', 'lezyne', 'magene', 'coospo', 'stages', 'stryd'] },
   { nom: 'Entraînement en salle', ids: ['zwift', 'rouvy', 'mywhoosh', 'trainerroad', 'peloton', 'concept2'] },
   { nom: 'Plans et analyse', ids: ['tp', 'inter', 'finalsurge', 'runalyze', 'xert'] },
-  { nom: 'Natation', ids: ['swim', 'form', 'finis', 'myswimpro'] },
+  { nom: 'Natation', ids: ['swim', 'form', 'finis', 'myswimpro', 'swimmo'] },
   { nom: 'Musculation', ids: ['hevy', 'strong', 'fitbod', 'jefit'] },
+  { nom: 'Nutrition', ids: ['myfitnesspal', 'yazio', 'cronometer'] },
   { nom: 'Sommeil et récupération', ids: ['whoop', 'oura', 'elitehrv', 'hrv4', 'sleepcycle'] },
 ];
 
