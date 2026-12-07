@@ -9,15 +9,13 @@ export function BandeauEdition({ onTerminer, onAnnuler, onAuto }: { onTerminer: 
   const p = usePalette();
   return (
     <View style={[styles.barre, { backgroundColor: p.surface, borderColor: p.traitFort }]} accessibilityRole="toolbar" accessibilityLabel="Mode édition">
-      <View style={styles.bouton}>
+      <View style={styles.groupe}>
         <Bouton petit onPress={onTerminer}>Terminer</Bouton>
-      </View>
-      <View style={styles.bouton}>
         <Bouton petit variante="discret" onPress={onAnnuler}>
           Annuler
         </Bouton>
       </View>
-      <View style={[styles.bouton, styles.large]}>
+      <View>
         <Bouton petit variante="discret" onPress={onAuto}>
           Réinitialiser
         </Bouton>
@@ -27,7 +25,6 @@ export function BandeauEdition({ onTerminer, onAnnuler, onAuto }: { onTerminer: 
 }
 
 const styles = StyleSheet.create({
-  barre: { flexDirection: 'row', gap: 6, borderWidth: 1, borderRadius: rayon.bloc, padding: 8 },
-  bouton: { flex: 1 },
-  large: { flex: 1.3 },
+  barre: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, borderWidth: 1, borderRadius: rayon.bloc, padding: 8 },
+  groupe: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });
