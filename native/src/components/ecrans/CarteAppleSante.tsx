@@ -41,7 +41,7 @@ export function CarteAppleSante({ userId, etat, onChange }: Props) {
     const r = await importerAppleSante(userId, JOURS_IMPORT);
     setEnCours(false);
     if (r.erreur) return setErreur(r.erreur);
-    setResultat(r.lignes === 0 ? "Rien à importer. Vérifie l'accès dans Réglages › Santé." : `${r.jours} jour${r.jours > 1 ? 's' : ''} importé${r.jours > 1 ? 's' : ''}.`);
+    setResultat(r.lignes === 0 ? `Santé n'a rien renvoyé (${r.lus}). Vérifie l'accès dans Réglages › Santé › Accès aux données › Rush.` : `${r.jours} jour${r.jours > 1 ? 's' : ''} importé${r.jours > 1 ? 's' : ''}.`);
     void chargerMesures(userId);
     onChange();
   }
@@ -79,7 +79,7 @@ export function CarteAppleSante({ userId, etat, onChange }: Props) {
         <>
           <Bouton onPress={() => void importer()} disabled={enCours || !userId}>{`Importer les ${JOURS_IMPORT} derniers jours`}</Bouton>
           <Bouton variante="discret" onPress={() => void arreter()} disabled={enCours}>
-            Arrêter de lire Santé
+            Mettre en pause
           </Bouton>
         </>
       ) : (

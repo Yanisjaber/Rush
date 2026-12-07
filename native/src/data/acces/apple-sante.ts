@@ -121,18 +121,20 @@ export async function lireApple(jours = 60): Promise<MesuresBrutes | null> {
 const PAQUET = 400;
 
 /** Importe les N derniers jours : lit Santé, calcule les lignes, les envoie (une ligne par jour, mesure et source : relancer l'import remplace, ne double pas). */
-export async function importerAppleSante(userId: string, jours = 60): Promise<{ lignes: number; jours: number; erreur: string }> {
+export async function importerAppleSante(userId: string, jours = 60): Promise<{ lignes: number; jours: number; erreur: string; lus: string }> {
   const brut = await lireApple(jours);
-  if (!brut) return { lignes: 0, jours: 0, erreur: "Apple Santé n'est pas disponible sur cet appareil." };
+  if (!brut) return { lignes: 0, jours: 0, erreur: "Apple Santé n'est pas disponible sur cet appareil.", lus: '' };
+  // Ce que Santé a renvoyé, type par type : sert à voir si c'est l'accès (tout à 0) ou la période (quelques types vides).
+  const lus = `sommeil ${brut.sommeil?.length ?? 0} · HRV ${brut.hrv?.length ?? 0} · FC repos ${brut.fcRepos?.length ?? 0} · poids ${brut.poids?.length ?? 0} · VO2max ${brut.vo2max?.length ?? 0}`;
   const lignes = lignesDepuisApple(brut);
   for (let i = 0; i < lignes.length; i += PAQUET) {
     const lot = lignes.slice(i, i + PAQUET).map((l) => ({ user_id: userId, date: l.date, metric: l.metric, value: l.value, source: 'apple_sante' }));
     const r = await sb.from('health_metrics').upsert(lot, { onConflict: 'user_id,date,metric,source' });
     if (r.error) {
       console.error('[app/apple-sante] import', r.error.code || '');
-      return { lignes: i, jours: 0, erreur: "Impossible d'enregistrer tes données Santé. Réessaie." };
+      return { lignes: i, jours: 0, erreur: "Impossible d'enregistrer tes données Santé. Réessaie.", lus };
     }
   }
   await SecureStore.setItemAsync(CLE_DERNIER, new Date().toISOString());
-  return { lignes: lignes.length, jours: new Set(lignes.map((l) => l.date)).size, erreur: '' };
+  return { lignes: lignes.length, jours: new Set(lignes.map((l) => l.date)).size, erreur: '', lus };
 }
