@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CATEGORIES, categoriesDe, correspond, etatSource, FAMILLES, nbFiltresActifs, SANS_FILTRE, SOURCES, sourcesParFamille, sourcesTriees } from '../../src/data/connexions/sources.ts';
 
-test('identifiants uniques, seules Strava et Apple Santé sont branchables', () => {
+test('identifiants uniques, seules Strava, Apple Santé et Polar sont branchables', () => {
   assert.ok(SOURCES.length >= 18);
   assert.equal(new Set(SOURCES.map((s) => s.id)).size, SOURCES.length);
   assert.equal(new Set(SOURCES.map((s) => s.nom)).size, SOURCES.length);
-  assert.deepEqual(SOURCES.filter((s) => s.branchable).map((s) => s.id), ['strava', 'apple']);
+  assert.deepEqual(SOURCES.filter((s) => s.branchable).map((s) => s.id), ['strava', 'apple', 'polar']);
 });
 
 test("l'état : connectée, sinon disponible si le code existe, sinon bientôt", () => {

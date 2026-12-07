@@ -1,11 +1,12 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CarteAppleSante } from '@/components/ecrans/CarteAppleSante';
+import { CartePolar } from '@/components/ecrans/CartePolar';
 import { CarteStrava } from '@/components/ecrans/CarteStrava';
 import { IconeEtat, motEtat, PastilleSource } from '@/components/ecrans/GrilleSources';
 import { Bouton } from '@/components/ui/Bouton';
 import { ToastHote } from '@/components/ui/ToastHote';
-import type { ConnexionStrava } from '@/data/acces/api';
+import type { ConnexionPolar, ConnexionStrava } from '@/data/acces/api';
 import type { EtatAppleSante } from '@/data/acces/apple-sante';
 import { categoriesDe, type EtatSource, type Source } from '@/data/connexions/sources';
 import { espace, rayon } from '@/theme/couleurs';
@@ -22,14 +23,17 @@ interface Props {
   nbNuits: number;
   userId: string | null;
   apple: EtatAppleSante;
+  polar: ConnexionPolar | null;
   /** Relit l'état d'Apple Santé (après une connexion, un import ou un arrêt). */
   onChangeApple: () => void;
   onFermer: () => void;
   /** Relit les connexions (après une connexion ou une déconnexion de Strava). */
   onChange: () => void;
+  /** Relit la connexion Polar. */
+  onChangePolar: () => void;
 }
 
-export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, userId, apple, onChangeApple, onFermer, onChange }: Props) {
+export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, userId, apple, polar, onChangeApple, onFermer, onChange, onChangePolar }: Props) {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
   const couleurEtat = etat === 'connecte' ? p.ok : p.texteDoux;
@@ -69,6 +73,7 @@ export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, user
                       </View>
                     ) : null}
                   </View>
+                  {source.id === 'polar' ? <CartePolar polar={polar} onChange={onChangePolar} /> : null}
                   {source.id === 'apple' ? <CarteAppleSante userId={userId} etat={apple} onChange={onChangeApple} /> : null}
                   {etat === 'bientot' ? <Text style={[typo.petit, { color: p.texteMuet }]}>Pas encore disponible : la connexion demande un accès à débloquer chez la marque.</Text> : null}
                 </>
