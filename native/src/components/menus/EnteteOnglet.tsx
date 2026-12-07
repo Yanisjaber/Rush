@@ -18,19 +18,18 @@ export function EnteteOnglet({ titre, gauche }: { titre: string; gauche?: ReactN
     <Stack.Screen
       options={{
         ...optionsEntete(p, titre, true),
-        headerLeft: () => <View>{gauche !== undefined ? gauche : <FiltreSports nu />}</View>,
-        headerRight: () => <OutilsDroite />,
+        // Éléments « custom » avec hidesSharedBackground : iOS 26 ne les met pas dans sa pastille de verre, nos ronds gardent leur propre aspect
+        unstable_headerLeftItems: () => [{ type: 'custom' as const, element: <View>{gauche !== undefined ? gauche : <FiltreSports />}</View>, hidesSharedBackground: true }],
+        unstable_headerRightItems: () => [
+          { type: 'custom' as const, element: <PlusActivite />, hidesSharedBackground: true },
+          { type: 'custom' as const, element: <BoutonReglages />, hidesSharedBackground: true },
+        ],
       }}
     />
   );
 }
 
-function OutilsDroite() {
+function PlusActivite() {
   const haut = useSafeAreaInsets().top;
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-      <BoutonAjoutActivite haut={haut} nu />
-      <BoutonReglages />
-    </View>
-  );
+  return <BoutonAjoutActivite haut={haut} />;
 }
