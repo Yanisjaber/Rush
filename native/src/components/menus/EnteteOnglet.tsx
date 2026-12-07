@@ -20,16 +20,21 @@ export function EnteteOnglet({ titre, gauche }: { titre: string; gauche?: ReactN
         ...optionsEntete(p, titre, true),
         // Éléments « custom » avec hidesSharedBackground : iOS 26 ne les met pas dans sa pastille de verre, nos ronds gardent leur propre aspect
         unstable_headerLeftItems: () => [{ type: 'custom' as const, element: <View>{gauche !== undefined ? gauche : <FiltreSports />}</View>, hidesSharedBackground: true }],
-        unstable_headerRightItems: () => [
-          { type: 'custom' as const, element: <PlusActivite />, hidesSharedBackground: true },
-          { type: 'custom' as const, element: <BoutonReglages />, hidesSharedBackground: true },
-        ],
+        unstable_headerRightItems: () => [{ type: 'custom' as const, element: <OutilsDroite />, hidesSharedBackground: true }],
       }}
     />
   );
 }
 
-function PlusActivite() {
+// Le « + » et le rond de profil dans un seul élément, rapprochés (le rond de profil a 5 pt de marge de chaque côté : on en reprend 8)
+function OutilsDroite() {
   const haut = useSafeAreaInsets().top;
-  return <BoutonAjoutActivite haut={haut} />;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <BoutonAjoutActivite haut={haut} />
+      <View style={{ marginLeft: -8 }}>
+        <BoutonReglages />
+      </View>
+    </View>
+  );
 }
