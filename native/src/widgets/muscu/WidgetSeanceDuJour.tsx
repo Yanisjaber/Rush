@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { bientot } from '@/actions/bientot';
-import { Bouton } from '@/components/ui/Bouton';
+import { BoutonNatif } from '@/components/ui/BoutonNatif';
 import { CadreWidget } from '@/components/widgets/CadreWidget';
 import { GrandChiffre } from '@/components/ui/GrandChiffre';
 import { Tuile } from '@/components/ui/Tuile';
@@ -8,6 +8,7 @@ import { familleAffichage } from '@/data/sports/familles';
 import { programmeDuJour, resumeProgramme } from '@/data/sports/force';
 import { dateIsoLocale, formatDateLongue } from '@/data/outils/format';
 import type { WidgetProps } from '@/data/types';
+import { usePalette } from '@/theme/usePalette';
 
 // La séance de force du jour. Dans l'ordre :
 //  1. une séance de muscu PRÉVUE aujourd'hui au calendrier : on l'affiche, avec le programme qu'on lui a relié (s'il y en a un) ;
@@ -16,6 +17,7 @@ import type { WidgetProps } from '@/data/types';
 // Comme tous les widgets, il prend la forme que lui donne sa taille (XS, S, M : tuile ; L : le grand format) ; s'il est le premier de la page,
 // le cadre est le même que celui des autres widgets. Les écrans « démarrer une séance » et « voir » arrivent plus tard : les boutons le disent pour l'instant.
 export function WidgetSeanceDuJour({ contexte, taille = 'm', tuile = false }: WidgetProps) {
+  const p = usePalette();
   const aujourdhui = dateIsoLocale();
 
   // Séance de muscu prévue aujourd'hui (ni compétition, ni autre sport) et son programme relié
@@ -40,19 +42,9 @@ export function WidgetSeanceDuJour({ contexte, taille = 'm', tuile = false }: Wi
 
   // petit : les deux boutons côte à côte, plus bas (pour la tuile S)
   const actions = (petit = false) => (
-    <View style={petit ? { flexDirection: 'row', gap: 8, marginTop: 8 } : { gap: 6 }}>
-      <View style={petit ? { flex: 1 } : undefined}>
-        <Bouton petit={petit} onPress={() => bientot('La saisie des séances de force')}>
-          {bandeau.action}
-        </Bouton>
-      </View>
-      {prevue ? (
-        <View style={petit ? { flex: 1 } : undefined}>
-          <Bouton petit={petit} variante="discret" onPress={() => bientot('Le détail de la séance prévue')}>
-            Voir
-          </Bouton>
-        </View>
-      ) : null}
+    <View style={petit ? { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 4 } : { gap: 2, alignItems: 'flex-start' }}>
+      <BoutonNatif libelle={bandeau.action} teinte={p.texte} couleurTexte={p.fond} onPress={() => bientot('La saisie des séances de force')} />
+      {prevue ? <BoutonNatif libelle="Voir" teinte={p.surface2} couleurTexte={p.texte} onPress={() => bientot('Le détail de la séance prévue')} /> : null}
     </View>
   );
 
