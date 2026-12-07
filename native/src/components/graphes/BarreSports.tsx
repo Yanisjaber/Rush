@@ -43,7 +43,7 @@ export function BarreSports({ titre, gauche }: { titre: string; gauche?: ReactNo
   };
 
   return (
-    <View style={[styles.barre, { borderBottomColor: p.trait, paddingTop: haut }]}>
+    <View style={[styles.barre, { paddingTop: haut }]}>
       <View style={styles.rangee}>
         {/* Le titre est centré sur l'écran, quelle que soit la largeur du déclencheur à gauche et des boutons à droite */}
         <View pointerEvents="none" style={styles.centre}>
@@ -98,7 +98,7 @@ export function BarreSports({ titre, gauche }: { titre: string; gauche?: ReactNo
       {/* Le menu des sports : toucher à côté le ferme sans rien changer */}
       <Modal visible={menuOuvert} transparent animationType="fade" onRequestClose={() => setMenuOuvert(false)}>
         <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOuvert(false)} accessibilityLabel="Fermer le menu des sports" accessibilityRole="button" />
-        <View accessibilityViewIsModal style={[styles.panneau, { top: haut + 48, backgroundColor: p.surface, borderColor: p.traitFort }]}>
+        <View accessibilityViewIsModal style={[styles.panneau, { top: haut + 40, backgroundColor: p.surface, borderColor: p.traitFort }]}>
           <ScrollView contentContainerStyle={{ padding: 6 }} showsVerticalScrollIndicator={false} bounces={false}>
             <Ligne nom="Tous les sports" couleur={p.sportNeutre} coche={brouillon.length === 0} onPress={() => setBrouillon([])} role="radio" />
             {familles.map((f) => (
@@ -147,8 +147,8 @@ function Ligne({ nom, couleur, coche, onPress, role }: { nom: string; couleur: s
 }
 
 const styles = StyleSheet.create({
-  barre: { borderBottomWidth: StyleSheet.hairlineWidth },
-  rangee: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 14 },
+  barre: {},
+  rangee: { height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 14 },
   centre: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   titre: { fontFamily: police.titre700, fontSize: 17, lineHeight: 22, letterSpacing: -0.2, maxWidth: '40%' },
   gauche: { flexShrink: 1, flexDirection: 'row', alignItems: 'center' },
