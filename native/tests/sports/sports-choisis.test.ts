@@ -23,3 +23,22 @@ test('Autres : une seule case pour ski, rando, combat, aviron… ; un ancien cho
   assert.deepEqual(nettoyerSports(['triathlon']), ['natation', 'velo', 'course']);
   assert.deepEqual(nettoyerSports(['velo', 'duathlon']), ['velo', 'course']);
 });
+
+test('famillesDuFiltre : la barre suit les sports choisis, dans leur ordre', async () => {
+  const { famillesDuFiltre } = await import('../../src/data/sports/sports-choisis.ts');
+  assert.deepEqual(famillesDuFiltre(['velo', 'course']), ['velo', 'course']);
+  assert.deepEqual(famillesDuFiltre(['muscu']), ['muscu']);
+});
+
+test('famillesDuFiltre : sans choix (null, vide, illisible), les cinq sports', async () => {
+  const { famillesDuFiltre } = await import('../../src/data/sports/sports-choisis.ts');
+  const tous = ['course', 'velo', 'natation', 'muscu', 'autre'];
+  assert.deepEqual(famillesDuFiltre(null), tous);
+  assert.deepEqual(famillesDuFiltre([]), tous);
+  assert.deepEqual(famillesDuFiltre('n’importe quoi'), tous);
+});
+
+test('famillesDuFiltre : les anciens sports (ski, hyrox) deviennent « autre », les inconnus sont ignorés', async () => {
+  const { famillesDuFiltre } = await import('../../src/data/sports/sports-choisis.ts');
+  assert.deepEqual(famillesDuFiltre(['ski', 'course', 'hyrox', 'zumba']), ['autre', 'course']);
+});
