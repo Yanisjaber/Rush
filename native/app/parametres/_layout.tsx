@@ -15,7 +15,7 @@ export default function ParametresLayout() {
         contentStyle: { backgroundColor: p.fond },
       })}
     >
-      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="index" options={{ title: 'Mon compte' }} />
       <Stack.Screen name="profil" options={{ title: 'Profil' }} />
       <Stack.Screen name="physiologie" options={{ title: 'Physiologie' }} />
       <Stack.Screen name="zones" options={{ title: 'Zones' }} />

@@ -5,7 +5,6 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Bouton } from '@/components/ui/Bouton';
-import { BoutonRond } from '@/components/ui/BoutonRond';
 import { CadreWidget } from '@/components/widgets/CadreWidget';
 import { SelecteurSegments } from '@/components/ui/SelecteurSegments';
 import type { Connexion } from '@/data/reglages/parametres';
@@ -16,6 +15,7 @@ import { demarrerParcoursDev, modeApercuSuivant, useApercuDev } from '@/stores/a
 import { useAvatar } from '@/stores/avatar';
 import { definirTheme, useChoixTheme } from '@/stores/theme';
 import { espace, rayon } from '@/theme/couleurs';
+import { HAUT_PAGE } from '@/theme/entete';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
@@ -44,13 +44,8 @@ export default function Parametres() {
   return (
     <View style={{ flex: 1 }}>
       <FondDegrade />
-      <ScrollView style={{ backgroundColor: 'transparent' }} contentContainerStyle={[styles.contenu, { paddingTop: insets.top + espace.e4, paddingBottom: insets.bottom + 72 }]}>
-        {/* La barre du haut : retour en rond de verre à gauche, titre centré (le vide à droite a la même largeur que le rond) */}
-        <View style={styles.barre}>
-          <BoutonRond libelle="Retour" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-          <Text accessibilityRole="header" numberOfLines={1} style={[typo.titre3, styles.titreBarre, { color: p.texte }]}>Mon compte</Text>
-          <View style={{ width: 44 }} />
-        </View>
+      {/* Le retour et le titre « Mon compte » viennent de l'en-tête natif (app/parametres/_layout.tsx), comme sur les autres pages des Paramètres */}
+      <ScrollView style={{ backgroundColor: 'transparent' }} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[styles.contenu, { paddingTop: HAUT_PAGE, paddingBottom: insets.bottom + 72 }]}>
 
         {/* L'identité du compte : avatar, prénom (s'il existe) et e-mail, dans une carte */}
         <View accessible accessibilityLabel={`${resume.prenom || 'Sans prénom'}, ${dossard ? `dossard numéro ${dossard}` : (email ?? '')}`} style={[styles.entete, { backgroundColor: p.surface, borderColor: p.trait }]}>
@@ -213,8 +208,6 @@ function PastilleEtat({ etat }: { etat: Connexion['etat'] }) {
 
 const styles = StyleSheet.create({
   contenu: { paddingHorizontal: espace.e4, gap: espace.e4 },
-  barre: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
-  titreBarre: { flex: 1, textAlign: 'center' },
   entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, borderWidth: 1, borderRadius: rayon.bloc, padding: 14 },
   avatar: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   initiale: { fontFamily: police.titre800, fontSize: 22, lineHeight: 28 },
