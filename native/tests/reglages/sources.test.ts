@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { correspond, etatSource, FAMILLES, SOURCES, sourcesParFamille, sourcesTriees } from '../../src/data/connexions/sources.ts';
+import { correspond, etatSource, FAMILLES, nbFiltresActifs, SANS_FILTRE, SOURCES, sourcesParFamille, sourcesTriees } from '../../src/data/connexions/sources.ts';
 
 test('identifiants uniques, Strava seule branchable', () => {
   assert.ok(SOURCES.length >= 18);
@@ -56,4 +56,17 @@ test('par famille : Strava en tête de sa famille, les familles vides disparaiss
   assert.ok(som.length > 0 && som.length < tout.length);
   assert.ok(som.every((f) => f.items.length > 0));
   assert.deepEqual(sourcesParFamille(new Set(), 'zzzz'), []);
+});
+
+test('les filtres : état, famille, et les deux ensemble avec la recherche', () => {
+  const co = new Set(['strava']);
+  const connectees = sourcesParFamille(co, '', { etat: 'connecte', famille: null });
+  assert.deepEqual(connectees.map((f) => f.items.map((i) => i.source.id)), [['strava']]);
+  const natation = sourcesParFamille(co, '', { etat: 'tous', famille: 'Natation' });
+  assert.deepEqual(natation.map((f) => f.nom), ['Natation']);
+  assert.deepEqual(sourcesParFamille(co, '', { etat: 'connecte', famille: 'Natation' }), []);
+  assert.deepEqual(sourcesParFamille(co, 'form', { etat: 'bientot', famille: 'Natation' }).map((f) => f.items.map((i) => i.source.id)), [['form']]);
+  assert.equal(sourcesParFamille(co, '', SANS_FILTRE).reduce((n, f) => n + f.items.length, 0), SOURCES.length);
+  assert.equal(nbFiltresActifs(SANS_FILTRE), 0);
+  assert.equal(nbFiltresActifs({ etat: 'bientot', famille: 'Natation' }), 2);
 });

@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { LOGOS, TAILLE_LOGO } from '@/data/connexions/logos';
-import { sourcesParFamille, type EtatSource, type Source } from '@/data/connexions/sources';
+import { SANS_FILTRE, sourcesParFamille, type EtatSource, type FiltresSources, type Source } from '@/data/connexions/sources';
 import { espace, fondCarte, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -66,15 +66,17 @@ interface Props {
   connectees: ReadonlySet<string>;
   /** Ce qui est tapé dans la barre de recherche (vide = toutes les sources). */
   recherche?: string;
+  /** Les filtres du bouton à côté de la recherche. */
+  filtres?: FiltresSources;
   onChoisir: (s: Source) => void;
 }
 
-export function GrilleSources({ connectees, recherche = '', onChoisir }: Props) {
+export function GrilleSources({ connectees, recherche = '', filtres = SANS_FILTRE, onChoisir }: Props) {
   const p = usePalette();
   const { width } = useWindowDimensions();
   const largeur = Math.floor((width - 2 * espace.e4 - 2 * ESPACE_TUILES) / 3);
-  const familles = sourcesParFamille(connectees, recherche);
-  if (familles.length === 0) return <Text style={[typo.corps, { color: p.texteDoux }]}>Aucune source ne correspond à « {recherche.trim()} ».</Text>;
+  const familles = sourcesParFamille(connectees, recherche, filtres);
+  if (familles.length === 0) return <Text style={[typo.corps, { color: p.texteDoux }]}>{recherche.trim() ? `Aucune source ne correspond à « ${recherche.trim()} ».` : 'Aucune source ne correspond à ces filtres.'}</Text>;
   return (
     <View style={styles.sections}>
       {familles.map((f) => (
