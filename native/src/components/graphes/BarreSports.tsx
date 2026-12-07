@@ -10,6 +10,8 @@ import { rayon } from '@/theme/couleurs';
 import { couleurSport, SPORTS, type CleSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import Svg, { Circle } from 'react-native-svg';
+import { partsAnneau } from '@/data/outils/anneau';
 
 // La barre du haut, fixe : à gauche le menu des sports (un bouton rond, avec une pastille de couleur sur l'anneau par sport coché), au centre le nom de l'écran,
 // à droite le rond de profil (Paramètres). Les cinq entrées (Course, Vélo, Natation, Musculation, Autres) sont fixes : plus de « + ».
@@ -17,6 +19,8 @@ import { usePalette } from '@/theme/usePalette';
 // Rien de coché = « Tous ». Le choix est un filtre global : il reste quand on change d'écran.
 // La barre est posée tout en haut de l'écran : elle réserve elle-même la place de l'heure et de l'encoche.
 // `gauche` : un bouton à poser à la place du menu des sports (Santé y met son check-in, le filtre par sport n'y a pas de sens).
+const CIRCONFERENCE = 2 * Math.PI * 18; // l'anneau mesure 38 pt, trait centré à 18 pt du milieu
+
 export function BarreSports({ titre, gauche }: { titre: string; gauche?: ReactNode }) {
   const p = usePalette();
   const haut = useSafeAreaInsets().top + useDecalageBandeau(); // + le bandeau « Séance en cours » s'il est affiché (il flotte au-dessus)
@@ -56,28 +60,32 @@ export function BarreSports({ titre, gauche }: { titre: string; gauche?: ReactNo
               accessibilityState={{ expanded: menuOuvert }}
               style={({ pressed }) => [styles.declencheur, { opacity: pressed ? 0.7 : 1 }]}
             >
-              {/* Un anneau de la couleur du sport (le mélange s'il y en a plusieurs) ; sur « Tous », exactement comme le rond de profil (même taille, fond et contour), le symbole du filtre au centre,
-                  et une pastille de couleur sur l'anneau pour chaque sport coché */}
-              <View style={[styles.anneau, { backgroundColor: p.surface2, borderColor: selection.length ? couleurSport(p, filtre) : p.traitFort }]}>
+              {/* Un anneau coupé en parts égales, une par sport actif, chacune de la couleur du sport (maquette 4 du 7 déc.) ;
+                  sur « Tous », le contour neutre, exactement comme le rond de profil. Le symbole du filtre au centre. */}
+              <View style={[styles.anneau, { backgroundColor: p.surface2, borderColor: selection.length ? 'transparent' : p.traitFort }]}>
                 <View style={styles.filtre}>
                   <View style={[styles.trait, { width: 18, backgroundColor: p.texteDoux }]} />
                   <View style={[styles.trait, { width: 12, backgroundColor: p.texteDoux }]} />
                   <View style={[styles.trait, { width: 6, backgroundColor: p.texteDoux }]} />
                 </View>
               </View>
-              {selection.map((f, i) => {
-                // Les pastilles se rangent sur l'anneau, en partant du haut à droite et en tournant dans le sens des aiguilles d'une montre
-                const angle = ((-50 + i * 42) * Math.PI) / 180;
-                return (
-                  <View
-                    key={f}
-                    style={[
-                      styles.pastille,
-                      { backgroundColor: couleurSport(p, f), borderColor: p.fond, left: 21 + 19 * Math.cos(angle) - 6, top: 21 + 19 * Math.sin(angle) - 6 },
-                    ]}
-                  />
-                );
-              })}
+              {selection.length ? (
+                <Svg width={38} height={38} viewBox="0 0 38 38" style={{ position: 'absolute', left: 2, top: 2 }} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  {partsAnneau(selection.length).map((part, i) => (
+                    <Circle
+                      key={selection[i]}
+                      cx={19}
+                      cy={19}
+                      r={18}
+                      fill="none"
+                      stroke={couleurSport(p, selection[i])}
+                      strokeWidth={2.5}
+                      strokeDasharray={`${(part.longueur / 360) * CIRCONFERENCE} ${CIRCONFERENCE}`}
+                      transform={`rotate(${part.depart} 19 19)`}
+                    />
+                  ))}
+                </Svg>
+              ) : null}
             </Pressable>
           )}
         </View>
@@ -146,7 +154,6 @@ const styles = StyleSheet.create({
   anneau: { width: 38, height: 38, borderRadius: 19, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   filtre: { alignItems: 'center', gap: 4 },
   trait: { height: 3, borderRadius: 2 },
-  pastille: { position: 'absolute', width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
   point: { width: 10, height: 10, borderRadius: 5 },
   panneau: { position: 'absolute', left: 12, width: 260, maxHeight: '70%', borderWidth: 1, borderRadius: rayon.bloc, overflow: 'hidden' },
   ligne: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, borderRadius: 14 },
