@@ -59,17 +59,17 @@ export function ApercuImport({ ouvert, apercu, sport, nomSport, quand, km, enCou
             
             <View style={styles.boutons}>
               <View style={{ flex: 1 }}>
-                <Bouton variante="discret" onPress={onAnnuler}>
+                <Bouton petit variante="discret" onPress={onAnnuler}>
                   Annuler
                 </Bouton>
               </View>
               <View style={{ flex: 1 }}>
-                <Bouton variante="discret" onPress={onModifier}>
+                <Bouton petit variante="discret" onPress={onModifier}>
                   Modifier
                 </Bouton>
               </View>
               <View style={{ flex: 1.3 }}>
-                <Bouton onPress={onEnregistrer}>{enCours ? 'Envoi…' : 'Enregistrer'}</Bouton>
+                <Bouton petit onPress={onEnregistrer}>{enCours ? 'Envoi…' : 'Enregistrer'}</Bouton>
               </View>
             </View>
           </ScrollView>

@@ -21,8 +21,8 @@ export function AccueilSansDonnee({ widgets }: { widgets: WidgetPlace[] }) {
         <Text accessibilityRole="header" style={[styles.titre, { color: p.texte }]}>Ton accueil est vide</Text>
         <Text style={[typo.corps, { color: p.texteDoux, marginTop: 4 }]}>Branche une app ou saisis une séance : tous les widgets se remplissent.</Text>
         <View style={styles.boutons}>
-          <Bouton onPress={() => router.push('/parametres/connexions')}>Connecter une app</Bouton>
-          <Bouton variante="discret" onPress={() => router.push({ pathname: '/ajout-sortie', params: { date: dateIsoLocale() } })}>Saisir</Bouton>
+          <Bouton petit onPress={() => router.push('/parametres/connexions')}>Connecter une app</Bouton>
+          <Bouton petit variante="discret" onPress={() => router.push({ pathname: '/ajout-sortie', params: { date: dateIsoLocale() } })}>Saisir</Bouton>
         </View>
       </CadreWidget>
       <GrilleWidgets>
