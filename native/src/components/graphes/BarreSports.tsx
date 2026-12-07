@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useState, type ReactNode } from 'react';
+import { Modal, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BoutonAjoutActivite } from '@/components/menus/BoutonAjoutActivite';
 import { BoutonReglages } from '@/components/ui/BoutonReglages';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -34,7 +34,26 @@ export function useHautBarreSports(sansEncoche = false): number {
   return (sansEncoche ? 0 : haut) + useDecalageBandeau() + HAUT_RANGEE;
 }
 
-export function BarreSports({ titre, gauche, flotte = false }: { titre: string; gauche?: ReactNode; flotte?: boolean }) {
+/**
+ * Comme l'en-tête natif des pages poussées : le fond de verre n'apparaît que lorsque du contenu passe sous la barre.
+ * Retourne `sous` (à passer à `<BarreSports sous>`) et `onScroll` (à poser sur le défilement).
+ * `automatique` : le défilement est en `contentInsetAdjustmentBehavior="automatic"` : au repos, iOS le place à -(hauteur de la barre d'état), pas à 0.
+ */
+export function useFlouSousBarre(automatique = false) {
+  const haut = useSafeAreaInsets().top;
+  const [sous, setSous] = useState(false);
+  const repos = automatique ? -haut : 0;
+  const onScroll = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const y = e.nativeEvent.contentOffset.y;
+      setSous((avant) => (avant ? y > repos + 1 : y > repos + 4)); // petite hystérésis : pas de scintillement au repos
+    },
+    [repos],
+  );
+  return { sous, onScroll };
+}
+
+export function BarreSports({ titre, gauche, flotte = false, sous = true }: { titre: string; gauche?: ReactNode; flotte?: boolean; sous?: boolean }) {
   const p = usePalette();
   const haut = useSafeAreaInsets().top + useDecalageBandeau(); // + le bandeau « Séance en cours » s'il est affiché (il flotte au-dessus)
   const { familles, selection, filtre } = useMenu();
@@ -58,7 +77,7 @@ export function BarreSports({ titre, gauche, flotte = false }: { titre: string; 
   return (
     <View style={[styles.barre, flotte ? styles.flotte : null, { paddingTop: haut }]}>
       {/* Barre flottante : le contenu défile dessous, on le voit flouté à travers un fond de verre (iOS 26), ou estompé ailleurs */}
-      {flotte ? (
+      {flotte && sous ? (
         VERRE ? (
           <GlassView glassEffectStyle="regular" colorScheme={p.fond === clair.fond ? 'light' : 'dark'} pointerEvents="none" style={StyleSheet.absoluteFill} />
         ) : (
