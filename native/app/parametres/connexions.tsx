@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
-import { ChampTexte } from '@/components/champs/ChampTexte';
+import { ActivityIndicator, Linking, View } from 'react-native';
+import { BarreRecherche } from '@/components/ecrans/BarreRecherche';
 import { EcranSection } from '@/components/ecrans/EcranSection';
 import { FeuilleFiltresSources } from '@/components/ecrans/FeuilleFiltresSources';
 import { FeuilleSource } from '@/components/ecrans/FeuilleSource';
@@ -10,7 +9,7 @@ import { chargerConnexions, type ConnexionStrava } from '@/data/acces/api';
 import { lireRetourStrava } from '@/data/acces/strava-oauth';
 import { etatSource, nbFiltresActifs, SANS_FILTRE, type FiltresSources, type Source, SOURCES, sourcesParFamille } from '@/data/connexions/sources';
 import { useAuth } from '@/stores/auth';
-import { espace, rayon } from '@/theme/couleurs';
+import { espace } from '@/theme/couleurs';
 import { usePalette } from '@/theme/usePalette';
 import { useToastErreur } from '@/stores/toast';
 
@@ -62,31 +61,7 @@ export default function Connexions() {
         {!etat && !erreur ? <ActivityIndicator color={p.texteDoux} /> : null}
         {etat ? (
           <>
-            <View style={styles.ligneRecherche}>
-              <View style={{ flex: 1 }}>
-                <ChampTexte
-                  value={recherche}
-                  onChangeText={setRecherche}
-                  placeholder="Chercher une marque"
-                  accessibilityLabel="Chercher une source"
-                  autoCorrect={false}
-                  autoCapitalize="none"
-                  returnKeyType="search"
-                  clearButtonMode="while-editing"
-                />
-              </View>
-              <Pressable
-                onPress={() => setFiltresOuverts(true)}
-                accessibilityRole="button"
-                accessibilityLabel={nbActifs > 0 ? `Filtres : ${nbActifs} actif${nbActifs > 1 ? 's' : ''}` : 'Filtres'}
-                style={[styles.boutonFiltre, { backgroundColor: p.surface, borderColor: nbActifs > 0 ? p.texte : 'transparent' }]}
-              >
-                <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-                  <Path d="M4 7h16M7 12h10M10 17h4" stroke={p.texte} strokeWidth={2.4} strokeLinecap="round" />
-                </Svg>
-                {nbActifs > 0 ? <View style={[styles.point, { backgroundColor: p.texte }]} /> : null}
-              </Pressable>
-            </View>
+            <BarreRecherche recherche={recherche} onRecherche={setRecherche} nbFiltres={nbActifs} onFiltres={() => setFiltresOuverts(true)} />
             <GrilleSources connectees={connectees} recherche={recherche} filtres={filtres} onChoisir={setOuverte} />
           </>
         ) : null}
@@ -104,9 +79,3 @@ export default function Connexions() {
     </EcranSection>
   );
 }
-
-const styles = StyleSheet.create({
-  ligneRecherche: { flexDirection: 'row', alignItems: 'center', gap: espace.e2 },
-  boutonFiltre: { width: 48, height: 48, borderRadius: rayon.rond, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  point: { position: 'absolute', top: 6, right: 6, width: 10, height: 10, borderRadius: 5 },
-});
