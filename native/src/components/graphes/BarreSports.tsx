@@ -1,5 +1,5 @@
-import { useCallback, useState, type ReactNode } from 'react';
-import { Modal, type StyleProp, type ViewStyle, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { Animated, Modal, type StyleProp, type ViewStyle, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BoutonAjoutActivite } from '@/components/menus/BoutonAjoutActivite';
 import { BoutonReglages } from '@/components/ui/BoutonReglages';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,6 +25,7 @@ const CIRCONFERENCE = 2 * Math.PI * 18; // l'anneau mesure 38 pt, trait centré 
 const VERRE = isLiquidGlassAvailable();
 const HAUT_RANGEE = 44;
 const OPACITE_VERRE = 0.4; // le verre est volontairement discret : celui de l'en-tête natif des Paramètres se remarque à peine
+const DISTANCE_FONDU = 24; // le flou passe de 0 à 100 % sur 24 pt de défilement
 const TRANCHES = 10; // le fondu sous la rangée : 10 tranches de 4 pt, de plus en plus transparentes
 const HAUT_TRANCHE = 4; // puis un fondu de cette hauteur l'estompe
 
@@ -52,19 +53,19 @@ export function useHautBarreSports(sansEncoche = false): number {
  */
 export function useFlouSousBarre(automatique = false) {
   const haut = useSafeAreaInsets().top;
-  const [sous, setSous] = useState(false);
+  const progres = useRef(new Animated.Value(0)).current; // 0 = pas de flou, 1 = plein flou
   const repos = automatique ? -haut : 0;
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const y = e.nativeEvent.contentOffset.y;
-      setSous((avant) => (avant ? y > repos + 1 : y > repos + 4)); // petite hystérésis : pas de scintillement au repos
+      const y = e.nativeEvent.contentOffset.y - repos;
+      progres.setValue(Math.min(1, Math.max(0, y / DISTANCE_FONDU))); // le flou apparaît progressivement pendant les premiers points de défilement
     },
-    [repos],
+    [repos, progres],
   );
-  return { sous, onScroll };
+  return { progres, onScroll };
 }
 
-export function BarreSports({ titre, gauche, flotte = false, sous = true }: { titre: string; gauche?: ReactNode; flotte?: boolean; sous?: boolean }) {
+export function BarreSports({ titre, gauche, flotte = false, progres }: { titre: string; gauche?: ReactNode; flotte?: boolean; progres?: Animated.Value }) {
   const p = usePalette();
   const haut = useSafeAreaInsets().top + useDecalageBandeau(); // + le bandeau « Séance en cours » s'il est affiché (il flotte au-dessus)
   const { familles, selection, filtre } = useMenu();
@@ -88,8 +89,8 @@ export function BarreSports({ titre, gauche, flotte = false, sous = true }: { ti
   return (
     <View style={[styles.barre, flotte ? styles.flotte : null, { paddingTop: haut }]}>
       {/* Barre flottante : le contenu défile dessous, on le voit flouté à travers un fond de verre (iOS 26), ou estompé ailleurs */}
-      {flotte && sous ? (
-        <>
+      {flotte ? (
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, progres ? { opacity: progres } : null]}>
           {/* Comme l'en-tête natif : le flou couvre la rangée, puis s'estompe en douceur dessous (des tranches de plus en plus transparentes) */}
           <Voile verre={VERRE} fond={p.fond} clair={p.fond === clair.fond} opacite={OPACITE_VERRE} style={[StyleSheet.absoluteFill]} />
           {Array.from({ length: TRANCHES }, (_, i) => (
@@ -102,7 +103,7 @@ export function BarreSports({ titre, gauche, flotte = false, sous = true }: { ti
               style={{ position: 'absolute', left: 0, right: 0, bottom: -(i + 1) * HAUT_TRANCHE, height: HAUT_TRANCHE + 0.5 }}
             />
           ))}
-        </>
+        </Animated.View>
       ) : null}
       <View style={styles.rangee}>
         {/* Le titre est centré sur l'écran, quelle que soit la largeur du déclencheur à gauche et des boutons à droite */}

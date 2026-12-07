@@ -345,7 +345,7 @@ export default function Bilan() {
   return (
     <View style={[styles.page, { backgroundColor: 'transparent' }]}>
       <FondDegrade />
-      <BarreSports titre="Bilan" flotte sous={flou.sous} />
+      <BarreSports titre="Bilan" flotte progres={flou.progres} />
       <ScrollView
         onScroll={flou.onScroll}
         scrollEventThrottle={16}

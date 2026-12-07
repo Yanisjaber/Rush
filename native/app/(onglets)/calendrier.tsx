@@ -141,7 +141,7 @@ export default function Calendrier() {
   return (
     <View style={[styles.page, { backgroundColor: 'transparent' }]}>
       <FondDegrade />
-      <BarreSports titre="Calendrier" flotte sous={flou.sous} />
+      <BarreSports titre="Calendrier" flotte progres={flou.progres} />
       <ScrollView
         onScroll={flou.onScroll}
         scrollEventThrottle={16}

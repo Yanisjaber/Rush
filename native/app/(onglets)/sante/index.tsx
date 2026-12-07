@@ -70,7 +70,7 @@ function Sante() {
   return (
     <View style={[styles.page, { backgroundColor: 'transparent' }]}>
       <FondDegrade />
-      <BarreSports titre="Santé" flotte sous={flou.sous} gauche={<BoutonCheckin reponses={reponses} onPress={() => aller('/sante/checkin')} />} />
+      <BarreSports titre="Santé" flotte progres={flou.progres} gauche={<BoutonCheckin reponses={reponses} onPress={() => aller('/sante/checkin')} />} />
       <ScrollView
         onScroll={flou.onScroll}
         scrollEventThrottle={16}

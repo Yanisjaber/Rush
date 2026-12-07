@@ -147,7 +147,7 @@ export default function Accueil() {
   return (
     <View style={[styles.page, { backgroundColor: 'transparent' }]}>
       <FondDegrade />
-      <BarreSports titre="Accueil" flotte sous={flou.sous} />
+      <BarreSports titre="Accueil" flotte progres={flou.progres} />
       <ScrollView
         ref={defile}
         scrollEnabled={!enGlisse}
