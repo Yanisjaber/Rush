@@ -26,13 +26,13 @@ export function EnteteOnglet({ titre, gauche }: { titre: string; gauche?: ReactN
   );
 }
 
-// Le « + » et le rond de profil dans un seul élément, rapprochés (le rond de profil a 5 pt de marge de chaque côté : on en reprend 4)
+// Le « + » et le rond de profil dans un seul élément, espacés de 12 pt entre les deux ronds (4 pt de marge du « + » + 5 pt de marge du profil + 3 ici)
 function OutilsDroite() {
   const haut = useSafeAreaInsets().top;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <BoutonAjoutActivite haut={haut} />
-      <View style={{ marginLeft: -4 }}>
+      <View style={{ marginLeft: 3 }}>
         <BoutonReglages />
       </View>
     </View>
