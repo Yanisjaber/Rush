@@ -44,7 +44,7 @@ Une grande partie de ces données touche à la santé (cardio, sommeil, poids, b
 
 ## Les services connectés
 
-Pour chaque service ci-dessous : tu l'autorises toi-même, Rush ne fait que **lire** (jamais écrire chez eux), et tu peux **déconnecter** à tout moment. Ce que ces services t'envoient sert à t'afficher tes chiffres et, selon les mêmes règles que le reste, à nourrir le résumé du Coach IA. Ces données ne sont **jamais vendues**, ni utilisées pour de la publicité, ni pour **entraîner un modèle d'IA**. Aucun de ces services ne reçoit tes données de Rush.
+Pour chacun des services de cette liste : tu l'autorises toi-même, Rush ne fait que **lire** (jamais écrire chez eux), et tu peux **déconnecter** à tout moment. Ce que ces services t'envoient sert à t'afficher tes chiffres et, selon les mêmes règles que le reste, à nourrir le résumé du Coach IA. Ces données ne sont **jamais vendues**, ni utilisées pour de la publicité, ni pour **entraîner un modèle d'IA**. Aucun de ces services ne reçoit tes données de Rush.
 
 - **Strava** (si tu le connectes) : l'app lit tes activités pour les afficher. Tu peux déconnecter Strava à tout moment ou retirer l'app depuis strava.com.
 - **Apple Santé** (iPhone, si tu l'autorises) : l'app lit, avec ton accord et seulement ce que tu coches dans la fenêtre d'Apple, tes séances, ton sommeil, ta fréquence cardiaque, ta HRV, ton poids, ta VO2max et ta SpO₂. Tu peux changer ou retirer l'accès à tout moment dans Réglages › Santé › Accès aux données › Rush. Rush n'écrit rien dans Apple Santé.

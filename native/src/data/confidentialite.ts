@@ -68,7 +68,7 @@ export const SECTIONS: SectionConfidentialite[] = [
     id: 'services',
     titre: 'Les services connectés',
     paragraphes: [
-      'Pour chaque service : tu l’autorises toi-même, Rush ne fait que lire (jamais écrire chez eux), et tu peux déconnecter à tout moment. Ce que ces services t’envoient sert à t’afficher tes chiffres et, selon les mêmes règles que le reste, à nourrir le résumé du Coach IA. Ces données ne sont jamais vendues, ni utilisées pour de la publicité, ni pour entraîner un modèle d’IA. Aucun de ces services ne reçoit tes données de Rush.',
+      'Pour chacun de ces services : tu l’autorises toi-même, Rush ne fait que lire (jamais écrire chez eux), et tu peux déconnecter à tout moment. Ce que ces services t’envoient sert à t’afficher tes chiffres et, selon les mêmes règles que le reste, à nourrir le résumé du Coach IA. Ces données ne sont jamais vendues, ni utilisées pour de la publicité, ni pour entraîner un modèle d’IA. Aucun de ces services ne reçoit tes données de Rush.',
     ],
     puces: [
       'Strava (si tu le connectes) : l’app lit tes activités pour les afficher. Tu peux déconnecter Strava à tout moment, ou retirer l’app depuis strava.com.',
