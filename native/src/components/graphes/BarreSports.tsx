@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import { Modal, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, type StyleProp, type ViewStyle, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BoutonAjoutActivite } from '@/components/menus/BoutonAjoutActivite';
 import { BoutonReglages } from '@/components/ui/BoutonReglages';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +11,7 @@ import { avecAlpha, clair, rayon } from '@/theme/couleurs';
 import { couleurSport, SPORTS, type CleSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
-import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle } from 'react-native-svg';
 import { partsAnneau } from '@/data/outils/anneau';
 
 // La barre du haut, fixe : à gauche le menu des sports (un bouton rond, avec une pastille de couleur sur l'anneau par sport coché), au centre le nom de l'écran,
@@ -24,14 +24,22 @@ const CIRCONFERENCE = 2 * Math.PI * 18; // l'anneau mesure 38 pt, trait centré 
 
 const VERRE = isLiquidGlassAvailable();
 const HAUT_RANGEE = 44;
-const VERRE_DEBORDE = 12; // le verre descend un peu sous la rangée, comme le flou de l'en-tête natif
 const OPACITE_VERRE = 0.4; // le verre est volontairement discret : celui de l'en-tête natif des Paramètres se remarque à peine
-const FONDU = 28; // puis un fondu de cette hauteur l'estompe
+const TRANCHES = 10; // le fondu sous la rangée : 10 tranches de 4 pt, de plus en plus transparentes
+const HAUT_TRANCHE = 4; // puis un fondu de cette hauteur l'estompe
 
 /**
  * La hauteur que le contenu doit laisser libre en haut quand la barre flotte au-dessus de lui (`flotte`) : barre d'état (sauf `sansEncoche`), bandeau de séance éventuel et rangée de 44 pt.
  * `sansEncoche` : pour un défilement sous l'encoche en `contentInsetAdjustmentBehavior="automatic"`, qui ajoute déjà tout seul la place de la barre d'état.
  */
+function Voile({ verre, fond, clair: modeClair, opacite, style }: { verre: boolean; fond: string; clair: boolean; opacite: number; style: StyleProp<ViewStyle> }) {
+  return verre ? (
+    <GlassView glassEffectStyle="regular" colorScheme={modeClair ? 'light' : 'dark'} pointerEvents="none" style={[style, { opacity: opacite }]} />
+  ) : (
+    <View pointerEvents="none" style={[style, { backgroundColor: avecAlpha(fond, 0.5 * (opacite / OPACITE_VERRE)) }]} />
+  );
+}
+
 export function useHautBarreSports(sansEncoche = false): number {
   const haut = useSafeAreaInsets().top;
   return (sansEncoche ? 0 : haut) + useDecalageBandeau() + HAUT_RANGEE;
@@ -82,21 +90,18 @@ export function BarreSports({ titre, gauche, flotte = false, sous = true }: { ti
       {/* Barre flottante : le contenu défile dessous, on le voit flouté à travers un fond de verre (iOS 26), ou estompé ailleurs */}
       {flotte && sous ? (
         <>
-          {/* Comme l'en-tête natif : le flou déborde sous la rangée (VERRE_DEBORDE) puis s'estompe en douceur (FONDU) */}
-          {VERRE ? (
-            <GlassView glassEffectStyle="regular" colorScheme={p.fond === clair.fond ? 'light' : 'dark'} pointerEvents="none" style={[StyleSheet.absoluteFill, { bottom: -VERRE_DEBORDE, opacity: OPACITE_VERRE }]} />
-          ) : (
-            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { bottom: -VERRE_DEBORDE, backgroundColor: avecAlpha(p.fond, 0.5) }]} />
-          )}
-          <Svg pointerEvents="none" width="100%" height={FONDU} style={{ position: 'absolute', left: 0, right: 0, bottom: -(VERRE_DEBORDE + FONDU) }}>
-            <Defs>
-              <LinearGradient id="fonduBarre" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={p.fond} stopOpacity={0.45} />
-                <Stop offset="1" stopColor={p.fond} stopOpacity={0} />
-              </LinearGradient>
-            </Defs>
-            <Rect x="0" y="0" width="100%" height={FONDU} fill="url(#fonduBarre)" />
-          </Svg>
+          {/* Comme l'en-tête natif : le flou couvre la rangée, puis s'estompe en douceur dessous (des tranches de plus en plus transparentes) */}
+          <Voile verre={VERRE} fond={p.fond} clair={p.fond === clair.fond} opacite={OPACITE_VERRE} style={[StyleSheet.absoluteFill]} />
+          {Array.from({ length: TRANCHES }, (_, i) => (
+            <Voile
+              key={i}
+              verre={VERRE}
+              fond={p.fond}
+              clair={p.fond === clair.fond}
+              opacite={OPACITE_VERRE * (1 - (i + 1) / (TRANCHES + 1))}
+              style={{ position: 'absolute', left: 0, right: 0, bottom: -(i + 1) * HAUT_TRANCHE, height: HAUT_TRANCHE + 0.5 }}
+            />
+          ))}
         </>
       ) : null}
       <View style={styles.rangee}>
