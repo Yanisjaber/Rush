@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Text, View } from 'react-native';
 import { Bouton } from '@/components/ui/Bouton';
+import { ouvrirAutorisation } from '@/data/acces/ouvrir-autorisation';
 import { deconnecterIntervals, preparerConnexionIntervals, synchroniserIntervals, type ConnexionIntervals } from '@/data/acces/api';
-import { lireRetourIntervals, messageErreurIntervals } from '@/data/acces/intervals-oauth';
+import { RETOUR_APP_INTERVALS, lireRetourIntervals, messageErreurIntervals } from '@/data/acces/intervals-oauth';
 import { chargerMesures } from '@/stores/mesures-sante';
 import { useToastErreur } from '@/stores/toast';
 import { espace } from '@/theme/couleurs';
@@ -33,6 +34,7 @@ export function CarteIntervals({ intervals, userId, onChange }: Props) {
 
   const surChangement = useRef(onChange);
   surChangement.current = onChange;
+  const traiterRetour = useRef<(url: string | null | undefined) => void>(() => {});
   // Retour de Intervals par le lien profond (rush://intervals?intervals_connected=1 ou ?intervals_error=…)
   useEffect(() => {
     const traiter = (url: string | null | undefined) => {
@@ -48,6 +50,7 @@ export function CarteIntervals({ intervals, userId, onChange }: Props) {
         setErreur(messageErreurIntervals(r.erreur));
       }
     };
+    traiterRetour.current = traiter;
     const abonnement = Linking.addEventListener('url', ({ url }) => traiter(url));
     void Linking.getInitialURL().then(traiter);
     return () => abonnement.remove();
@@ -63,7 +66,7 @@ export function CarteIntervals({ intervals, userId, onChange }: Props) {
       return setErreur(r.erreur);
     }
     try {
-      await Linking.openURL(r.data);
+      traiterRetour.current(await ouvrirAutorisation(r.data, RETOUR_APP_INTERVALS));
     } catch {
       setErreur("Impossible d'ouvrir Intervals.icu.");
     }

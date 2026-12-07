@@ -4,9 +4,10 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'r
 import Svg, { Path, SvgXml } from 'react-native-svg';
 import { POWERED_BY_STRAVA_BLANC, POWERED_BY_STRAVA_ORANGE } from '@/components/ecrans/strava-logos';
 import { Bouton } from '@/components/ui/Bouton';
+import { ouvrirAutorisation } from '@/data/acces/ouvrir-autorisation';
 import { LOGO_STRAVA } from '@/data/connexions/logos';
 import { deconnecterStrava, preparerConnexionStrava, type ConnexionStrava } from '@/data/acces/api';
-import { lireRetourStrava, messageErreurStrava } from '@/data/acces/strava-oauth';
+import { RETOUR_APP_STRAVA, lireRetourStrava, messageErreurStrava } from '@/data/acces/strava-oauth';
 import { espace, rayon, sombre } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -56,6 +57,7 @@ export function CarteStrava({ strava, nbActivites, onChange, avantNaviguer }: Pr
   // onChange change à chaque rendu de l'écran : on le garde dans une référence pour n'abonner le lien profond qu'une fois (sinon le lien de lancement serait relu en boucle)
   const surChangement = useRef(onChange);
   surChangement.current = onChange;
+  const traiterRetour = useRef<(url: string | null | undefined) => void>(() => {});
   // Retour de Strava par le lien profond (rush://strava?strava_connected=1 ou ?strava_error=…), app déjà ouverte ou relancée par le lien
   useEffect(() => {
     const traiter = (url: string | null | undefined) => {
@@ -71,6 +73,7 @@ export function CarteStrava({ strava, nbActivites, onChange, avantNaviguer }: Pr
         setErreur(messageErreurStrava(r.erreur));
       }
     };
+    traiterRetour.current = traiter;
     const abonnement = Linking.addEventListener('url', ({ url }) => traiter(url));
     void Linking.getInitialURL().then(traiter);
     return () => abonnement.remove();
@@ -86,7 +89,7 @@ export function CarteStrava({ strava, nbActivites, onChange, avantNaviguer }: Pr
       return setErreur(r.erreur);
     }
     try {
-      await Linking.openURL(r.data);
+      traiterRetour.current(await ouvrirAutorisation(r.data, RETOUR_APP_STRAVA));
     } catch {
       setErreur("Impossible d'ouvrir Strava.");
     }

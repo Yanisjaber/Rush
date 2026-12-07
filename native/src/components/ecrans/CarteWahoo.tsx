@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Text, View } from 'react-native';
 import { Bouton } from '@/components/ui/Bouton';
+import { ouvrirAutorisation } from '@/data/acces/ouvrir-autorisation';
 import { deconnecterWahoo, preparerConnexionWahoo, synchroniserWahoo, type ConnexionWahoo } from '@/data/acces/api';
-import { lireRetourWahoo, messageErreurWahoo } from '@/data/acces/wahoo-oauth';
+import { RETOUR_APP_WAHOO, lireRetourWahoo, messageErreurWahoo } from '@/data/acces/wahoo-oauth';
 import { useToastErreur } from '@/stores/toast';
 import { espace } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
@@ -31,6 +32,7 @@ export function CarteWahoo({ wahoo, onChange }: Props) {
 
   const surChangement = useRef(onChange);
   surChangement.current = onChange;
+  const traiterRetour = useRef<(url: string | null | undefined) => void>(() => {});
   // Retour de Wahoo par le lien profond (rush://wahoo?wahoo_connected=1 ou ?wahoo_error=…)
   useEffect(() => {
     const traiter = (url: string | null | undefined) => {
@@ -46,6 +48,7 @@ export function CarteWahoo({ wahoo, onChange }: Props) {
         setErreur(messageErreurWahoo(r.erreur));
       }
     };
+    traiterRetour.current = traiter;
     const abonnement = Linking.addEventListener('url', ({ url }) => traiter(url));
     void Linking.getInitialURL().then(traiter);
     return () => abonnement.remove();
@@ -61,7 +64,7 @@ export function CarteWahoo({ wahoo, onChange }: Props) {
       return setErreur(r.erreur);
     }
     try {
-      await Linking.openURL(r.data);
+      traiterRetour.current(await ouvrirAutorisation(r.data, RETOUR_APP_WAHOO));
     } catch {
       setErreur("Impossible d'ouvrir Wahoo.");
     }

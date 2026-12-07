@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Text, View } from 'react-native';
 import { Bouton } from '@/components/ui/Bouton';
+import { ouvrirAutorisation } from '@/data/acces/ouvrir-autorisation';
 import { deconnecterWithings, preparerConnexionWithings, synchroniserWithings, type ConnexionWithings } from '@/data/acces/api';
-import { lireRetourWithings, messageErreurWithings } from '@/data/acces/withings-oauth';
+import { RETOUR_APP_WITHINGS, lireRetourWithings, messageErreurWithings } from '@/data/acces/withings-oauth';
 import { chargerMesures } from '@/stores/mesures-sante';
 import { useToastErreur } from '@/stores/toast';
 import { espace } from '@/theme/couleurs';
@@ -33,6 +34,7 @@ export function CarteWithings({ withings, userId, onChange }: Props) {
 
   const surChangement = useRef(onChange);
   surChangement.current = onChange;
+  const traiterRetour = useRef<(url: string | null | undefined) => void>(() => {});
   // Retour de Withings par le lien profond (rush://withings?withings_connected=1 ou ?withings_error=…)
   useEffect(() => {
     const traiter = (url: string | null | undefined) => {
@@ -48,6 +50,7 @@ export function CarteWithings({ withings, userId, onChange }: Props) {
         setErreur(messageErreurWithings(r.erreur));
       }
     };
+    traiterRetour.current = traiter;
     const abonnement = Linking.addEventListener('url', ({ url }) => traiter(url));
     void Linking.getInitialURL().then(traiter);
     return () => abonnement.remove();
@@ -63,7 +66,7 @@ export function CarteWithings({ withings, userId, onChange }: Props) {
       return setErreur(r.erreur);
     }
     try {
-      await Linking.openURL(r.data);
+      traiterRetour.current(await ouvrirAutorisation(r.data, RETOUR_APP_WITHINGS));
     } catch {
       setErreur("Impossible d'ouvrir Withings.");
     }

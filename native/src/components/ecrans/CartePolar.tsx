@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Text, View } from 'react-native';
 import { Bouton } from '@/components/ui/Bouton';
+import { ouvrirAutorisation } from '@/data/acces/ouvrir-autorisation';
 import { deconnecterPolar, preparerConnexionPolar, synchroniserPolar, type ConnexionPolar } from '@/data/acces/api';
-import { lireRetourPolar, messageErreurPolar } from '@/data/acces/polar-oauth';
+import { RETOUR_APP_POLAR, lireRetourPolar, messageErreurPolar } from '@/data/acces/polar-oauth';
 import { useToastErreur } from '@/stores/toast';
 import { espace } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
@@ -32,6 +33,7 @@ export function CartePolar({ polar, onChange }: Props) {
 
   const surChangement = useRef(onChange);
   surChangement.current = onChange;
+  const traiterRetour = useRef<(url: string | null | undefined) => void>(() => {});
   // Retour de Polar par le lien profond (rush://polar?polar_connected=1 ou ?polar_error=…)
   useEffect(() => {
     const traiter = (url: string | null | undefined) => {
@@ -47,6 +49,7 @@ export function CartePolar({ polar, onChange }: Props) {
         setErreur(messageErreurPolar(r.erreur));
       }
     };
+    traiterRetour.current = traiter;
     const abonnement = Linking.addEventListener('url', ({ url }) => traiter(url));
     void Linking.getInitialURL().then(traiter);
     return () => abonnement.remove();
@@ -62,7 +65,7 @@ export function CartePolar({ polar, onChange }: Props) {
       return setErreur(r.erreur);
     }
     try {
-      await Linking.openURL(r.data);
+      traiterRetour.current(await ouvrirAutorisation(r.data, RETOUR_APP_POLAR));
     } catch {
       setErreur("Impossible d'ouvrir Polar.");
     }
