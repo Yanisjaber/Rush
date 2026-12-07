@@ -15,13 +15,13 @@ Chaque tâche porte une étiquette : `**importance/10 · durée en jours**`.
 <!-- ESTIMATION:DEBUT -->
 ## Estimation de la sortie (calculée par `node docs/estimer-a-faire.mjs`)
 
-Mise à jour : **7 décembre 2026**. Rythme supposé : 5 jours de travail par semaine.
+Mise à jour : **6 décembre 2026**. Rythme supposé : 5 jours de travail par semaine.
 
 - **Version de sortie** (tâches ≥ 7/10) : **56,8 jours** restants (22,1 j déjà faits).
-- **Sortie estimée : 25 février 2027** si tout se passe bien.
+- **Sortie estimée : 24 février 2027** si tout se passe bien.
 - **Fourchette prudente : 19 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
-- Le reste (tâches < 7/10) : 62,7 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
-- Tâches : 72 restantes, 24 faites.
+- Le reste (tâches < 7/10) : 62,9 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
+- Tâches : 73 restantes, 23 faites.
 
 Où part le temps de la version de sortie :
 
@@ -45,7 +45,6 @@ Historique (une ligne par recalcul) :
 | 2026-11-13 | 66 j | 129,4 j | 14 février 2027 | 15 avril 2027 |
 | 2026-12-04 | 58,3 j | 121,5 j | 24 février 2027 | 20 avril 2027 |
 | 2026-12-06 | 56,8 j | 119,7 j | 24 février 2027 | 19 avril 2027 |
-| 2026-12-07 | 56,8 j | 119,5 j | 25 février 2027 | 19 avril 2027 |
 <!-- ESTIMATION:FIN -->
 
 ## 1. Publication et légal
@@ -158,7 +157,7 @@ Historique (une ligne par recalcul) :
 - [ ] **10/10 · 1 j** **URGENT · Conformité Strava** (Politique API du 1er juin 2026, lue le 4 déc., voir `docs/installation/SOURCES_ACTIVITES.md`) : le texte interdit d'utiliser les données de l'API pour « faire tourner » une IA (5.3, y compris le contexte d'un modèle) ou de les envoyer à un fournisseur d'IA même avec accord (5.10), et limite le cache à 7 jours (6.2) ; le Coach lit des séances Strava et la base les garde sans limite. Pas d'exception pour les coachs dans le texte lu. À faire : (1) relire la politique soi-même ; (2) envoyer à Strava la question rédigée dans `docs/installation/MAIL_STRAVA_EXTENDED_ACCESS.md` (rien d'autre avant la réponse) ; (3) selon la réponse, soit sortir les séances Strava du Coach et limiter leur conservation, soit continuer. Aucun changement de code avant la réponse
 - [ ] **7/10 · 0,5 j** Strava : passer `delete-account` de `/oauth/deauthorize` (retiré le 1er juin 2027) à `/oauth/revoke`, envoyer les jetons dans les en-têtes seulement, lire `id_str` pour les identifiants d'activités (64 bits possibles), et prévoir la nouvelle adresse de base de l'API (`https://api-v3.strava.com`, dès le 4 janv. 2027). À faire avant le 1er juin 2027 ; fonctions déployées : annoncer avant de les redéployer
 - [ ] **6/10 · 0,2 j** Strava : abonnement Strava nécessaire sur le compte qui possède l'app (hors Extended Access) ; une app démarre à 1 athlète et passe à 10 d'elle-même, au-delà il faut une revue de Strava sans délai garanti : vérifier le nombre de testeurs connectés avant d'en inviter d'autres (source : blog tiers et page des limites de Strava, à confirmer sur developers.strava.com)
-- [ ] **8/10 · 8 j** Brancher les API des montres et des apps de sport (Garmin, Polar, Coros, Suunto, Wahoo, Whoop, Apple Santé…) pour que Strava ne soit plus la seule source. À cadrer : lesquelles d'abord, ce que chaque API autorise (accès à débloquer, GPS, flux), et comment éviter les doublons quand une sortie arrive de deux sources. Garmin est « Bientôt disponible » depuis la décision du 13 oct. Les accès développeur peuvent prendre des semaines : à demander tôt. **Recherche faite le 7 déc. pour les 64 sources : `docs/installation/ACCES_API.md`** (reste : choisir l'ordre avec Yanis, déposer les dossiers lents, relire la clause IA de chaque API avant de donner les données au Coach). **Fait le 7 déc. : Apple Santé étape 1** (sommeil, HRV, FC repos, poids, VO2max → `health_metrics`, écran Connexions refait avec recherche, filtre et logos) ; à tester sur TestFlight (build 7, HealthKit natif). Reste : Apple Santé étape 2 (séances/GPS, doublons avec Strava), Polar, Withings, Oura, Whoop, Health Connect (Android)
+- [ ] **8/10 · 8 j** Brancher les API des montres et des apps de sport (Garmin, Polar, Coros, Suunto, Wahoo, Whoop, Apple Santé…) pour que Strava ne soit plus la seule source. À cadrer : lesquelles d'abord, ce que chaque API autorise (accès à débloquer, GPS, flux), et comment éviter les doublons quand une sortie arrive de deux sources. Garmin est « Bientôt disponible » depuis la décision du 13 oct. Les accès développeur peuvent prendre des semaines : à demander tôt
 - [ ] **6/10 · 1,5 j** Synchro Strava : tâche serveur planifiée (pg_cron) pour ne plus garder l'écran ouvert
 
 ## 10. Qualité
