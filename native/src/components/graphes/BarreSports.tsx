@@ -11,7 +11,7 @@ import { avecAlpha, clair, rayon } from '@/theme/couleurs';
 import { couleurSport, SPORTS, type CleSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { partsAnneau } from '@/data/outils/anneau';
 
 // La barre du haut, fixe : à gauche le menu des sports (un bouton rond, avec une pastille de couleur sur l'anneau par sport coché), au centre le nom de l'écran,
@@ -24,6 +24,8 @@ const CIRCONFERENCE = 2 * Math.PI * 18; // l'anneau mesure 38 pt, trait centré 
 
 const VERRE = isLiquidGlassAvailable();
 const HAUT_RANGEE = 44;
+const VERRE_DEBORDE = 12; // le verre descend un peu sous la rangée, comme le flou de l'en-tête natif
+const FONDU = 28; // puis un fondu de cette hauteur l'estompe
 
 /**
  * La hauteur que le contenu doit laisser libre en haut quand la barre flotte au-dessus de lui (`flotte`) : barre d'état (sauf `sansEncoche`), bandeau de séance éventuel et rangée de 44 pt.
@@ -78,11 +80,23 @@ export function BarreSports({ titre, gauche, flotte = false, sous = true }: { ti
     <View style={[styles.barre, flotte ? styles.flotte : null, { paddingTop: haut }]}>
       {/* Barre flottante : le contenu défile dessous, on le voit flouté à travers un fond de verre (iOS 26), ou estompé ailleurs */}
       {flotte && sous ? (
-        VERRE ? (
-          <GlassView glassEffectStyle="regular" colorScheme={p.fond === clair.fond ? 'light' : 'dark'} pointerEvents="none" style={StyleSheet.absoluteFill} />
-        ) : (
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: avecAlpha(p.fond, 0.82) }]} />
-        )
+        <>
+          {/* Comme l'en-tête natif : le flou déborde sous la rangée (VERRE_DEBORDE) puis s'estompe en douceur (FONDU) */}
+          {VERRE ? (
+            <GlassView glassEffectStyle="regular" colorScheme={p.fond === clair.fond ? 'light' : 'dark'} pointerEvents="none" style={[StyleSheet.absoluteFill, { bottom: -VERRE_DEBORDE }]} />
+          ) : (
+            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { bottom: -VERRE_DEBORDE, backgroundColor: avecAlpha(p.fond, 0.82) }]} />
+          )}
+          <Svg pointerEvents="none" width="100%" height={FONDU} style={{ position: 'absolute', left: 0, right: 0, bottom: -(VERRE_DEBORDE + FONDU) }}>
+            <Defs>
+              <LinearGradient id="fonduBarre" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={p.fond} stopOpacity={0.7} />
+                <Stop offset="1" stopColor={p.fond} stopOpacity={0} />
+              </LinearGradient>
+            </Defs>
+            <Rect x="0" y="0" width="100%" height={FONDU} fill="url(#fonduBarre)" />
+          </Svg>
+        </>
       ) : null}
       <View style={styles.rangee}>
         {/* Le titre est centré sur l'écran, quelle que soit la largeur du déclencheur à gauche et des boutons à droite */}
