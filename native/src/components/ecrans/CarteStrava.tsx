@@ -4,6 +4,7 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'r
 import Svg, { Path, SvgXml } from 'react-native-svg';
 import { POWERED_BY_STRAVA_BLANC, POWERED_BY_STRAVA_ORANGE } from '@/components/ecrans/strava-logos';
 import { Bouton } from '@/components/ui/Bouton';
+import { LOGO_STRAVA } from '@/data/connexions/logos';
 import { deconnecterStrava, preparerConnexionStrava, type ConnexionStrava } from '@/data/acces/api';
 import { lireRetourStrava, messageErreurStrava } from '@/data/acces/strava-oauth';
 import { espace, rayon, sombre } from '@/theme/couleurs';
@@ -15,8 +16,8 @@ import { useToastErreur } from '@/stores/toast';
 // une ligne de détail (compte, activités, dernière synchro), « Re-synchroniser » et « Déconnecter », et la mention « Powered by Strava » de la charte Strava.
 // Re-synchroniser ouvre l'écran de synchro (le calcul des flux et des courbes). La connexion à Strava se fait ici : on ouvre Strava, puis le lien profond rush://strava ramène dans l'app.
 const ORANGE_STRAVA = '#fc4c02';
-// Le tracé du logo Strava (Simple Icons), le même que sur le site
-const TRACE_STRAVA = 'M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169';
+// Le tracé du logo Strava (Simple Icons), partagé avec la grille des Connexions (data/connexions/logos.ts)
+const TRACE_STRAVA = LOGO_STRAVA;
 
 const texteDate = (iso: string | null): string => {
   if (!iso) return '';
