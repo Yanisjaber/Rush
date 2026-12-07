@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChampTexte } from '@/components/champs/ChampTexte';
-import { Bouton } from '@/components/ui/Bouton';
+import { BoutonNatif } from '@/components/ui/BoutonNatif';
 import { CarteChiffre } from '@/components/ui/CarteChiffre';
 import { FondDegrade } from '@/components/ui/FondDegrade';
 import { evaluerMotDePasse } from '@/data/acces/mot-de-passe';
@@ -218,15 +218,7 @@ export default function Inscription() {
 
             
 
-            {envoi ? (
-              <View style={[styles.attente, { backgroundColor: p.texte }]} accessibilityLabel="Création en cours">
-                <ActivityIndicator color={p.fond} />
-              </View>
-            ) : (
-              <Bouton variante="principal" disabled={!pret} onPress={() => void creer()}>
-                Créer mon compte
-              </Bouton>
-            )}
+            <BoutonNatif taille="grand" libelle="Créer mon compte" teinte={p.texte} couleurTexte={p.fond} desactive={!pret} enCours={envoi} onPress={() => void creer()} />
             <Pressable onPress={() => router.back()} accessibilityRole="link" style={styles.lien}>
               <Text style={[typo.corpsFort, { color: p.texte, textDecorationLine: 'underline' }]}>J'ai déjà un compte</Text>
             </Pressable>
@@ -267,18 +259,18 @@ export default function Inscription() {
             {info ? <Text accessibilityLiveRegion="polite" style={[typo.petit, { color: p.texteDoux }]}>{info}</Text> : null}
             
 
-            {envoi ? (
-              <View style={[styles.attente, { backgroundColor: p.texte }]} accessibilityLabel="Vérification en cours">
-                <ActivityIndicator color={p.fond} />
-              </View>
-            ) : (
-              <Bouton variante="principal" disabled={code.length !== LONGUEUR_CODE && !parcoursDev} onPress={() => void valider(code)}>
-                Valider
-              </Bouton>
-            )}
-            <Bouton variante="discret" disabled={attente > 0} onPress={() => void renvoyer()}>
-              {attente > 0 ? `Renvoyer le code dans 0:${String(attente).padStart(2, '0')}` : 'Renvoyer le code'}
-            </Bouton>
+            {/* Boutons natifs (verre liquide sur iOS 26), collés : valider le code, ou en redemander un */}
+            <View style={{ gap: espace.e2 }}>
+              <BoutonNatif taille="grand" libelle="Valider" teinte={p.texte} couleurTexte={p.fond} desactive={code.length !== LONGUEUR_CODE && !parcoursDev} enCours={envoi} onPress={() => void valider(code)} />
+              <BoutonNatif
+                taille="grand"
+                libelle={attente > 0 ? `Renvoyer le code dans 0:${String(attente).padStart(2, '0')}` : 'Renvoyer le code'}
+                teinte={p.surface2}
+                couleurTexte={p.texte}
+                desactive={attente > 0 || envoi}
+                onPress={() => void renvoyer()}
+              />
+            </View>
 
             <View style={[styles.astuce, { backgroundColor: p.surface, borderColor: p.trait }]}>
               <Text style={[typo.petit, { color: p.texteDoux }]}>
@@ -303,9 +295,7 @@ export default function Inscription() {
           <View style={{ gap: espace.e5 }}>
             <CarteChiffre etiquette="Bienvenue, dossard n°" valeur={numero != null ? String(numero).padStart(4, '0') : 'Rush'} detail="Compte activé" />
             <Text style={[typo.corps, { color: p.texteDoux, textAlign: 'center' }]}>Ton compte est prêt. Ensuite, on règle ton profil et tes sports.</Text>
-            <Bouton variante="principal" onPress={terminerBienvenue}>
-              Commencer
-            </Bouton>
+            <BoutonNatif taille="grand" libelle="Commencer" teinte={p.texte} couleurTexte={p.fond} onPress={terminerBienvenue} />
           </View>
         ) : null}
       </ScrollView>
@@ -322,7 +312,6 @@ const styles = StyleSheet.create({
   segment: { flex: 1, height: 5, borderRadius: 3 },
   accord: { flexDirection: 'row', gap: espace.e3, alignItems: 'flex-start', minHeight: 44 },
   case: { width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  attente: { minHeight: 44, borderRadius: rayon.base, alignItems: 'center', justifyContent: 'center' },
   lien: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   codeZone: { height: 64 },
   codeLigne: { flexDirection: 'row', gap: 5, justifyContent: 'center' },
