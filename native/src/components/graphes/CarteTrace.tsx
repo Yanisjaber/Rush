@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Polyline } from 'react-native-svg';
 import type { PointCarte, RegionCarte } from '@/data/calendrier/apercu-import';
 import { rayon } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 import { RepliSiErreur } from '@/components/ecrans/RepliSiErreur';
+import { useSchemaClair } from '@/theme/schema';
 
 // La carte d'un parcours : Apple Plans sur iPhone (react-native-maps), avec la trace dans la couleur du sport, un point de départ et un point d'arrivée.
 // Le module natif est chargé au moment d'afficher la carte : tant que l'app n'a pas été reconstruite avec lui, on dessine la trace seule (sans fond de carte).
@@ -36,7 +37,7 @@ export function CarteTrace(props: Props) {
 
 function CarteNative({ trace, region, couleur, curseur, marges, plein }: Props) {
   const p = usePalette();
-  const sombre = useColorScheme() !== 'light';
+  const sombre = !useSchemaClair();
   const [cartes, setCartes] = useState<typeof import('react-native-maps') | null | false>(null);
   const carte = useRef<{ fitToCoordinates: (points: PointCarte[], options: { edgePadding: { top: number; right: number; bottom: number; left: number }; animated: boolean }) => void } | null>(null);
   // Cadre toute la trace dans la zone libre (sous l'en-tête, au-dessus de la feuille) : au chargement de la carte, puis quand la trace ou les marges changent

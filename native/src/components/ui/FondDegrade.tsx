@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useAuth } from '@/stores/auth';
@@ -5,9 +6,8 @@ import { useParcoursDev } from '@/stores/apercu-dev';
 import { filtreDeSelection } from '@/data/sports/filtre';
 import { SPORTS_DU_MENU, useMenu } from '@/stores/menu';
 import { couleurSport } from '@/theme/sports';
-import { melange } from '@/theme/couleurs';
-import { partDeClair } from '@/theme/transition';
-import { usePalette } from '@/theme/usePalette';
+import { clair, melange, sombre as paletteSombre, type Palette } from '@/theme/couleurs';
+import { useSchemaClair } from '@/theme/schema';
 
 // Le fond de toute l'app, posé UNE fois derrière les écrans (voir app/_layout.tsx) : un dégradé en diagonale du gris-bleu au noir,
 // avec quatre lueurs réparties dans la page. Les lueurs prennent la couleur du sport choisi dans la barre du haut (neutre sur « Tous »).
@@ -23,20 +23,32 @@ const LUEURS = [
 
 /** `sports` : à la place du filtre de la barre, les sports cochés sur le moment (écran Bienvenue : le fond suit tes interrupteurs ; aucun = neutre). */
 export function FondDegrade({ sports }: { sports?: string[] } = {}) {
-  const p = usePalette();
+  const schemaClair = useSchemaClair();
   const { filtre } = useMenu();
   // Hors connexion (pages Connexion et Inscription), aucun filtre n'est lu : le fond reste neutre, jamais teinté par un sport
   const { session } = useAuth();
   const parcoursDev = useParcoursDev();
   const connecte = !!session && !parcoursDev;
   const filtreAffiche = sports ? filtreDeSelection(sports, SPORTS_DU_MENU) : filtre;
-  const halo = (!sports && !connecte) || filtreAffiche === 'tout' ? p.sportNeutre : couleurSport(p, filtreAffiche);
-  const k = partDeClair(p); // 0 = sombre, 1 = clair, entre les deux pendant le fondu de thème
-  const haut = melange('#ffffff', '#181b23', k * 100); // le haut de page, un peu plus clair que le fond
-  const force = 0.24 + 0.16 * k; // en clair il faut plus d'opacité pour que la couleur ressorte sur le blanc
-
+  const neutre = (!sports && !connecte) || filtreAffiche === 'tout';
+  // Les deux fonds (sombre et clair) restent dessinés en permanence ; changer de thème ne fait que montrer l'un et cacher l'autre.
+  // Redessiner un SVG à six dégradés prenait un instant : le fond arrivait après le reste de l'écran.
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Couche p={paletteSombre} filtre={neutre ? 'tout' : filtreAffiche} visible={!schemaClair} />
+      <Couche p={clair} filtre={neutre ? 'tout' : filtreAffiche} visible={schemaClair} />
+    </View>
+  );
+}
+
+const Couche = memo(function Couche({ p, filtre, visible }: { p: Palette; filtre: string; visible: boolean }) {
+  const halo = filtre === 'tout' ? p.sportNeutre : couleurSport(p, filtre);
+  const sombre = p === paletteSombre;
+  const haut = sombre ? '#181b23' : '#ffffff'; // le haut de page, un peu plus clair que le fond
+  const force = sombre ? 0.24 : 0.4; // en clair il faut plus d'opacité pour que la couleur ressorte sur le blanc
+
+  return (
+    <View style={[StyleSheet.absoluteFill, { opacity: visible ? 1 : 0 }]}>
       <Svg width="100%" height="100%" preserveAspectRatio="none">
         <Defs>
           <LinearGradient id="base" x1="0.2" y1="0" x2="0.8" y2="1">
@@ -58,4 +70,4 @@ export function FondDegrade({ sports }: { sports?: string[] } = {}) {
       </Svg>
     </View>
   );
-}
+});

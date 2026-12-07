@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, useColorScheme, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { PointGps } from '@/data/sports/enregistrement-activite';
 import { rayon } from '@/theme/couleurs';
 import { usePalette } from '@/theme/usePalette';
 import { RepliSiErreur } from '@/components/ecrans/RepliSiErreur';
+import { useSchemaClair } from '@/theme/schema';
 
 // La carte en direct de l'enregistreur : Apple Plans (react-native-maps) qui suit ta position, avec le parcours déjà fait en couleur du sport.
 // Le module natif est chargé à la demande ; s'il manque, `repli` (la trace dessinée seule) prend la place.
@@ -26,7 +27,7 @@ export function CarteDirect({ points, couleur, hauteur = 240, repli }: Props) {
 }
 
 function Carte({ points, couleur }: { points: PointGps[]; couleur: string }) {
-  const sombre = useColorScheme() !== 'light';
+  const sombre = !useSchemaClair();
   const [cartes, setCartes] = useState<typeof import('react-native-maps') | null | false>(null);
   useEffect(() => {
     let vivant = true;
