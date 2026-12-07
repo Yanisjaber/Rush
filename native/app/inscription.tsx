@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChampTexte } from '@/components/champs/ChampTexte';
@@ -197,31 +197,31 @@ export default function Inscription() {
               ))}
             </View>
 
-            <Pressable
-              onPress={() => setAccord((a) => !a)}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: accord }}
-              accessibilityLabel="J'ai 15 ans ou plus et j'accepte la politique de confidentialité"
-              style={styles.accord}
-            >
-              <View style={[styles.case, { borderColor: p.contourChamp, backgroundColor: accord ? p.texte : 'transparent' }]}>
-                {accord ? <Text style={{ color: p.fond, fontFamily: police.texte600, fontSize: 14 }}>✓</Text> : null}
-              </View>
+            {/* L'accord : l'interrupteur natif d'iOS, comme sur l'écran des sports */}
+            <View style={styles.accord}>
+              <Switch
+                value={accord}
+                onValueChange={setAccord}
+                trackColor={{ true: p.ok, false: p.trait }}
+                ios_backgroundColor={p.trait}
+                accessibilityLabel="J'ai 15 ans ou plus et j'accepte la politique de confidentialité"
+              />
               <Text style={[typo.petit, { color: p.texteDoux, flex: 1 }]}>
                 {"J'ai 15 ans ou plus et j'accepte la "}
-                <Text onPress={() => void Linking.openURL(ADRESSE_CONFIDENTIALITE).catch(() => {})} style={{ color: p.texte, textDecorationLine: 'underline' }}>
+                <Text accessibilityRole="link" onPress={() => void Linking.openURL(ADRESSE_CONFIDENTIALITE).catch(() => {})} style={{ color: p.texte, textDecorationLine: 'underline' }}>
                   politique de confidentialité
                 </Text>
                 .
               </Text>
-            </Pressable>
+            </View>
 
             
 
-            <BoutonNatif taille="grand" libelle="Créer mon compte" teinte={p.texte} couleurTexte={p.fond} desactive={!pret} enCours={envoi} onPress={() => void creer()} />
-            <Pressable onPress={() => router.back()} accessibilityRole="link" style={styles.lien}>
-              <Text style={[typo.corpsFort, { color: p.texte, textDecorationLine: 'underline' }]}>J'ai déjà un compte</Text>
-            </Pressable>
+            {/* Deux boutons natifs collés : créer le compte, ou revenir à la connexion */}
+            <View style={{ gap: espace.e2 }}>
+              <BoutonNatif taille="grand" libelle="Créer mon compte" teinte={p.texte} couleurTexte={p.fond} desactive={!pret} enCours={envoi} onPress={() => void creer()} />
+              <BoutonNatif taille="grand" libelle="J'ai déjà un compte" teinte={p.surface2} couleurTexte={p.texte} desactive={envoi} onPress={() => router.back()} />
+            </View>
           </View>
         ) : null}
 
@@ -309,8 +309,7 @@ const styles = StyleSheet.create({
   oeil: { position: 'absolute', right: 6, bottom: 0, height: 48, minWidth: 44, paddingHorizontal: 12, justifyContent: 'center', alignItems: 'center' },
   jauge: { flexDirection: 'row', gap: 4 },
   segment: { flex: 1, height: 5, borderRadius: 3 },
-  accord: { flexDirection: 'row', gap: espace.e3, alignItems: 'flex-start', minHeight: 44 },
-  case: { width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  accord: { flexDirection: 'row', gap: espace.e3, alignItems: 'center', minHeight: 44 },
   lien: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   codeZone: { height: 64 },
   codeLigne: { flexDirection: 'row', gap: 5, justifyContent: 'center' },
