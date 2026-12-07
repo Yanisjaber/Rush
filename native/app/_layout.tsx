@@ -21,14 +21,15 @@ import { initAuth, useAuth } from '@/stores/auth';
 import { marquerAccueilCharge, useAccueilCharge } from '@/stores/chargement';
 import { reinitialiserDepartFiltre } from '@/stores/menu';
 import { chargerTheme } from '@/stores/theme';
-import { clair, sombre } from '@/theme/couleurs';
+import { usePalette } from '@/theme/usePalette';
 
 // On garde l'écran de lancement natif affiché jusqu'à ce que tout soit prêt : pas de trou vide entre lui et l'app.
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   // Le thème est celui choisi dans Paramètres (gardé sur le téléphone) ; sans choix, il suit le téléphone.
-  const palette = useColorScheme() === 'light' ? clair : sombre;
+  const schemaClair = useColorScheme() === 'light';
+  const palette = usePalette(); // suit le fondu de thème
   const { pret, session } = useAuth();
   const parcoursDev = useParcoursDev(); // développement : masque la session pour montrer le parcours d'un nouveau venu
 
@@ -114,7 +115,7 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <StatusBar style={palette === clair ? 'dark' : 'light'} />
+      <StatusBar style={schemaClair ? 'dark' : 'light'} />
       {/* Toucher à côté d'un champ texte, n'importe où dans l'app, ferme le clavier et retire le curseur */}
       <ZoneClavier style={{ flex: 1 }}>
       {appPrete ? (

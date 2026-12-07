@@ -19,12 +19,12 @@ export function SelecteurSegments(props: PropsSelecteurSegments) {
   const p = usePalette();
   if (!NATIF) return <SelecteurJs {...props} />;
   const { Host, Picker, Text } = NATIF.ui;
-  const { pickerStyle, tag } = NATIF.modifs;
+  const { pickerStyle, tag, tint } = NATIF.modifs;
   return (
     <View accessible={false}>
       {/* Le thème de l'app (clair ou sombre) s'impose au contrôle, pas celui du téléphone */}
       <Host matchContents={{ vertical: true }} colorScheme={p.fond === clair.fond ? 'light' : 'dark'}>
-        <Picker selection={props.choix} onSelectionChange={(c: string) => props.onChoix(c)} modifiers={[pickerStyle('segmented')]}>
+        <Picker selection={props.choix} onSelectionChange={(c: string) => props.onChoix(c)} modifiers={[pickerStyle('segmented'), ...(props.teinte ? [tint(props.teinte)] : [])]}>
           {props.options.map((o) => (
             <Text key={o.cle} modifiers={[tag(o.cle)]}>
               {o.libelle}

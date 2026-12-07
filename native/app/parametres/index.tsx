@@ -1,20 +1,20 @@
 import { FondDegrade } from '@/components/ui/FondDegrade';
 import { useRouter, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Bouton } from '@/components/ui/Bouton';
 import { BoutonRond } from '@/components/ui/BoutonRond';
 import { CadreWidget } from '@/components/widgets/CadreWidget';
-import { Pastille } from '@/components/ui/Pastille';
+import { SelecteurSegments } from '@/components/ui/SelecteurSegments';
 import type { Connexion } from '@/data/reglages/parametres';
 import { useDossard } from '@/hooks/useDossard';
 import { useResumeParametres } from '@/hooks/useResumeParametres';
 import { deconnexion, useAuth } from '@/stores/auth';
 import { demarrerParcoursDev, modeApercuSuivant, useApercuDev } from '@/stores/apercu-dev';
 import { useAvatar } from '@/stores/avatar';
-import { definirTheme } from '@/stores/theme';
+import { definirTheme, useChoixTheme } from '@/stores/theme';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -183,17 +183,21 @@ function Ligne({ icone, titre, onPress, danger, externe, droite, libelle }: { ic
   );
 }
 
-// Apparence : Sombre ou Clair, gardé sur le téléphone. Le bouton actif est celui du thème en cours (celui du téléphone tant que rien n'est choisi).
+// Apparence : Sombre, Clair ou Auto (suit l'appareil), gardé sur le téléphone. Le segment actif est le choix en cours (Auto tant que rien n'est choisi).
 function Apparence() {
   const p = usePalette();
-  const clair = useColorScheme() === 'light';
+  const choix = useChoixTheme();
   return (
     <View style={styles.ligne}>
       <PastilleIcone nom="theme" />
-      <Text style={[typo.corpsFort, { color: p.texte, flex: 1 }]}>Apparence</Text>
-      <View style={styles.choix} accessibilityRole="radiogroup">
-        <Pastille role="radio" nom="Sombre" couleur={p.texte} actif={!clair} onPress={() => definirTheme('sombre')} aide="Thème sombre" />
-        <Pastille role="radio" nom="Clair" couleur={p.texte} actif={clair} onPress={() => definirTheme('clair')} aide="Thème clair" />
+      <Text numberOfLines={1} style={[typo.corpsFort, { color: p.texte, flex: 1 }]}>Apparence</Text>
+      <View style={{ width: 176 }}>
+        <SelecteurSegments
+          options={[{ cle: 'auto', libelle: 'Auto' }, { cle: 'sombre', libelle: 'Sombre' }, { cle: 'clair', libelle: 'Clair' }]}
+          choix={choix}
+          teinte={p.texte}
+          onChoix={(c) => definirTheme(c === 'clair' ? 'clair' : c === 'sombre' ? 'sombre' : 'auto')}
+        />
       </View>
     </View>
   );
@@ -219,5 +223,4 @@ const styles = StyleSheet.create({
   icone: { width: 32, height: 32, borderRadius: rayon.l, alignItems: 'center', justifyContent: 'center' },
   pastille: { width: 14, height: 14, borderRadius: 7 },
   avis: { borderRadius: rayon.base, borderLeftWidth: 4, paddingHorizontal: 14, paddingVertical: 12 },
-  choix: { flexDirection: 'row', gap: espace.e2, flexWrap: 'wrap' },
 });

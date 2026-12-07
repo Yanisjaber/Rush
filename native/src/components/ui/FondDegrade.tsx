@@ -6,6 +6,7 @@ import { filtreDeSelection } from '@/data/sports/filtre';
 import { SPORTS_DU_MENU, useMenu } from '@/stores/menu';
 import { couleurSport } from '@/theme/sports';
 import { melange } from '@/theme/couleurs';
+import { partDeClair } from '@/theme/transition';
 import { usePalette } from '@/theme/usePalette';
 
 // Le fond de toute l'app, posé UNE fois derrière les écrans (voir app/_layout.tsx) : un dégradé en diagonale du gris-bleu au noir,
@@ -30,9 +31,9 @@ export function FondDegrade({ sports }: { sports?: string[] } = {}) {
   const connecte = !!session && !parcoursDev;
   const filtreAffiche = sports ? filtreDeSelection(sports, SPORTS_DU_MENU) : filtre;
   const halo = (!sports && !connecte) || filtreAffiche === 'tout' ? p.sportNeutre : couleurSport(p, filtreAffiche);
-  const sombre = p.fond === '#0c0d10';
-  const haut = sombre ? '#181b23' : '#ffffff'; // le haut de page, un peu plus clair que le fond
-  const force = sombre ? 0.24 : 0.4; // en clair il faut plus d'opacité pour que la couleur ressorte sur le blanc
+  const k = partDeClair(p); // 0 = sombre, 1 = clair, entre les deux pendant le fondu de thème
+  const haut = melange('#ffffff', '#181b23', k * 100); // le haut de page, un peu plus clair que le fond
+  const force = 0.24 + 0.16 * k; // en clair il faut plus d'opacité pour que la couleur ressorte sur le blanc
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
