@@ -82,6 +82,7 @@ export const SOURCES: readonly Source[] = [
   { id: 'hyrox', nom: 'HYROX', initiale: 'Hy', apporte: ['Séances'], phrase: 'Tes résultats de courses HYROX.', branchable: false },
   { id: 'myfitnesspal', nom: 'MyFitnessPal', initiale: 'Mf', apporte: ['Nutrition'], phrase: 'Ce que tu manges, repas par repas, depuis MyFitnessPal.', branchable: false },
   { id: 'yazio', nom: 'Yazio', initiale: 'Ya', apporte: ['Nutrition'], phrase: 'Ce que tu manges, repas par repas, depuis Yazio.', branchable: false },
+  { id: 'virtuafood', nom: 'Virtuafood', initiale: 'Vf', apporte: ['Nutrition'], phrase: 'Calories et macros de tes repas depuis Virtuafood (Virtuagym).', branchable: false },
   { id: 'cronometer', nom: 'Cronometer', initiale: 'Cr', apporte: ['Nutrition'], phrase: 'Calories et nutriments depuis Cronometer.', branchable: false },
 ];
 
@@ -109,7 +110,7 @@ export const FAMILLES: readonly { nom: string; ids: readonly string[] }[] = [
   { nom: 'Plans et analyse', ids: ['tp', 'inter', 'finalsurge', 'runalyze', 'xert'] },
   { nom: 'Natation', ids: ['swim', 'form', 'finis', 'myswimpro', 'swimmo'] },
   { nom: 'Musculation', ids: ['hevy', 'strong', 'fitbod', 'jefit'] },
-  { nom: 'Nutrition', ids: ['myfitnesspal', 'yazio', 'cronometer'] },
+  { nom: 'Nutrition', ids: ['myfitnesspal', 'yazio', 'virtuafood', 'cronometer'] },
   { nom: 'Sommeil et récupération', ids: ['whoop', 'oura', 'elitehrv', 'hrv4', 'sleepcycle'] },
 ];
 
