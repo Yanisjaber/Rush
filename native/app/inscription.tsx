@@ -138,7 +138,6 @@ export default function Inscription() {
           <View style={{ gap: espace.e4 }}>
             <View style={{ gap: espace.e2 }}>
               <Text accessibilityRole="header" style={[styles.titre, { color: p.texte }]}>Créer un compte</Text>
-              <Text style={[typo.corps, { color: p.texteDoux }]}>Ton entraînement et ta récupération, sport par sport.</Text>
             </View>
 
             <ChampTexte
