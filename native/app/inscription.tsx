@@ -41,7 +41,6 @@ export default function Inscription() {
   const [envoi, setEnvoi] = useState(false);
   const [code, setCode] = useState('');
   const [attente, setAttente] = useState(0); // secondes avant de pouvoir redemander un code
-  const [info, setInfo] = useState('');
   const [numero, setNumero] = useState<number | null>(null);
   const champMdp = useRef<ComponentRef<typeof TextInput>>(null);
   const champCode = useRef<ComponentRef<typeof TextInput>>(null);
@@ -77,7 +76,6 @@ export default function Inscription() {
     setEnvoi(false);
     if (!r.ok) return setErreur(r.message);
     setCode('');
-    setInfo('');
     setAttente(PAUSE_RENVOI_S);
     setEtape('code');
   }
@@ -101,10 +99,8 @@ export default function Inscription() {
   async function renvoyer() {
     if (attente > 0 || envoi) return;
     setErreur('');
-    setInfo('');
     const r = await renvoyerCode(email);
     if (!r.ok) return setErreur(r.message);
-    setInfo(`Un nouveau code vient d'être envoyé à ${email.trim()}.`);
     setCode('');
     setAttente(PAUSE_RENVOI_S);
   }
@@ -259,7 +255,6 @@ export default function Inscription() {
                 />
               </View>
 
-              {info ? <Text accessibilityLiveRegion="polite" style={[typo.petit, { color: p.texteDoux }]}>{info}</Text> : null}
             
 
               {/* Boutons natifs (verre liquide sur iOS 26), collés : valider le code, ou en redemander un */}
@@ -285,7 +280,6 @@ export default function Inscription() {
                   couleurTexte={p.texte}
                   onPress={() => {
                     setErreur('');
-                    setInfo('');
                     setEtape('formulaire');
                   }}
                 />
