@@ -102,3 +102,14 @@ export async function enregistrerFiltreSports(userId: string, selection: string[
   if (r.error) return { erreur: "Impossible d'enregistrer ton filtre." };
   return { erreur: '' };
 }
+
+// ---------------------------------------------------------------------------
+// Dossard : le numéro du compte (table `dossards`, lisible seulement par son propriétaire)
+// ---------------------------------------------------------------------------
+
+/** Le numéro de dossard du compte, ou null s'il n'a pas encore été attribué ou si la lecture échoue (l'écran garde alors son repli). */
+export async function chargerDossard(userId: string): Promise<number | null> {
+  const r = await sb.from('dossards').select('numero').eq('user_id', userId).maybeSingle();
+  const n = (r.data as { numero?: unknown } | null)?.numero;
+  return !r.error && typeof n === 'number' ? n : null;
+}

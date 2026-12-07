@@ -9,6 +9,7 @@ import { BoutonRond } from '@/components/ui/BoutonRond';
 import { CadreWidget } from '@/components/widgets/CadreWidget';
 import { Pastille } from '@/components/ui/Pastille';
 import type { Connexion } from '@/data/reglages/parametres';
+import { useDossard } from '@/hooks/useDossard';
 import { useResumeParametres } from '@/hooks/useResumeParametres';
 import { deconnexion, useAuth } from '@/stores/auth';
 import { demarrerParcoursDev, modeApercuSuivant, useApercuDev } from '@/stores/apercu-dev';
@@ -36,6 +37,7 @@ export default function Parametres() {
   const resume = { ...resumeBrut, connexions };
   const aller = (vers: Href) => router.push(vers);
   const email = session?.user.email ?? null;
+  const dossard = useDossard(session?.user.id);
   const photo = useAvatar(); // la photo de profil (lien temporaire) ; sans photo, l'initiale
   const initiale = (resume.prenom || email || 'R').trim().charAt(0).toUpperCase();
 
@@ -51,7 +53,7 @@ export default function Parametres() {
         </View>
 
         {/* L'identité du compte : avatar, prénom (s'il existe) et e-mail, dans une carte */}
-        <View accessible accessibilityLabel={`${resume.prenom || 'Sans prénom'}, ${email ?? ''}`} style={[styles.entete, { backgroundColor: p.surface, borderColor: p.trait }]}>
+        <View accessible accessibilityLabel={`${resume.prenom || 'Sans prénom'}, ${dossard ? `dossard numéro ${dossard}` : (email ?? '')}`} style={[styles.entete, { backgroundColor: p.surface, borderColor: p.trait }]}>
           {photo ? (
             <Image source={{ uri: photo }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.avatar} resizeMode="cover" />
           ) : (
@@ -61,7 +63,7 @@ export default function Parametres() {
           )}
           <View style={{ flex: 1, minWidth: 0 }}>
             {resume.prenom ? <Text numberOfLines={1} style={[typo.titre3, { color: p.texte }]}>{resume.prenom}</Text> : null}
-            <Text numberOfLines={1} style={[typo.corps, { color: p.texteDoux }]}>{email ?? ''}</Text>
+            <Text numberOfLines={1} style={[typo.corps, { color: p.texteDoux }]}>{dossard ? `Dossard n° ${dossard}` : (email ?? '')}</Text>
           </View>
         </View>
 
