@@ -28,9 +28,10 @@ export default function MusclesSeance() {
   const classement = useMemo(() => Object.values(musclesDeLaSeance(force.series)).sort((a, b) => b.pct - a.pct), [force.series]);
   const plus = classement[0]?.pct || 1;
 
-  // Une fenêtre qui monte du bas commence déjà sous la barre d'état : pas de marge de sécurité en haut, le titre est tout en haut
+  // Une fenêtre qui monte du bas commence déjà sous la barre d'état : pas de marge de sécurité en haut, le titre est tout en haut.
+  // Tout tient dans UNE seule ScrollView (titre, mannequin, classement) : deux blocs côte à côte dans une feuille se superposaient (la liste passait sur le titre).
   return (
-    <View style={[styles.page, { backgroundColor: p.fond }]}>
+    <ScrollView style={{ flex: 1, backgroundColor: p.fond }} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, espace.e4) }} contentInsetAdjustmentBehavior="never">
       <View style={styles.haut}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Retour à la séance" style={({ pressed }) => [styles.retour, pressed && { opacity: 0.6 }]}>
           <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M6 9l6 6 6-6" stroke={p.texte} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" /></Svg>
@@ -41,7 +42,7 @@ export default function MusclesSeance() {
         <MannequinsSeance series={force.series} chargement={force.chargement} erreur={force.erreur} />
       </View>
       {classement.length ? (
-        <ScrollView style={styles.liste} contentContainerStyle={{ padding: espace.e4, paddingBottom: Math.max(insets.bottom, espace.e4), gap: espace.e3 }}>
+        <View style={{ padding: espace.e4, gap: espace.e3 }}>
           {classement.map((m) => (
             <View key={m.slug} accessible accessibilityLabel={`${m.nom} : ${Math.round((m.pct / 130) * 100)} % d'effort, ${nombre(Math.round(m.series * 10) / 10)} séries`} style={{ gap: 6 }}>
               <View style={styles.ligne}>
@@ -53,20 +54,18 @@ export default function MusclesSeance() {
               </View>
             </View>
           ))}
-        </ScrollView>
+        </View>
       ) : !force.chargement ? (
         <Text style={[typo.corps, { color: p.texteMuet, textAlign: 'center', padding: espace.e4 }]}>Aucune série pour l'instant : les muscles se colorent au fil de la séance.</Text>
       ) : null}
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1 },
   haut: { flexDirection: 'row', alignItems: 'center', gap: espace.e2, paddingHorizontal: espace.e2, paddingTop: espace.e4, paddingBottom: espace.e1 },
   retour: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   mannequin: { height: 300, paddingHorizontal: espace.e4 },
-  liste: { flex: 1 },
   ligne: { flexDirection: 'row', alignItems: 'baseline', gap: espace.e2 },
   piste: { height: 8, borderRadius: 4, overflow: 'hidden' },
   barre: { height: 8, borderRadius: 4 },
