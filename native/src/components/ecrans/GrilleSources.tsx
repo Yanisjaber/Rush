@@ -1,14 +1,12 @@
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { COULEUR_LOGO, LOGOS, TAILLE_LOGO } from '@/data/connexions/logos';
 import { SANS_FILTRE, sourcesParFamille, type EtatSource, type FiltresSources, type Source } from '@/data/connexions/sources';
 import { espace, fondCarte, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // La grille des sources de l'écran Connexions : une tuile par marque (pastille à initiales, nom, état), trois par ligne. Toucher une tuile ouvre sa feuille de détail.
-// L'état se lit toujours avec une icône ET un mot (jamais la couleur seule). On ne copie pas les logos des marques : Strava garde son orange (charte Strava, voir CarteStrava).
-export const ORANGE_STRAVA = '#fc4c02';
+// Même tuile pour toutes les marques (aucune exception) : pastille à initiales, badge d'état sur son coin, nom, mot d'état. L'état se lit toujours avec une icône ET un mot (jamais la couleur seule). On ne copie pas les logos des marques ; Strava garde son logo dans sa propre carte (CarteStrava).
 const ESPACE_TUILES = 8;
 
 export function IconeEtat({ etat, couleur, taille = 14 }: { etat: EtatSource; couleur: string; taille?: number }) {
@@ -33,11 +31,31 @@ export function motEtat(e: EtatSource, source?: Source): string {
   return e === 'connecte' ? 'Connecté' : e === 'disponible' ? 'Connecter' : 'Bientôt';
 }
 
+/** Le petit badge d'état posé sur le coin de la pastille : coche (connecté), flèche (à connecter), flèche en diagonale (via Strava), horloge (bientôt). Le mot reste écrit dessous : l'état ne se lit jamais par l'icône seule. */
+function BadgeEtat({ etat, source }: { etat: EtatSource; source: Source }) {
+  const p = usePalette();
+  const connecte = etat === 'connecte';
+  const couleur = connecte ? p.fond : etat === 'disponible' ? p.texte : p.texteMuet;
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.badge, { backgroundColor: connecte ? p.ok : p.surface, borderColor: connecte ? p.ok : p.trait }]}
+    >
+      {etat === 'bientot' && source.viaStrava ? (
+        <Svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke={couleur} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+          <Path d="M7 17L17 7M9 7h8v8" />
+        </Svg>
+      ) : (
+        <IconeEtat etat={etat} couleur={couleur} taille={12} />
+      )}
+    </View>
+  );
+}
+
 /** La pastille à initiales d'une source. */
 export function PastilleSource({ source, taille = 44 }: { source: Source; taille?: number }) {
   const p = usePalette();
-  const strava = source.id === 'strava';
-  const logo = LOGOS[source.id];
   return (
     <View
       accessibilityElementsHidden
@@ -48,20 +66,14 @@ export function PastilleSource({ source, taille = 44 }: { source: Source; taille
         borderRadius: 12,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: strava ? ORANGE_STRAVA : p.surface2,
+        backgroundColor: p.surface2,
         borderWidth: 1,
-        borderColor: strava ? ORANGE_STRAVA : p.trait,
+        borderColor: p.trait,
       }}
     >
-      {logo ? (
-        <Svg width={Math.round(taille * (TAILLE_LOGO[source.id] ?? 0.58))} height={Math.round(taille * (TAILLE_LOGO[source.id] ?? 0.58))} viewBox="0 0 24 24">
-          <Path d={logo} fill={strava ? '#ffffff' : COULEUR_LOGO[source.id] ?? p.texte} />
-        </Svg>
-      ) : (
-        <Text allowFontScaling={false} style={{ fontFamily: police.titre700, fontSize: Math.round(taille * 0.4), color: p.texte }}>
-          {source.initiale}
-        </Text>
-      )}
+      <Text allowFontScaling={false} style={{ fontFamily: police.titre700, fontSize: Math.round(taille * 0.4), color: p.texte }}>
+        {source.initiale}
+      </Text>
     </View>
   );
 }
@@ -101,15 +113,14 @@ export function GrilleSources({ connectees, recherche = '', filtres = SANS_FILTR
                   accessibilityHint="Ouvre le détail"
                   style={[styles.tuile, { width: largeur, backgroundColor: fondCarte(p), borderColor: etat === 'connecte' ? p.ok : p.trait }]}
                 >
-                  <PastilleSource source={source} />
+                  <View>
+                    <PastilleSource source={source} taille={50} />
+                    <BadgeEtat etat={etat} source={source} />
+                  </View>
                   <Text numberOfLines={2} style={[typo.corpsFort, styles.nom, { color: p.texte }]}>
                     {source.nom}
                   </Text>
-                  <View style={styles.etat}>
-                    {etat === 'disponible' ? null : <IconeEtat etat={etat} couleur={couleurEtat} />}
-                    <Text style={[styles.motEtat, { color: couleurEtat }]}>{motEtat(etat, source)}</Text>
-                    {etat === 'disponible' ? <IconeEtat etat={etat} couleur={couleurEtat} /> : null}
-                  </View>
+                  <Text style={[styles.motEtat, { color: couleurEtat }]}>{motEtat(etat, source)}</Text>
                 </Pressable>
               );
             })}
@@ -125,8 +136,8 @@ const styles = StyleSheet.create({
   section: { gap: espace.e2 },
   titreSection: { paddingLeft: espace.e1 },
   grille: { flexDirection: 'row', flexWrap: 'wrap', gap: ESPACE_TUILES },
-  tuile: { minHeight: 116, borderRadius: rayon.carte, borderWidth: 1, alignItems: 'center', paddingTop: 14, paddingBottom: 10, paddingHorizontal: 4, gap: 6 },
+  tuile: { minHeight: 116, borderRadius: rayon.carte, borderWidth: 1, alignItems: 'center', paddingTop: 14, paddingBottom: 10, paddingHorizontal: 4, gap: 8 },
   nom: { textAlign: 'center', fontSize: 15, lineHeight: 20 },
-  etat: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  badge: { position: 'absolute', right: -7, bottom: -7, width: 22, height: 22, borderRadius: 11, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   motEtat: { fontFamily: police.texte600, fontSize: 13, lineHeight: 16 },
 });
