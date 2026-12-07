@@ -1,7 +1,8 @@
 import { usePreventRemove } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
 import { ChampTexte } from '@/components/champs/ChampTexte';
+import { SelecteurSegments } from '@/components/ui/SelecteurSegments';
 import { BoutonEnregistrer } from '@/components/ui/BoutonEnregistrer';
 import type { Champ } from '@/data/reglages/profil';
 import { useProfilSection } from '@/hooks/useProfilSection';
@@ -76,25 +77,9 @@ function ChampSaisie({ champ, valeur, erreur, onChange }: { champ: Champ; valeur
     <View style={{ marginTop: espace.e3 }}>
       {champ.type === 'choix' ? (
         <>
-        <Text style={[typo.micro, { color: p.texteDoux, marginBottom: 6 }]}>{etiquette}</Text>
-        // Choix unique en contrôle segmenté : le segment choisi est en clair neutre (la couleur est réservée au sport). Retoucher l'efface.
-        <View accessibilityRole="radiogroup" style={[styles.segments, { backgroundColor: p.surface2 }]}>
-          {(champ.options ?? []).map(([cle, nom]) => {
-            const actif = texte === cle;
-            return (
-              <Pressable
-                key={cle}
-                onPress={() => onChange(actif ? '' : cle)}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: actif }}
-                accessibilityLabel={nom}
-                style={[styles.segment, { backgroundColor: actif ? p.surface : 'transparent', borderWidth: 1, borderColor: actif ? p.contourChamp : 'transparent' }]}
-              >
-                <Text style={[typo.corpsFort, { color: p.texte }]}>{nom}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+          <Text style={[typo.micro, { color: p.texteDoux, marginBottom: 6 }]}>{etiquette}</Text>
+          {/* Choix unique : le contrôle segmenté d'Apple (natif sur iOS) */}
+          <SelecteurSegments options={(champ.options ?? []).map(([cle, nom]) => ({ cle, libelle: nom }))} choix={texte} onChoix={onChange} />
         </>
       ) : (
         <ChampTexte
@@ -116,8 +101,6 @@ function ChampSaisie({ champ, valeur, erreur, onChange }: { champ: Champ; valeur
 const styles = StyleSheet.create({
   attente: { alignItems: 'center', paddingVertical: espace.e7 },
   avis: { borderRadius: rayon.base, borderLeftWidth: 4, paddingHorizontal: 14, paddingVertical: 12 },
-  segments: { flexDirection: 'row', borderRadius: rayon.l, padding: 3 },
-  segment: { flex: 1, minHeight: 42, borderRadius: rayon.base, alignItems: 'center', justifyContent: 'center' },
   champs: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12 },
   demi: { width: '47%', flexGrow: 1 },
   plein: { width: '100%' },
