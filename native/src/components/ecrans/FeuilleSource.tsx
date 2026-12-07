@@ -53,7 +53,7 @@ export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, user
                     </Text>
                   </View>
                   <View accessible accessibilityLabel={`${source.nom} : ${motEtat(etat)}`} style={[styles.pastilleEtat, { borderColor: etat === 'connecte' ? p.ok : p.traitFort }]}>
-                    <IconeEtat etat={etat} couleur={couleurEtat} />
+                    {etat === 'disponible' ? null : <IconeEtat etat={etat} couleur={couleurEtat} />}
                     <Text style={[typo.petit, { fontFamily: police.texte600, color: couleurEtat }]}>{etat === 'connecte' ? 'Connecté' : etat === 'disponible' ? 'Disponible' : 'Bientôt'}</Text>
                   </View>
                   {source.id === 'apple' ? null : <Text style={[typo.corps, { color: p.texteDoux }]}>{source.phrase}</Text>}

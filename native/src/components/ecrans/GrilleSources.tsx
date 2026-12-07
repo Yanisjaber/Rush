@@ -16,6 +16,10 @@ export function IconeEtat({ etat, couleur, taille = 14 }: { etat: EtatSource; co
     <Svg width={taille} height={taille} viewBox="0 0 24 24" fill="none" stroke={couleur} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M5 12l5 5 9-10" />
     </Svg>
+  ) : etat === 'disponible' ? (
+    <Svg width={taille} height={taille} viewBox="0 0 24 24" fill="none" stroke={couleur} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M9 6l6 6-6 6" />
+    </Svg>
   ) : (
     <Svg width={taille} height={taille} viewBox="0 0 24 24" fill="none" stroke={couleur} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
       <Circle cx={12} cy={12} r={9} />
@@ -101,8 +105,9 @@ export function GrilleSources({ connectees, recherche = '', filtres = SANS_FILTR
                     {source.nom}
                   </Text>
                   <View style={styles.etat}>
-                    <IconeEtat etat={etat} couleur={couleurEtat} />
-                    <Text style={[styles.motEtat, { color: couleurEtat, textDecorationLine: etat === 'disponible' ? 'underline' : 'none' }]}>{motEtat(etat)}</Text>
+                    {etat === 'disponible' ? null : <IconeEtat etat={etat} couleur={couleurEtat} />}
+                    <Text style={[styles.motEtat, { color: couleurEtat }]}>{motEtat(etat)}</Text>
+                    {etat === 'disponible' ? <IconeEtat etat={etat} couleur={couleurEtat} /> : null}
                   </View>
                 </Pressable>
               );
