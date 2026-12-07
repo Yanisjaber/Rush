@@ -25,6 +25,6 @@ export function BandeauEdition({ onTerminer, onAnnuler, onAuto }: { onTerminer: 
 }
 
 const styles = StyleSheet.create({
-  barre: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, borderWidth: 1, borderRadius: rayon.bloc, padding: 8 },
+  barre: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, borderWidth: 1, borderRadius: rayon.rond, paddingVertical: 8, paddingHorizontal: 12 },
   groupe: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });
