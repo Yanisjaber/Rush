@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { FlecheRetour } from '@/components/ui/FlecheRetour';
-import { police } from '@/theme/typo';
+import { optionsEntete } from '@/theme/entete';
 import { usePalette } from '@/theme/usePalette';
 
 // Paramètres : une liste, puis un écran par section (Profil, Physiologie, Zones, Sports, Connexions).
@@ -11,12 +11,7 @@ export default function ParametresLayout() {
       screenOptions={({ navigation }) => ({
         // Section ouverte seule (depuis l'Accueil : « Trois pas », bandeau de connexion) : aucune flèche native, on pose la nôtre, qui ramène à l'Accueil
         ...(navigation.getState().index > 0 ? {} : { headerLeft: () => <FlecheRetour /> }),
-        headerStyle: { backgroundColor: 'transparent' },
-        headerTransparent: true, // le dégradé du fond passe derrière l'en-tête (pas de bandeau noir)
-        headerTintColor: p.texte,
-        headerTitleStyle: { fontFamily: police.titre700 },
-        headerBackButtonDisplayMode: 'minimal',
-        headerShadowVisible: false,
+        ...optionsEntete(p, undefined, true), // le dégradé du fond passe derrière l'en-tête (pas de bandeau noir)
         contentStyle: { backgroundColor: p.fond },
       })}
     >

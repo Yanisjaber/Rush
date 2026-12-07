@@ -62,6 +62,7 @@ import { choisirMesure, useMesuresBilan } from '@/stores/mesures-bilan';
 import { usePiliersAnnuels } from '@/hooks/usePiliersAnnuels';
 import { usePiliersCourse } from '@/hooks/usePiliersCourse';
 import { avecAlpha, espace, rayon } from '@/theme/couleurs';
+import { HAUT_PAGE, MARGE_PAGE } from '@/theme/entete';
 import { couleurSport, SPORTS } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -774,7 +775,7 @@ const styles = StyleSheet.create({
   anneeMasquee: { opacity: 0.3 },
   titreInvisible: { position: 'absolute', width: 1, height: 1, opacity: 0 },
   page: { flex: 1 },
-  contenu: { paddingHorizontal: espace.e4, paddingTop: espace.e4, gap: espace.e4 },
+  contenu: { paddingHorizontal: MARGE_PAGE, paddingTop: HAUT_PAGE, gap: espace.e4 },
   attente: { alignItems: 'center', paddingVertical: espace.e7 },
   avis: { gap: espace.e2, borderRadius: rayon.base, borderLeftWidth: 4, paddingHorizontal: 14, paddingVertical: 12 },
   separateurChiffre: { marginTop: -espace.e2 },

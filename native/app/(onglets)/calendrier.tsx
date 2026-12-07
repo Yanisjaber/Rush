@@ -31,6 +31,7 @@ import { useAuth } from '@/stores/auth';
 import { useMenu } from '@/stores/menu';
 import { useSeanceEnCours } from '@/stores/seance-en-cours';
 import { avecAlpha, espace, rayon } from '@/theme/couleurs';
+import { HAUT_PAGE, MARGE_PAGE } from '@/theme/entete';
 import { couleurSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -663,7 +664,7 @@ function Detail({ jour }: { jour: JourGrille }) {
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  contenu: { paddingHorizontal: espace.e4, paddingTop: espace.e4, gap: espace.e3 },
+  contenu: { paddingHorizontal: MARGE_PAGE, paddingTop: HAUT_PAGE, gap: espace.e3 },
   navigation: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   fleche: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   chevron: { width: 12, height: 12, borderTopWidth: 2.5, borderRightWidth: 2.5 },

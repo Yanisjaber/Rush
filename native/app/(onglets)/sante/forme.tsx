@@ -15,6 +15,7 @@ import { useDonneesSommeil } from '@/hooks/useDonneesSommeil';
 import { useMesuresSante } from '@/hooks/useMesuresSante';
 import { useMetriques } from '@/hooks/useMetriques';
 import { avecAlpha, espace, rayon } from '@/theme/couleurs';
+import { HAUT_PAGE, MARGE_PAGE } from '@/theme/entete';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
@@ -206,7 +207,7 @@ function Fiabilite({ accord }: { accord: ReturnType<typeof accordAvecRessenti> }
 }
 
 const styles = StyleSheet.create({
-  contenu: { paddingHorizontal: espace.e4, paddingTop: espace.e3, gap: espace.e4 },
+  contenu: { paddingHorizontal: MARGE_PAGE, paddingTop: HAUT_PAGE, gap: espace.e4 },
   attente: { alignItems: 'center', paddingVertical: espace.e7 },
   hero: { alignItems: 'center', gap: 10, paddingVertical: espace.e2 },
   mot: { fontFamily: police.titre800, fontSize: 30, lineHeight: 34, maxWidth: 140, textAlign: 'center' },

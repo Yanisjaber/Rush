@@ -29,6 +29,7 @@ import { ajouter, annulerEdition, changerTaille, chargerDisposition, deplacerWid
 import { estMultiple, famillesDuFiltre } from '@/data/sports/filtre';
 import { useMenu } from '@/stores/menu';
 import { espace, rayon } from '@/theme/couleurs';
+import { HAUT_PAGE, MARGE_PAGE } from '@/theme/entete';
 import { SPORTS, type CleSport } from '@/theme/sports';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -239,7 +240,7 @@ function Avis({ texte }: { texte: string }) {
 const styles = StyleSheet.create({
   page: { flex: 1 },
   bas: { position: 'absolute', left: 12, right: 12, gap: 8 },
-  contenu: { paddingHorizontal: espace.e4, paddingTop: espace.e4, gap: espace.e4 },
+  contenu: { paddingHorizontal: MARGE_PAGE, paddingTop: HAUT_PAGE, gap: espace.e4 },
   titreInvisible: { position: 'absolute', width: 1, height: 1, opacity: 0 },
   attente: { alignItems: 'center', gap: espace.e3, paddingVertical: espace.e7 },
   avis: { borderRadius: rayon.base, borderLeftWidth: 4, paddingHorizontal: 14, paddingVertical: 12 },

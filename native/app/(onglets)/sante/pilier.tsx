@@ -12,6 +12,7 @@ import { useDonneesSommeil } from '@/hooks/useDonneesSommeil';
 import { useMesuresSante } from '@/hooks/useMesuresSante';
 import { useMetriques } from '@/hooks/useMetriques';
 import { espace, rayon } from '@/theme/couleurs';
+import { HAUT_PAGE, MARGE_PAGE } from '@/theme/entete';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
@@ -193,7 +194,7 @@ export default function Pilier() {
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  contenu: { paddingHorizontal: espace.e4, paddingTop: espace.e3, gap: espace.e4 },
+  contenu: { paddingHorizontal: MARGE_PAGE, paddingTop: HAUT_PAGE, gap: espace.e4 },
   attente: { alignItems: 'center', paddingVertical: espace.e7 },
   hero: { alignItems: 'center', gap: 14, paddingVertical: espace.e2 },
   valeur: { fontFamily: police.titre800, fontSize: 44, lineHeight: 48, letterSpacing: -1, maxWidth: 130, textAlign: 'center' },

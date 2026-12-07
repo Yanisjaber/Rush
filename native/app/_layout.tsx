@@ -22,6 +22,7 @@ import { marquerAccueilCharge, useAccueilCharge } from '@/stores/chargement';
 import { reinitialiserDepartFiltre } from '@/stores/menu';
 import { chargerTheme } from '@/stores/theme';
 import { usePalette } from '@/theme/usePalette';
+import { optionsEntete } from '@/theme/entete';
 
 // On garde l'écran de lancement natif affiché jusqu'à ce que tout soit prêt : pas de trou vide entre lui et l'app.
 void SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -131,28 +132,12 @@ export default function RootLayout() {
           {/* Le détail d'une séance : un écran poussé par-dessus les onglets, avec son bouton retour */}
           <Stack.Screen
             name="seance"
-            options={{
-              headerShown: true,
-              title: 'Séance',
-              headerStyle: { backgroundColor: palette.fond },
-              headerTintColor: palette.texte,
-              headerTitleStyle: { fontFamily: 'BricolageGrotesque_700Bold' },
-              headerBackButtonDisplayMode: 'minimal',
-              headerShadowVisible: false,
-            }}
+            options={optionsEntete(palette, 'Séance')}
           />
           {/* Le détail d'un exercice de musculation : records, évolution et historique (on y arrive en touchant sa carte dans une séance) */}
           <Stack.Screen
             name="exercice"
-            options={{
-              headerShown: true,
-              title: 'Exercice',
-              headerStyle: { backgroundColor: palette.fond },
-              headerTintColor: palette.texte,
-              headerTitleStyle: { fontFamily: 'BricolageGrotesque_700Bold' },
-              headerBackButtonDisplayMode: 'minimal',
-              headerShadowVisible: false,
-            }}
+            options={optionsEntete(palette, 'Exercice')}
           />
           {/* L'enregistreur de séance de muscu : plein écran par-dessus les onglets, il a sa propre barre du haut */}
           <Stack.Screen name="enregistreur" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />
@@ -163,37 +148,21 @@ export default function RootLayout() {
           {/* Une séance prévue ou une compétition en lecture, avec Modifier et Supprimer */}
           <Stack.Screen
             name="prevue"
-            options={{
-              headerShown: true,
-              title: 'Séance prévue',
-              headerStyle: { backgroundColor: palette.fond },
-              headerTintColor: palette.texte,
-              headerTitleStyle: { fontFamily: 'BricolageGrotesque_700Bold' },
-              headerBackButtonDisplayMode: 'minimal',
-              headerShadowVisible: false,
-            }}
+            options={optionsEntete(palette, 'Séance prévue')}
           />
           {/* Les cycles d'entraînement : la liste, puis le formulaire pour en créer ou en modifier un */}
-          <Stack.Screen name="cycles" options={{ headerShown: true, title: 'Cycles', headerStyle: { backgroundColor: palette.fond }, headerTintColor: palette.texte, headerTitleStyle: { fontFamily: 'BricolageGrotesque_700Bold' }, headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }} />
+          <Stack.Screen name="cycles" options={optionsEntete(palette, 'Cycles')} />
           {/* Les écrans d'ajout du « + » du calendrier : un par type d'ajout, tous avec le même en-tête */}
           {['ajout-seance', 'ajout-sortie', 'ajout-import', 'ajout-competition', 'ajout-note'].map((nom) => (
             <Stack.Screen
               key={nom}
               name={`(ajouts)/${nom}`}
-              options={{
-                headerShown: true,
-                title: { 'ajout-seance': 'Séance prévue', 'ajout-sortie': 'Activité déjà faite', 'ajout-import': 'Importer une séance', 'ajout-competition': 'Compétition', 'ajout-note': 'Note' }[nom],
-                headerStyle: { backgroundColor: palette.fond },
-                headerTintColor: palette.texte,
-                headerTitleStyle: { fontFamily: 'BricolageGrotesque_700Bold' },
-                headerBackButtonDisplayMode: 'minimal',
-                headerShadowVisible: false,
-              }}
+              options={optionsEntete(palette, { 'ajout-seance': 'Séance prévue', 'ajout-sortie': 'Activité déjà faite', 'ajout-import': 'Importer une séance', 'ajout-competition': 'Compétition', 'ajout-note': 'Note' }[nom])}
             />
           ))}
           {/* Un objectif annuel du Bilan : créer, modifier ou supprimer */}
-          <Stack.Screen name="objectif" options={{ headerShown: true, title: 'Objectif', headerStyle: { backgroundColor: palette.fond }, headerTintColor: palette.texte, headerTitleStyle: { fontFamily: 'BricolageGrotesque_700Bold' }, headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }} />
-          <Stack.Screen name="cycle" options={{ headerShown: true, title: 'Cycle', headerStyle: { backgroundColor: palette.fond }, headerTintColor: palette.texte, headerTitleStyle: { fontFamily: 'BricolageGrotesque_700Bold' }, headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }} />
+          <Stack.Screen name="objectif" options={optionsEntete(palette, 'Objectif')} />
+          <Stack.Screen name="cycle" options={optionsEntete(palette, 'Cycle')} />
           {/* Les Paramètres : plein écran par-dessus les onglets, ouverts par la roue dentée (en haut à droite). Leur propre pile gère ses en-têtes. */}
           <Stack.Screen name="parametres" options={{ headerShown: false }} />
         </Stack.Protected>
