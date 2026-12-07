@@ -17,8 +17,6 @@ export interface Source {
   phrase: string;
   /** Vrai si le code de connexion existe. */
   branchable: boolean;
-  /** Vrai si la marque envoie déjà ses séances vers Strava : l'utilisateur les retrouve dans Rush en connectant Strava. */
-  viaStrava?: boolean;
 }
 
 export const SOURCES: readonly Source[] = [
@@ -27,25 +25,25 @@ export const SOURCES: readonly Source[] = [
   { id: 'garmin', nom: 'Garmin', initiale: 'G', apporte: ['Séances', 'Parcours', 'Sommeil'], phrase: "En attente de l'accès de Garmin. Les nuits déjà importées restent affichées.", branchable: false },
   { id: 'polar', nom: 'Polar', initiale: 'P', apporte: ['Séances', 'FC', 'Parcours'], phrase: 'Tes séances Polar Flow, avec leur fréquence cardiaque. Polar ne donne que les 30 derniers jours.', branchable: true },
   { id: 'wahoo', nom: 'Wahoo', initiale: 'W', apporte: ['Séances', 'Puissance', 'Parcours'], phrase: 'Tes sorties depuis les compteurs et montres Wahoo. Wahoo ne partage que les séances enregistrées par un appareil Wahoo.', branchable: true },
-  { id: 'suunto', nom: 'Suunto', initiale: 'Su', apporte: ['Séances', 'Parcours', 'FC'], phrase: 'Séances et parcours des montres Suunto.', branchable: false, viaStrava: true },
-  { id: 'coros', nom: 'COROS', initiale: 'C', apporte: ['Séances', 'Parcours', 'FC'], phrase: 'Séances et parcours des montres COROS.', branchable: false, viaStrava: true },
+  { id: 'suunto', nom: 'Suunto', initiale: 'Su', apporte: ['Séances', 'Parcours', 'FC'], phrase: 'Séances et parcours des montres Suunto.', branchable: false },
+  { id: 'coros', nom: 'COROS', initiale: 'C', apporte: ['Séances', 'Parcours', 'FC'], phrase: 'Séances et parcours des montres COROS.', branchable: false },
   { id: 'whoop', nom: 'Whoop', initiale: 'Wh', apporte: ['Sommeil', 'Récupération', 'FC'], phrase: 'Sommeil, HRV et fréquence cardiaque de repos mesurés par ton bracelet. Whoop ne donne que les 30 derniers jours.', branchable: true },
   { id: 'oura', nom: 'Oura', initiale: 'O', apporte: ['Sommeil', 'Récupération'], phrase: 'Sommeil et récupération mesurés par ta bague.', branchable: false },
   { id: 'fitbit', nom: 'Fitbit', initiale: 'F', apporte: ['Sommeil', 'FC', 'Séances'], phrase: 'Sommeil, fréquence cardiaque et séances Fitbit.', branchable: false },
   { id: 'health', nom: 'Health Connect', initiale: 'H', apporte: ['Séances', 'FC', 'Sommeil'], phrase: "L'équivalent d'Apple Santé sur Android.", branchable: false },
-  { id: 'komoot', nom: 'Komoot', initiale: 'K', apporte: ['Parcours', 'Séances'], phrase: 'Tes parcours et sorties Komoot.', branchable: false, viaStrava: true },
-  { id: 'zwift', nom: 'Zwift', initiale: 'Z', apporte: ['Séances', 'Puissance'], phrase: 'Tes séances vélo en salle.', branchable: false, viaStrava: true },
+  { id: 'komoot', nom: 'Komoot', initiale: 'K', apporte: ['Parcours', 'Séances'], phrase: 'Tes parcours et sorties Komoot.', branchable: false },
+  { id: 'zwift', nom: 'Zwift', initiale: 'Z', apporte: ['Séances', 'Puissance'], phrase: 'Tes séances vélo en salle.', branchable: false },
   { id: 'swim', nom: 'Swim.com', initiale: 'Sw', apporte: ['Natation'], phrase: 'Tes séances de natation et leurs longueurs.', branchable: false },
   { id: 'tp', nom: 'TrainingPeaks', initiale: 'Tp', apporte: ['Plans', 'Séances'], phrase: 'Tes plans et tes séances TrainingPeaks.', branchable: false },
   { id: 'inter', nom: 'Intervals.icu', initiale: 'Ic', apporte: ['Séances', 'Forme', 'Poids', 'Sommeil'], phrase: 'Tes séances Intervals.icu (hors Strava), avec poids, FC de repos, HRV et sommeil.', branchable: true },
   { id: 'hevy', nom: 'Hevy', initiale: 'He', apporte: ['Muscu'], phrase: 'Exercices, séries et charges du carnet Hevy.', branchable: false },
   { id: 'strong', nom: 'Strong', initiale: 'St', apporte: ['Muscu'], phrase: 'Exercices, séries et charges du carnet Strong.', branchable: false },
-  { id: 'igpsport', nom: 'iGPSPORT', initiale: 'iG', apporte: ['Séances', 'Parcours', 'Puissance', 'FC'], phrase: 'Séances et parcours des compteurs iGPSPORT.', branchable: false, viaStrava: true },
-  { id: 'bryton', nom: 'Bryton', initiale: 'Br', apporte: ['Séances', 'Parcours', 'Puissance', 'FC'], phrase: 'Séances et parcours des compteurs Bryton.', branchable: false, viaStrava: true },
-  { id: 'hammerhead', nom: 'Hammerhead', initiale: 'Ha', apporte: ['Séances', 'Parcours', 'Puissance', 'FC'], phrase: 'Séances et parcours des compteurs Hammerhead Karoo.', branchable: false, viaStrava: true },
-  { id: 'sigma', nom: 'Sigma', initiale: 'Si', apporte: ['Séances', 'Parcours', 'Puissance', 'FC'], phrase: 'Séances et parcours des compteurs Sigma.', branchable: false, viaStrava: true },
-  { id: 'lezyne', nom: 'Lezyne', initiale: 'Le', apporte: ['Séances', 'Parcours', 'Puissance', 'FC'], phrase: 'Séances et parcours des compteurs Lezyne.', branchable: false, viaStrava: true },
-  { id: 'magene', nom: 'Magene', initiale: 'Ma', apporte: ['Séances', 'Parcours', 'Puissance', 'FC'], phrase: 'Séances et parcours des compteurs Magene.', branchable: false, viaStrava: true },
+  { id: 'igpsport', nom: 'iGPSPORT', initiale: 'iG', apporte: ['Séances', 'Parcours', 'Puissance', 'FC'], phrase: 'Séances et parcours des compteurs iGPSPORT.', branchable: false },
+  { id: 'bryton', nom: 'Bryton', initiale: 'Br', apporte: ['Séances', 'Parcours', 'Puissance', 'FC'], phrase: 'Séances et parcours des compteurs Bryton.', branchable: false },
+  { id: 'hammerhead', nom: 'Hammerhead', initiale: 'Ha', apporte: ['Séances', 'Parcours', 'Puissance', 'FC'], phrase: 'Séances et parcours des compteurs Hammerhead Karoo.', branchable: false },
+  { id: 'sigma', nom: 'Sigma', initiale: 'Si', apporte: ['Séances', 'Parcours', 'Puissance', 'FC'], phrase: 'Séances et parcours des compteurs Sigma.', branchable: false },
+  { id: 'lezyne', nom: 'Lezyne', initiale: 'Le', apporte: ['Séances', 'Parcours', 'Puissance', 'FC'], phrase: 'Séances et parcours des compteurs Lezyne.', branchable: false },
+  { id: 'magene', nom: 'Magene', initiale: 'Ma', apporte: ['Séances', 'Parcours', 'Puissance', 'FC'], phrase: 'Séances et parcours des compteurs Magene.', branchable: false },
   { id: 'coospo', nom: 'Coospo', initiale: 'Co', apporte: ['Séances', 'Parcours', 'FC'], phrase: 'Séances des compteurs et capteurs Coospo.', branchable: false },
   { id: 'stages', nom: 'Stages', initiale: 'Sg', apporte: ['Séances', 'Puissance'], phrase: 'Séances et puissance des capteurs Stages.', branchable: false },
   { id: 'stryd', nom: 'Stryd', initiale: 'Sd', apporte: ['Séances', 'Puissance'], phrase: 'Puissance de course mesurée par le capteur Stryd.', branchable: false },

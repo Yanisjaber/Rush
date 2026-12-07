@@ -27,12 +27,11 @@ export function IconeEtat({ etat, couleur, taille = 14 }: { etat: EtatSource; co
   );
 }
 
-export function motEtat(e: EtatSource, source?: Source): string {
-  if (e === 'bientot' && source?.viaStrava) return 'Via Strava';
+export function motEtat(e: EtatSource): string {
   return e === 'connecte' ? 'Connecté' : e === 'disponible' ? 'Connecter' : 'Bientôt';
 }
 
-/** Le petit badge d'état posé sur le coin de la pastille : coche (connecté), flèche (à connecter), flèche en diagonale (via Strava), horloge (bientôt). Le mot reste écrit dessous : l'état ne se lit jamais par l'icône seule. */
+/** Le petit badge d'état posé sur le coin de la pastille : coche (connecté), flèche (à connecter), horloge (bientôt). Le mot reste écrit dessous : l'état ne se lit jamais par l'icône seule. */
 function BadgeEtat({ etat, source }: { etat: EtatSource; source: Source }) {
   const p = usePalette();
   const connecte = etat === 'connecte';
@@ -43,13 +42,7 @@ function BadgeEtat({ etat, source }: { etat: EtatSource; source: Source }) {
       importantForAccessibility="no-hide-descendants"
       style={[styles.badge, { backgroundColor: connecte ? p.ok : p.surface, borderColor: connecte ? p.ok : p.trait }]}
     >
-      {etat === 'bientot' && source.viaStrava ? (
-        <Svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke={couleur} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
-          <Path d="M7 17L17 7M9 7h8v8" />
-        </Svg>
-      ) : (
-        <IconeEtat etat={etat} couleur={couleur} taille={12} />
-      )}
+      <IconeEtat etat={etat} couleur={couleur} taille={12} />
     </View>
   );
 }
@@ -149,7 +142,7 @@ export function GrilleSources({ connectees, recherche = '', filtres = SANS_FILTR
                   <Text numberOfLines={2} style={[typo.corpsFort, styles.nom, { color: p.texte }]}>
                     {source.nom}
                   </Text>
-                  <Text style={[styles.motEtat, { color: couleurEtat }]}>{motEtat(etat, source)}</Text>
+                  <Text style={[styles.motEtat, { color: couleurEtat }]}>{motEtat(etat)}</Text>
                 </Pressable>
               );
             })}
