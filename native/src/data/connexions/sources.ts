@@ -46,20 +46,19 @@ export function etatSource(s: Source, connectees: ReadonlySet<string>): EtatSour
   return s.branchable ? 'disponible' : 'bientot';
 }
 
-/** Les sources dans l'ordre d'affichage : connectées d'abord, puis disponibles, puis bientôt ; l'ordre du catalogue sinon. */
-export function sourcesTriees(connectees: ReadonlySet<string>): { source: Source; etat: EtatSource }[] {
-  const poids: Record<EtatSource, number> = { connecte: 0, disponible: 1, bientot: 2 };
-  return SOURCES.map((source, i) => ({ source, etat: etatSource(source, connectees), i }))
-    .sort((a, b) => poids[a.etat] - poids[b.etat] || a.i - b.i)
-    .map(({ source, etat }) => ({ source, etat }));
+const sansAccent = (t: string): string => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+
+/** Vrai si la recherche tape dans le nom de la source ou dans ce qu'elle apporte (« sommeil », « muscu »…). Accents et majuscules ignorés ; recherche vide = tout. */
+export function correspond(s: Source, recherche: string): boolean {
+  const r = sansAccent(recherche);
+  if (!r) return true;
+  return sansAccent(s.nom).includes(r) || s.apporte.some((d) => sansAccent(d).includes(r));
 }
 
-/** Le résumé sous le titre : « 1 connectée · 17 bientôt ». */
-export function resumeSources(connectees: ReadonlySet<string>): string {
-  const l = sourcesTriees(connectees);
-  const c = l.filter((x) => x.etat === 'connecte').length;
-  const d = l.filter((x) => x.etat === 'disponible').length;
-  const b = l.filter((x) => x.etat === 'bientot').length;
-  const morceaux = [c ? `${c} connectée${c > 1 ? 's' : ''}` : '', d ? `${d} disponible${d > 1 ? 's' : ''}` : '', b ? `${b} bientôt` : ''];
-  return morceaux.filter(Boolean).join(' · ');
+/** Les sources dans l'ordre d'affichage : connectées d'abord, puis disponibles, puis bientôt ; l'ordre du catalogue sinon. */
+export function sourcesTriees(connectees: ReadonlySet<string>, recherche = ''): { source: Source; etat: EtatSource }[] {
+  const poids: Record<EtatSource, number> = { connecte: 0, disponible: 1, bientot: 2 };
+  return SOURCES.filter((s) => correspond(s, recherche)).map((source, i) => ({ source, etat: etatSource(source, connectees), i }))
+    .sort((a, b) => poids[a.etat] - poids[b.etat] || a.i - b.i)
+    .map(({ source, etat }) => ({ source, etat }));
 }

@@ -153,23 +153,38 @@ export function CarteStrava({ strava, nbActivites, onChange, avantNaviguer }: Pr
           </View>
         ) : (
           <View style={styles.actions}>
+            {/* Le bouton natif prend toute la largeur de son cadre : sans cadre qui s'étire dans la rangée, il s'écrase en pastille */}
             {strava ? (
               <>
-                <Bouton
-                  onPress={() => {
-                    avantNaviguer?.();
-                    router.push('/parametres/synchro');
-                  }}
-                >
-                  Re-synchroniser
-                </Bouton>
-                {enErreur ? <Bouton variante="discret" disabled={enCours} onPress={() => void connecter()}>Reconnecter Strava</Bouton> : null}
-                <Bouton variante="discret" onPress={() => setChoix(true)}>
-                  Déconnecter
-                </Bouton>
+                <View style={styles.actionPleine}>
+                  <Bouton
+                    onPress={() => {
+                      avantNaviguer?.();
+                      router.push('/parametres/synchro');
+                    }}
+                  >
+                    Re-synchroniser
+                  </Bouton>
+                </View>
+                {enErreur ? (
+                  <View style={styles.action}>
+                    <Bouton variante="discret" disabled={enCours} onPress={() => void connecter()}>
+                      Reconnecter Strava
+                    </Bouton>
+                  </View>
+                ) : null}
+                <View style={styles.action}>
+                  <Bouton variante="discret" onPress={() => setChoix(true)}>
+                    Déconnecter
+                  </Bouton>
+                </View>
               </>
             ) : (
-              <Bouton variante="discret" disabled={enCours} onPress={() => void connecter()}>Connecter Strava</Bouton>
+              <View style={styles.action}>
+                <Bouton variante="discret" disabled={enCours} onPress={() => void connecter()}>
+                  Connecter Strava
+                </Bouton>
+              </View>
             )}
           </View>
         )}
@@ -191,6 +206,8 @@ const styles = StyleSheet.create({
   entete: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: espace.e2 },
   pastille: { borderWidth: 1, borderRadius: rayon.rond, paddingHorizontal: 12, minHeight: 28, justifyContent: 'center' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: espace.e2 },
+  action: { flexGrow: 1, flexBasis: 150 },
+  actionPleine: { flexGrow: 1, flexBasis: '100%' },
   choix: { borderWidth: 1, borderRadius: rayon.l, padding: 14, gap: espace.e3 },
   option: { minHeight: 44, borderWidth: 1, borderRadius: rayon.l, padding: 12, gap: 4 },
 });

@@ -56,16 +56,20 @@ export function PastilleSource({ source, taille = 44 }: { source: Source; taille
 interface Props {
   /** Les identifiants des sources connectées. */
   connectees: ReadonlySet<string>;
+  /** Ce qui est tapé dans la barre de recherche (vide = toutes les sources). */
+  recherche?: string;
   onChoisir: (s: Source) => void;
 }
 
-export function GrilleSources({ connectees, onChoisir }: Props) {
+export function GrilleSources({ connectees, recherche = '', onChoisir }: Props) {
   const p = usePalette();
   const { width } = useWindowDimensions();
   const largeur = Math.floor((width - 2 * espace.e4 - 2 * ESPACE_TUILES) / 3);
+  const liste = sourcesTriees(connectees, recherche);
+  if (liste.length === 0) return <Text style={[typo.corps, { color: p.texteDoux }]}>Aucune source ne correspond à « {recherche.trim()} ».</Text>;
   return (
     <View style={styles.grille}>
-      {sourcesTriees(connectees).map(({ source, etat }) => {
+      {liste.map(({ source, etat }) => {
         const couleurEtat = etat === 'connecte' ? p.ok : etat === 'disponible' ? p.texte : p.texteMuet;
         return (
           <Pressable

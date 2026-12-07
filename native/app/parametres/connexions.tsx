@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Linking, Text, View } from 'react-native';
+import { ChampTexte } from '@/components/champs/ChampTexte';
 import { EcranSection } from '@/components/ecrans/EcranSection';
 import { FeuilleSource } from '@/components/ecrans/FeuilleSource';
 import { GrilleSources } from '@/components/ecrans/GrilleSources';
 import { chargerConnexions, type ConnexionStrava } from '@/data/acces/api';
 import { lireRetourStrava } from '@/data/acces/strava-oauth';
-import { etatSource, resumeSources, type Source, SOURCES } from '@/data/connexions/sources';
+import { etatSource, type Source, SOURCES } from '@/data/connexions/sources';
 import { useAuth } from '@/stores/auth';
 import { espace } from '@/theme/couleurs';
-import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 import { useToastErreur } from '@/stores/toast';
 
@@ -21,6 +21,7 @@ export default function Connexions() {
   const [etat, setEtat] = useState<{ strava: ConnexionStrava | null; nbActivites: number; nbNuits: number } | null>(null);
   const [erreur, setErreur] = useState('');
   const [ouverte, setOuverte] = useState<Source | null>(null);
+  const [recherche, setRecherche] = useState('');
   useToastErreur(erreur);
 
   const charger = useCallback(async () => {
@@ -55,10 +56,17 @@ export default function Connexions() {
         {!etat && !erreur ? <ActivityIndicator color={p.texteDoux} /> : null}
         {etat ? (
           <>
-            <Text style={[typo.corps, { color: p.texteDoux }]}>
-              Branche tes montres et tes apps : tes séances arrivent toutes seules. {resumeSources(connectees)}.
-            </Text>
-            <GrilleSources connectees={connectees} onChoisir={setOuverte} />
+            <ChampTexte
+              value={recherche}
+              onChangeText={setRecherche}
+              placeholder="Chercher une marque ou une donnée"
+              accessibilityLabel="Chercher une source"
+              autoCorrect={false}
+              autoCapitalize="none"
+              returnKeyType="search"
+              clearButtonMode="while-editing"
+            />
+            <GrilleSources connectees={connectees} recherche={recherche} onChoisir={setOuverte} />
           </>
         ) : null}
       </View>

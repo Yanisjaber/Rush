@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { etatSource, resumeSources, SOURCES, sourcesTriees } from '../../src/data/connexions/sources.ts';
+import { correspond, etatSource, SOURCES, sourcesTriees } from '../../src/data/connexions/sources.ts';
 
 test('18 sources, identifiants uniques, Strava seule branchable', () => {
   assert.equal(SOURCES.length, 18);
@@ -27,7 +27,14 @@ test('tri : connectées, disponibles, puis bientôt, ordre du catalogue conserv�
   assert.equal(avec.length, 18);
 });
 
-test('le résumé écrit le pluriel et saute les zéros', () => {
-  assert.equal(resumeSources(new Set(['strava'])), '1 connectée · 17 bientôt');
-  assert.equal(resumeSources(new Set()), '1 disponible · 17 bientôt');
+test('la recherche trouve par nom ou par donnée, sans accent ni majuscule', () => {
+  const ids = (r: string) => sourcesTriees(new Set(), r).map((x) => x.source.id);
+  assert.deepEqual(ids('GARMIN'), ['garmin']);
+  assert.deepEqual(ids('  strav '), ['strava']);
+  assert.deepEqual(ids('muscu'), ['hevy', 'strong']);
+  assert.ok(ids('sante').includes('apple'));
+  assert.ok(ids('recuperation').includes('oura'));
+  assert.equal(ids('').length, 18);
+  assert.equal(ids('zzzz').length, 0);
+  assert.equal(correspond(SOURCES[0], ''), true);
 });
