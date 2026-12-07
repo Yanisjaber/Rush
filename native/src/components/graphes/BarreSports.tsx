@@ -26,8 +26,6 @@ const VERRE = isLiquidGlassAvailable();
 const HAUT_RANGEE = 44;
 const OPACITE_VERRE = 0.4; // le verre est volontairement discret : celui de l'en-tête natif des Paramètres se remarque à peine
 const DISTANCE_FONDU = 24; // le flou passe de 0 à 100 % sur 24 pt de défilement
-const TRANCHES = 10; // le fondu sous la rangée : 10 tranches de 4 pt, de plus en plus transparentes
-const HAUT_TRANCHE = 4; // puis un fondu de cette hauteur l'estompe
 
 /**
  * La hauteur que le contenu doit laisser libre en haut quand la barre flotte au-dessus de lui (`flotte`) : barre d'état (sauf `sansEncoche`), bandeau de séance éventuel et rangée de 44 pt.
@@ -91,18 +89,8 @@ export function BarreSports({ titre, gauche, flotte = false, progres }: { titre:
       {/* Barre flottante : le contenu défile dessous, on le voit flouté à travers un fond de verre (iOS 26), ou estompé ailleurs */}
       {flotte ? (
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, progres ? { opacity: progres } : null]}>
-          {/* Comme l'en-tête natif : le flou couvre la rangée, puis s'estompe en douceur dessous (des tranches de plus en plus transparentes) */}
+          {/* Comme l'en-tête natif : le flou couvre la rangée et apparaît progressivement avec le défilement */}
           <Voile verre={VERRE} fond={p.fond} clair={p.fond === clair.fond} opacite={OPACITE_VERRE} style={[StyleSheet.absoluteFill]} />
-          {Array.from({ length: TRANCHES }, (_, i) => (
-            <Voile
-              key={i}
-              verre={VERRE}
-              fond={p.fond}
-              clair={p.fond === clair.fond}
-              opacite={OPACITE_VERRE * (1 - (i + 1) / (TRANCHES + 1))}
-              style={{ position: 'absolute', left: 0, right: 0, bottom: -(i + 1) * HAUT_TRANCHE, height: HAUT_TRANCHE + 0.5 }}
-            />
-          ))}
         </Animated.View>
       ) : null}
       <View style={styles.rangee}>
