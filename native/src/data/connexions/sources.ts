@@ -27,7 +27,7 @@ export const SOURCES: readonly Source[] = [
   { id: 'wahoo', nom: 'Wahoo', initiale: 'W', apporte: ['Séances', 'Puissance', 'Parcours'], phrase: 'Tes sorties vélo depuis les compteurs Wahoo.', branchable: false },
   { id: 'suunto', nom: 'Suunto', initiale: 'Su', apporte: ['Séances', 'Parcours', 'FC'], phrase: 'Séances et parcours des montres Suunto.', branchable: false },
   { id: 'coros', nom: 'COROS', initiale: 'C', apporte: ['Séances', 'Parcours', 'FC'], phrase: 'Séances et parcours des montres COROS.', branchable: false },
-  { id: 'whoop', nom: 'Whoop', initiale: 'Wh', apporte: ['Sommeil', 'Récupération', 'FC'], phrase: 'Sommeil et récupération mesurés par ton bracelet.', branchable: false },
+  { id: 'whoop', nom: 'Whoop', initiale: 'Wh', apporte: ['Sommeil', 'Récupération', 'FC'], phrase: 'Sommeil, HRV et fréquence cardiaque de repos mesurés par ton bracelet. Whoop ne donne que les 30 derniers jours.', branchable: true },
   { id: 'oura', nom: 'Oura', initiale: 'O', apporte: ['Sommeil', 'Récupération'], phrase: 'Sommeil et récupération mesurés par ta bague.', branchable: false },
   { id: 'fitbit', nom: 'Fitbit', initiale: 'F', apporte: ['Sommeil', 'FC', 'Séances'], phrase: 'Sommeil, fréquence cardiaque et séances Fitbit.', branchable: false },
   { id: 'health', nom: 'Health Connect', initiale: 'H', apporte: ['Séances', 'FC', 'Sommeil'], phrase: "L'équivalent d'Apple Santé sur Android.", branchable: false },
