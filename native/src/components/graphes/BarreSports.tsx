@@ -25,6 +25,7 @@ const CIRCONFERENCE = 2 * Math.PI * 18; // l'anneau mesure 38 pt, trait centré 
 const VERRE = isLiquidGlassAvailable();
 const HAUT_RANGEE = 44;
 const VERRE_DEBORDE = 12; // le verre descend un peu sous la rangée, comme le flou de l'en-tête natif
+const OPACITE_VERRE = 0.4; // le verre est volontairement discret : celui de l'en-tête natif des Paramètres se remarque à peine
 const FONDU = 28; // puis un fondu de cette hauteur l'estompe
 
 /**
@@ -83,14 +84,14 @@ export function BarreSports({ titre, gauche, flotte = false, sous = true }: { ti
         <>
           {/* Comme l'en-tête natif : le flou déborde sous la rangée (VERRE_DEBORDE) puis s'estompe en douceur (FONDU) */}
           {VERRE ? (
-            <GlassView glassEffectStyle="regular" colorScheme={p.fond === clair.fond ? 'light' : 'dark'} pointerEvents="none" style={[StyleSheet.absoluteFill, { bottom: -VERRE_DEBORDE }]} />
+            <GlassView glassEffectStyle="regular" colorScheme={p.fond === clair.fond ? 'light' : 'dark'} pointerEvents="none" style={[StyleSheet.absoluteFill, { bottom: -VERRE_DEBORDE, opacity: OPACITE_VERRE }]} />
           ) : (
-            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { bottom: -VERRE_DEBORDE, backgroundColor: avecAlpha(p.fond, 0.82) }]} />
+            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { bottom: -VERRE_DEBORDE, backgroundColor: avecAlpha(p.fond, 0.5) }]} />
           )}
           <Svg pointerEvents="none" width="100%" height={FONDU} style={{ position: 'absolute', left: 0, right: 0, bottom: -(VERRE_DEBORDE + FONDU) }}>
             <Defs>
               <LinearGradient id="fonduBarre" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={p.fond} stopOpacity={0.7} />
+                <Stop offset="0" stopColor={p.fond} stopOpacity={0.45} />
                 <Stop offset="1" stopColor={p.fond} stopOpacity={0} />
               </LinearGradient>
             </Defs>
