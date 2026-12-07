@@ -62,7 +62,15 @@ export function useProfilSection(id: string) {
     setErreurs(e);
     if (Object.keys(e).length) return false;
     setEnvoi(true);
-    const { colonnes, extras } = versPayload(section, propres, ligne?.extras);
+    // On relit les extras JUSTE avant d'écrire : ceux chargés à l'ouverture de l'écran sont périmés si la photo de profil a été changée entre-temps
+    // (elle écrit `avatar_path` dans les extras) ; les réécrire effacerait le chemin de la photo, qui resterait orpheline dans le stockage.
+    const frais = userId ? await chargerProfilComplet(userId) : null;
+    if (!frais || frais.erreur || !frais.data) {
+      setEnvoi(false);
+      setErreur(frais?.erreur || 'Reconnecte-toi puis réessaie.');
+      return false;
+    }
+    const { colonnes, extras } = versPayload(section, propres, frais.data.extras);
     const r = userId ? await enregistrerProfil(userId, colonnes, extras) : { data: null, erreur: 'Reconnecte-toi.' };
     setEnvoi(false);
     if (r.erreur) {
