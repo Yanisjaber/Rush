@@ -56,7 +56,7 @@ export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, user
                     <IconeEtat etat={etat} couleur={couleurEtat} />
                     <Text style={[typo.petit, { fontFamily: police.texte600, color: couleurEtat }]}>{etat === 'connecte' ? 'Connecté' : etat === 'disponible' ? 'Disponible' : 'Bientôt'}</Text>
                   </View>
-                  <Text style={[typo.corps, { color: p.texteDoux }]}>{source.phrase}</Text>
+                  {source.id === 'apple' ? null : <Text style={[typo.corps, { color: p.texteDoux }]}>{source.phrase}</Text>}
                   <View style={styles.puces}>
                     {[...(source.id === 'apple' ? [] : categoriesDe(source.id)), ...source.apporte.filter((d) => !categoriesDe(source.id).some((c) => c === d))].map((d) => (
                       <View key={d} style={[styles.puce, { borderColor: p.traitFort }]}>
