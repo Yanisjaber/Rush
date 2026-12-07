@@ -33,7 +33,7 @@
         "@kingstinct/react-native-healthkit",
         {
           "NSHealthShareUsageDescription": "Rush lit ton sommeil, ta fréquence cardiaque, ta HRV, ton poids et ta VO2max dans Santé pour suivre ta récupération. Rush n'écrit rien dans Santé.",
-          "NSHealthUpdateUsageDescription": false,
+          "NSHealthUpdateUsageDescription": "Rush n'écrit rien dans Santé : cette autorisation n'est jamais demandée. Elle figure ici seulement parce que la bibliothèque Santé que Rush utilise la prévoit.",
           "background": false
         }
       ],
