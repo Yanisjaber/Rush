@@ -10,15 +10,15 @@ export function BandeauEdition({ onTerminer, onAnnuler, onAuto }: { onTerminer: 
   return (
     <View style={[styles.barre, { backgroundColor: p.surface, borderColor: p.traitFort }]} accessibilityRole="toolbar" accessibilityLabel="Mode édition">
       <View style={styles.bouton}>
-        <Bouton onPress={onTerminer}>Terminer</Bouton>
+        <Bouton petit onPress={onTerminer}>Terminer</Bouton>
       </View>
       <View style={styles.bouton}>
-        <Bouton variante="discret" onPress={onAnnuler}>
+        <Bouton petit variante="discret" onPress={onAnnuler}>
           Annuler
         </Bouton>
       </View>
       <View style={[styles.bouton, styles.large]}>
-        <Bouton variante="discret" onPress={onAuto}>
+        <Bouton petit variante="discret" onPress={onAuto}>
           Réinitialiser
         </Bouton>
       </View>
