@@ -21,3 +21,6 @@ export const LOGOS: Record<string, string> = { strava: LOGO_STRAVA, garmin: LOGO
 
 /** Part de la pastille occupée par le logo (0,58 par défaut) ; le logo de Garmin est un mot tout en largeur, il a besoin de plus de place. */
 export const TAILLE_LOGO: Record<string, number> = { garmin: 0.86 };
+
+/** La couleur officielle de chaque logo (charte de la marque). Garmin et Hevy sont noirs : ils gardent la couleur du texte, pour rester lisibles en thème sombre. */
+export const COULEUR_LOGO: Record<string, string> = { fitbit: '#00B0B9', komoot: '#6AA127' };

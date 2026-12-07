@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { LOGOS, TAILLE_LOGO } from '@/data/connexions/logos';
+import { COULEUR_LOGO, LOGOS, TAILLE_LOGO } from '@/data/connexions/logos';
 import { SANS_FILTRE, sourcesParFamille, type EtatSource, type FiltresSources, type Source } from '@/data/connexions/sources';
 import { espace, fondCarte, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
@@ -50,7 +50,7 @@ export function PastilleSource({ source, taille = 44 }: { source: Source; taille
     >
       {logo ? (
         <Svg width={Math.round(taille * (TAILLE_LOGO[source.id] ?? 0.58))} height={Math.round(taille * (TAILLE_LOGO[source.id] ?? 0.58))} viewBox="0 0 24 24">
-          <Path d={logo} fill={strava ? '#ffffff' : p.texte} />
+          <Path d={logo} fill={strava ? '#ffffff' : COULEUR_LOGO[source.id] ?? p.texte} />
         </Svg>
       ) : (
         <Text allowFontScaling={false} style={{ fontFamily: police.titre700, fontSize: Math.round(taille * 0.4), color: p.texte }}>
