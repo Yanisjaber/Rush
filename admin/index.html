@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://gfavgstyyaaidkpadkxz.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Rush admin</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<main id="connexion" class="centre">
+  <form id="form" class="c" autocomplete="on">
+    <h1>Rush admin</h1>
+    <p class="mu">Lecture seule. Réservé au compte administrateur.</p>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="mdp">Mot de passe</label>
+    <input id="mdp" type="password" autocomplete="current-password" required>
+    <button type="submit">Se connecter</button>
+    <p id="erreur" class="da" role="alert"></p>
+  </form>
+</main>
+
+<div id="appli" hidden>
+  <nav aria-label="Sections">
+    <h2>Rush <span class="mu">admin</span></h2>
+    <a href="#vue" class="actif">Vue d'ensemble</a>
+    <a href="#comptes">Comptes</a>
+    <a href="#connexions">Connexions</a>
+    <a href="#coach">Coach IA</a>
+    <a href="#references">E-mail et références</a>
+    <p class="mu pied">Lecture seule</p>
+    <button id="quitter" type="button" class="lien">Se déconnecter</button>
+  </nav>
+  <main>
+    <header>
+      <h1>Vue d'ensemble</h1>
+      <span id="maj" class="mu"></span>
+      <button id="rafraichir" type="button">Rafraîchir</button>
+    </header>
+    <section id="vue" class="kpis" aria-label="Chiffres clés"></section>
+    <div class="deux">
+      <section id="connexions" class="c"><h3 class="m">Connexions</h3><div id="t-connexions"></div></section>
+      <section id="coach" class="c"><h3 class="m">Coach IA</h3><div id="t-coach"></div></section>
+    </div>
+    <section id="comptes" class="c"><h3 class="m">Comptes (e-mails masqués)</h3><div id="t-comptes"></div></section>
+    <section id="references" class="c"><h3 class="m">Où l'adresse e-mail est référencée</h3><div id="t-refs"></div></section>
+  </main>
+</div>
+<script src="admin.js"></script>
+</body>
+</html>
