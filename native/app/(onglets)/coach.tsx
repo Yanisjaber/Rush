@@ -18,6 +18,13 @@ import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 import { Bouton } from '@/components/ui/Bouton';
+import { EcranBientot } from '@/components/ecrans/EcranBientot';
+import { ONGLETS_GELES } from '@/data/outils/ecrans-geles';
+
+/** L'onglet Coach : gelé (« Disponible bientôt ») tant que ONGLETS_GELES.coach est vrai. Le vrai écran n'est même pas monté : aucun appel au coach. */
+export default function CoachOnglet() {
+  return ONGLETS_GELES.coach ? <EcranBientot titre="Coach" phrase="Ton coach arrive bientôt : il te proposera tes séances et répondra à tes questions." /> : <Coach />;
+}
 
 const BARRE_ONGLETS = 24;
 
@@ -39,7 +46,7 @@ function useClavierOuvert(): boolean {
 // Le Coach : une seule conversation (fil classique). Tu écris, le coach répond au fil de l'eau. Quand il propose une séance,
 // elle arrive sous forme de carte : rien n'est ajouté au calendrier tant que tu n'as pas tapé sur « Ajouter ».
 // Tout passe par la fonction serveur « coach-chat » (voir docs/ia/CADRAGE_IA.md) ; l'écran n'écrit jamais lui-même en base.
-export default function Coach() {
+function Coach() {
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();

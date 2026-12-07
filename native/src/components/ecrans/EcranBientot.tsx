@@ -1,38 +1,34 @@
-import { FondDegrade } from '@/components/ui/FondDegrade';
 import { StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BarreSports } from '@/components/graphes/BarreSports';
+import { FondDegrade } from '@/components/ui/FondDegrade';
 import { espace } from '@/theme/couleurs';
-import { typo } from '@/theme/typo';
+import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// Écran provisoire des pages pas encore refaites en natif : le titre et une phrase.
-// avecSports : montre la barre des sports en haut (Calendrier, Bilan… comme sur le web).
-interface Props {
-  titre: string;
-  description: string;
-  avecSports?: boolean;
-}
-
-export function EcranBientot({ titre, description, avecSports = false }: Props) {
+// Un onglet gelé : la même barre du haut que les autres écrans, puis « Disponible bientôt » au centre (voir data/outils/ecrans-geles.ts).
+// Même langage que « Bientôt » de Garmin dans Paramètres › Connexions : pastille grise, mot discret.
+export function EcranBientot({ titre, phrase }: { titre: string; phrase: string }) {
   const p = usePalette();
-  const haut = useSafeAreaInsets().top;
   return (
-    <View style={[styles.page, { backgroundColor: 'transparent' }]}>
+    <View style={styles.page}>
       <FondDegrade />
-      {avecSports ? <BarreSports titre={titre} /> : null}
-      {/* Sans barre des sports, c'est le contenu qui réserve la place de l'heure et de l'encoche */}
-      <View style={[styles.contenu, !avecSports && { paddingTop: haut + espace.e4 }]}>
-        <Text accessibilityRole="header" style={[typo.titre1, { color: p.texte }]}>
-          {titre}
-        </Text>
-        <Text style={[typo.corps, { color: p.texteDoux }]}>{description}</Text>
+      <BarreSports titre={titre} />
+      <View style={styles.centre} accessible accessibilityLabel={`${titre} : disponible bientôt. ${phrase}`}>
+        <View style={styles.statut}>
+          <View style={[styles.pastille, { backgroundColor: p.traitFort }]} />
+          <Text style={[typo.corpsFort, { color: p.texteDoux }]}>Bientôt</Text>
+        </View>
+        <Text accessibilityRole="header" style={[styles.titre, { color: p.texte }]}>Disponible bientôt</Text>
+        <Text style={[typo.corps, { color: p.texteDoux, textAlign: 'center' }]}>{phrase}</Text>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1 },
-  contenu: { paddingHorizontal: espace.e4, paddingTop: espace.e4, gap: espace.e2 },
+  page: { flex: 1, backgroundColor: 'transparent' },
+  centre: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: espace.e3, paddingHorizontal: espace.e6, paddingBottom: 90 },
+  statut: { flexDirection: 'row', alignItems: 'center', gap: espace.e2 },
+  pastille: { width: 10, height: 10, borderRadius: 5 },
+  titre: { fontFamily: police.titre800, fontSize: 28, lineHeight: 32, letterSpacing: -0.4, textAlign: 'center' },
 });

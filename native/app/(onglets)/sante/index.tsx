@@ -19,6 +19,8 @@ import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 import { WidgetEtatDuJour } from '@/widgets/sante/WidgetsSante';
+import { EcranBientot } from '@/components/ecrans/EcranBientot';
+import { ONGLETS_GELES } from '@/data/outils/ecrans-geles';
 
 const BARRE_ONGLETS = 72;
 // Santé : l'écran du matin, fait pour se lire d'un coup d'œil, sans phrase.
@@ -27,7 +29,7 @@ const BARRE_ONGLETS = 72;
 //   3. Le check-in : cinq points, pleins quand tu as répondu.
 //   4. Les suivis : le corps et la nutrition.
 // Un appui sur n'importe quel élément ouvre son détail.
-export default function Sante() {
+function Sante() {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
   const router = useRouter();
@@ -208,3 +210,8 @@ const styles = StyleSheet.create({
   pointCheckin: { width: 10, height: 10, borderRadius: 5 },
   fleche: { width: 8, height: 8, borderTopWidth: 2, borderRightWidth: 2, transform: [{ rotate: '45deg' }] },
 });
+
+/** L'onglet Santé : gelé (« Disponible bientôt ») tant que ONGLETS_GELES.sante est vrai. Le vrai écran n'est même pas monté : aucune lecture de données de santé. */
+export default function SanteOnglet() {
+  return ONGLETS_GELES.sante ? <EcranBientot titre="Santé" phrase="Ta forme, ton sommeil et ton check-in du matin arrivent bientôt." /> : <Sante />;
+}
