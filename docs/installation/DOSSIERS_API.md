@@ -26,25 +26,27 @@ Rédigé le 7 déc. 2026 d'après `ACCES_API.md` et `SOURCES_ACTIVITES.md`. Rien
 
 ## 1. Wahoo (`developers.wahooligan.com`)
 
-**Voie** : inscription gratuite d'une app en bac à sable, puis demande d'approbation pour la production. C'est la plus accessible des trois : on peut commencer tout de suite.
+**Voie** : on enregistre une app dans le portail développeur, Wahoo l'examine (**5 à 7 jours**, même pour le bac à sable). Le bac à sable et la production sont **deux applications séparées** : une app bac à sable ne peut jamais être convertie en production, il faut déposer une seconde demande avec l'option « Production ».
+
+**État (7 déc. 2026)** : la demande **bac à sable** est envoyée (formulaire du portail : app confidentielle, portées `user_read` + `workouts_read` + `offline_data`, webhook désactivé, aucune case de désautorisation cochée). Réponse attendue sous 5 à 7 jours.
 
 **Étapes**
-1. Créer un compte sur `developers.wahooligan.com`, puis enregistrer l'app « Rush » (bac à sable).
-2. Lire l'accord API : `https://au.wahoofitness.com/wahoo-api-agreement` (il dit l'accès gratuit pour l'instant).
-3. Tester en bac à sable avec **ton** compte Wahoo (il faut un appareil ou des séances Wahoo).
-4. Demander la production : `wahooapi@wahoofitness.com`.
+1. ✅ Créer l'app « Rush » en bac à sable sur `developers.wahooligan.com`.
+2. Attendre l'approbation, récupérer le client_id et le secret (portail › Cloud Applications).
+3. Tester en bac à sable avec **ton** compte Wahoo (il faut des séances Wahoo).
+4. Quand ça marche et qu'il y a des testeurs : déposer une **nouvelle demande, option « Production »**, avec le texte ci-dessous. Contact : `wahooapi@wahoofitness.com`.
 
-**Demandes à faire dans l'inscription** : OAuth 2.0, lecture des séances et des fichiers FIT. Webhooks (portée `offline_data`) plus tard, pas au début.
+**Accord API** : lire `https://au.wahoofitness.com/wahoo-api-agreement` (il dit l'accès gratuit pour l'instant), surtout l'IA, le stockage et la suppression des données.
 
-**Mail pour la production (à adapter)**
+**Mail pour la demande de production (à adapter)**
 
-> Subject: Rush — request to move from sandbox to production (Wahoo Cloud API)
+> Subject: Rush — production access request (Wahoo Cloud API)
 >
 > Hello,
 >
 > I'm building Rush, a training and recovery app for endurance and strength athletes (running, cycling, swimming, triathlon, strength, Hyrox). It imports an athlete's workouts, computes training load, and tracks recovery; an optional AI coach reads a summary of that data to answer the athlete's questions (explained in our privacy policy).
 >
-> I registered the app in the sandbox and would like approval for production access to the Wahoo Cloud API, read-only: workouts and FIT files for athletes who connect their Wahoo account. Athletes authorise Rush through OAuth 2.0; tokens are stored encrypted server-side and the client secret never leaves the server. Disconnecting removes the athlete's Wahoo data from Rush.
+> I tested the integration in the sandbox and am submitting a separate Production application for the Wahoo Cloud API, read-only: workouts for athletes who connect their Wahoo account. Athletes authorise Rush through OAuth 2.0; tokens are stored encrypted server-side and the client secret never leaves the server. Disconnecting removes the athlete's Wahoo data from Rush.
 >
 > App: https://yanisjaber.github.io/Rush/
 > Privacy policy: https://yanisjaber.github.io/Rush/confidentialite.html
@@ -55,7 +57,7 @@ Rédigé le 7 déc. 2026 d'après `ACCES_API.md` et `SOURCES_ACTIVITES.md`. Rien
 > Thank you,
 > [À REMPLIR : nom]
 
-**À savoir** : le processus exact n'est pas confirmé par une page officielle (source tierce). Les marques (« Wahoo ») ont sans doute des règles d'affichage : les lire avant de mettre un logo.
+**À savoir** : les marques (« Wahoo ») ont sans doute des règles d'affichage : les lire avant de mettre un logo.
 
 ---
 
@@ -111,8 +113,8 @@ Rédigé le 7 déc. 2026 d'après `ACCES_API.md` et `SOURCES_ACTIVITES.md`. Rien
 
 | Partenaire | Envoyé le | Réponse | Notes |
 |---|---|---|---|
-| Wahoo (bac à sable) | | | |
-| Wahoo (production) | | | |
+| Wahoo (bac à sable) | 7 déc. 2026 | attendue sous 5 à 7 jours | formulaire envoyé depuis le portail |
+| Wahoo (production) | | | demande séparée, après les tests |
 | COROS | | | |
 | Komoot | | | |
 
