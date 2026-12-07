@@ -7,7 +7,7 @@ import { CarteWahoo } from '@/components/ecrans/CarteWahoo';
 import { CarteWhoop } from '@/components/ecrans/CarteWhoop';
 import { CarteWithings } from '@/components/ecrans/CarteWithings';
 import { CarteStrava } from '@/components/ecrans/CarteStrava';
-import { IconeEtat, motEtat, PastilleSource } from '@/components/ecrans/GrilleSources';
+import { BandeauSource, IconeEtat, motEtat } from '@/components/ecrans/GrilleSources';
 import { Bouton } from '@/components/ui/Bouton';
 import { ToastHote } from '@/components/ui/ToastHote';
 import type { ConnexionPolar, ConnexionIntervals, ConnexionStrava, ConnexionWahoo, ConnexionWhoop, ConnexionWithings } from '@/data/acces/api';
@@ -65,16 +65,17 @@ export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, user
                 // la carte Strava est complète : elle garde sa bannière, son état et ses boutons
                 <CarteStrava strava={strava} nbActivites={nbActivites} onChange={onChange} avantNaviguer={onFermer} />
               ) : (
-                <>
+                <View style={[styles.carteSource, { backgroundColor: p.surface }]}>
+                  <BandeauSource source={source} />
+                  <View style={styles.corpsSource}>
                   <View style={styles.entete}>
-                    <PastilleSource source={source} taille={48} connecte={etat === 'connecte'} />
-                    <Text accessibilityRole="header" style={[typo.titre2, { color: p.texte, flex: 1 }]}>
+                    <Text accessibilityRole="header" style={[typo.titre2, { color: p.texte }]}>
                       {source.nom}
                     </Text>
-                  </View>
-                  <View accessible accessibilityLabel={`${source.nom} : ${motEtat(etat, source)}`} style={[styles.pastilleEtat, { borderColor: etat === 'connecte' ? p.ok : p.traitFort }]}>
-                    {etat === 'disponible' ? null : <IconeEtat etat={etat} couleur={couleurEtat} />}
-                    <Text style={[typo.petit, { fontFamily: police.texte600, color: couleurEtat }]}>{etat === 'connecte' ? 'Connecté' : etat === 'disponible' ? 'Disponible' : source.viaStrava ? 'Via Strava' : 'Bientôt'}</Text>
+                    <View accessible accessibilityLabel={`${source.nom} : ${motEtat(etat, source)}`} style={[styles.pastilleEtat, { borderColor: etat === 'connecte' ? p.ok : p.traitFort }]}>
+                      {etat === 'disponible' ? null : <IconeEtat etat={etat} couleur={couleurEtat} />}
+                      <Text style={[typo.petit, { fontFamily: police.texte600, color: couleurEtat }]}>{etat === 'connecte' ? 'Connecté' : etat === 'disponible' ? 'Disponible' : source.viaStrava ? 'Via Strava' : 'Bientôt'}</Text>
+                    </View>
                   </View>
                   {source.id === 'apple' ? null : <Text style={[typo.corps, { color: p.texteDoux }]}>{source.phrase}</Text>}
                   <View style={styles.puces}>
@@ -97,7 +98,8 @@ export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, user
                   {source.id === 'apple' ? <CarteAppleSante userId={userId} etat={apple} onChange={onChangeApple} /> : null}
                   {etat === 'bientot' && source.viaStrava ? <Text style={[typo.petit, { color: p.texteMuet }]}>{`Pas de connexion directe, mais tes séances ${source.nom} arrivent déjà dans Rush si ${source.nom} est relié à ton compte Strava (dans l'app ${source.nom}), puis que tu connectes Strava ici.`}</Text> : null}
                   {etat === 'bientot' && !source.viaStrava ? <Text style={[typo.petit, { color: p.texteMuet }]}>Pas encore disponible : la connexion demande un accès à débloquer chez la marque.</Text> : null}
-                </>
+                  </View>
+                </View>
               )}
               <Bouton variante="discret" onPress={onFermer}>
                 Fermer
@@ -116,7 +118,9 @@ const styles = StyleSheet.create({
   conteneur: { flex: 1, justifyContent: 'flex-end' },
   feuille: { maxHeight: '92%', borderTopWidth: 1, borderTopLeftRadius: rayon.bloc, borderTopRightRadius: rayon.bloc, paddingHorizontal: espace.e4, paddingTop: 10, gap: espace.e3 },
   poignee: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginBottom: 4 },
-  entete: { flexDirection: 'row', alignItems: 'center', gap: espace.e3 },
+  carteSource: { borderRadius: rayon.bloc, overflow: 'hidden' },
+  corpsSource: { paddingHorizontal: 22, paddingTop: 20, paddingBottom: 24, gap: espace.e3 },
+  entete: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: espace.e2 },
   pastilleEtat: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: rayon.rond, paddingHorizontal: 12, minHeight: 28 },
   puces: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   puce: { borderWidth: 1, borderRadius: rayon.rond, paddingHorizontal: 10, minHeight: 28, justifyContent: 'center' },

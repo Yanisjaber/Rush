@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path, SvgXml } from 'react-native-svg';
+import { SvgXml } from 'react-native-svg';
+import { BandeauSource } from '@/components/ecrans/GrilleSources';
+import { SOURCES } from '@/data/connexions/sources';
 import { POWERED_BY_STRAVA_BLANC, POWERED_BY_STRAVA_ORANGE } from '@/components/ecrans/strava-logos';
 import { Bouton } from '@/components/ui/Bouton';
 import { ouvrirAutorisation } from '@/data/acces/ouvrir-autorisation';
-import { LOGO_STRAVA } from '@/data/connexions/logos';
 import { deconnecterStrava, preparerConnexionStrava, type ConnexionStrava } from '@/data/acces/api';
 import { RETOUR_APP_STRAVA, lireRetourStrava, messageErreurStrava } from '@/data/acces/strava-oauth';
 import { espace, rayon, sombre } from '@/theme/couleurs';
@@ -16,9 +17,8 @@ import { useToastErreur } from '@/stores/toast';
 // La carte Strava des Connexions, la même que sur le site (app/src/lib/parametres/Connexions.svelte) : le bandeau orange avec le logo Strava, le nom et une pastille d'état,
 // une ligne de détail (compte, activités, dernière synchro), « Re-synchroniser » et « Déconnecter », et la mention « Powered by Strava » de la charte Strava.
 // Re-synchroniser ouvre l'écran de synchro (le calcul des flux et des courbes). La connexion à Strava se fait ici : on ouvre Strava, puis le lien profond rush://strava ramène dans l'app.
-const ORANGE_STRAVA = '#fc4c02';
 // Le tracé du logo Strava (Simple Icons), partagé avec la grille des Connexions (data/connexions/logos.ts)
-const TRACE_STRAVA = LOGO_STRAVA;
+const SOURCE_STRAVA = SOURCES.find((s) => s.id === 'strava')!;
 
 const texteDate = (iso: string | null): string => {
   if (!iso) return '';
@@ -114,11 +114,7 @@ export function CarteStrava({ strava, nbActivites, onChange, avantNaviguer }: Pr
 
   return (
     <View style={[styles.carte, { backgroundColor: p.surface }]}>
-      <View accessible accessibilityRole="image" accessibilityLabel="Logo Strava" style={styles.logo}>
-        <Svg width={64} height={64} viewBox="0 0 24 24">
-          <Path d={TRACE_STRAVA} fill="#ffffff" />
-        </Svg>
-      </View>
+      <BandeauSource source={SOURCE_STRAVA} />
 
       <View style={styles.corps}>
         <View style={styles.entete}>
@@ -205,7 +201,6 @@ export function CarteStrava({ strava, nbActivites, onChange, avantNaviguer }: Pr
 
 const styles = StyleSheet.create({
   carte: { borderRadius: rayon.bloc, overflow: 'hidden' },
-  logo: { height: 132, alignItems: 'center', justifyContent: 'center', backgroundColor: ORANGE_STRAVA },
   corps: { paddingHorizontal: 22, paddingTop: 20, paddingBottom: 24, gap: espace.e3 },
   entete: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: espace.e2 },
   pastille: { borderWidth: 1, borderRadius: rayon.rond, paddingHorizontal: 12, minHeight: 28, justifyContent: 'center' },

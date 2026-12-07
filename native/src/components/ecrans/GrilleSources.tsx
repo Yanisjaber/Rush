@@ -54,6 +54,27 @@ function BadgeEtat({ etat, source }: { etat: EtatSource; source: Source }) {
   );
 }
 
+/** Le bandeau en tête de la feuille d'une source : la couleur de la marque avec son logo en blanc ; gris avec le logo (ou l'initiale) en texte quand on n'a pas de couleur lisible. Le même pour toutes les marques. */
+export function BandeauSource({ source }: { source: Source }) {
+  const p = usePalette();
+  const couleur = COULEUR_LOGO[source.id];
+  const logo = LOGOS[source.id];
+  const encre = couleur ? '#ffffff' : p.texte;
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={`Logo ${source.nom}`} style={[styles.bandeau, { backgroundColor: couleur ?? p.surface2 }]}>
+      {logo ? (
+        <Svg width={Math.round(64 * (TAILLE_LOGO[source.id] ?? 0.58) / 0.58)} height={Math.round(64 * (TAILLE_LOGO[source.id] ?? 0.58) / 0.58)} viewBox="0 0 24 24">
+          <Path d={logo} fill={encre} />
+        </Svg>
+      ) : (
+        <Text allowFontScaling={false} style={{ fontFamily: police.titre700, fontSize: 48, color: encre }}>
+          {source.initiale}
+        </Text>
+      )}
+    </View>
+  );
+}
+
 /** La pastille à initiales d'une source. */
 export function PastilleSource({ source, taille = 44, connecte = false }: { source: Source; taille?: number; connecte?: boolean }) {
   const p = usePalette();
@@ -146,6 +167,7 @@ const styles = StyleSheet.create({
   grille: { flexDirection: 'row', flexWrap: 'wrap', gap: ESPACE_TUILES },
   tuile: { minHeight: 116, borderRadius: rayon.carte, borderWidth: 1, alignItems: 'center', paddingTop: 14, paddingBottom: 10, paddingHorizontal: 4, gap: 8 },
   nom: { textAlign: 'center', fontSize: 15, lineHeight: 20 },
+  bandeau: { height: 120, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', right: -7, bottom: -7, width: 22, height: 22, borderRadius: 11, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   motEtat: { fontFamily: police.texte600, fontSize: 13, lineHeight: 16 },
 });
