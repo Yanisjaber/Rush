@@ -30,3 +30,10 @@ test('le texte dit où partent les données du Coach IA et leur région', () => 
   assert.ok(tout.includes('Anthropic'));
   assert.ok(tout.includes('Francfort'));
 });
+
+test('le texte cite chaque service branché, et dit que les données ne servent pas à entraîner une IA', () => {
+  const tout = JSON.stringify(SECTIONS);
+  for (const nom of ['Strava', 'Apple Santé', 'Polar', 'Withings', 'Whoop', 'Intervals.icu']) assert.ok(tout.includes(nom), `manque : ${nom}`);
+  assert.ok(/entraîner un modèle d’IA/.test(tout));
+  assert.ok(/jamais vendues/.test(tout));
+});
