@@ -33,8 +33,8 @@ export function Onboarding() {
   const n = liste.length;
   return (
     <View style={{ flex: 1 }}>
-      {/* Avant le choix : le fond reste neutre, il ne prend la couleur d'aucun sport */}
-      <FondDegrade neutre />
+      {/* Le fond prend la couleur des sports cochés, en direct (neutre tant qu'aucun n'est coché) */}
+      <FondDegrade sports={liste} />
       <ScrollView style={{ backgroundColor: 'transparent' }} contentContainerStyle={[styles.contenu, { paddingTop: insets.top + espace.e4, paddingBottom: insets.bottom + 168 }]}>
         <Text style={[typo.micro, { color: p.sportCourse }]}>Bienvenue sur Rush</Text>
         <Text accessibilityRole="header" style={[styles.titre, { color: p.texte }]}>
