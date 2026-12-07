@@ -120,6 +120,45 @@ async function gerer(req: Request, cors: Record<string, string>): Promise<Respon
         sources: sourcesParCompte.get(u.id) || [],
       }));
 
+    // 8) Inventaire des API : secrets posés (oui/non, jamais la valeur) + service joignable (simple requête sans clé)
+    const posé = (...noms: string[]) => noms.every((n) => !!Deno.env.get(n));
+    const ping = async (url: string) => {
+      const t0 = Date.now();
+      try {
+        const r = await fetch(url, { method: "GET", signal: AbortSignal.timeout(4000) });
+        return { joignable: r.status < 500, ms: Date.now() - t0 };
+      } catch (_) {
+        return { joignable: false, ms: null as number | null };
+      }
+    };
+    const t0 = Date.now();
+    await sb.from("user_profiles").select("user_id", { head: true, count: "exact" }).limit(1);
+    const msBase = Date.now() - t0;
+    const [pStrava, pPolar, pWithings, pAnthropic] = await Promise.all([
+      ping("https://www.strava.com/api/v3/athlete"),
+      ping("https://www.polaraccesslink.com/v3"),
+      ping("https://wbsapi.withings.net/"),
+      ping("https://api.anthropic.com/"),
+    ]);
+    const apis = [
+      { nom: "Supabase (base, Auth)", role: "Données, comptes, Vault", secrets: posé("SUPABASE_SERVICE_ROLE_KEY"), joignable: true, ms: msBase },
+      { nom: "Strava", role: "Import des séances + webhook", secrets: posé("STRAVA_CLIENT_ID", "STRAVA_CLIENT_SECRET"), webhook: posé("STRAVA_WEBHOOK_VERIFY_TOKEN", "STRAVA_WEBHOOK_SUBSCRIPTION_ID"), ...pStrava },
+      { nom: "Polar", role: "Import des séances (30 j)", secrets: posé("POLAR_CLIENT_ID", "POLAR_CLIENT_SECRET"), ...pPolar },
+      { nom: "Withings", role: "Poids, composition, sommeil", secrets: posé("WITHINGS_CLIENT_ID", "WITHINGS_CLIENT_SECRET"), ...pWithings },
+      { nom: "Anthropic (Coach IA)", role: "Réponses du Coach", secrets: posé("ANTHROPIC_API_KEY"), ...pAnthropic },
+      { nom: "Open Dossard", role: "Calendrier de courses", secrets: posé("OPENDOSSARD_EMAIL", "OPENDOSSARD_PASSWORD"), joignable: null, ms: null },
+      { nom: "Whoop", role: "Non utilisé (secrets prévus)", secrets: posé("WHOOP_CLIENT_ID", "WHOOP_CLIENT_SECRET"), joignable: null, ms: null },
+      { nom: "Oura", role: "Non utilisé (secrets prévus)", secrets: posé("OURA_CLIENT_ID", "OURA_CLIENT_SECRET"), joignable: null, ms: null },
+      { nom: "Garmin", role: "Inactif (décision du 13 oct.)", secrets: false, joignable: null, ms: null },
+      { nom: "Compte de démo", role: "Mode démo en lecture seule", secrets: posé("DEMO_EMAIL", "DEMO_PASSWORD"), joignable: null, ms: null },
+      { nom: "Redirection des liens", role: "APP_REDIRECT_URL (retour OAuth, e-mails)", secrets: posé("APP_REDIRECT_URL"), joignable: null, ms: null },
+    ];
+    const fonctions = [
+      "admin-stats", "coach-chat", "coach-zones", "delete-account", "demo-session", "disconnect-integration", "oauth-start",
+      "opendossard", "polar-oauth-callback", "polar-sync", "strava-ingest", "strava-laps", "strava-oauth-callback",
+      "strava-streams", "strava-trace", "strava-webhook", "withings-oauth-callback", "withings-sync",
+    ];
+
     return json({
       ok: true,
       genere_a: new Date().toISOString(),
@@ -128,6 +167,8 @@ async function gerer(req: Request, cors: Record<string, string>): Promise<Respon
       services,
       coach: { ...coach, messages_total: messagesCoachTotal },
       liste,
+      apis,
+      fonctions,
     });
   } catch (e) {
     console.error("admin-stats", (e as Error)?.message);

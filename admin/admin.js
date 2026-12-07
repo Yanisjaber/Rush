@@ -97,6 +97,13 @@ function afficher(d) {
   remplir('t-comptes', tableau(['E-mail', 'Sources branchées', 'Inscrit', 'Dernière connexion', 'État'],
     d.liste.map((u) => [u.email, u.sources.map((s) => NOMS[s] || s).join(', ') || '—', depuis(u.inscrit), depuis(u.derniere_connexion),
       u.confirme ? etat('ok', '●', 'confirmé') : etat('al', '▲', 'non confirmé')])));
+  remplir('t-apis', tableau(['Service', 'Rôle', 'Secrets', 'Joignable', 'Réponse'],
+    d.apis.map((a) => [a.nom, a.role,
+      a.secrets ? etat('ok', '●', 'posés') : etat('mu', '○', 'absents'),
+      a.joignable === null ? etat('mu', '○', 'non testé') : a.joignable ? etat('ok', '●', 'oui') : etat('da', '✕', 'non'),
+      a.ms == null ? '—' : `${a.ms} ms`])));
+  const f = el('div', 'dm', d.fonctions.join(' · '));
+  remplir('t-fonctions', f);
   remplir('t-refs', tableau(['Où', 'Rôle'], REFS));
 }
 
