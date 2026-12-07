@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { correspond, etatSource, SOURCES, sourcesTriees } from '../../src/data/connexions/sources.ts';
 
-test('18 sources, identifiants uniques, Strava seule branchable', () => {
-  assert.equal(SOURCES.length, 18);
-  assert.equal(new Set(SOURCES.map((s) => s.id)).size, 18);
+test('identifiants uniques, Strava seule branchable', () => {
+  assert.ok(SOURCES.length >= 18);
+  assert.equal(new Set(SOURCES.map((s) => s.id)).size, SOURCES.length);
+  assert.equal(new Set(SOURCES.map((s) => s.nom)).size, SOURCES.length);
   assert.deepEqual(SOURCES.filter((s) => s.branchable).map((s) => s.id), ['strava']);
 });
 
@@ -24,17 +25,18 @@ test('tri : connectées, disponibles, puis bientôt, ordre du catalogue conserv�
   assert.equal(sans[1], 'apple');
   const avec = sourcesTriees(new Set(['strava']));
   assert.equal(avec[0].etat, 'connecte');
-  assert.equal(avec.length, 18);
+  assert.equal(avec.length, SOURCES.length);
 });
 
 test('la recherche trouve par nom ou par donnée, sans accent ni majuscule', () => {
   const ids = (r: string) => sourcesTriees(new Set(), r).map((x) => x.source.id);
   assert.deepEqual(ids('GARMIN'), ['garmin']);
   assert.deepEqual(ids('  strav '), ['strava']);
-  assert.deepEqual(ids('muscu'), ['hevy', 'strong']);
+  assert.deepEqual(ids('muscu'), ['hevy', 'strong', 'fitbod', 'jefit']);
+  assert.deepEqual(ids('igps'), ['igpsport']);
   assert.ok(ids('sante').includes('apple'));
   assert.ok(ids('recuperation').includes('oura'));
-  assert.equal(ids('').length, 18);
+  assert.equal(ids('').length, SOURCES.length);
   assert.equal(ids('zzzz').length, 0);
   assert.equal(correspond(SOURCES[0], ''), true);
 });
