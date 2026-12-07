@@ -40,7 +40,7 @@ export function PastilleSource({ source, taille = 44 }: { source: Source; taille
       style={{
         width: taille,
         height: taille,
-        borderRadius: rayon.l,
+        borderRadius: 12,
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: strava ? ORANGE_STRAVA : p.surface2,
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   section: { gap: espace.e2 },
   titreSection: { paddingLeft: espace.e1 },
   grille: { flexDirection: 'row', flexWrap: 'wrap', gap: ESPACE_TUILES },
-  tuile: { minHeight: 116, borderRadius: rayon.l, borderWidth: 1, alignItems: 'center', paddingTop: 14, paddingBottom: 10, paddingHorizontal: 4, gap: 6 },
+  tuile: { minHeight: 116, borderRadius: rayon.carte, borderWidth: 1, alignItems: 'center', paddingTop: 14, paddingBottom: 10, paddingHorizontal: 4, gap: 6 },
   nom: { textAlign: 'center', fontSize: 15, lineHeight: 20 },
   etat: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   motEtat: { fontFamily: police.texte600, fontSize: 13, lineHeight: 16 },
