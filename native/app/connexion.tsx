@@ -52,7 +52,6 @@ export default function Connexion() {
         <Text accessibilityRole="header" style={[styles.titre, { color: p.texte }]}>
           Rush
         </Text>
-        <Text style={[typo.corps, { color: p.texteDoux, marginBottom: espace.e6 }]}>Ton entraînement et ta récupération, sport par sport.</Text>
         {parcoursDev ? (
           <Text style={[typo.petit, { color: p.alerte, marginBottom: espace.e4 }]}>{"Aperçu (développement) : rien n'est créé. « Se connecter » avec n'importe quoi te rend ton compte."}</Text>
         ) : null}
@@ -115,6 +114,6 @@ export default function Connexion() {
 const styles = StyleSheet.create({
   page: { flex: 1 },
   contenu: { paddingHorizontal: espace.e5, maxWidth: 520, width: '100%', alignSelf: 'center' },
-  titre: { fontFamily: police.titre800, fontSize: 56, lineHeight: 56, marginBottom: espace.e2 },
+  titre: { fontFamily: police.titre800, fontSize: 56, lineHeight: 56, marginBottom: espace.e6 },
   lien: { minHeight: 44, justifyContent: 'center' },
 });
