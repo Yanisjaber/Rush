@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Stack } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useFonts } from 'expo-font';
@@ -30,6 +30,8 @@ void SplashScreen.preventAutoHideAsync().catch(() => {});
 export default function RootLayout() {
   // Le thème est celui choisi dans Paramètres (gardé sur le téléphone) ; sans choix, il suit le téléphone.
   const palette = useSchemaClair() ? clair : sombre;
+  // Le thème de navigation d'Expo Router a un fond gris clair par défaut, qu'on voit pendant l'ouverture et la fermeture des pages : on lui donne le fond de l'app
+  const themeNav = useMemo(() => ({ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: palette.fond, card: palette.fond } }), [palette.fond]);
   const { pret, session } = useAuth();
   const parcoursDev = useParcoursDev(); // développement : masque la session pour montrer le parcours d'un nouveau venu
 
@@ -114,7 +116,8 @@ export default function RootLayout() {
   if (!decorPret) return null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <ThemeProvider value={themeNav}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.fond }}>
       <StatusBar style={palette === clair ? 'dark' : 'light'} />
       {/* Toucher à côté d'un champ texte, n'importe où dans l'app, ferme le clavier et retire le curseur */}
       <ZoneClavier style={{ flex: 1 }}>
@@ -177,5 +180,6 @@ export default function RootLayout() {
       <ToastHote />
       {sansChargement ? null : <EcranChargement key={passage} pret={appPrete && (!connecte || accueilCharge || delaiDepasse)} onFin={finChargement} />}
     </GestureHandlerRootView>
+    </ThemeProvider>
   );
 }
