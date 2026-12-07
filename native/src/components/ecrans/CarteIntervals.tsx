@@ -110,7 +110,7 @@ export function CarteIntervals({ intervals, userId, onChange }: Props) {
       {intervals ? (
         <>
           <Bouton onPress={() => void synchroniser()} disabled={enCours}>
-            Synchroniser Intervals.icu
+            Synchroniser
           </Bouton>
           <Bouton variante="discret" onPress={() => void deconnecter()} disabled={enCours}>
             Déconnecter
@@ -118,7 +118,7 @@ export function CarteIntervals({ intervals, userId, onChange }: Props) {
         </>
       ) : (
         <Bouton onPress={() => void connecter()} disabled={enCours}>
-          Connecter Intervals.icu
+          Connecter
         </Bouton>
       )}
     </View>

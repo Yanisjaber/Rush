@@ -101,7 +101,7 @@ export function CarteWahoo({ wahoo, onChange }: Props) {
       {wahoo ? (
         <>
           <Bouton onPress={() => void synchroniser()} disabled={enCours}>
-            Synchroniser Wahoo
+            Synchroniser
           </Bouton>
           <Bouton variante="discret" onPress={() => void deconnecter()} disabled={enCours}>
             Déconnecter
@@ -109,7 +109,7 @@ export function CarteWahoo({ wahoo, onChange }: Props) {
         </>
       ) : (
         <Bouton onPress={() => void connecter()} disabled={enCours}>
-          Connecter Wahoo
+          Connecter
         </Bouton>
       )}
     </View>

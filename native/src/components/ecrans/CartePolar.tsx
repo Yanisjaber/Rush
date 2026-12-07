@@ -102,7 +102,7 @@ export function CartePolar({ polar, onChange }: Props) {
       {polar ? (
         <>
           <Bouton onPress={() => void synchroniser()} disabled={enCours}>
-            Synchroniser Polar
+            Synchroniser
           </Bouton>
           <Bouton variante="discret" onPress={() => void deconnecter()} disabled={enCours}>
             Déconnecter
@@ -110,7 +110,7 @@ export function CartePolar({ polar, onChange }: Props) {
         </>
       ) : (
         <Bouton onPress={() => void connecter()} disabled={enCours}>
-          Connecter Polar
+          Connecter
         </Bouton>
       )}
     </View>

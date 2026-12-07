@@ -15,8 +15,8 @@ import { usePalette } from '@/theme/usePalette';
 import { useToastErreur } from '@/stores/toast';
 
 // La carte Strava des Connexions, la même que sur le site (app/src/lib/parametres/Connexions.svelte) : le bandeau orange avec le logo Strava, le nom et une pastille d'état,
-// une ligne de détail (compte, activités, dernière synchro), « Re-synchroniser » et « Déconnecter », et la mention « Powered by Strava » de la charte Strava.
-// Re-synchroniser ouvre l'écran de synchro (le calcul des flux et des courbes). La connexion à Strava se fait ici : on ouvre Strava, puis le lien profond rush://strava ramène dans l'app.
+// une ligne de détail (compte, activités, dernière synchro), « Synchroniser » et « Déconnecter », et la mention « Powered by Strava » de la charte Strava.
+// Synchroniser ouvre l'écran de synchro (le calcul des flux et des courbes). La connexion à Strava se fait ici : on ouvre Strava, puis le lien profond rush://strava ramène dans l'app.
 // Le tracé du logo Strava (Simple Icons), partagé avec la grille des Connexions (data/connexions/logos.ts)
 const SOURCE_STRAVA = SOURCES.find((s) => s.id === 'strava')!;
 
@@ -163,12 +163,12 @@ export function CarteStrava({ strava, nbActivites, onChange, avantNaviguer }: Pr
                       router.push('/parametres/synchro');
                     }}
                   >
-                    Re-synchroniser
+                    Synchroniser
                   </Bouton>
                 </View>
                 {enErreur ? (
                   <View style={styles.action}>
-                    <Bouton variante="discret" disabled={enCours} onPress={() => void connecter()}>
+                    <Bouton disabled={enCours} onPress={() => void connecter()}>
                       Reconnecter Strava
                     </Bouton>
                   </View>
@@ -181,8 +181,8 @@ export function CarteStrava({ strava, nbActivites, onChange, avantNaviguer }: Pr
               </>
             ) : (
               <View style={styles.action}>
-                <Bouton variante="discret" disabled={enCours} onPress={() => void connecter()}>
-                  Connecter Strava
+                <Bouton disabled={enCours} onPress={() => void connecter()}>
+                  Connecter
                 </Bouton>
               </View>
             )}

@@ -104,7 +104,7 @@ export function CarteWhoop({ whoop, userId, onChange }: Props) {
       {whoop ? (
         <>
           <Bouton onPress={() => void synchroniser()} disabled={enCours}>
-            Synchroniser Whoop
+            Synchroniser
           </Bouton>
           <Bouton variante="discret" onPress={() => void deconnecter()} disabled={enCours}>
             Déconnecter
@@ -112,7 +112,7 @@ export function CarteWhoop({ whoop, userId, onChange }: Props) {
         </>
       ) : (
         <Bouton onPress={() => void connecter()} disabled={enCours}>
-          Connecter Whoop
+          Connecter
         </Bouton>
       )}
     </View>

@@ -104,7 +104,7 @@ export function CarteWithings({ withings, userId, onChange }: Props) {
       {withings ? (
         <>
           <Bouton onPress={() => void synchroniser()} disabled={enCours}>
-            Synchroniser Withings
+            Synchroniser
           </Bouton>
           <Bouton variante="discret" onPress={() => void deconnecter()} disabled={enCours}>
             Déconnecter
@@ -112,7 +112,7 @@ export function CarteWithings({ withings, userId, onChange }: Props) {
         </>
       ) : (
         <Bouton onPress={() => void connecter()} disabled={enCours}>
-          Connecter Withings
+          Connecter
         </Bouton>
       )}
     </View>

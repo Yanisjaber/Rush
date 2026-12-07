@@ -80,14 +80,14 @@ export function CarteAppleSante({ userId, etat, onChange }: Props) {
       {enCours ? <ActivityIndicator color={p.texteDoux} /> : null}
       {etat.actif ? (
         <>
-          <Bouton onPress={() => void importer()} disabled={enCours || !userId}>{`Importer les ${JOURS_IMPORT} derniers jours`}</Bouton>
+          <Bouton onPress={() => void importer()} disabled={enCours || !userId}>Synchroniser</Bouton>
           <Bouton variante="discret" onPress={() => void arreter()} disabled={enCours}>
-            Mettre en pause
+            Déconnecter
           </Bouton>
         </>
       ) : (
         <Bouton onPress={() => void connecter()} disabled={enCours || !userId}>
-          Connecter Apple Santé
+          Connecter
         </Bouton>
       )}
     </View>
