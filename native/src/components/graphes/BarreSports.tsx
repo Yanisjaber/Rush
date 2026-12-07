@@ -102,7 +102,11 @@ export function BarreSports({ titre, gauche }: { titre: string; gauche?: ReactNo
           <ScrollView contentContainerStyle={{ padding: 6 }} showsVerticalScrollIndicator={false} bounces={false}>
             <Ligne nom="Tous les sports" couleur={p.sportNeutre} coche={brouillon.length === 0} onPress={() => setBrouillon([])} role="radio" />
             {familles.map((f) => (
-              <Ligne key={f} nom={nom(f)} couleur={couleurSport(p, f)} coche={brouillon.includes(f)} onPress={() => setBrouillon((b) => basculerSport(b, f))} role="checkbox" />
+              <Ligne key={f} nom={nom(f)} couleur={couleurSport(p, f)} coche={brouillon.includes(f)} onPress={() => setBrouillon((b) => {
+                  const suite = basculerSport(b, f);
+                  // Tous les sports cochés d'un coup : on bascule direct sur « Tous les sports »
+                  return suite && suite.length >= familles.length ? [] : suite;
+                })} role="checkbox" />
             ))}
           </ScrollView>
           <Pressable

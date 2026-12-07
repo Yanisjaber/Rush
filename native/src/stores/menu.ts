@@ -51,7 +51,8 @@ export function reinitialiserDepartFiltre() {
 
 /** Applique la sélection de sports cochés dans le menu (liste vide ou tout coché = « Tous »). Un sport absent de la barre est ignoré. */
 export function definirSelection(selection: string[]) {
-  const propre = etat.familles.filter((f) => selection.includes(f));
+  let propre = etat.familles.filter((f) => selection.includes(f));
+  if (propre.length === etat.familles.length) propre = []; // tous les sports cochés = « Tous »
   if (propre.length === etat.selection.length && propre.every((f, i) => f === etat.selection[i])) return;
   etat = { ...etat, selection: propre };
   ecouteurs.forEach((fn) => fn());
