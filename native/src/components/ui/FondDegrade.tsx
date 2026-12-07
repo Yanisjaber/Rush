@@ -19,14 +19,15 @@ const LUEURS = [
   { cx: 0.88, cy: 0.96, r: 0.6, force: 1 },
 ];
 
-export function FondDegrade() {
+/** `neutre` : ignore le filtre par sport (écrans d'avant le choix des sports : Bienvenue). */
+export function FondDegrade({ neutre = false }: { neutre?: boolean } = {}) {
   const p = usePalette();
   const { filtre } = useMenu();
   // Hors connexion (pages Connexion et Inscription), aucun filtre n'est lu : le fond reste neutre, jamais teinté par un sport
   const { session } = useAuth();
   const parcoursDev = useParcoursDev();
   const connecte = !!session && !parcoursDev;
-  const halo = !connecte || filtre === 'tout' ? p.sportNeutre : couleurSport(p, filtre);
+  const halo = neutre || !connecte || filtre === 'tout' ? p.sportNeutre : couleurSport(p, filtre);
   const sombre = p.fond === '#0c0d10';
   const haut = sombre ? '#181b23' : '#ffffff'; // le haut de page, un peu plus clair que le fond
   const force = sombre ? 0.24 : 0.4; // en clair il faut plus d'opacité pour que la couleur ressorte sur le blanc
