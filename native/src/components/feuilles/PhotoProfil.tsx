@@ -99,11 +99,11 @@ export function PhotoProfil() {
       <View style={styles.ligne}>
         <RondProfil url={url} taille={72} />
         <View style={styles.actions}>
-          <Bouton variante="discret" onPress={() => void choisir()} disabled={envoi}>
+          <Bouton variante="discret" petit onPress={() => void choisir()} disabled={envoi}>
             {envoi ? 'Envoi…' : url ? 'Changer la photo' : 'Choisir une photo'}
           </Bouton>
           {url ? (
-            <Bouton variante="discret" onPress={() => void retirer()} disabled={envoi}>
+            <Bouton variante="discret" petit onPress={() => void retirer()} disabled={envoi}>
               Retirer la photo
             </Bouton>
           ) : null}
@@ -121,5 +121,5 @@ export function PhotoProfil() {
 
 const styles = StyleSheet.create({
   ligne: { flexDirection: 'row', alignItems: 'center', gap: espace.e4, marginTop: espace.e2 },
-  actions: { flex: 1, gap: espace.e2 },
+  actions: { flex: 1, gap: espace.e1, alignItems: 'flex-start' },
 });
