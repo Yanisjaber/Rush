@@ -47,14 +47,14 @@ export function Bouton({ variante = 'principal', onPress, children, accessibilit
         base.bouton,
         petit && base.petit,
         VERRE
-          ? { backgroundColor: 'transparent', borderRadius: rayon.rond, overflow: 'hidden', opacity: disabled ? 0.5 : pressed ? 0.8 : 1 }
+          ? { backgroundColor: 'transparent', borderRadius: rayon.rond, overflow: 'hidden', opacity: disabled ? 0.5 : 1 }
           : { backgroundColor: styles.fond, opacity: disabled ? 0.5 : pressed ? 0.7 : 1 },
         !VERRE && styles.contour ? { borderColor: styles.contour, borderWidth: 1 } : null,
       ]}
     >
       {VERRE ? (
         <GlassView
-          pointerEvents="none"
+          isInteractive
           glassEffectStyle="regular"
           tintColor={teinteVerre}
           colorScheme={p.fond === clair.fond ? 'light' : 'dark'}

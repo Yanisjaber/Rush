@@ -28,10 +28,10 @@ export function BoutonVerre({ libelle, onPress, accessibilityLabel }: { libelle:
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? libelle}
-      style={({ pressed }) => [styles.zone, { opacity: pressed ? 0.85 : 1 }]}
+      style={styles.zone}
     >
       {VERRE ? (
-        <GlassView glassEffectStyle="regular" tintColor={p.fond === clair.fond ? avecAlpha(p.texte, 0.08) : avecAlpha(p.fond, 0.7)} colorScheme={p.fond === clair.fond ? 'light' : 'dark'} style={styles.bouton}>
+        <GlassView isInteractive glassEffectStyle="regular" tintColor={p.fond === clair.fond ? avecAlpha(p.texte, 0.08) : avecAlpha(p.fond, 0.7)} colorScheme={p.fond === clair.fond ? 'light' : 'dark'} style={styles.bouton}>
           {contenu}
         </GlassView>
       ) : (
