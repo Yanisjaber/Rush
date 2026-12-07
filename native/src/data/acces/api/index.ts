@@ -28,6 +28,7 @@ export * from './compte';
 export * from './polar';
 export * from './withings';
 export * from './whoop';
+export * from './wahoo';
 export * from './intervals';
 export * from './synchro';
 export * from './coach-zones';

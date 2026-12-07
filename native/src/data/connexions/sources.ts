@@ -26,7 +26,7 @@ export const SOURCES: readonly Source[] = [
   { id: 'apple', nom: 'Apple Santé', initiale: 'A', apporte: ['Sommeil', 'HRV', 'FC', 'Poids'], phrase: 'Ton sommeil et ta santé, lus depuis ton iPhone et ta montre. Rien n\'est écrit dans Santé.', branchable: true },
   { id: 'garmin', nom: 'Garmin', initiale: 'G', apporte: ['Séances', 'Parcours', 'Sommeil'], phrase: "En attente de l'accès de Garmin. Les nuits déjà importées restent affichées.", branchable: false },
   { id: 'polar', nom: 'Polar', initiale: 'P', apporte: ['Séances', 'FC', 'Parcours'], phrase: 'Tes séances Polar Flow, avec leur fréquence cardiaque. Polar ne donne que les 30 derniers jours.', branchable: true },
-  { id: 'wahoo', nom: 'Wahoo', initiale: 'W', apporte: ['Séances', 'Puissance', 'Parcours'], phrase: 'Tes sorties vélo depuis les compteurs Wahoo.', branchable: false, viaStrava: true },
+  { id: 'wahoo', nom: 'Wahoo', initiale: 'W', apporte: ['Séances', 'Puissance', 'Parcours'], phrase: 'Tes sorties depuis les compteurs et montres Wahoo. Wahoo ne partage que les séances enregistrées par un appareil Wahoo.', branchable: true },
   { id: 'suunto', nom: 'Suunto', initiale: 'Su', apporte: ['Séances', 'Parcours', 'FC'], phrase: 'Séances et parcours des montres Suunto.', branchable: false, viaStrava: true },
   { id: 'coros', nom: 'COROS', initiale: 'C', apporte: ['Séances', 'Parcours', 'FC'], phrase: 'Séances et parcours des montres COROS.', branchable: false, viaStrava: true },
   { id: 'whoop', nom: 'Whoop', initiale: 'Wh', apporte: ['Sommeil', 'Récupération', 'FC'], phrase: 'Sommeil, HRV et fréquence cardiaque de repos mesurés par ton bracelet. Whoop ne donne que les 30 derniers jours.', branchable: true },

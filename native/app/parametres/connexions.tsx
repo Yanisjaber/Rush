@@ -6,9 +6,10 @@ import { FeuilleFiltresSources } from '@/components/ecrans/FeuilleFiltresSources
 import { FeuilleSource } from '@/components/ecrans/FeuilleSource';
 import { GrilleSources } from '@/components/ecrans/GrilleSources';
 import { lireEtatAppleSante, type EtatAppleSante } from '@/data/acces/apple-sante';
-import { chargerConnexionPolar, chargerConnexionIntervals, chargerConnexionWhoop, chargerConnexionWithings, chargerConnexions, type ConnexionPolar, type ConnexionIntervals, type ConnexionStrava, type ConnexionWhoop, type ConnexionWithings } from '@/data/acces/api';
+import { chargerConnexionPolar, chargerConnexionIntervals, chargerConnexionWahoo, chargerConnexionWhoop, chargerConnexionWithings, chargerConnexions, type ConnexionPolar, type ConnexionIntervals, type ConnexionStrava, type ConnexionWahoo, type ConnexionWhoop, type ConnexionWithings } from '@/data/acces/api';
 import { lireRetourPolar } from '@/data/acces/polar-oauth';
 import { lireRetourIntervals } from '@/data/acces/intervals-oauth';
+import { lireRetourWahoo } from '@/data/acces/wahoo-oauth';
 import { lireRetourWhoop } from '@/data/acces/whoop-oauth';
 import { lireRetourWithings } from '@/data/acces/withings-oauth';
 import { lireRetourStrava } from '@/data/acces/strava-oauth';
@@ -28,6 +29,7 @@ export default function Connexions() {
   const [polar, setPolar] = useState<ConnexionPolar | null>(null);
   const [intervals, setIntervals] = useState<ConnexionIntervals | null>(null);
   const [whoop, setWhoop] = useState<ConnexionWhoop | null>(null);
+  const [wahoo, setWahoo] = useState<ConnexionWahoo | null>(null);
   const [withings, setWithings] = useState<ConnexionWithings | null>(null);
   const [apple, setApple] = useState<EtatAppleSante>({ actif: false, dernierImport: null });
   const [erreur, setErreur] = useState('');
@@ -62,6 +64,12 @@ export default function Connexions() {
     if (!r.erreur) setWhoop(r.data);
   }, [userId]);
 
+  const chargerWahoo = useCallback(async () => {
+    if (!userId) return;
+    const r = await chargerConnexionWahoo(userId);
+    if (!r.erreur) setWahoo(r.data);
+  }, [userId]);
+
   const chargerIntervals = useCallback(async () => {
     if (!userId) return;
     const r = await chargerConnexionIntervals(userId);
@@ -76,8 +84,9 @@ export default function Connexions() {
     void chargerPolar();
     void chargerWithings();
     void chargerWhoop();
+    void chargerWahoo();
     void chargerIntervals();
-  }, [charger, chargerApple, chargerPolar, chargerWithings, chargerWhoop, chargerIntervals]);
+  }, [charger, chargerApple, chargerPolar, chargerWithings, chargerWhoop, chargerWahoo, chargerIntervals]);
 
   // Retour de Strava par le lien profond (rush://strava…) : on rouvre la feuille de Strava, qui affiche le résultat
   useEffect(() => {
@@ -85,6 +94,11 @@ export default function Connexions() {
       if (lireRetourIntervals(url)) {
         setOuverte(SOURCES.find((s) => s.id === 'inter') ?? null);
         void chargerIntervals();
+        return;
+      }
+      if (lireRetourWahoo(url)) {
+        setOuverte(SOURCES.find((s) => s.id === 'wahoo') ?? null);
+        void chargerWahoo();
         return;
       }
       if (lireRetourWhoop(url)) {
@@ -109,10 +123,10 @@ export default function Connexions() {
     const abonnement = Linking.addEventListener('url', ({ url }) => retour(url));
     void Linking.getInitialURL().then(retour);
     return () => abonnement.remove();
-  }, [charger, chargerPolar, chargerWithings, chargerWhoop, chargerIntervals]);
+  }, [charger, chargerPolar, chargerWithings, chargerWhoop, chargerWahoo, chargerIntervals]);
 
   const strava = etat?.strava ?? null;
-  const connectees = useMemo(() => new Set<string>([...(strava ? ['strava'] : []), ...(apple.actif ? ['apple'] : []), ...(polar ? ['polar'] : []), ...(withings ? ['withings'] : []), ...(whoop ? ['whoop'] : []), ...(intervals ? ['inter'] : [])]), [strava, apple.actif, polar, withings, whoop, intervals]);
+  const connectees = useMemo(() => new Set<string>([...(strava ? ['strava'] : []), ...(apple.actif ? ['apple'] : []), ...(polar ? ['polar'] : []), ...(withings ? ['withings'] : []), ...(whoop ? ['whoop'] : []), ...(wahoo ? ['wahoo'] : []), ...(intervals ? ['inter'] : [])]), [strava, apple.actif, polar, withings, whoop, wahoo, intervals]);
   const nbActifs = nbFiltresActifs(filtres);
   const nbResultats = sourcesParFamille(connectees, recherche, filtres).reduce((n, f) => n + f.items.length, 0);
 
@@ -139,6 +153,7 @@ export default function Connexions() {
         polar={polar}
         withings={withings}
         whoop={whoop}
+        wahoo={wahoo}
         intervals={intervals}
         onChangeApple={() => void chargerApple()}
         onFermer={() => setOuverte(null)}
@@ -146,6 +161,7 @@ export default function Connexions() {
         onChangePolar={() => void chargerPolar()}
         onChangeWithings={() => void chargerWithings()}
         onChangeWhoop={() => void chargerWhoop()}
+        onChangeWahoo={() => void chargerWahoo()}
         onChangeIntervals={() => void chargerIntervals()}
       />
     </EcranSection>

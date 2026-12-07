@@ -3,13 +3,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CarteAppleSante } from '@/components/ecrans/CarteAppleSante';
 import { CartePolar } from '@/components/ecrans/CartePolar';
 import { CarteIntervals } from '@/components/ecrans/CarteIntervals';
+import { CarteWahoo } from '@/components/ecrans/CarteWahoo';
 import { CarteWhoop } from '@/components/ecrans/CarteWhoop';
 import { CarteWithings } from '@/components/ecrans/CarteWithings';
 import { CarteStrava } from '@/components/ecrans/CarteStrava';
 import { IconeEtat, motEtat, PastilleSource } from '@/components/ecrans/GrilleSources';
 import { Bouton } from '@/components/ui/Bouton';
 import { ToastHote } from '@/components/ui/ToastHote';
-import type { ConnexionPolar, ConnexionIntervals, ConnexionStrava, ConnexionWhoop, ConnexionWithings } from '@/data/acces/api';
+import type { ConnexionPolar, ConnexionIntervals, ConnexionStrava, ConnexionWahoo, ConnexionWhoop, ConnexionWithings } from '@/data/acces/api';
 import type { EtatAppleSante } from '@/data/acces/apple-sante';
 import { categoriesDe, type EtatSource, type Source } from '@/data/connexions/sources';
 import { espace, rayon } from '@/theme/couleurs';
@@ -29,6 +30,7 @@ interface Props {
   polar: ConnexionPolar | null;
   withings: ConnexionWithings | null;
   whoop: ConnexionWhoop | null;
+  wahoo: ConnexionWahoo | null;
   intervals: ConnexionIntervals | null;
   /** Relit l'état d'Apple Santé (après une connexion, un import ou un arrêt). */
   onChangeApple: () => void;
@@ -41,11 +43,13 @@ interface Props {
   onChangeWithings: () => void;
   /** Relit la connexion Whoop. */
   onChangeWhoop: () => void;
+  /** Relit la connexion Wahoo. */
+  onChangeWahoo: () => void;
   /** Relit la connexion Intervals.icu. */
   onChangeIntervals: () => void;
 }
 
-export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, userId, apple, polar, withings, whoop, intervals, onChangeApple, onFermer, onChange, onChangePolar, onChangeWithings, onChangeWhoop, onChangeIntervals }: Props) {
+export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, userId, apple, polar, withings, whoop, wahoo, intervals, onChangeApple, onFermer, onChange, onChangePolar, onChangeWithings, onChangeWhoop, onChangeWahoo, onChangeIntervals }: Props) {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
   const couleurEtat = etat === 'connecte' ? p.ok : p.texteDoux;
@@ -86,6 +90,7 @@ export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, user
                     ) : null}
                   </View>
                   {source.id === 'inter' ? <CarteIntervals intervals={intervals} userId={userId} onChange={onChangeIntervals} /> : null}
+                  {source.id === 'wahoo' ? <CarteWahoo wahoo={wahoo} onChange={onChangeWahoo} /> : null}
                   {source.id === 'whoop' ? <CarteWhoop whoop={whoop} userId={userId} onChange={onChangeWhoop} /> : null}
                   {source.id === 'withings' ? <CarteWithings withings={withings} userId={userId} onChange={onChangeWithings} /> : null}
                   {source.id === 'polar' ? <CartePolar polar={polar} onChange={onChangePolar} /> : null}

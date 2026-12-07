@@ -14,6 +14,7 @@ export const ALLOWED_RETURN_URLS = [
   "rush://whoop", // retour de Whoop vers l'app mobile
   "rush://oura", // retour d'Oura vers l'app mobile
   "rush://intervals", // retour d'Intervals.icu vers l'app mobile
+  "rush://wahoo", // retour de Wahoo vers l'app mobile
   "rush://polar", // retour de Polar vers l'app mobile
   "rush://strava", // l'app mobile (lien profond, schéma « rush » déclaré dans native/app.json)
 ];
