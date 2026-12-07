@@ -17,6 +17,7 @@ import { imposerFiltre } from '@/stores/menu';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { Bouton } from '@/components/ui/Bouton';
 
 const BARRE_ONGLETS = 24;
 
@@ -119,9 +120,9 @@ export default function Coach() {
             <View accessibilityRole="alert" style={[styles.avis, { backgroundColor: p.surface, borderLeftColor: p.alerte }]}>
               <Text style={[typo.petit, { color: p.texte }]}>{c.erreur}</Text>
             </View>
-            <Pressable onPress={() => void c.recharger()} accessibilityRole="button" style={[styles.recharger, { borderColor: p.contourChamp }]}>
-              <Text style={[typo.petit, { color: p.texte, fontFamily: police.texte600 }]}>Recharger</Text>
-            </Pressable>
+            <Bouton petit variante="discret" onPress={() => void c.recharger()}>
+              Recharger
+            </Bouton>
           </View>
         ) : vide ? (
           <Etat titre="Ton coach" texte="Pose une question sur ton entraînement, ta récupération ou ta semaine. Pour une séance, demande-la : elle apparaîtra ici sous forme de carte, et c'est toi qui l'ajoutes à ton calendrier." />
@@ -218,5 +219,4 @@ const styles = StyleSheet.create({
   liste: { flexGrow: 1, justifyContent: 'flex-end', paddingHorizontal: espace.e4, paddingVertical: espace.e3 },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: espace.e3, paddingHorizontal: espace.e5 },
   avis: { borderLeftWidth: 3, borderRadius: rayon.base, padding: espace.e3, alignSelf: 'stretch' },
-  recharger: { minHeight: 44, paddingHorizontal: espace.e4, borderWidth: 1, borderRadius: rayon.base, alignItems: 'center', justifyContent: 'center' },
 });

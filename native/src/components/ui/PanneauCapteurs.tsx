@@ -3,6 +3,7 @@ import { chercherCapteurs, connecterCapteur, deconnecterCapteur, NOMS_TYPES, use
 import { espace } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { Bouton } from '@/components/ui/Bouton';
 
 // La connexion des capteurs Bluetooth : ceinture cardio, capteur de puissance, de cadence ou de pied. Ce que dit l'état (recherche, Bluetooth éteint…),
 // les capteurs déjà reliés (on les coupe d'un toucher), ceux trouvés (on les relie d'un toucher) et le bouton de recherche.
@@ -48,9 +49,9 @@ export function PanneauCapteurs({ couleur, types = TOUS }: { couleur: string; ty
         </Pressable>
       ))}
       {c.etat !== 'recherche' && !c.connexion ? (
-        <Pressable onPress={() => void chercherCapteurs(types)} accessibilityRole="button" style={({ pressed }) => [styles.relancer, { borderColor: p.traitFort, opacity: pressed ? 0.7 : 1 }]}>
-          <Text style={[typo.corpsFort, { color: p.texte }]}>{reliesPertinents.length || c.trouves.length ? 'Chercher un autre capteur' : 'Rechercher'}</Text>
-        </Pressable>
+        <Bouton variante="discret" onPress={() => void chercherCapteurs(types)}>
+          {reliesPertinents.length || c.trouves.length ? 'Chercher un autre capteur' : 'Rechercher'}
+        </Bouton>
       ) : null}
     </View>
   );
@@ -59,5 +60,4 @@ export function PanneauCapteurs({ couleur, types = TOUS }: { couleur: string; ty
 const styles = StyleSheet.create({
   ligne: { minHeight: 56, borderRadius: 16, flexDirection: 'row', alignItems: 'center', paddingHorizontal: espace.e4, gap: espace.e3 },
   point: { width: 10, height: 10, borderRadius: 5 },
-  relancer: { minHeight: 48, borderRadius: 24, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
 });

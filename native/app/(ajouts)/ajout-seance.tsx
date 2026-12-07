@@ -27,6 +27,7 @@ import { useMenu } from '@/stores/menu';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
+import { Bouton } from '@/components/ui/Bouton';
 
 // Planifier une séance : sport, nom, heure, et pour le vélo, la course et la natation, des blocs (échauffement, intervalles, retour au calme…) dont la durée et la charge
 // se calculent. Sans bloc, on saisit simplement une durée. La séance est écrite dans activity_planned, comme sur le site.
@@ -188,9 +189,9 @@ function FormulaireSeance({ prevue }: { prevue: PrevueComplete | null }) {
               );
             })}
             {peutAjouterBloc(blocs.length) ? (
-              <Pressable onPress={() => setEdition({ index: null })} accessibilityRole="button" accessibilityLabel="Ajouter un bloc" style={[styles.ajout, { borderColor: p.traitFort }]}>
-                <Text style={[typo.corpsFort, { color: p.texteDoux }]}>{blocs.length ? '+ Ajouter un bloc' : '+ Construire la séance par blocs'}</Text>
-              </Pressable>
+              <Bouton variante="discret" onPress={() => setEdition({ index: null })} accessibilityLabel="Ajouter un bloc">
+                {blocs.length ? '+ Ajouter un bloc' : '+ Construire la séance par blocs'}
+              </Bouton>
             ) : null}
           </View>
         ) : null}
@@ -292,5 +293,4 @@ const styles = StyleSheet.create({
   pastille: { height: 32, borderRadius: rayon.rond, paddingHorizontal: 12, justifyContent: 'center' },
   bloc: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, borderRadius: rayon.base, paddingHorizontal: 12, paddingVertical: 8 },
   barreZone: { width: 6, alignSelf: 'stretch', borderRadius: 3 },
-  ajout: { minHeight: 48, borderWidth: 1.5, borderStyle: 'dashed', borderRadius: rayon.rond, alignItems: 'center', justifyContent: 'center' },
 });

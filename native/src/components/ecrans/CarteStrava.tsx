@@ -142,9 +142,9 @@ export function CarteStrava({ strava, nbActivites, onChange }: Props) {
                   <Text style={[typo.corpsFort, { color: p.texte }]}>Déconnecter et tout effacer</Text>
                   <Text style={[typo.petit, { color: p.texteDoux }]}>La synchro s'arrête et tes données Strava sont effacées pour de bon.</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" onPress={() => setChoix(false)} style={styles.texte}>
-                  <Text style={[typo.corpsFort, { color: p.texteDoux }]}>Annuler</Text>
-                </Pressable>
+                <Bouton variante="discret" onPress={() => setChoix(false)}>
+                  Annuler
+                </Bouton>
               </>
             )}
             {enCours ? <ActivityIndicator color={p.texteDoux} /> : null}
@@ -155,9 +155,9 @@ export function CarteStrava({ strava, nbActivites, onChange }: Props) {
               <>
                 <Bouton onPress={() => router.push('/parametres/synchro')}>Re-synchroniser</Bouton>
                 {enErreur ? <Bouton variante="discret" disabled={enCours} onPress={() => void connecter()}>Reconnecter Strava</Bouton> : null}
-                <Pressable accessibilityRole="button" onPress={() => setChoix(true)} style={styles.texte}>
-                  <Text style={[typo.corpsFort, { color: p.texteDoux }]}>Déconnecter</Text>
-                </Pressable>
+                <Bouton variante="discret" onPress={() => setChoix(true)}>
+                  Déconnecter
+                </Bouton>
               </>
             ) : (
               <Bouton variante="discret" disabled={enCours} onPress={() => void connecter()}>Connecter Strava</Bouton>
@@ -182,7 +182,6 @@ const styles = StyleSheet.create({
   entete: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: espace.e2 },
   pastille: { borderWidth: 1, borderRadius: rayon.rond, paddingHorizontal: 12, minHeight: 28, justifyContent: 'center' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: espace.e2 },
-  texte: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' },
   choix: { borderWidth: 1, borderRadius: rayon.l, padding: 14, gap: espace.e3 },
   option: { minHeight: 44, borderWidth: 1, borderRadius: rayon.l, padding: 12, gap: 4 },
 });

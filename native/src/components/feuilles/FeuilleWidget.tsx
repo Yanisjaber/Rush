@@ -43,9 +43,9 @@ export function FeuilleWidget({ id, taille, onTaille, onSupprimer, onFermer }: P
               </Pressable>
             ))}
           </View>
-          <Pressable onPress={() => onSupprimer(id)} accessibilityRole="button" accessibilityLabel={`Supprimer ${def.nom}`} style={[styles.supprimer, { borderColor: p.danger }]}>
-            <Text style={[typo.corpsFort, { color: p.danger }]}>Supprimer</Text>
-          </Pressable>
+          <Bouton variante="discret" onPress={() => onSupprimer(id)} accessibilityLabel={`Supprimer ${def.nom}`}>
+            Supprimer
+          </Bouton>
           <Bouton variante="discret" onPress={onFermer}>
             Fermer
           </Bouton>
@@ -60,5 +60,4 @@ const styles = StyleSheet.create({
   feuille: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: 1, borderTopLeftRadius: rayon.bloc, borderTopRightRadius: rayon.bloc, padding: espace.e4, gap: espace.e3 },
   tailles: { flexDirection: 'row', gap: 8 },
   taille: { flex: 1, minHeight: 48, borderWidth: 1.5, borderRadius: rayon.base, alignItems: 'center', justifyContent: 'center' },
-  supprimer: { minHeight: 48, borderWidth: 1.5, borderRadius: rayon.base, alignItems: 'center', justifyContent: 'center' },
 });
