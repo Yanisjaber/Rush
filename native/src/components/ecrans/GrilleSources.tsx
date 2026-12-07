@@ -28,7 +28,8 @@ export function IconeEtat({ etat, couleur, taille = 14 }: { etat: EtatSource; co
   );
 }
 
-export function motEtat(e: EtatSource): string {
+export function motEtat(e: EtatSource, source?: Source): string {
+  if (e === 'bientot' && source?.viaStrava) return 'Via Strava';
   return e === 'connecte' ? 'Connecté' : e === 'disponible' ? 'Connecter' : 'Bientôt';
 }
 
@@ -106,7 +107,7 @@ export function GrilleSources({ connectees, recherche = '', filtres = SANS_FILTR
                   </Text>
                   <View style={styles.etat}>
                     {etat === 'disponible' ? null : <IconeEtat etat={etat} couleur={couleurEtat} />}
-                    <Text style={[styles.motEtat, { color: couleurEtat }]}>{motEtat(etat)}</Text>
+                    <Text style={[styles.motEtat, { color: couleurEtat }]}>{motEtat(etat, source)}</Text>
                     {etat === 'disponible' ? <IconeEtat etat={etat} couleur={couleurEtat} /> : null}
                   </View>
                 </Pressable>

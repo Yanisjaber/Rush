@@ -68,9 +68,9 @@ export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, user
                       {source.nom}
                     </Text>
                   </View>
-                  <View accessible accessibilityLabel={`${source.nom} : ${motEtat(etat)}`} style={[styles.pastilleEtat, { borderColor: etat === 'connecte' ? p.ok : p.traitFort }]}>
+                  <View accessible accessibilityLabel={`${source.nom} : ${motEtat(etat, source)}`} style={[styles.pastilleEtat, { borderColor: etat === 'connecte' ? p.ok : p.traitFort }]}>
                     {etat === 'disponible' ? null : <IconeEtat etat={etat} couleur={couleurEtat} />}
-                    <Text style={[typo.petit, { fontFamily: police.texte600, color: couleurEtat }]}>{etat === 'connecte' ? 'Connecté' : etat === 'disponible' ? 'Disponible' : 'Bientôt'}</Text>
+                    <Text style={[typo.petit, { fontFamily: police.texte600, color: couleurEtat }]}>{etat === 'connecte' ? 'Connecté' : etat === 'disponible' ? 'Disponible' : source.viaStrava ? 'Via Strava' : 'Bientôt'}</Text>
                   </View>
                   {source.id === 'apple' ? null : <Text style={[typo.corps, { color: p.texteDoux }]}>{source.phrase}</Text>}
                   <View style={styles.puces}>
@@ -90,7 +90,8 @@ export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, user
                   {source.id === 'withings' ? <CarteWithings withings={withings} userId={userId} onChange={onChangeWithings} /> : null}
                   {source.id === 'polar' ? <CartePolar polar={polar} onChange={onChangePolar} /> : null}
                   {source.id === 'apple' ? <CarteAppleSante userId={userId} etat={apple} onChange={onChangeApple} /> : null}
-                  {etat === 'bientot' ? <Text style={[typo.petit, { color: p.texteMuet }]}>Pas encore disponible : la connexion demande un accès à débloquer chez la marque.</Text> : null}
+                  {etat === 'bientot' && source.viaStrava ? <Text style={[typo.petit, { color: p.texteMuet }]}>{`Pas de connexion directe, mais tes séances ${source.nom} arrivent déjà dans Rush si ${source.nom} est relié à ton compte Strava (dans l'app ${source.nom}), puis que tu connectes Strava ici.`}</Text> : null}
+                  {etat === 'bientot' && !source.viaStrava ? <Text style={[typo.petit, { color: p.texteMuet }]}>Pas encore disponible : la connexion demande un accès à débloquer chez la marque.</Text> : null}
                 </>
               )}
               <Bouton variante="discret" onPress={onFermer}>

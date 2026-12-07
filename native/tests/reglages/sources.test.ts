@@ -80,3 +80,9 @@ test('le filtre par catégorie : une marque peut en avoir plusieurs, la recherch
   assert.equal(nbFiltresActifs(SANS_FILTRE), 0);
   assert.equal(nbFiltresActifs({ categorie: 'Natation' }), 1);
 });
+
+test('les marques qui se synchronisent vers Strava sont marquées, et jamais branchables en direct', () => {
+  const via = SOURCES.filter((s) => s.viaStrava);
+  assert.ok(via.some((s) => s.id === 'igpsport') && via.some((s) => s.id === 'bryton') && via.some((s) => s.id === 'coros'));
+  assert.ok(via.every((s) => !s.branchable));
+});
