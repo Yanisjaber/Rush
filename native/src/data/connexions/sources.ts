@@ -4,7 +4,7 @@
 
 export type EtatSource = 'connecte' | 'disponible' | 'bientot';
 
-export type DonneeSource = 'Séances' | 'Parcours' | 'Puissance' | 'FC' | 'Sommeil' | 'Récupération' | 'Muscu' | 'Natation' | 'Nutrition' | 'Plans' | 'Forme';
+export type DonneeSource = 'Séances' | 'Parcours' | 'Puissance' | 'FC' | 'Sommeil' | 'Récupération' | 'Muscu' | 'Natation' | 'Nutrition' | 'Plans' | 'Forme' | 'HRV' | 'Poids';
 
 export interface Source {
   id: string;
@@ -21,7 +21,7 @@ export interface Source {
 
 export const SOURCES: readonly Source[] = [
   { id: 'strava', nom: 'Strava', initiale: 'S', apporte: ['Séances', 'Parcours', 'Puissance', 'FC'], phrase: 'Tes sorties arrivent toutes seules, avec leurs puissances et leurs courbes.', branchable: true },
-  { id: 'apple', nom: 'Apple Santé', initiale: 'A', apporte: ['Séances', 'FC', 'Sommeil'], phrase: 'Séances, sommeil et fréquence cardiaque de ton iPhone et de ta montre.', branchable: false },
+  { id: 'apple', nom: 'Apple Santé', initiale: 'A', apporte: ['Sommeil', 'HRV', 'FC', 'Poids'], phrase: 'Sommeil, HRV, fréquence cardiaque de repos, poids et VO2max de ton iPhone et de ta montre. Les séances viendront ensuite.', branchable: true },
   { id: 'garmin', nom: 'Garmin', initiale: 'G', apporte: ['Séances', 'Parcours', 'Sommeil'], phrase: "En attente de l'accès de Garmin. Les nuits déjà importées restent affichées.", branchable: false },
   { id: 'polar', nom: 'Polar', initiale: 'P', apporte: ['Séances', 'FC', 'Parcours'], phrase: 'Séances, fréquence cardiaque et parcours depuis Polar Flow.', branchable: false },
   { id: 'wahoo', nom: 'Wahoo', initiale: 'W', apporte: ['Séances', 'Puissance', 'Parcours'], phrase: 'Tes sorties vélo depuis les compteurs Wahoo.', branchable: false },

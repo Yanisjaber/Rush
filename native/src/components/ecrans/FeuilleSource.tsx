@@ -1,10 +1,12 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CarteAppleSante } from '@/components/ecrans/CarteAppleSante';
 import { CarteStrava } from '@/components/ecrans/CarteStrava';
 import { IconeEtat, motEtat, PastilleSource } from '@/components/ecrans/GrilleSources';
 import { Bouton } from '@/components/ui/Bouton';
 import { ToastHote } from '@/components/ui/ToastHote';
 import type { ConnexionStrava } from '@/data/acces/api';
+import type { EtatAppleSante } from '@/data/acces/apple-sante';
 import { categoriesDe, type EtatSource, type Source } from '@/data/connexions/sources';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
@@ -18,12 +20,16 @@ interface Props {
   strava: ConnexionStrava | null;
   nbActivites: number;
   nbNuits: number;
+  userId: string | null;
+  apple: EtatAppleSante;
+  /** Relit l'état d'Apple Santé (après une connexion, un import ou un arrêt). */
+  onChangeApple: () => void;
   onFermer: () => void;
   /** Relit les connexions (après une connexion ou une déconnexion de Strava). */
   onChange: () => void;
 }
 
-export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, onFermer, onChange }: Props) {
+export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, userId, apple, onChangeApple, onFermer, onChange }: Props) {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
   const couleurEtat = etat === 'connecte' ? p.ok : p.texteDoux;
@@ -63,6 +69,7 @@ export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, onFe
                       </View>
                     ) : null}
                   </View>
+                  {source.id === 'apple' ? <CarteAppleSante userId={userId} etat={apple} onChange={onChangeApple} /> : null}
                   {etat === 'bientot' ? <Text style={[typo.petit, { color: p.texteMuet }]}>Pas encore disponible : la connexion demande un accès à débloquer chez la marque.</Text> : null}
                 </>
               )}

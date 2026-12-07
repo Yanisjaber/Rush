@@ -74,6 +74,17 @@ export const MESURES: Record<string, DefMesure> = Object.fromEntries(
       { cle: 'resp_nuit', nom: 'Fréquence respiratoire de nuit', famille: 'appareil', type: 'nombre', unite: 'resp/min', min: 4, max: 40, pas: 0.1, sens: 'bas_mieux' },
       { cle: 'temp_cutanee_ecart', nom: 'Température cutanée (écart)', famille: 'appareil', type: 'nombre', unite: '°C', min: -5, max: 5, pas: 0.1, sens: 'neutre' },
       { cle: 'spo2_nuit', nom: 'SpO₂ de nuit', famille: 'appareil', type: 'nombre', unite: '%', min: 70, max: 100, pas: 0.1, sens: 'haut_mieux' },
+      // Importées d'Apple Santé : la nuit (jour du réveil), en minutes ; l'heure de coucher et de réveil en minutes depuis minuit
+      { cle: 'sommeil_total_min', nom: 'Sommeil de la nuit', famille: 'appareil', type: 'nombre', unite: 'min', min: 0, max: 1440, pas: 1, sens: 'haut_mieux' },
+      { cle: 'sommeil_profond_min', nom: 'Sommeil profond', famille: 'appareil', type: 'nombre', unite: 'min', min: 0, max: 1440, pas: 1, sens: 'haut_mieux' },
+      { cle: 'sommeil_rem_min', nom: 'Sommeil paradoxal (REM)', famille: 'appareil', type: 'nombre', unite: 'min', min: 0, max: 1440, pas: 1, sens: 'haut_mieux' },
+      { cle: 'sommeil_leger_min', nom: 'Sommeil léger', famille: 'appareil', type: 'nombre', unite: 'min', min: 0, max: 1440, pas: 1, sens: 'neutre' },
+      { cle: 'sommeil_eveil_min', nom: 'Éveil pendant la nuit', famille: 'appareil', type: 'nombre', unite: 'min', min: 0, max: 1440, pas: 1, sens: 'bas_mieux' },
+      { cle: 'sommeil_debut_min', nom: 'Heure du coucher', famille: 'appareil', type: 'nombre', unite: 'min', min: 0, max: 1439, pas: 1, sens: 'neutre' },
+      { cle: 'sommeil_fin_min', nom: 'Heure du réveil', famille: 'appareil', type: 'nombre', unite: 'min', min: 0, max: 1439, pas: 1, sens: 'neutre' },
+      { cle: 'hrv_nuit_ms', nom: 'HRV de nuit (SDNN)', famille: 'appareil', type: 'nombre', unite: 'ms', min: 1, max: 400, pas: 0.1, sens: 'haut_mieux', aide: "Apple mesure la SDNN, pas la RMSSD des autres montres : les deux ne se comparent pas." },
+      { cle: 'fc_repos_bpm', nom: 'FC de repos', famille: 'appareil', type: 'nombre', unite: 'bpm', min: 25, max: 130, pas: 1, sens: 'bas_mieux' },
+      { cle: 'vo2max_appareil', nom: 'VO2max estimée par la montre', famille: 'appareil', type: 'nombre', unite: 'ml/kg/min', min: 10, max: 100, pas: 0.1, sens: 'haut_mieux' },
 
       // Tests physiques (page Profil › évaluation) : une valeur par test, datée ; la plus récente compte
       test('test_vo2max', 'VO2max (labo ou montre)', 'ml/kg/min', 20, 100, 0.1, 'haut_mieux'),

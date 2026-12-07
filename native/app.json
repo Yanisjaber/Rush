@@ -30,6 +30,14 @@
       "expo-router",
       "./plugins/withExpoGlAndroidR8",
       [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Rush lit ton sommeil, ta fréquence cardiaque, ta HRV, ton poids et ta VO2max dans Santé pour suivre ta récupération. Rush n'écrit rien dans Santé.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#f5f4f0",

@@ -5,6 +5,7 @@ import { EcranSection } from '@/components/ecrans/EcranSection';
 import { FeuilleFiltresSources } from '@/components/ecrans/FeuilleFiltresSources';
 import { FeuilleSource } from '@/components/ecrans/FeuilleSource';
 import { GrilleSources } from '@/components/ecrans/GrilleSources';
+import { lireEtatAppleSante, type EtatAppleSante } from '@/data/acces/apple-sante';
 import { chargerConnexions, type ConnexionStrava } from '@/data/acces/api';
 import { lireRetourStrava } from '@/data/acces/strava-oauth';
 import { etatSource, nbFiltresActifs, SANS_FILTRE, type FiltresSources, type Source, SOURCES, sourcesParFamille } from '@/data/connexions/sources';
@@ -20,6 +21,7 @@ export default function Connexions() {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const [etat, setEtat] = useState<{ strava: ConnexionStrava | null; nbActivites: number; nbNuits: number } | null>(null);
+  const [apple, setApple] = useState<EtatAppleSante>({ actif: false, dernierImport: null });
   const [erreur, setErreur] = useState('');
   const [ouverte, setOuverte] = useState<Source | null>(null);
   const [recherche, setRecherche] = useState('');
@@ -34,9 +36,12 @@ export default function Connexions() {
     setErreur(r.erreur);
   }, [userId]);
 
+  const chargerApple = useCallback(async () => setApple(await lireEtatAppleSante()), []);
+
   useEffect(() => {
     void charger();
-  }, [charger]);
+    void chargerApple();
+  }, [charger, chargerApple]);
 
   // Retour de Strava par le lien profond (rush://strava…) : on rouvre la feuille de Strava, qui affiche le résultat
   useEffect(() => {
@@ -51,7 +56,7 @@ export default function Connexions() {
   }, [charger]);
 
   const strava = etat?.strava ?? null;
-  const connectees = useMemo(() => new Set<string>(strava ? ['strava'] : []), [strava]);
+  const connectees = useMemo(() => new Set<string>([...(strava ? ['strava'] : []), ...(apple.actif ? ['apple'] : [])]), [strava, apple.actif]);
   const nbActifs = nbFiltresActifs(filtres);
   const nbResultats = sourcesParFamille(connectees, recherche, filtres).reduce((n, f) => n + f.items.length, 0);
 
@@ -73,6 +78,9 @@ export default function Connexions() {
         strava={strava}
         nbActivites={etat?.nbActivites ?? 0}
         nbNuits={etat?.nbNuits ?? 0}
+        userId={userId}
+        apple={apple}
+        onChangeApple={() => void chargerApple()}
         onFermer={() => setOuverte(null)}
         onChange={() => void charger()}
       />
