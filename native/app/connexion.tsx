@@ -1,9 +1,8 @@
 import { FondDegrade } from '@/components/ui/FondDegrade';
 import { useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bouton } from '@/components/ui/Bouton';
 import { ChampTexte } from '@/components/champs/ChampTexte';
 import { connexion } from '@/stores/auth';
 import { useParcoursDev } from '@/stores/apercu-dev';
@@ -11,6 +10,7 @@ import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 import { useToastErreur } from '@/stores/toast';
+import { BoutonNatif } from '@/components/ui/BoutonNatif';
 
 // Écran de connexion : e-mail et mot de passe.
 // Le mot de passe n'est jamais journalisé ni gardé ailleurs que dans le champ : il part directement à Supabase.
@@ -101,24 +101,11 @@ export default function Connexion() {
           </Pressable>
         ) : null}
 
-        <View style={{ marginTop: espace.e5 }}>
-          {envoi ? (
-            <View style={[styles.attente, { backgroundColor: p.texte }]} accessibilityLabel="Connexion en cours">
-              <ActivityIndicator color={p.fond} />
-            </View>
-          ) : (
-            <Bouton variante="principal" onPress={valider}>
-              Se connecter
-            </Bouton>
-          )}
+        {/* Les deux boutons natifs (verre liquide sur iOS 26), collés l'un à l'autre : se connecter, ou créer un compte */}
+        <View style={{ marginTop: espace.e5, gap: espace.e2 }}>
+          <BoutonNatif taille="grand" libelle="Se connecter" teinte={p.texte} couleurTexte={p.fond} enCours={envoi} onPress={valider} />
+          <BoutonNatif taille="grand" libelle="Créer un compte" teinte={p.surface2} couleurTexte={p.texte} desactive={envoi} onPress={() => router.push('/inscription')} />
         </View>
-
-        <View style={[styles.separateur, { borderTopColor: p.trait }]} />
-
-        <Text style={[typo.petit, { color: p.texteDoux, marginBottom: espace.e3 }]}>Pas encore de compte ?</Text>
-        <Bouton variante="discret" onPress={() => router.push('/inscription')}>
-          Créer un compte
-        </Bouton>
 
       </ScrollView>
     </KeyboardAvoidingView>
@@ -129,7 +116,5 @@ const styles = StyleSheet.create({
   page: { flex: 1 },
   contenu: { paddingHorizontal: espace.e5, maxWidth: 520, width: '100%', alignSelf: 'center' },
   titre: { fontFamily: police.titre800, fontSize: 56, lineHeight: 56, marginBottom: espace.e2 },
-  attente: { minHeight: 44, borderRadius: rayon.base, alignItems: 'center', justifyContent: 'center' },
-  separateur: { marginVertical: espace.e5, borderTopWidth: StyleSheet.hairlineWidth },
   lien: { minHeight: 44, justifyContent: 'center' },
 });
