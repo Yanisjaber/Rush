@@ -1,7 +1,7 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PastillesChoix } from '@/components/champs/ChampsFeuille';
 import { Bouton } from '@/components/ui/Bouton';
+import { SelecteurSegments } from '@/components/ui/SelecteurSegments';
 import { FAMILLES, nbFiltresActifs, SANS_FILTRE, type FiltresSources } from '@/data/connexions/sources';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
@@ -28,7 +28,7 @@ const TOUTES = 'toutes';
 export function FeuilleFiltresSources({ ouvert, filtres, nbResultats, onChange, onFermer }: Props) {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
-  const etiquette = (t: string) => <Text style={[typo.petit, { color: p.texteDoux, paddingLeft: 16, fontFamily: police.texte600 }]}>{t}</Text>;
+  const etiquette = (t: string) => <Text style={[typo.petit, { color: p.texteDoux, paddingLeft: 4, fontFamily: police.texte600 }]}>{t}</Text>;
   return (
     <Modal visible={ouvert} transparent animationType="fade" onRequestClose={onFermer}>
       <Pressable accessibilityLabel="Fermer" accessibilityRole="button" onPress={onFermer} style={styles.fond} />
@@ -40,14 +40,27 @@ export function FeuilleFiltresSources({ ouvert, filtres, nbResultats, onChange, 
           </Text>
           <ScrollView showsVerticalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: espace.e3, paddingBottom: espace.e2 }}>
             {etiquette('État')}
-            <PastillesChoix valeurs={ETATS} actuel={filtres.etat} onChoisir={(etat) => onChange({ ...filtres, etat })} etiquette="Filtrer par état" />
+            <SelecteurSegments options={ETATS.map((e) => ({ cle: e.cle, libelle: e.nom }))} choix={filtres.etat} onChoix={(c) => onChange({ ...filtres, etat: c as FiltresSources['etat'] })} />
             {etiquette('Famille')}
-            <PastillesChoix
-              valeurs={[{ cle: TOUTES, nom: 'Toutes' }, ...FAMILLES.map((f) => ({ cle: f.nom, nom: f.nom }))]}
-              actuel={filtres.famille ?? TOUTES}
-              onChoisir={(v) => onChange({ ...filtres, famille: v === TOUTES ? null : v })}
-              etiquette="Filtrer par famille"
-            />
+            <View accessibilityRole="radiogroup" accessibilityLabel="Filtrer par famille" style={styles.grille}>
+              {[{ cle: TOUTES, nom: 'Toutes les familles' }, ...FAMILLES.map((f) => ({ cle: f.nom, nom: f.nom }))].map((v) => {
+                const actif = (filtres.famille ?? TOUTES) === v.cle;
+                return (
+                  <Pressable
+                    key={v.cle}
+                    onPress={() => onChange({ ...filtres, famille: v.cle === TOUTES ? null : v.cle })}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: actif }}
+                    accessibilityLabel={v.nom}
+                    style={[styles.choix, { borderColor: actif ? p.texte : p.contourChamp, backgroundColor: actif ? p.texte : 'transparent' }]}
+                  >
+                    <Text numberOfLines={2} style={[typo.petit, styles.texteChoix, { color: actif ? p.fond : p.texte }]}>
+                      {v.nom}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
           </ScrollView>
           <Bouton onPress={onFermer}>{nbResultats === 0 ? 'Aucune source' : `Afficher ${nbResultats} source${nbResultats > 1 ? 's' : ''}`}</Bouton>
           {nbFiltresActifs(filtres) > 0 ? (
@@ -65,5 +78,8 @@ const styles = StyleSheet.create({
   fond: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.55)' },
   conteneur: { flex: 1, justifyContent: 'flex-end' },
   feuille: { maxHeight: '92%', borderTopWidth: 1, borderTopLeftRadius: rayon.bloc, borderTopRightRadius: rayon.bloc, paddingHorizontal: espace.e4, paddingTop: 10, gap: espace.e3 },
+  grille: { flexDirection: 'row', flexWrap: 'wrap', gap: espace.e2 },
+  choix: { width: '48.5%', flexGrow: 1, minHeight: 44, borderWidth: 1.5, borderRadius: rayon.rond, paddingHorizontal: 12, paddingVertical: 6, alignItems: 'center', justifyContent: 'center' },
+  texteChoix: { fontFamily: police.texte600, textAlign: 'center' },
   poignee: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginBottom: 4 },
 });
