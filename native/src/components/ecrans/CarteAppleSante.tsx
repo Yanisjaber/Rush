@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { Bouton } from '@/components/ui/Bouton';
 import { appleSanteDisponible, connecterAppleSante, deconnecterAppleSante, importerAppleSante, type EtatAppleSante } from '@/data/acces/apple-sante';
 import { chargerMesures } from '@/stores/mesures-sante';
 import { useToastErreur } from '@/stores/toast';
-import { espace, rayon } from '@/theme/couleurs';
+import { espace } from '@/theme/couleurs';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
@@ -41,7 +41,7 @@ export function CarteAppleSante({ userId, etat, onChange }: Props) {
     const r = await importerAppleSante(userId, JOURS_IMPORT);
     setEnCours(false);
     if (r.erreur) return setErreur(r.erreur);
-    setResultat(r.lignes === 0 ? "Rien à importer : Santé n'a pas de sommeil, de HRV ni de poids sur cette période, ou l'accès n'est pas autorisé (Réglages › Santé › Accès aux données › Rush)." : `${r.jours} jour${r.jours > 1 ? 's' : ''} importé${r.jours > 1 ? 's' : ''}.`);
+    setResultat(r.lignes === 0 ? "Rien à importer. Vérifie l'accès dans Réglages › Santé." : `${r.jours} jour${r.jours > 1 ? 's' : ''} importé${r.jours > 1 ? 's' : ''}.`);
     void chargerMesures(userId);
     onChange();
   }
@@ -72,14 +72,7 @@ export function CarteAppleSante({ userId, etat, onChange }: Props) {
 
   return (
     <View style={{ gap: espace.e3 }}>
-      <Text style={[typo.corps, { color: p.texteDoux }]}>
-        Rush lit dans Santé ton sommeil, ta HRV, ta fréquence cardiaque de repos, ta respiration, ton poids et ta VO2max, et jamais l'inverse : il n'écrit rien dans Santé.
-      </Text>
-      {etat.actif ? (
-        <View style={[styles.etat, { borderColor: p.ok }]}>
-          <Text style={[typo.petit, { color: p.ok }]}>{etat.dernierImport ? `Connecté · dernier import ${texteDate(etat.dernierImport)}` : 'Connecté · pas encore importé'}</Text>
-        </View>
-      ) : null}
+      {etat.actif ? <Text style={[typo.petit, { color: p.texteMuet }]}>{etat.dernierImport ? `Dernier import : ${texteDate(etat.dernierImport)}` : 'Pas encore importé'}</Text> : null}
       {resultat ? <Text style={[typo.petit, { color: p.texteDoux }]}>{resultat}</Text> : null}
       {enCours ? <ActivityIndicator color={p.texteDoux} /> : null}
       {etat.actif ? (
@@ -88,9 +81,6 @@ export function CarteAppleSante({ userId, etat, onChange }: Props) {
           <Bouton variante="discret" onPress={() => void arreter()} disabled={enCours}>
             Arrêter de lire Santé
           </Bouton>
-          <Text style={[typo.petit, { color: p.texteMuet }]}>
-            Pour retirer complètement l'accès : Réglages › Santé › Accès aux données et appareils › Rush.
-          </Text>
         </>
       ) : (
         <Bouton onPress={() => void connecter()} disabled={enCours || !userId}>
@@ -100,7 +90,3 @@ export function CarteAppleSante({ userId, etat, onChange }: Props) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  etat: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: rayon.rond, paddingHorizontal: 12, minHeight: 28, justifyContent: 'center' },
-});

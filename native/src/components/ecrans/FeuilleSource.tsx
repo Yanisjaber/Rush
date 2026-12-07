@@ -58,7 +58,7 @@ export function FeuilleSource({ source, etat, strava, nbActivites, nbNuits, user
                   </View>
                   <Text style={[typo.corps, { color: p.texteDoux }]}>{source.phrase}</Text>
                   <View style={styles.puces}>
-                    {[...categoriesDe(source.id), ...source.apporte.filter((d) => !categoriesDe(source.id).some((c) => c === d))].map((d) => (
+                    {[...(source.id === 'apple' ? [] : categoriesDe(source.id)), ...source.apporte.filter((d) => !categoriesDe(source.id).some((c) => c === d))].map((d) => (
                       <View key={d} style={[styles.puce, { borderColor: p.traitFort }]}>
                         <Text style={[typo.micro, { color: p.texteDoux, textTransform: 'none', letterSpacing: 0 }]}>{d}</Text>
                       </View>
