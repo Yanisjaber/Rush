@@ -26,5 +26,6 @@ export * from './sante';
 export * from './reglages';
 export * from './compte';
 export * from './polar';
+export * from './withings';
 export * from './synchro';
 export * from './coach-zones';

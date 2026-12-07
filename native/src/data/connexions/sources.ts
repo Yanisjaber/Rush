@@ -50,7 +50,7 @@ export const SOURCES: readonly Source[] = [
   { id: 'amazfit', nom: 'Amazfit (Zepp)', initiale: 'Zp', apporte: ['Séances', 'Parcours', 'FC', 'Sommeil'], phrase: 'Séances, parcours et sommeil des montres Amazfit, via Zepp.', branchable: false },
   { id: 'huawei', nom: 'Huawei Santé', initiale: 'Hu', apporte: ['Séances', 'Parcours', 'FC', 'Sommeil'], phrase: 'Séances, parcours et sommeil des montres Huawei.', branchable: false },
   { id: 'samsung', nom: 'Samsung Santé', initiale: 'Sa', apporte: ['Séances', 'Parcours', 'FC', 'Sommeil'], phrase: 'Séances, parcours et sommeil des montres Samsung.', branchable: false },
-  { id: 'withings', nom: 'Withings', initiale: 'Wi', apporte: ['Séances', 'FC', 'Sommeil'], phrase: 'Séances, fréquence cardiaque et sommeil des montres et appareils Withings.', branchable: false },
+  { id: 'withings', nom: 'Withings', initiale: 'Wi', apporte: ['Poids', 'Sommeil'], phrase: 'Poids, masse grasse, masse musculaire et sommeil de tes balances et montres Withings.', branchable: true },
   { id: 'xiaomi', nom: 'Xiaomi', initiale: 'Xi', apporte: ['Séances', 'FC', 'Sommeil'], phrase: 'Séances et sommeil des bracelets Xiaomi.', branchable: false },
   { id: 'nike', nom: 'Nike Run Club', initiale: 'Nk', apporte: ['Séances', 'Parcours'], phrase: 'Tes courses Nike Run Club.', branchable: false },
   { id: 'adidas', nom: 'Adidas Running', initiale: 'Ad', apporte: ['Séances', 'Parcours'], phrase: 'Tes sorties Adidas Running (Runtastic).', branchable: false },

@@ -6,8 +6,9 @@ import { FeuilleFiltresSources } from '@/components/ecrans/FeuilleFiltresSources
 import { FeuilleSource } from '@/components/ecrans/FeuilleSource';
 import { GrilleSources } from '@/components/ecrans/GrilleSources';
 import { lireEtatAppleSante, type EtatAppleSante } from '@/data/acces/apple-sante';
-import { chargerConnexionPolar, chargerConnexions, type ConnexionPolar, type ConnexionStrava } from '@/data/acces/api';
+import { chargerConnexionPolar, chargerConnexionWithings, chargerConnexions, type ConnexionPolar, type ConnexionStrava, type ConnexionWithings } from '@/data/acces/api';
 import { lireRetourPolar } from '@/data/acces/polar-oauth';
+import { lireRetourWithings } from '@/data/acces/withings-oauth';
 import { lireRetourStrava } from '@/data/acces/strava-oauth';
 import { etatSource, nbFiltresActifs, SANS_FILTRE, type FiltresSources, type Source, SOURCES, sourcesParFamille } from '@/data/connexions/sources';
 import { useAuth } from '@/stores/auth';
@@ -23,6 +24,7 @@ export default function Connexions() {
   const userId = session?.user.id ?? null;
   const [etat, setEtat] = useState<{ strava: ConnexionStrava | null; nbActivites: number; nbNuits: number } | null>(null);
   const [polar, setPolar] = useState<ConnexionPolar | null>(null);
+  const [withings, setWithings] = useState<ConnexionWithings | null>(null);
   const [apple, setApple] = useState<EtatAppleSante>({ actif: false, dernierImport: null });
   const [erreur, setErreur] = useState('');
   const [ouverte, setOuverte] = useState<Source | null>(null);
@@ -44,17 +46,29 @@ export default function Connexions() {
     if (!r.erreur) setPolar(r.data);
   }, [userId]);
 
+  const chargerWithings = useCallback(async () => {
+    if (!userId) return;
+    const r = await chargerConnexionWithings(userId);
+    if (!r.erreur) setWithings(r.data);
+  }, [userId]);
+
   const chargerApple = useCallback(async () => setApple(await lireEtatAppleSante()), []);
 
   useEffect(() => {
     void charger();
     void chargerApple();
     void chargerPolar();
-  }, [charger, chargerApple, chargerPolar]);
+    void chargerWithings();
+  }, [charger, chargerApple, chargerPolar, chargerWithings]);
 
   // Retour de Strava par le lien profond (rush://strava…) : on rouvre la feuille de Strava, qui affiche le résultat
   useEffect(() => {
     const retour = (url: string | null | undefined) => {
+      if (lireRetourWithings(url)) {
+        setOuverte(SOURCES.find((s) => s.id === 'withings') ?? null);
+        void chargerWithings();
+        return;
+      }
       if (lireRetourPolar(url)) {
         setOuverte(SOURCES.find((s) => s.id === 'polar') ?? null);
         void chargerPolar();
@@ -67,10 +81,10 @@ export default function Connexions() {
     const abonnement = Linking.addEventListener('url', ({ url }) => retour(url));
     void Linking.getInitialURL().then(retour);
     return () => abonnement.remove();
-  }, [charger, chargerPolar]);
+  }, [charger, chargerPolar, chargerWithings]);
 
   const strava = etat?.strava ?? null;
-  const connectees = useMemo(() => new Set<string>([...(strava ? ['strava'] : []), ...(apple.actif ? ['apple'] : []), ...(polar ? ['polar'] : [])]), [strava, apple.actif, polar]);
+  const connectees = useMemo(() => new Set<string>([...(strava ? ['strava'] : []), ...(apple.actif ? ['apple'] : []), ...(polar ? ['polar'] : []), ...(withings ? ['withings'] : [])]), [strava, apple.actif, polar, withings]);
   const nbActifs = nbFiltresActifs(filtres);
   const nbResultats = sourcesParFamille(connectees, recherche, filtres).reduce((n, f) => n + f.items.length, 0);
 
@@ -95,10 +109,12 @@ export default function Connexions() {
         userId={userId}
         apple={apple}
         polar={polar}
+        withings={withings}
         onChangeApple={() => void chargerApple()}
         onFermer={() => setOuverte(null)}
         onChange={() => void charger()}
         onChangePolar={() => void chargerPolar()}
+        onChangeWithings={() => void chargerWithings()}
       />
     </EcranSection>
   );

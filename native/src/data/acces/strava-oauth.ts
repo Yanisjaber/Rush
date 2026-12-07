@@ -37,5 +37,5 @@ export const ECRAN_CONNEXIONS = '/parametres/connexions';
  * (la connexion est pourtant enregistrée côté serveur). On l'envoie sur l'écran Connexions, où le retour est lu (CarteStrava). Tout autre lien reste tel quel.
  */
 export function routeDuLienProfond(chemin: string): string {
-  return /^(rush:\/\/|\/)(strava|polar)(?=[/?#]|$)/i.test(chemin) ? ECRAN_CONNEXIONS : chemin;
+  return /^(rush:\/\/|\/)(strava|polar|withings)(?=[/?#]|$)/i.test(chemin) ? ECRAN_CONNEXIONS : chemin;
 }

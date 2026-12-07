@@ -184,12 +184,16 @@ const veille = (date: string): string => {
  * on ne les mélange donc pas dans une même série (voir `fusionnerNuits`).
  */
 export function nuitsDepuisApple(lignes: readonly LigneMesure[]): Nuit[] {
+  // Apple Santé d'abord ; Withings seulement pour les dates où Apple n'a pas de sommeil (jamais deux sources mélangées dans la même nuit)
   const parJour = new Map<string, Record<string, number>>();
-  for (const l of lignes) {
-    if (l.source !== 'apple_sante') continue;
-    const jour = parJour.get(l.date) ?? {};
-    jour[l.metric] = l.value;
-    parJour.set(l.date, jour);
+  for (const source of ['apple_sante', 'withings']) {
+    const dejaApple = new Set([...parJour].filter(([, m]) => m.sommeil_total_min > 0).map(([d]) => d));
+    for (const l of lignes) {
+      if (l.source !== source || (source === 'withings' && dejaApple.has(l.date))) continue;
+      const jour = parJour.get(l.date) ?? {};
+      jour[l.metric] = l.value;
+      parJour.set(l.date, jour);
+    }
   }
   const nuits: Nuit[] = [];
   for (const [date, m] of parJour) {
