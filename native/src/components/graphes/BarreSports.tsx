@@ -10,8 +10,6 @@ import { rayon } from '@/theme/couleurs';
 import { couleurSport, SPORTS, type CleSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
-import { ToastHote } from '@/components/ui/ToastHote';
-import { afficherToast } from '@/stores/toast';
 
 // La barre du haut, fixe : à gauche le menu des sports (un bouton rond, avec une pastille de couleur sur l'anneau par sport coché), au centre le nom de l'écran,
 // à droite le rond de profil (Paramètres). Les cinq entrées (Course, Vélo, Natation, Musculation, Autres) sont fixes : plus de « + ».
@@ -22,11 +20,11 @@ import { afficherToast } from '@/stores/toast';
 export function BarreSports({ titre, gauche }: { titre: string; gauche?: ReactNode }) {
   const p = usePalette();
   const haut = useSafeAreaInsets().top + useDecalageBandeau(); // + le bandeau « Séance en cours » s'il est affiché (il flotte au-dessus)
-  const { familles, toutes, selection, filtre } = useMenu();
+  const { familles, selection, filtre } = useMenu();
   const [menuOuvert, setMenuOuvert] = useState(false);
   // Les cases cochées dans le menu ouvert : une copie de travail, appliquée seulement par « Appliquer »
   const [brouillon, setBrouillon] = useState<string[]>([]);
-  const sansSport = !familles.length;
+  const sansSport = familles.length < 2; // un seul sport (ou aucun) : rien à filtrer, le menu disparaît
 
   const nom = (f: string) => SPORTS[f as CleSport]?.nom ?? SPORTS.autre.nom;
   const resume = selection.length ? selection.map(nom).join(', ') : 'Tous les sports';
@@ -95,21 +93,9 @@ export function BarreSports({ titre, gauche }: { titre: string; gauche?: ReactNo
         <View accessibilityViewIsModal style={[styles.panneau, { top: haut + 48, backgroundColor: p.surface, borderColor: p.traitFort }]}>
           <ScrollView contentContainerStyle={{ padding: 6 }} showsVerticalScrollIndicator={false} bounces={false}>
             <Ligne nom="Tous les sports" couleur={p.sportNeutre} coche={brouillon.length === 0} onPress={() => setBrouillon([])} role="radio" />
-            {/* Les cinq sports de base : ceux que tu n'as pas choisis sont grisés (un toucher dit comment les activer) */}
-            {toutes.map((f) => {
-              const actif = familles.includes(f);
-              return (
-                <Ligne
-                  key={f}
-                  nom={nom(f)}
-                  couleur={couleurSport(p, f)}
-                  coche={actif && brouillon.includes(f)}
-                  inactif={!actif}
-                  onPress={() => (actif ? setBrouillon((b) => basculerSport(b, f)) : afficherToast(`${nom(f)} n'est pas dans tes sports. Ajoute-le dans Paramètres › Mes sports.`, 'info'))}
-                  role="checkbox"
-                />
-              );
-            })}
+            {familles.map((f) => (
+              <Ligne key={f} nom={nom(f)} couleur={couleurSport(p, f)} coche={brouillon.includes(f)} onPress={() => setBrouillon((b) => basculerSport(b, f))} role="checkbox" />
+            ))}
           </ScrollView>
           <Pressable
             onPress={appliquer}
@@ -121,28 +107,26 @@ export function BarreSports({ titre, gauche }: { titre: string; gauche?: ReactNo
             </Text>
           </Pressable>
         </View>
-        <ToastHote />
       </Modal>
     </View>
   );
 }
 
 // Une ligne du menu : le point du sport, son nom et une case (ou un rond pour « Tous »). 48 pt de haut.
-function Ligne({ nom, couleur, coche, onPress, role, inactif = false }: { nom: string; couleur: string; coche: boolean; onPress: () => void; role: 'checkbox' | 'radio'; inactif?: boolean }) {
+function Ligne({ nom, couleur, coche, onPress, role }: { nom: string; couleur: string; coche: boolean; onPress: () => void; role: 'checkbox' | 'radio' }) {
   const p = usePalette();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole={role}
-      accessibilityState={role === 'radio' ? { selected: coche } : { checked: coche, disabled: inactif }}
-      accessibilityLabel={inactif ? `${nom}, pas dans tes sports` : nom}
-      style={({ pressed }) => [styles.ligne, (pressed || coche) && { backgroundColor: p.surface2 }, inactif && { opacity: 0.5 }]}
+      accessibilityState={role === 'radio' ? { selected: coche } : { checked: coche }}
+      accessibilityLabel={nom}
+      style={({ pressed }) => [styles.ligne, (pressed || coche) && { backgroundColor: p.surface2 }]}
     >
       <View style={[styles.point, { backgroundColor: couleur }]} />
       <Text numberOfLines={1} style={[typo.corpsFort, { color: p.texte, flex: 1 }]}>
         {nom}
       </Text>
-      {inactif ? <Text style={[typo.petit, { color: p.texteDoux }]}>Non choisi</Text> : null}
       <View style={[role === 'radio' ? styles.rond : styles.case, { borderColor: coche ? couleur : p.contourChamp, backgroundColor: coche ? couleur : 'transparent' }]}>
         {coche ? <Text style={{ color: p.encreSurCouleur, fontSize: 12, lineHeight: 14, fontFamily: police.titre700 }}>✓</Text> : null}
       </View>

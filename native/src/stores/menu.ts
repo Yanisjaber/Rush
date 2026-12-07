@@ -5,19 +5,16 @@ import { famillesDuFiltre } from '@/data/sports/sports-choisis';
 // État du menu des sports : les sports proposés et ceux qui sont cochés (un, plusieurs ou aucun = « Tous »). Partagé par tous les écrans
 // (on coche « Course » sur l'Accueil, le Calendrier reste sur « Course »).
 interface EtatMenu {
-  /** Les sports ACTIFS : ceux que l'utilisateur a choisis (tous si aucun choix). Ils composent l'Accueil et peuvent filtrer. */
   familles: string[];
-  /** Les cinq sports de base, toujours listés dans le menu ; ceux hors de `familles` y sont grisés. */
-  toutes: readonly string[];
   /** Les sports cochés dans le menu ; vide = « Tous ». */
   selection: string[];
   /** Le filtre qui en découle, utilisé par tous les écrans : « tout », « course » ou « course+velo » (voir data/sports/filtre.ts). */
   filtre: string;
 }
 
-// Le menu liste toujours les cinq sports de base (Course, Vélo, Natation, Musculation, Autres) ; seuls les sports choisis par l'utilisateur sont actifs
-// (décision du 7 déc. 2026), les autres sont grisés. Les choix sont dans ses préférences (user_preferences.sports) : cocher ou décocher
-// un sport dans Mes sports met à jour le menu tout de suite. Sans choix, les cinq sont actifs.
+// Les sports du menu suivent les sports choisis par l'utilisateur (décision du 7 déc. 2026, qui remplace celle du 9 nov. : menu fixe pour tous).
+// Ils sont enregistrés dans ses préférences (user_preferences.sports) : cocher ou décocher un sport dans Mes sports change la barre tout de suite.
+// Sans choix, la barre propose les cinq sports : Course, Vélo, Natation, Musculation et Autres (ski, rando, tennis…).
 export const SPORTS_DU_MENU: readonly string[] = ['course', 'velo', 'natation', 'muscu', 'autre'];
 
 let etat: { familles: string[]; selection: string[] } = { familles: [...SPORTS_DU_MENU], selection: [] };
@@ -66,5 +63,5 @@ export function imposerFiltre(famille: string) {
 export function useMenu(): EtatMenu {
   const e = useSyncExternalStore(abonner, () => etat, () => etat);
   const selection = e.familles.filter((f) => e.selection.includes(f));
-  return { familles: e.familles, toutes: SPORTS_DU_MENU, selection, filtre: filtreDeSelection(selection, e.familles) };
+  return { familles: e.familles, selection, filtre: filtreDeSelection(selection, e.familles) };
 }
