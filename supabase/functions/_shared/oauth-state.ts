@@ -11,6 +11,7 @@ export const ALLOWED_RETURN_URLS = [
   "https://yanisjaber.github.io/Rush/",
   "https://yanisjaber.github.io/Rush/index.html",
   "rush://withings", // retour de Withings vers l'app mobile
+  "rush://whoop", // retour de Whoop vers l'app mobile
   "rush://polar", // retour de Polar vers l'app mobile
   "rush://strava", // l'app mobile (lien profond, schéma « rush » déclaré dans native/app.json)
 ];

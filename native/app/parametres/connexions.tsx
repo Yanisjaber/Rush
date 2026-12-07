@@ -6,8 +6,9 @@ import { FeuilleFiltresSources } from '@/components/ecrans/FeuilleFiltresSources
 import { FeuilleSource } from '@/components/ecrans/FeuilleSource';
 import { GrilleSources } from '@/components/ecrans/GrilleSources';
 import { lireEtatAppleSante, type EtatAppleSante } from '@/data/acces/apple-sante';
-import { chargerConnexionPolar, chargerConnexionWithings, chargerConnexions, type ConnexionPolar, type ConnexionStrava, type ConnexionWithings } from '@/data/acces/api';
+import { chargerConnexionPolar, chargerConnexionWhoop, chargerConnexionWithings, chargerConnexions, type ConnexionPolar, type ConnexionStrava, type ConnexionWhoop, type ConnexionWithings } from '@/data/acces/api';
 import { lireRetourPolar } from '@/data/acces/polar-oauth';
+import { lireRetourWhoop } from '@/data/acces/whoop-oauth';
 import { lireRetourWithings } from '@/data/acces/withings-oauth';
 import { lireRetourStrava } from '@/data/acces/strava-oauth';
 import { etatSource, nbFiltresActifs, SANS_FILTRE, type FiltresSources, type Source, SOURCES, sourcesParFamille } from '@/data/connexions/sources';
@@ -24,6 +25,7 @@ export default function Connexions() {
   const userId = session?.user.id ?? null;
   const [etat, setEtat] = useState<{ strava: ConnexionStrava | null; nbActivites: number; nbNuits: number } | null>(null);
   const [polar, setPolar] = useState<ConnexionPolar | null>(null);
+  const [whoop, setWhoop] = useState<ConnexionWhoop | null>(null);
   const [withings, setWithings] = useState<ConnexionWithings | null>(null);
   const [apple, setApple] = useState<EtatAppleSante>({ actif: false, dernierImport: null });
   const [erreur, setErreur] = useState('');
@@ -52,6 +54,12 @@ export default function Connexions() {
     if (!r.erreur) setWithings(r.data);
   }, [userId]);
 
+  const chargerWhoop = useCallback(async () => {
+    if (!userId) return;
+    const r = await chargerConnexionWhoop(userId);
+    if (!r.erreur) setWhoop(r.data);
+  }, [userId]);
+
   const chargerApple = useCallback(async () => setApple(await lireEtatAppleSante()), []);
 
   useEffect(() => {
@@ -59,11 +67,17 @@ export default function Connexions() {
     void chargerApple();
     void chargerPolar();
     void chargerWithings();
-  }, [charger, chargerApple, chargerPolar, chargerWithings]);
+    void chargerWhoop();
+  }, [charger, chargerApple, chargerPolar, chargerWithings, chargerWhoop]);
 
   // Retour de Strava par le lien profond (rush://strava…) : on rouvre la feuille de Strava, qui affiche le résultat
   useEffect(() => {
     const retour = (url: string | null | undefined) => {
+      if (lireRetourWhoop(url)) {
+        setOuverte(SOURCES.find((s) => s.id === 'whoop') ?? null);
+        void chargerWhoop();
+        return;
+      }
       if (lireRetourWithings(url)) {
         setOuverte(SOURCES.find((s) => s.id === 'withings') ?? null);
         void chargerWithings();
@@ -81,10 +95,10 @@ export default function Connexions() {
     const abonnement = Linking.addEventListener('url', ({ url }) => retour(url));
     void Linking.getInitialURL().then(retour);
     return () => abonnement.remove();
-  }, [charger, chargerPolar, chargerWithings]);
+  }, [charger, chargerPolar, chargerWithings, chargerWhoop]);
 
   const strava = etat?.strava ?? null;
-  const connectees = useMemo(() => new Set<string>([...(strava ? ['strava'] : []), ...(apple.actif ? ['apple'] : []), ...(polar ? ['polar'] : []), ...(withings ? ['withings'] : [])]), [strava, apple.actif, polar, withings]);
+  const connectees = useMemo(() => new Set<string>([...(strava ? ['strava'] : []), ...(apple.actif ? ['apple'] : []), ...(polar ? ['polar'] : []), ...(withings ? ['withings'] : []), ...(whoop ? ['whoop'] : [])]), [strava, apple.actif, polar, withings, whoop]);
   const nbActifs = nbFiltresActifs(filtres);
   const nbResultats = sourcesParFamille(connectees, recherche, filtres).reduce((n, f) => n + f.items.length, 0);
 
@@ -110,11 +124,13 @@ export default function Connexions() {
         apple={apple}
         polar={polar}
         withings={withings}
+        whoop={whoop}
         onChangeApple={() => void chargerApple()}
         onFermer={() => setOuverte(null)}
         onChange={() => void charger()}
         onChangePolar={() => void chargerPolar()}
         onChangeWithings={() => void chargerWithings()}
+        onChangeWhoop={() => void chargerWhoop()}
       />
     </EcranSection>
   );
