@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { correspond, etatSource, SOURCES, sourcesTriees } from '../../src/data/connexions/sources.ts';
+import { correspond, etatSource, FAMILLES, SOURCES, sourcesParFamille, sourcesTriees } from '../../src/data/connexions/sources.ts';
 
 test('identifiants uniques, Strava seule branchable', () => {
   assert.ok(SOURCES.length >= 18);
@@ -39,4 +39,21 @@ test('la recherche trouve par nom ou par donnée, sans accent ni majuscule', () 
   assert.equal(ids('').length, SOURCES.length);
   assert.equal(ids('zzzz').length, 0);
   assert.equal(correspond(SOURCES[0], ''), true);
+});
+
+test('chaque source est dans une seule famille', () => {
+  const rangees = FAMILLES.flatMap((f) => f.ids);
+  assert.equal(new Set(rangees).size, rangees.length, 'une source est dans deux familles');
+  assert.deepEqual([...rangees].sort(), SOURCES.map((s) => s.id).sort());
+});
+
+test('par famille : Strava en tête de sa famille, les familles vides disparaissent', () => {
+  const tout = sourcesParFamille(new Set(['strava']));
+  assert.equal(tout[0].nom, 'Plateformes de sport');
+  assert.equal(tout[0].items[0].source.id, 'strava');
+  assert.equal(tout.reduce((n, f) => n + f.items.length, 0), SOURCES.length);
+  const som = sourcesParFamille(new Set(), 'sommeil');
+  assert.ok(som.length > 0 && som.length < tout.length);
+  assert.ok(som.every((f) => f.items.length > 0));
+  assert.deepEqual(sourcesParFamille(new Set(), 'zzzz'), []);
 });

@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { LOGOS, TAILLE_LOGO } from '@/data/connexions/logos';
-import { sourcesTriees, type EtatSource, type Source } from '@/data/connexions/sources';
+import { sourcesParFamille, type EtatSource, type Source } from '@/data/connexions/sources';
 import { espace, fondCarte, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -73,37 +73,49 @@ export function GrilleSources({ connectees, recherche = '', onChoisir }: Props) 
   const p = usePalette();
   const { width } = useWindowDimensions();
   const largeur = Math.floor((width - 2 * espace.e4 - 2 * ESPACE_TUILES) / 3);
-  const liste = sourcesTriees(connectees, recherche);
-  if (liste.length === 0) return <Text style={[typo.corps, { color: p.texteDoux }]}>Aucune source ne correspond à « {recherche.trim()} ».</Text>;
+  const familles = sourcesParFamille(connectees, recherche);
+  if (familles.length === 0) return <Text style={[typo.corps, { color: p.texteDoux }]}>Aucune source ne correspond à « {recherche.trim()} ».</Text>;
   return (
-    <View style={styles.grille}>
-      {liste.map(({ source, etat }) => {
-        const couleurEtat = etat === 'connecte' ? p.ok : etat === 'disponible' ? p.texte : p.texteMuet;
-        return (
-          <Pressable
-            key={source.id}
-            onPress={() => onChoisir(source)}
-            accessibilityRole="button"
-            accessibilityLabel={`${source.nom} : ${etat === 'connecte' ? 'connecté' : etat === 'disponible' ? 'disponible' : 'bientôt'}`}
-            accessibilityHint="Ouvre le détail"
-            style={[styles.tuile, { width: largeur, backgroundColor: fondCarte(p), borderColor: etat === 'connecte' ? p.ok : p.trait }]}
-          >
-            <PastilleSource source={source} />
-            <Text numberOfLines={2} style={[typo.corpsFort, styles.nom, { color: p.texte }]}>
-              {source.nom}
-            </Text>
-            <View style={styles.etat}>
-              <IconeEtat etat={etat} couleur={couleurEtat} />
-              <Text style={[styles.motEtat, { color: couleurEtat, textDecorationLine: etat === 'disponible' ? 'underline' : 'none' }]}>{motEtat(etat)}</Text>
-            </View>
-          </Pressable>
-        );
-      })}
+    <View style={styles.sections}>
+      {familles.map((f) => (
+        <View key={f.nom} style={styles.section}>
+          <Text accessibilityRole="header" style={[typo.micro, styles.titreSection, { color: p.texteDoux }]}>
+            {f.nom}
+          </Text>
+          <View style={styles.grille}>
+            {f.items.map(({ source, etat }) => {
+              const couleurEtat = etat === 'connecte' ? p.ok : etat === 'disponible' ? p.texte : p.texteMuet;
+              return (
+                <Pressable
+                  key={source.id}
+                  onPress={() => onChoisir(source)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${source.nom} : ${etat === 'connecte' ? 'connecté' : etat === 'disponible' ? 'disponible' : 'bientôt'}`}
+                  accessibilityHint="Ouvre le détail"
+                  style={[styles.tuile, { width: largeur, backgroundColor: fondCarte(p), borderColor: etat === 'connecte' ? p.ok : p.trait }]}
+                >
+                  <PastilleSource source={source} />
+                  <Text numberOfLines={2} style={[typo.corpsFort, styles.nom, { color: p.texte }]}>
+                    {source.nom}
+                  </Text>
+                  <View style={styles.etat}>
+                    <IconeEtat etat={etat} couleur={couleurEtat} />
+                    <Text style={[styles.motEtat, { color: couleurEtat, textDecorationLine: etat === 'disponible' ? 'underline' : 'none' }]}>{motEtat(etat)}</Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  sections: { gap: espace.e5 },
+  section: { gap: espace.e2 },
+  titreSection: { paddingLeft: espace.e1 },
   grille: { flexDirection: 'row', flexWrap: 'wrap', gap: ESPACE_TUILES },
   tuile: { minHeight: 116, borderRadius: rayon.l, borderWidth: 1, alignItems: 'center', paddingTop: 14, paddingBottom: 10, paddingHorizontal: 4, gap: 6 },
   nom: { textAlign: 'center', fontSize: 15, lineHeight: 20 },

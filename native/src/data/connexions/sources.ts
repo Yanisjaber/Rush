@@ -94,6 +94,24 @@ export function correspond(s: Source, recherche: string): boolean {
   return sansAccent(s.nom).includes(r) || s.apporte.some((d) => sansAccent(d).includes(r));
 }
 
+/** Les familles affichées en sections, dans l'ordre. Chaque source est dans une seule famille (un test le vérifie). */
+export const FAMILLES: readonly { nom: string; ids: readonly string[] }[] = [
+  { nom: 'Plateformes de sport', ids: ['strava', 'komoot', 'ridewithgps', 'alltrails', 'wikiloc', 'relive', 'nike', 'adidas', 'decathlon', 'runkeeper', 'mapmyrun'] },
+  { nom: 'Montres et bracelets', ids: ['apple', 'garmin', 'polar', 'suunto', 'coros', 'amazfit', 'huawei', 'samsung', 'withings', 'xiaomi', 'fitbit', 'health'] },
+  { nom: 'Compteurs et capteurs', ids: ['wahoo', 'igpsport', 'bryton', 'hammerhead', 'sigma', 'lezyne', 'magene', 'coospo', 'stages', 'stryd'] },
+  { nom: 'Entraînement en salle', ids: ['zwift', 'rouvy', 'mywhoosh', 'trainerroad', 'peloton', 'concept2'] },
+  { nom: 'Plans et analyse', ids: ['tp', 'inter', 'finalsurge', 'runalyze', 'xert'] },
+  { nom: 'Natation', ids: ['swim', 'form', 'finis', 'myswimpro'] },
+  { nom: 'Musculation', ids: ['hevy', 'strong', 'fitbod', 'jefit'] },
+  { nom: 'Sommeil et récupération', ids: ['whoop', 'oura', 'elitehrv', 'hrv4', 'sleepcycle'] },
+];
+
+/** Les sources rangées par famille (les familles vides après une recherche disparaissent) ; dans chaque famille : connectées, disponibles, puis bientôt. */
+export function sourcesParFamille(connectees: ReadonlySet<string>, recherche = ''): { nom: string; items: { source: Source; etat: EtatSource }[] }[] {
+  const triees = sourcesTriees(connectees, recherche);
+  return FAMILLES.map((f) => ({ nom: f.nom, items: triees.filter((x) => f.ids.includes(x.source.id)) })).filter((f) => f.items.length > 0);
+}
+
 /** Les sources dans l'ordre d'affichage : connectées d'abord, puis disponibles, puis bientôt ; l'ordre du catalogue sinon. */
 export function sourcesTriees(connectees: ReadonlySet<string>, recherche = ''): { source: Source; etat: EtatSource }[] {
   const poids: Record<EtatSource, number> = { connecte: 0, disponible: 1, bientot: 2 };
