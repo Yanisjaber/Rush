@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react';
 import { filtreDeSelection } from '@/data/sports/filtre';
-import { famillesDuFiltre } from '@/data/sports/sports-choisis';
 
 // État du menu des sports : les sports proposés et ceux qui sont cochés (un, plusieurs ou aucun = « Tous »). Partagé par tous les écrans
 // (on coche « Course » sur l'Accueil, le Calendrier reste sur « Course »).
@@ -12,9 +11,8 @@ interface EtatMenu {
   filtre: string;
 }
 
-// Les sports du menu suivent les sports choisis par l'utilisateur (décision du 7 déc. 2026, qui remplace celle du 9 nov. : menu fixe pour tous).
-// Ils sont enregistrés dans ses préférences (user_preferences.sports) : cocher ou décocher un sport dans Mes sports change la barre tout de suite.
-// Sans choix, la barre propose les cinq sports : Course, Vélo, Natation, Musculation et Autres (ski, rando, tennis…).
+// Les sports du menu sont fixes (décision du 9 nov. 2026) : Course, Vélo, Natation, Musculation et Autres (ski, rando, tennis…), pour tout le monde.
+// Plus de « + » pour en ajouter ou en retirer. Les sports cochés dans le compte et ceux que les séances révèlent ne changent plus le menu.
 export const SPORTS_DU_MENU: readonly string[] = ['course', 'velo', 'natation', 'muscu', 'autre'];
 
 let etat: { familles: string[]; selection: string[] } = { familles: [...SPORTS_DU_MENU], selection: [] };
@@ -27,23 +25,11 @@ function abonner(fn: () => void) {
   };
 }
 
-/** Fixe les sports de la barre (et retire de la sélection ceux qui n'y sont plus). Rien ne bouge si la liste est la même. */
-function poserFamilles(familles: string[]) {
-  const meme = familles.length === etat.familles.length && familles.every((f, i) => f === etat.familles[i]);
-  if (meme) return;
-  etat = { familles, selection: etat.selection.filter((f) => familles.includes(f)) };
-  ecouteurs.forEach((fn) => fn());
-}
+/** Après le chargement des données : le menu reste le même (ses sports sont fixes). Gardée pour les appelants existants. */
+export function definirSources(_donnees: string[], _coches: string[] | null) {}
 
-/** Après le chargement des données : la barre suit les sports choisis du compte (null = jamais choisis : les cinq sports). */
-export function definirSources(_donnees: string[], coches: string[] | null) {
-  poserFamilles(famillesDuFiltre(coches));
-}
-
-/** L'utilisateur vient de cocher ou décocher un sport dans ses préférences : la barre change tout de suite. */
-export function definirSportsCoches(coches: string[]) {
-  poserFamilles(famillesDuFiltre(coches));
-}
+/** L'utilisateur vient de cocher ou décocher un sport dans ses préférences : le menu ne change pas (ses sports sont fixes). */
+export function definirSportsCoches(_coches: string[]) {}
 
 /** Applique la sélection de sports cochés dans le menu (liste vide ou tout coché = « Tous »). Un sport absent de la barre est ignoré. */
 export function definirSelection(selection: string[]) {

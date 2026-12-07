@@ -24,7 +24,7 @@ export function BarreSports({ titre, gauche }: { titre: string; gauche?: ReactNo
   const [menuOuvert, setMenuOuvert] = useState(false);
   // Les cases cochées dans le menu ouvert : une copie de travail, appliquée seulement par « Appliquer »
   const [brouillon, setBrouillon] = useState<string[]>([]);
-  const sansSport = familles.length < 2; // un seul sport (ou aucun) : rien à filtrer, le menu disparaît
+  const sansSport = !familles.length;
 
   const nom = (f: string) => SPORTS[f as CleSport]?.nom ?? SPORTS.autre.nom;
   const resume = selection.length ? selection.map(nom).join(', ') : 'Tous les sports';

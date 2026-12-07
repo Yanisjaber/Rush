@@ -89,13 +89,3 @@ export function basculerSport(liste: string[], cle: string): string[] | null {
   if (!liste.includes(cle)) return [...liste, cle];
   return liste.length > 1 ? liste.filter((s) => s !== cle) : null;
 }
-
-/**
- * Les sports de la barre du haut (le filtre) : ceux que l'utilisateur a choisis, dans son ordre. Un sport décoché sort du filtre tout de suite.
- * Sans choix (jamais demandé, ou « continuer sans choisir »), la barre propose tous les sports. Les séances d'un sport non choisi restent dans « Tous ».
- */
-export function famillesDuFiltre(choisis: unknown, tous: readonly string[] = SPORTS_A_CHOISIR): string[] {
-  const liste = nettoyerSports(choisis);
-  if (!liste || !liste.length) return [...tous];
-  return liste.filter((s) => tous.includes(s));
-}
