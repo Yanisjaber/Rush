@@ -29,17 +29,20 @@ export default function MusclesSeance() {
   const plus = classement[0]?.pct || 1;
 
   // Une fenêtre qui monte du bas commence déjà sous la barre d'état : pas de marge de sécurité en haut, le titre est tout en haut.
-  // Tout tient dans UNE seule ScrollView (titre, mannequin, classement) : deux blocs côte à côte dans une feuille se superposaient (la liste passait sur le titre).
+  // Tout tient dans UNE seule ScrollView : deux blocs côte à côte dans une feuille se superposaient (la liste passait sur le titre).
+  // Le titre et le mannequin forment un en-tête COLLANT (stickyHeaderIndices) : ils restent en haut, seules les barres défilent dessous.
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: p.fond }} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, espace.e4) }} contentInsetAdjustmentBehavior="never">
-      <View style={styles.haut}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Retour à la séance" style={({ pressed }) => [styles.retour, pressed && { opacity: 0.6 }]}>
-          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M6 9l6 6 6-6" stroke={p.texte} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" /></Svg>
-        </Pressable>
-        <Text accessibilityRole="header" style={[typo.titre3, { color: p.texte }]}>Muscles de la séance</Text>
-      </View>
-      <View style={styles.mannequin}>
-        <MannequinsSeance series={force.series} chargement={force.chargement} erreur={force.erreur} />
+    <ScrollView style={{ flex: 1, backgroundColor: p.fond }} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, espace.e4) }} contentInsetAdjustmentBehavior="never" stickyHeaderIndices={[0]}>
+      <View style={{ backgroundColor: p.fond }}>
+        <View style={styles.haut}>
+          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Retour à la séance" style={({ pressed }) => [styles.retour, pressed && { opacity: 0.6 }]}>
+            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" accessible={false}><Path d="M6 9l6 6 6-6" stroke={p.texte} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+          </Pressable>
+          <Text accessibilityRole="header" style={[typo.titre3, { color: p.texte }]}>Muscles de la séance</Text>
+        </View>
+        <View style={styles.mannequin}>
+          <MannequinsSeance series={force.series} chargement={force.chargement} erreur={force.erreur} />
+        </View>
       </View>
       {classement.length ? (
         <View style={{ padding: espace.e4, gap: espace.e3 }}>
