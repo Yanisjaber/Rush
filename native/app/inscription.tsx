@@ -21,7 +21,7 @@ import { useToastErreur } from '@/stores/toast';
 //   3. « Compte activé » : le numéro de dossard du nouveau compte, puis l'Accueil.
 // Aussi ouvert depuis la connexion quand un compte créé n'a jamais été activé (paramètres `email` et `etape=code`).
 const ADRESSE_CONFIDENTIALITE = 'https://yanisjaber.github.io/Rush/confidentialite.html';
-const PAUSE_RENVOI_S = 30;
+const PAUSE_RENVOI_S = 60; // = « Minimum interval between emails » de Supabase (60 s) : avant, le renvoi était refusé
 
 type Etape = 'formulaire' | 'code' | 'bienvenue';
 
