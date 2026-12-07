@@ -64,7 +64,13 @@ export default function RootLayout() {
   }, [pret]);
 
   // Polices et thème prêts : on peut retirer l'écran de lancement natif, l'écran de chargement prend le relais par-dessus
-  const decorPret = (policesPretes || !!erreurPolices) && themePret;
+  // On attend aussi la lecture de la session (3 s au plus) : on sait alors, avant d'afficher quoi que ce soit, s'il faut l'écran de chargement
+  const [attenteSessionFinie, setAttenteSessionFinie] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setAttenteSessionFinie(true), 3000);
+    return () => clearTimeout(t);
+  }, []);
+  const decorPret = (policesPretes || !!erreurPolices) && themePret && (pret || attenteSessionFinie);
   useEffect(() => {
     if (decorPret) void SplashScreen.hideAsync().catch(() => {});
   }, [decorPret]);
@@ -72,7 +78,8 @@ export default function RootLayout() {
   const connecte = !!session && !parcoursDev;
 
   // L'écran de chargement (« À vos marques… ») dure 2,5 s au minimum et reste jusqu'à ce que l'Accueil ait ses données :
-  // derrière lui, tout est déjà rempli (pas de spinner). Il repasse aussi après chaque connexion.
+  // derrière lui, tout est déjà rempli (pas de spinner). Il n'apparaît que dans deux cas : tu es DÉJÀ connecté et l'app se lance,
+  // ou tu viens de te connecter / de créer ton compte. Si tu arrives sur la page de connexion, il n'apparaît pas.
   const accueilCharge = useAccueilCharge();
   const [chargementFini, setChargementFini] = useState(false);
   const [passage, setPassage] = useState(0); // change à chaque nouvel affichage, pour relancer l'animation
@@ -96,6 +103,8 @@ export default function RootLayout() {
     return () => clearTimeout(t);
   }, [passage]);
   const finChargement = useCallback(() => setChargementFini(true), []);
+  // Lancement sans session (passage 0) : la page de connexion s'affiche directement, sans « À vos marques »
+  const sansChargement = chargementFini || (pret && !connecte && passage === 0);
 
   if (!decorPret) return null;
 
@@ -193,7 +202,7 @@ export default function RootLayout() {
       </ZoneClavier>
       {/* Les messages (erreurs, infos) : un toast au-dessus de tout, qui disparaît seul */}
       <ToastHote />
-      {chargementFini ? null : <EcranChargement key={passage} pret={appPrete && (!connecte || accueilCharge || delaiDepasse)} onFin={finChargement} />}
+      {sansChargement ? null : <EcranChargement key={passage} pret={appPrete && (!connecte || accueilCharge || delaiDepasse)} onFin={finChargement} />}
     </GestureHandlerRootView>
   );
 }
