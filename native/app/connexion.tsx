@@ -45,7 +45,7 @@ export default function Connexion() {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.page, { backgroundColor: 'transparent' }]}>
       <FondDegrade />
       <ScrollView
-        contentContainerStyle={[styles.contenu, { paddingTop: insets.top + 56, paddingBottom: insets.bottom + espace.e5 }]}
+        contentContainerStyle={[styles.contenu, { paddingTop: insets.top + espace.e5, paddingBottom: insets.bottom + espace.e5 }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
       >
@@ -113,7 +113,7 @@ export default function Connexion() {
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  contenu: { paddingHorizontal: espace.e5, maxWidth: 520, width: '100%', alignSelf: 'center' },
-  titre: { fontFamily: police.titre800, fontSize: 56, lineHeight: 56, marginBottom: espace.e6 },
+  contenu: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: espace.e5, maxWidth: 520, width: '100%', alignSelf: 'center' },
+  titre: { fontFamily: police.titre800, fontSize: 56, lineHeight: 56, marginBottom: espace.e6, textAlign: 'center' },
   lien: { minHeight: 44, justifyContent: 'center' },
 });
