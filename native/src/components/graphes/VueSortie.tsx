@@ -53,7 +53,7 @@ interface Props {
   /** Les répartitions par zones, en tête du contenu qui défile sous les pastilles. */
   repartitions?: ReactNode;
   /** Les tours, sous les répartitions de la page 3. */
-  tours?: ReactNode;
+  tours?: (onGlisse: (actif: boolean) => void) => ReactNode;
   graphesHaut?: (hauteur: number, onGlisse: (actif: boolean) => void) => ReactNode;
   /** Une séance prévue avec blocs et GPX : la carte et le profil du parcours ont leur propre page (après les infos), la page 1 garde le graphique des blocs. */
   carteEnPage?: ParcoursSortie | null;
@@ -242,7 +242,7 @@ export function VueSortie({ parcours, chargementCarte, km, couleur, sport, titre
             {tableau}
             {graphesHaut ? <View style={{ marginTop: -espace.e2 }}>{graphesHaut(hautCourbes, setSurCourbe)}</View> : null}
             {repartitions}
-            {tours}
+            {tours ? tours(setSurCourbe) : null}
           </ScrollView>
           {/* Sous l'en-tête flottant : un fond plein, pour que le contenu qui défile ne passe pas sous le titre */}
           {bandeEntete}

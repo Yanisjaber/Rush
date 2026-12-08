@@ -258,12 +258,12 @@ export default function Seance() {
           ) : null
         }
         contenuPrincipal={familleSortie === 'muscu' ? <MannequinsSeance series={force.series} chargement={force.chargement} erreur={force.erreur} /> : undefined}
-        tours={
+        tours={(onGlisse) => (
           <View style={{ gap: espace.e2 }}>
             <Text style={[typo.micro, { color: p.texteDoux }]}>TOURS</Text>
-            <ToursInteractifs tours={tours ?? null} sport={seance.sport} couleur={couleur} altitude={courbes?.altitude ?? null} brut={courbes?.brut} chargement={chargementTours} erreur={erreurTours} />
+            <ToursInteractifs tours={tours ?? null} sport={seance.sport} couleur={couleur} altitude={courbes?.altitude ?? null} brut={courbes?.brut} chargement={chargementTours} erreur={erreurTours} onGlisse={onGlisse} />
           </View>
-        }
+        )}
         avecPageCourbes={!!courbes || mesuresZones.length > 0 || !!(tours && tours.length > 0)}
         // Muscu : la page 2 ne garde que les exercices ; « Effort, Cœur, Énergie… », les notes et la suppression sont sur la page 3, qui existe alors même sans courbes
         tableau={familleSortie === 'muscu' ? detailsSortie : undefined}

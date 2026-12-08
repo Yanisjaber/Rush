@@ -1,16 +1,17 @@
-import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
+import { useRef, useState, type ReactNode } from 'react';
+import { PanResponder, Pressable, StyleSheet, Text, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import Svg, { G, Path, Rect, Text as TexteSvg } from 'react-native-svg';
 import type { Tour } from '@/data/types';
-import { espace, rayon } from '@/theme/couleurs';
-import { police } from '@/theme/typo';
+import { avecAlpha, espace, rayon } from '@/theme/couleurs';
+import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// Les tours en barres, comme sur Strava : chaque barre est d'autant plus LARGE que le tour dure longtemps et d'autant plus HAUTE qu'il est rapide
-// (course, natation : l'allure ; vélo : la vitesse). Le relief de la sortie est dessiné derrière, en silhouette. Le tour le plus rapide est dans la couleur pleine du sport.
-// Les tours sans valeur sont ignorés ; moins de deux tours : pas de graphique.
-// La donnée tracée (allure, cœur, puissance) est choisie par le parent (`valeurs`, une par tour). Toucher une barre la sélectionne : elle prend la couleur du sport, les autres pâlissent,
+// Les tours en barres, comme sur Strava : chaque barre est d'autant plus LARGE que le tour dure longtemps et d'autant plus HAUTE que la donnée choisie est forte
+// (allure ou vitesse, cœur, puissance). Le relief de la sortie est dessiné derrière, en silhouette. Les tours sans valeur sont ignorés ; moins de deux tours : pas de graphique.
+// La donnée tracée est choisie par le parent (`valeurs`, une par tour). Toucher une barre la sélectionne : elle prend la couleur du sport, les autres pâlissent,
 // et `panneau` (le détail du tour choisi) s'affiche sous le graphe.
+// Zoom (maquette 3 du 8 déc. 2026) : « − » en haut à gauche, « + » en haut à droite (×1, ×2, ×4, ×8, centré sur le tour touché s'il y en a un). Zoomé, un mini-plan sous le graphe
+// montre toute la sortie avec la fenêtre en couleur ; on le fait glisser pour se déplacer (le balayage des pages est suspendu pendant ce glissement : `onGlisse`).
 interface Props {
   tours: Tour[];
   sport: string;
@@ -28,22 +29,57 @@ interface Props {
   panneau?: ReactNode;
   /** Ce que lit un lecteur d'écran pour la donnée tracée (« Allure », « Cœur »…). */
   nomDonnee: string;
+  /** Le doigt glisse sur le mini-plan : la page ne doit pas défiler. */
+  onGlisse?: (actif: boolean) => void;
 }
 
 const HAUT = 120;
 const HAUT_LABEL = 16;
 const BAS = 18;
 const ECART = 2; // l'espace entre deux barres
+const ZOOMS = [1, 2, 4, 8];
+const HAUT_PLAN = 22;
 
-export function GrapheTours({ tours, couleur, altitude, valeurs, format, selection, onSelect, panneau, nomDonnee }: Props) {
+const borne = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+export function GrapheTours({ tours, couleur, altitude, valeurs, format, selection, onSelect, panneau, nomDonnee, onGlisse }: Props) {
   const p = usePalette();
   const [largeur, setLargeur] = useState(0);
+  const [niveau, setNiveau] = useState(0); // l'indice dans ZOOMS
+  const [debut, setDebut] = useState(0); // le début de la fenêtre, en fraction du temps total (0 à 1)
+  const largeurPlan = useRef(0);
+  const [largeurPlanEtat, setLargeurPlanEtat] = useState(0);
   const points = tours
     .map((t, i) => {
       const temps = t.moving_time > 0 ? t.moving_time : t.elapsed_time;
       return { i, numero: Number.isFinite(t.index) && t.index > 0 ? t.index : i + 1, valeur: valeurs[i] ?? 0, distance: t.distance, temps };
     })
     .filter((t) => t.valeur > 0 && t.temps > 0);
+
+  const tempsTotal = points.reduce((a, t) => a + t.temps, 0);
+  const zoom = ZOOMS[niveau];
+  const taille = 1 / zoom; // la largeur de la fenêtre, en fraction du temps total
+  const fenDebut = borne(debut, 0, 1 - taille);
+  // Le plan se glisse du doigt : le gestionnaire lit toujours la taille de fenêtre courante
+  const tailleRef = useRef(taille);
+  tailleRef.current = taille;
+  const plan = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: (e) => {
+        onGlisse?.(true);
+        if (largeurPlan.current > 0) setDebut(borne(e.nativeEvent.locationX / largeurPlan.current - tailleRef.current / 2, 0, 1 - tailleRef.current));
+      },
+      onPanResponderMove: (e) => {
+        if (largeurPlan.current > 0) setDebut(borne(e.nativeEvent.locationX / largeurPlan.current - tailleRef.current / 2, 0, 1 - tailleRef.current));
+      },
+      onPanResponderRelease: () => onGlisse?.(false),
+      onPanResponderTerminate: () => onGlisse?.(false),
+    }),
+  ).current;
+
   if (points.length < 2) return null;
 
   const texteRythme = format;
@@ -51,15 +87,21 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
   const meilleur = Math.max(...vitesses);
   const base = Math.min(...vitesses) * 0.9; // l'axe ne part pas de zéro : sinon tous les tours se ressemblent
   const iMeilleur = vitesses.indexOf(meilleur);
-  const tempsTotal = points.reduce((a, t) => a + t.temps, 0);
   const distanceTotale = points.reduce((a, t) => a + t.distance, 0);
-  const zone = Math.max(0, largeur - 2 * espace.e3); // la largeur du dessin : les barres s'y partagent le temps total
-  // Le début (en pixels) et la largeur de chaque barre : proportionnels à la durée du tour
+  const zone = Math.max(0, largeur - 2 * espace.e3); // la largeur du dessin : les barres s'y partagent la fenêtre de temps visible
+  const debutS = fenDebut * tempsTotal;
+  const dureeS = taille * tempsTotal;
+
+  // Le début (en pixels) et la largeur de chaque barre : proportionnels à la durée du tour, dans la fenêtre visible ; les tours hors fenêtre disparaissent, ceux coupés sont rognés
   let cumul = 0;
-  const barres = points.map((t) => {
-    const x0 = espace.e3 + (cumul / tempsTotal) * zone;
+  const barres = points.flatMap((t) => {
+    const a = cumul;
     cumul += t.temps;
-    return { ...t, x0, w: Math.max(2, (t.temps / tempsTotal) * zone - ECART) };
+    const b = a + t.temps;
+    if (b <= debutS || a >= debutS + dureeS) return [];
+    const x0 = espace.e3 + (Math.max(a, debutS) - debutS) / dureeS * zone;
+    const x1 = espace.e3 + (Math.min(b, debutS + dureeS) - debutS) / dureeS * zone;
+    return [{ ...t, x0, w: Math.max(2, x1 - x0 - ECART) }];
   });
 
   // Le relief en fond : l'altitude est donnée par distance, les barres sont placées par temps. Pour chaque pixel on cherche le tour, puis la distance parcourue à cet endroit du tour.
@@ -78,7 +120,7 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
     const pts: string[] = [];
     const pasPx = 3;
     for (let px = 0; px <= zone; px += pasPx) {
-      const tFrac = (px / zone) * tempsTotal;
+      const tFrac = debutS + (px / zone) * dureeS;
       let k = 0;
       let t0 = 0;
       for (let j = 0; j < points.length; j++) {
@@ -101,6 +143,7 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
 
   // Un toucher : la barre sous le doigt (ou la plus proche, les tours courts sont très fins). Retoucher la barre choisie la désélectionne.
   const toucher = (e: GestureResponderEvent) => {
+    if (!barres.length) return;
     const x = e.nativeEvent.locationX;
     let choix = barres[0];
     let ecart = Infinity;
@@ -114,42 +157,108 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
     onSelect(choix.i === selection ? null : choix.i);
   };
 
+  // Zoomer ou dézoomer : on garde au centre le tour touché (s'il est dans les barres), sinon le milieu de la fenêtre actuelle
+  const changerZoom = (delta: number) => {
+    const n = borne(niveau + delta, 0, ZOOMS.length - 1);
+    if (n === niveau) return;
+    let centre = fenDebut + taille / 2;
+    if (selection != null) {
+      let c = 0;
+      for (const t of points) {
+        if (t.i === selection) {
+          centre = (c + t.temps / 2) / tempsTotal;
+          break;
+        }
+        c += t.temps;
+      }
+    }
+    const nouvelle = 1 / ZOOMS[n];
+    setNiveau(n);
+    setDebut(borne(centre - nouvelle / 2, 0, 1 - nouvelle));
+  };
+
+  const bouton = (symbole: string, delta: number, actif: boolean, libelle: string) => (
+    <Pressable
+      onPress={() => changerZoom(delta)}
+      disabled={!actif}
+      accessibilityRole="button"
+      accessibilityLabel={libelle}
+      style={({ pressed }) => [styles.bouton, { backgroundColor: p.surface2, borderColor: p.traitFort, opacity: actif ? (pressed ? 0.7 : 1) : 0.35 }]}
+    >
+      <Text style={{ color: p.texte, fontFamily: police.titre700, fontSize: 22, lineHeight: 26 }}>{symbole}</Text>
+    </Pressable>
+  );
+
+  // Le mini-plan : toute la sortie en cellules (largeur = durée), la fenêtre visible entourée de la couleur du sport
+  const planCellules = (() => {
+    if (largeurPlanEtat <= 0) return null;
+    let c = 0;
+    return points.map((t) => {
+      const x = (c / tempsTotal) * largeurPlanEtat;
+      c += t.temps;
+      const w = Math.max(1, (t.temps / tempsTotal) * largeurPlanEtat - 1);
+      const dans = c > debutS && c - t.temps < debutS + dureeS;
+      return <View key={t.i} style={{ position: 'absolute', left: x, width: w, bottom: 0, height: 4 + ((t.valeur - base) / (meilleur - base || 1)) * (HAUT_PLAN - 6), backgroundColor: dans ? couleur : p.traitFort, borderRadius: 1 }} />;
+    });
+  })();
+
   return (
     <View onLayout={(e: LayoutChangeEvent) => setLargeur(e.nativeEvent.layout.width)} style={[styles.carte, { backgroundColor: p.surface }]}>
+      <View style={styles.entete}>
+        {bouton('−', -1, niveau > 0, 'Dézoomer')}
+        <Text accessibilityLiveRegion="polite" style={[typo.petit, { color: p.texteDoux, fontFamily: police.texte600 }]}>{zoom > 1 ? `×${zoom}` : ''}</Text>
+        {bouton('+', 1, niveau < ZOOMS.length - 1, 'Zoomer')}
+      </View>
       {largeur > 0 ? (
         <Pressable
           onPress={toucher}
           accessibilityRole="adjustable"
           accessibilityLabel={`${nomDonnee} de chaque tour, largeur proportionnelle au temps. Le plus haut : tour ${points[iMeilleur].numero}, ${texteRythme(meilleur)}. Touche un tour pour le détail.`}
         >
-        <Svg width={largeur} height={HAUT + BAS}>
-          {relief ? <Path d={relief} fill={p.trait} opacity={0.9} /> : null}
-          {barres.map((t, i) => {
-            const h = Math.max(4, ((HAUT - HAUT_LABEL) * (t.valeur - base)) / (meilleur - base || 1));
-            const centre = t.x0 + t.w / 2;
-            const choisi = t.i === selection;
-            const plein = selection != null ? choisi : i === iMeilleur;
-            return (
-              <G key={`${t.numero}-${i}`}>
-                <Rect x={t.x0} y={HAUT - h} width={t.w} height={h} rx={3} fill={plein ? couleur : selection != null ? couleur + '40' : couleur + '99'} />
-                {t.w >= 26 || choisi || (selection == null && i === iMeilleur) ? (
-                  <TexteSvg x={centre} y={HAUT - h - 4} textAnchor="middle" fontSize={10} fontFamily={police.texte600} fill={selection != null && !choisi ? p.texteMuet : p.texte}>
-                    {texteRythme(t.valeur)}
-                  </TexteSvg>
-                ) : null}
-                {t.w >= 12 || choisi ? (
-                  <TexteSvg x={centre} y={HAUT + 13} textAnchor="middle" fontSize={10} fontFamily={choisi ? police.texte600 : police.texte400} fill={choisi ? couleur : p.texteMuet}>
-                    {t.numero}
-                  </TexteSvg>
-                ) : null}
-              </G>
-            );
-          })}
-        </Svg>
+          <Svg width={largeur} height={HAUT + BAS}>
+            {relief ? <Path d={relief} fill={p.trait} opacity={0.9} /> : null}
+            {barres.map((t, i) => {
+              const h = Math.max(4, ((HAUT - HAUT_LABEL) * (t.valeur - base)) / (meilleur - base || 1));
+              const centre = t.x0 + t.w / 2;
+              const choisi = t.i === selection;
+              const plein = selection != null ? choisi : t.i === points[iMeilleur].i;
+              return (
+                <G key={`${t.numero}-${i}`}>
+                  <Rect x={t.x0} y={HAUT - h} width={t.w} height={h} rx={3} fill={plein ? couleur : selection != null ? couleur + '40' : couleur + '99'} />
+                  {t.w >= 26 || choisi || (selection == null && plein) ? (
+                    <TexteSvg x={centre} y={HAUT - h - 4} textAnchor="middle" fontSize={10} fontFamily={police.texte600} fill={selection != null && !choisi ? p.texteMuet : p.texte}>
+                      {texteRythme(t.valeur)}
+                    </TexteSvg>
+                  ) : null}
+                  {t.w >= 12 || choisi ? (
+                    <TexteSvg x={centre} y={HAUT + 13} textAnchor="middle" fontSize={10} fontFamily={choisi ? police.texte600 : police.texte400} fill={choisi ? couleur : p.texteMuet}>
+                      {t.numero}
+                    </TexteSvg>
+                  ) : null}
+                </G>
+              );
+            })}
+          </Svg>
         </Pressable>
       ) : (
         <View style={{ height: HAUT + BAS }} />
       )}
+      {zoom > 1 ? (
+        <View
+          {...plan.panHandlers}
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel="Déplacer la zone zoomée"
+          onLayout={(e: LayoutChangeEvent) => {
+            largeurPlan.current = e.nativeEvent.layout.width;
+            setLargeurPlanEtat(e.nativeEvent.layout.width);
+          }}
+          style={[styles.plan, { borderColor: p.texte, marginHorizontal: espace.e3 }]}
+        >
+          {planCellules}
+          {largeurPlanEtat > 0 ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: fenDebut * largeurPlanEtat, width: taille * largeurPlanEtat, backgroundColor: avecAlpha(couleur, 0.18), borderColor: couleur, borderWidth: 2, borderRadius: 4 }} /> : null}
+        </View>
+      ) : null}
       {panneau}
     </View>
   );
@@ -157,4 +266,7 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
 
 const styles = StyleSheet.create({
   carte: { borderRadius: rayon.base, paddingVertical: espace.e3, gap: espace.e2 },
+  entete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: espace.e3 },
+  bouton: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  plan: { height: HAUT_PLAN + 8, borderWidth: 1, borderRadius: 6, overflow: 'hidden' },
 });

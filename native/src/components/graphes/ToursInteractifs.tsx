@@ -26,9 +26,11 @@ interface Props {
   brut?: FluxBruts;
   chargement: boolean;
   erreur: string;
+  /** Le doigt glisse sur le mini-plan du zoom : la page ne doit pas défiler. */
+  onGlisse?: (actif: boolean) => void;
 }
 
-export function ToursInteractifs({ tours, sport, couleur, altitude, brut, chargement, erreur }: Props) {
+export function ToursInteractifs({ tours, sport, couleur, altitude, brut, chargement, erreur, onGlisse }: Props) {
   const p = usePalette();
   const famille = familleAffichage(sport);
   const [donnee, setDonnee] = useState<Donnee>('rythme');
@@ -102,7 +104,7 @@ export function ToursInteractifs({ tours, sport, couleur, altitude, brut, charge
         <SelecteurSegments options={options} choix={actuelle} onChoix={(c: string) => setDonnee(c as Donnee)} />
       ) : null}
       {tours ? (
-        <GrapheTours tours={tours} sport={sport} couleur={couleur} altitude={actuelle === 'rythme' ? altitude : null} valeurs={valeurs} format={ecrire} selection={selection} onSelect={setSelection} panneau={panneau} nomDonnee={nomDonnee} />
+        <GrapheTours tours={tours} sport={sport} couleur={couleur} altitude={actuelle === 'rythme' ? altitude : null} valeurs={valeurs} format={ecrire} selection={selection} onSelect={setSelection} panneau={panneau} nomDonnee={nomDonnee} onGlisse={onGlisse} />
       ) : null}
       <ListeTours lignes={lignes} chargement={chargement} erreur={erreur} selection={selection} onSelect={setSelection} couleur={couleur} valeurs={textes} />
     </View>
