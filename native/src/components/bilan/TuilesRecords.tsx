@@ -49,6 +49,7 @@ export function TuilesRecords({ records, recordsAutre, portee, annee, maintenant
   };
 
   const r = records.find((x) => x.cle === ouvert);
+  const centre = records.length < 4; // les tuiles élargies (1 à 3) ont leurs données centrées
   return (
     <>
       {/* De mini tuiles, quatre par rangée ; on en touche une pour que son détail sorte dessous */}
@@ -65,10 +66,10 @@ export function TuilesRecords({ records, recordsAutre, portee, annee, maintenant
               accessibilityLabel={`${x.libelle}, ${texteRecordSimple(x.top[0].valeur, x.unite)}. Voir le détail`}
               style={[styles.tuileMini, largeurTuile(records.length), { backgroundColor: p.surface, borderTopColor: couleur }, actif && { borderColor: p.texte, borderWidth: 1.5, borderTopWidth: 3, borderTopColor: couleur }]}
             >
-              <Text numberOfLines={2} style={[styles.nomMini, { color: p.texteDoux }]}>
+              <Text numberOfLines={2} style={[styles.nomMini, centre && styles.centre, { color: p.texteDoux }]}>
                 {NOM_TUILE[x.cle] ?? x.libelle}
               </Text>
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.valeurMini, { color: p.texte }]}>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.valeurMini, centre && styles.centre, { color: p.texte }]}>
                 {t.nombre}
                 {t.unite ? <Text style={[typo.micro, { color: p.texteDoux, textTransform: 'none' }]}> {t.unite}</Text> : null}
               </Text>
@@ -146,6 +147,7 @@ export function TuilesRecords({ records, recordsAutre, portee, annee, maintenant
 const largeurTuile = (n: number): { width: `${number}%` } | null => (n === 1 ? { width: '100%' } : n === 2 ? { width: '48.8%' } : n === 3 ? { width: '31.8%' } : null);
 
 const styles = StyleSheet.create({
+  centre: { textAlign: 'center' },
   mini: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tuileMini: { width: '23.1%', minHeight: 70, borderRadius: rayon.base, borderTopWidth: 3, borderWidth: 0, paddingHorizontal: 7, paddingTop: 8, paddingBottom: 8, gap: 1 },
   nomMini: { fontFamily: police.texte600, fontSize: 10, lineHeight: 13, letterSpacing: 0.2, textTransform: 'uppercase', minHeight: 28 },
