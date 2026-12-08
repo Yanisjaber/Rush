@@ -5,6 +5,7 @@ import { TuilesRecords } from '@/components/bilan/TuilesRecords';
 import { Bloc } from '@/components/feuilles/Bloc';
 import { MenuMesure } from '@/components/menus/MenuMesure';
 import { CourbeEfforts } from '@/components/graphes/CourbeEfforts';
+import { CarteWattsKilo } from '@/components/bilan/CarteWattsKilo';
 import { LectureEffort } from '@/components/graphes/LectureEffort';
 import { indexDureeProche, recordsBasiquesVelo, SIGNAUX_VELO, texteDuree, wattsParKg, type CleSignal, type PointCourbe, type SortieVelo } from '@/data/bilan/records';
 import { texteRecordSimple, EnAnnee, enAnnee } from '@/data/bilan/records-texte';
@@ -96,6 +97,8 @@ export function OngletRecordsVelo({ portee, annee, maintenant, sorties, poids, c
           <Text style={[typo.corps, { color: p.texteDoux }]}>Pas encore de record{portee === 'annee' ? ` ${enAnnee(annee, maintenant)}` : ''}.</Text>
         </Bloc>
       )}
+
+      <CarteWattsKilo couleur={couleur} actif />
 
       <Bloc>
         {/* Le signal de la courbe : la puissance, puis ce que le serveur calcule depuis les streams (FC, cadence, couple, vitesse, VAM, descente). Le menu natif d'Apple, comme celui de l'année */}

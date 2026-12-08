@@ -29,6 +29,25 @@ export async function chargerCourbePuissance(annee?: number): Promise<Resultat<P
   return res.data ? { data: courbeDeLignes(res.data.map((l) => ({ ...l, valeur: l.watts }))), erreur: '' } : { data: null, erreur: res.erreur };
 }
 
+/**
+ * Les meilleurs efforts de 20 minutes (une ligne par sortie, les 100 meilleures de chaque année), pour estimer la FTP à chaque époque. Les sorties écartées des calculs sont ignorées par la base.
+ * Une année sans effort de 20 minutes ne renvoie rien ; une année en erreur fait échouer le tout (un suivi à trous serait faux).
+ */
+export async function chargerEfforts20(annees: number[]): Promise<Resultat<{ iso: string; watts: number }[]>> {
+  const sortie: { iso: string; watts: number }[] = [];
+  const reponses = await Promise.all(annees.map((a) => sb.rpc('rpc_courbe_puissance', { p_debut: `${a}-01-01`, p_fin: `${a}-12-31`, p_duree: 1200, p_n: 100 })));
+  for (const r of reponses) {
+    const res = resultat<{ start_date_local: string | null; watts: number | string }[]>(r, 'Impossible de charger tes meilleurs efforts.');
+    if (res.erreur || !res.data) return { data: null, erreur: res.erreur || 'Impossible de charger tes meilleurs efforts.' };
+    for (const l of res.data) {
+      const watts = Number(l.watts);
+      const iso = String(l.start_date_local || '').slice(0, 10);
+      if (iso && Number.isFinite(watts) && watts > 0) sortie.push({ iso, watts });
+    }
+  }
+  return { data: sortie, erreur: '' };
+}
+
 /** La courbe d'un autre signal (FC, cadence, couple, vitesse, VAM, descente) : trois meilleures séances par durée, d'une année ou de tout l'historique. */
 export async function chargerCourbeSignal(signal: Exclude<CleSignal, 'puissance'>, annee?: number): Promise<Resultat<PointCourbe[]>> {
   const r = await sb.rpc('rpc_courbe_signal', { p_signal: signal, ...(annee ? { p_debut: `${annee}-01-01`, p_fin: `${annee}-12-31` } : {}) });

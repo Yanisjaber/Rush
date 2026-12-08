@@ -45,6 +45,25 @@ export async function chargerMesuresSante(userId: string, jours = 120): Promise<
   return resultat<LigneMesure[]>(r, 'Impossible de charger tes données de santé.');
 }
 
+/** TOUTES les pesées (poids_kg, toutes sources, tout l'historique), pour le suivi des watts par kilo : la priorité se règle ensuite avec resoudreMesures. */
+export async function chargerPeseesHistorique(userId: string): Promise<Resultat<LigneMesure[]>> {
+  const toutes: LigneMesure[] = [];
+  for (let page = 0; page < 20; page++) {
+    const r = await sb
+      .from('health_metrics')
+      .select('date,metric,value,source')
+      .eq('user_id', userId)
+      .eq('metric', 'poids_kg')
+      .order('date', { ascending: true })
+      .range(page * 1000, (page + 1) * 1000 - 1);
+    const res = resultat<LigneMesure[]>(r, 'Impossible de charger ton historique de poids.');
+    if (res.erreur || !res.data) return { data: null, erreur: res.erreur || 'Impossible de charger ton historique de poids.' };
+    toutes.push(...res.data);
+    if (res.data.length < 1000) break;
+  }
+  return { data: toutes, erreur: '' };
+}
+
 /** Enregistre (ou remplace) une mesure saisie à la main pour un jour. La valeur est vérifiée avec le catalogue avant tout envoi. */
 export async function enregistrerMesureSante(userId: string, date: string, metric: string, brut: unknown): Promise<{ erreur: string }> {
   const value = valeurValide(metric, brut);

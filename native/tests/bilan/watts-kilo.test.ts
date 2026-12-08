@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ftpALaDate, pointWkg, poidsALaDate, suiviWkg } from '../../src/data/bilan/watts-kilo.ts';
+import { ftpALaDate, lignesParAnnee, pointWkg, peseesDeMesures, poidsALaDate, suiviWkg } from '../../src/data/bilan/watts-kilo.ts';
 
 const pesees = [
   { iso: '2026-01-10', kg: 66 },
@@ -61,4 +61,23 @@ test('suiviWkg : un point par mois, le poids qui baisse fait monter les W/kg à 
   assert.equal(jan.ftp, juin.ftp);
   assert.ok(juin.wkg > jan.wkg);
   assert.deepEqual(suiviWkg([], pesees, '2026-06-30'), []);
+});
+
+test('peseesDeMesures : ne garde que les jours avec un poids, dans l\'ordre', () => {
+  assert.deepEqual(peseesDeMesures({ '2026-11-12': { poids_kg: 58 }, '2026-11-10': { poids_kg: 59.5, hrv_nuit_ms: 60 }, '2026-11-11': { hrv_nuit_ms: 55 } }), [
+    { iso: '2026-11-10', kg: 59.5 },
+    { iso: '2026-11-12', kg: 58 },
+  ]);
+});
+
+test('lignesParAnnee : un point par année (le dernier), l\'écart avec l\'année d\'avant, la plus récente d\'abord', () => {
+  const mk = (iso: string, wkg: number) => ({ iso, ftp: 250, poids: 60, wkg });
+  const l = lignesParAnnee([mk('2024-06-30', 4.0), mk('2024-12-31', 4.1), mk('2025-12-31', 4.3), mk('2026-11-30', 4.2)]);
+  assert.deepEqual(l.map((x) => x.annee), [2026, 2025, 2024]);
+  assert.equal(l[0].wkg, 4.2);
+  assert.equal(l[0].ecart, -0.1);
+  assert.equal(l[1].ecart, 0.2);
+  assert.equal(l[2].ecart, null);
+  // une année manquante entre deux : pas d'écart trompeur
+  assert.equal(lignesParAnnee([mk('2022-12-31', 3.5), mk('2024-12-31', 4.0)])[0].ecart, null);
 });

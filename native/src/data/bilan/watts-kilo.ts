@@ -93,3 +93,30 @@ export function suiviWkg(efforts: Effort20[], pesees: Pesee[], fin: string, poid
   }
   return sortie;
 }
+
+/** Les pesées d'après les mesures de santé résolues (une valeur par jour, la source la plus prioritaire) : { '2026-11-10': { poids_kg: 58.9 } } → [{ iso, kg }]. */
+export function peseesDeMesures(mesures: Record<string, Record<string, number>>): Pesee[] {
+  const sortie: Pesee[] = [];
+  for (const [iso, m] of Object.entries(mesures)) if (typeof m.poids_kg === 'number') sortie.push({ iso, kg: m.poids_kg });
+  return sortie.sort((a, b) => (a.iso < b.iso ? -1 : 1));
+}
+
+export interface LigneAnnee extends PointWkg {
+  annee: number;
+  /** Écart de W/kg avec l'année d'avant (null pour la première année affichée). */
+  ecart: number | null;
+}
+
+/** Une ligne par année : le dernier point mensuel de l'année (celui de fin d'année, ou le plus récent pour l'année en cours), avec l'écart de W/kg sur l'année d'avant. La plus récente d'abord. */
+export function lignesParAnnee(suivi: PointWkg[]): LigneAnnee[] {
+  const derniers = new Map<number, PointWkg>();
+  for (const p of suivi) derniers.set(+p.iso.slice(0, 4), p);
+  const annees = [...derniers.keys()].sort((a, b) => a - b);
+  return annees
+    .map((a, i) => {
+      const p = derniers.get(a) as PointWkg;
+      const avant = i > 0 && annees[i - 1] === a - 1 ? (derniers.get(a - 1) as PointWkg) : null;
+      return { ...p, annee: a, ecart: avant ? Math.round((p.wkg - avant.wkg) * 100) / 100 : null };
+    })
+    .reverse();
+}
