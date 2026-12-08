@@ -4,19 +4,23 @@ import { allureMoyenne } from './competition.ts';
 
 export type Discipline = 'swim' | 't1' | 'bike' | 't2' | 'run';
 
-/** Une étape dans le formulaire : textes saisis (distance en mètres pour la nage, en km sinon ; temps en heures et minutes). */
+/**
+ * Une étape dans le formulaire : textes saisis (distance en mètres pour la nage, en km sinon). Le temps se saisit en heures et minutes ; pour la nage, en minutes et secondes
+ * (`heures` reste vide, `minutes` va jusqu'à 99).
+ */
 export interface EtapeForm {
   disc: Discipline;
   distance: string;
   heures: string;
   minutes: string;
+  secondes: string;
 }
 
-/** Une étape telle qu'enregistrée en base. */
+/** Une étape telle qu'enregistrée en base : le temps en secondes. */
 export interface EtapeEnregistree {
   disc: Discipline;
   km: number | null;
-  min: number | null;
+  sec: number | null;
 }
 
 const DISCIPLINES: Discipline[] = ['swim', 't1', 'bike', 't2', 'run'];
@@ -34,7 +38,7 @@ export const NOM_DISCIPLINE: Record<Discipline, string> = { swim: 'Nage', t1: 'T
 /** Les cinq étapes vides d'un triathlon (nage d'abord) ou d'un duathlon (course d'abord). */
 export function etapesVides(type: string): EtapeForm[] {
   const ordre: Discipline[] = type === 'Duathlon' ? ['run', 't1', 'bike', 't2', 'run'] : DISCIPLINES;
-  return ordre.map((disc) => ({ disc, distance: '', heures: '', minutes: '' }));
+  return ordre.map((disc) => ({ disc, distance: '', heures: '', minutes: '', secondes: '' }));
 }
 
 const MAX_KM = { swim: 20, bike: 1000, run: 500 } as const;
@@ -45,13 +49,14 @@ const nombre = (t: string): number | null => {
   return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
 };
 
-/** Le temps saisi d'une étape en minutes (null si vide), ou NaN si illisible. */
-function minutesDe(e: Pick<EtapeForm, 'heures' | 'minutes'>): number | null {
+/** Le temps saisi d'une étape en secondes (null si vide), ou NaN si illisible. */
+function secondesDe(e: Pick<EtapeForm, 'heures' | 'minutes' | 'secondes'>): number | null {
   const h = String(e.heures ?? '').trim();
   const m = String(e.minutes ?? '').trim();
-  if (!h && !m) return null;
-  if (!/^\d{0,2}$/.test(h) || !/^\d{0,2}$/.test(m)) return NaN;
-  const total = Number(h || 0) * 60 + Number(m || 0);
+  const sec = String(e.secondes ?? '').trim();
+  if (!h && !m && !sec) return null;
+  if (!/^\d{0,2}$/.test(h) || !/^\d{0,2}$/.test(m) || !/^\d{0,2}$/.test(sec) || Number(sec || 0) > 59) return NaN;
+  const total = Number(h || 0) * 3600 + Number(m || 0) * 60 + Number(sec || 0);
   return total > 0 ? total : null;
 }
 
@@ -59,7 +64,7 @@ export type ResultatEtapes = { ok: true; stages: EtapeEnregistree[] | null; km: 
 
 /**
  * Vérifie les étapes saisies. `stages` est null quand rien n'est rempli (la compétition n'a alors pas d'étapes). `km` = la somme des distances remplies ;
- * `minutes` = la somme des temps, seulement quand chaque étape en a un (un total partiel serait un faux temps cible).
+ * `minutes` = la somme des temps (arrondie à la minute), seulement quand chaque étape en a un (un total partiel serait un faux temps cible).
  */
 export function validerEtapes(etapes: EtapeForm[]): ResultatEtapes {
   if (!Array.isArray(etapes) || etapes.length !== 5) return { ok: false, erreur: 'Les étapes ne sont pas valides.' };
@@ -72,15 +77,15 @@ export function validerEtapes(etapes: EtapeForm[]): ResultatEtapes {
     const sport = sportDeDiscipline(e.disc);
     const km = brut == null || brut === 0 ? null : e.disc === 'swim' ? brut / 1000 : brut;
     if (km != null && sport && km > MAX_KM[e.disc as 'swim' | 'bike' | 'run']) return { ok: false, erreur: `La distance de l'étape « ${nom} » est trop grande.` };
-    const min = minutesDe(e);
-    if (min != null && !(Number.isFinite(min) && min >= 1 && min <= 1440)) return { ok: false, erreur: `Le temps de l'étape « ${nom} » doit être entre 1 minute et 24 heures.` };
-    stages.push({ disc: e.disc, km: km == null ? null : Math.round(km * 1000) / 1000, min });
+    const sec = secondesDe(e);
+    if (sec != null && !(Number.isFinite(sec) && sec >= 1 && sec <= 86400)) return { ok: false, erreur: `Le temps de l'étape « ${nom} » doit être entre 1 seconde et 24 heures.` };
+    stages.push({ disc: e.disc, km: km == null ? null : Math.round(km * 1000) / 1000, sec });
   }
-  if (stages.every((s) => s.km == null && s.min == null)) return { ok: true, stages: null, km: null, minutes: null };
+  if (stages.every((s) => s.km == null && s.sec == null)) return { ok: true, stages: null, km: null, minutes: null };
   const distances = stages.filter((s) => s.km != null);
   const km = distances.length ? Math.round(distances.reduce((t, s) => t + (s.km as number), 0) * 1000) / 1000 : null;
-  const complet = stages.every((s) => s.min != null);
-  const minutes = complet ? stages.reduce((t, s) => t + (s.min as number), 0) : null;
+  const complet = stages.every((s) => s.sec != null);
+  const minutes = complet ? Math.round(stages.reduce((t, s) => t + (s.sec as number), 0) / 60) : null;
   if (minutes != null && minutes > 72 * 60) return { ok: false, erreur: 'Le temps total des étapes dépasse 72 heures.' };
   return { ok: true, stages, km, minutes };
 }
@@ -94,10 +99,14 @@ export function etapesDepuisBase(brut: unknown, type: string): EtapeForm[] {
     const s = brut[i] as Record<string, unknown> | null;
     if (!s || s.disc !== vides[i].disc) return vides;
     const km = Number(s.km);
-    const min = Number(s.min);
+    // `sec` (secondes) ; les premières versions écrivaient `min` (minutes)
+    const sec = Number.isFinite(Number(s.sec)) && s.sec != null ? Number(s.sec) : Number(s.min) * 60;
     const metres = Number.isFinite(km) && km > 0 && km < 1000 ? (s.disc === 'swim' ? String(Math.round(km * 1000)) : String(km).replace('.', ',')) : '';
-    const ok = Number.isInteger(min) && min >= 1 && min <= 1440;
-    lues.push({ disc: vides[i].disc, distance: estTransition(vides[i].disc) ? '' : metres, heures: ok && min >= 60 ? String(Math.floor(min / 60)) : '', minutes: ok ? String(min % 60) : '' });
+    const ok = Number.isInteger(sec) && sec >= 1 && sec <= 86400;
+    const reste = ok && sec % 60 ? String(sec % 60) : '';
+    // La nage se lit en minutes et secondes ; les autres étapes en heures et minutes
+    const temps = !ok ? { heures: '', minutes: '', secondes: '' } : s.disc === 'swim' ? { heures: '', minutes: String(Math.floor(sec / 60)), secondes: reste } : { heures: sec >= 3600 ? String(Math.floor(sec / 3600)) : '', minutes: String(Math.floor((sec % 3600) / 60)), secondes: reste };
+    lues.push({ disc: vides[i].disc, distance: estTransition(vides[i].disc) ? '' : metres, ...temps });
   }
   return lues;
 }
@@ -106,16 +115,16 @@ export function etapesDepuisBase(brut: unknown, type: string): EtapeForm[] {
 export function allureEtape(e: EtapeForm): { libelle: string; valeur: string } | null {
   const sport = sportDeDiscipline(e.disc);
   const brut = nombre(e.distance);
-  const min = minutesDe(e);
-  if (!sport || brut == null || !Number.isFinite(brut) || min == null || !Number.isFinite(min)) return null;
-  return allureMoyenne(sport, e.disc === 'swim' ? brut / 1000 : brut, min);
+  const sec = secondesDe(e);
+  if (!sport || brut == null || !Number.isFinite(brut) || sec == null || !Number.isFinite(sec)) return null;
+  return allureMoyenne(sport, e.disc === 'swim' ? brut / 1000 : brut, sec / 60);
 }
 
-/** Le temps total des étapes en minutes quand chaque étape en a un, sinon null (même règle que validerEtapes, sans erreur). */
+/** Le temps total des étapes en secondes quand chaque étape en a un, sinon null (même règle que validerEtapes, sans erreur). */
 export function totalEtapes(etapes: EtapeForm[]): number | null {
   let total = 0;
   for (const e of etapes) {
-    const m = minutesDe(e);
+    const m = secondesDe(e);
     if (m == null || !Number.isFinite(m)) return null;
     total += m;
   }

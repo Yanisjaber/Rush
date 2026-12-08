@@ -8,7 +8,7 @@ const DATE = '2027-06-12';
 /** Un triathlon M complet : 1 500 m · 40 km · 10 km, objectif 2:25:00. */
 function triM(): EtapeForm[] {
   const e = etapesVides('Triathlon');
-  const mets = (i: number, distance: string, heures: string, minutes: string) => (e[i] = { ...e[i], distance, heures, minutes });
+  const mets = (i: number, distance: string, heures: string, minutes: string) => (e[i] = { ...e[i], distance, heures, minutes, secondes: '' });
   mets(0, '1500', '', '26');
   mets(1, '', '', '2');
   mets(2, '40', '1', '12');
@@ -32,9 +32,9 @@ test('validerEtapes : un triathlon M complet donne 51,5 km et 2:25:00', () => {
   assert.ok(r.ok && r.stages);
   assert.equal(r.km, 51.5);
   assert.equal(r.minutes, 145);
-  assert.deepEqual(r.stages[0], { disc: 'swim', km: 1.5, min: 26 });
-  assert.deepEqual(r.stages[2], { disc: 'bike', km: 40, min: 72 });
-  assert.deepEqual(r.stages[1], { disc: 't1', km: null, min: 2 });
+  assert.deepEqual(r.stages[0], { disc: 'swim', km: 1.5, sec: 1560 });
+  assert.deepEqual(r.stages[2], { disc: 'bike', km: 40, sec: 4320 });
+  assert.deepEqual(r.stages[1], { disc: 't1', km: null, sec: 120 });
 });
 
 test('validerEtapes : un temps manquant → pas de temps total (un total partiel serait faux)', () => {
@@ -71,7 +71,7 @@ test('validerEtapes : la virgule décimale passe, la distance d\'une transition 
 test('etapesDepuisBase : relit ce qu\'on a écrit, et ignore un contenu illisible', () => {
   const r = validerEtapes(triM());
   assert.ok(r.ok);
-  assert.deepEqual(etapesDepuisBase(r.stages, 'Triathlon'), triM().map((e) => ({ ...e, minutes: e.minutes === '12' ? '12' : e.minutes })));
+  assert.deepEqual(etapesDepuisBase(r.stages, 'Triathlon'), triM());
   assert.deepEqual(etapesDepuisBase(null, 'Triathlon'), etapesVides('Triathlon'));
   assert.deepEqual(etapesDepuisBase('n\'importe quoi', 'Triathlon'), etapesVides('Triathlon'));
   assert.deepEqual(etapesDepuisBase([{ disc: 'bike' }, 1, 2, 3, 4], 'Triathlon'), etapesVides('Triathlon')); // mauvais ordre
@@ -124,4 +124,26 @@ test('rouvrir une compétition de triathlon : les étapes reviennent dans le for
   assert.ok(r.ok);
   const rouvert = formulaireDepuisCompetition(prevueDepuisLigne('id', r.ligne));
   assert.deepEqual(rouvert.etapes, triM());
+});
+
+test('la nage se saisit en minutes et secondes : 26 min 30 s', () => {
+  const e = triM();
+  e[0] = { ...e[0], minutes: '26', secondes: '30' };
+  const r = validerEtapes(e);
+  assert.ok(r.ok && r.stages);
+  assert.equal(r.stages[0].sec, 1590);
+  assert.equal(r.minutes, 146); // 2:25:30 arrondi à la minute (145,5)
+  assert.equal(totalEtapes(e), 145 * 60 + 30);
+  assert.equal(allureEtape(e[0])?.valeur, '1\'46"/100 m'.replace("'", "'")); // 1590 s pour 1 500 m
+  // Relue dans la base, la nage revient en minutes et secondes
+  const relu = etapesDepuisBase(r.stages, 'Triathlon')[0];
+  assert.deepEqual([relu.heures, relu.minutes, relu.secondes], ['', '26', '30']);
+});
+
+test('les secondes doivent être entre 0 et 59, et les anciennes étapes (en minutes) restent lisibles', () => {
+  const e = triM();
+  e[0] = { ...e[0], secondes: '75' };
+  assert.equal(validerEtapes(e).ok, false);
+  const ancien = [{ disc: 'swim', km: 1.5, min: 26 }, { disc: 't1', km: null, min: 2 }, { disc: 'bike', km: 40, min: 72 }, { disc: 't2', km: null, min: 1 }, { disc: 'run', km: 10, min: 44 }];
+  assert.deepEqual(etapesDepuisBase(ancien, 'Triathlon'), triM());
 });

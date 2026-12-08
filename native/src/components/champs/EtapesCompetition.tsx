@@ -66,7 +66,12 @@ export function EtapesCompetition({ etapes, onChange }: { etapes: EtapeForm[]; o
                 />
               </View>
               <View style={{ flex: 1.2 }}>
-                <ChampDuree etiquette="Temps cible" heures={e.heures} minutes={e.minutes} onChange={(heures, minutes) => change(i, { heures, minutes })} />
+                {metres ? (
+                  // La nage se règle en minutes et secondes (26 min 30 s)
+                  <ChampDuree etiquette="Temps cible" unites={['min', 's']} heures={e.minutes} minutes={e.secondes} onChange={(min, sec) => change(i, { heures: '', minutes: min, secondes: sec })} />
+                ) : (
+                  <ChampDuree etiquette="Temps cible" heures={e.heures} minutes={e.minutes} onChange={(heures, minutes) => change(i, { heures, minutes })} />
+                )}
               </View>
             </View>
             {allure ? (
@@ -79,8 +84,8 @@ export function EtapesCompetition({ etapes, onChange }: { etapes: EtapeForm[]; o
       })}
       <View style={styles.total}>
         <Text style={[typo.micro, { color: p.texteDoux }]}>TEMPS CIBLE TOTAL</Text>
-        <Text accessibilityLabel={total != null ? `Temps cible total ${formatDuree(total * 60)}` : 'Temps cible total pas encore connu'} style={[typo.titre3, { color: p.texte }]}>
-          {total != null ? formatDuree(total * 60) : '–'}
+        <Text accessibilityLabel={total != null ? `Temps cible total ${formatDuree(total)}` : 'Temps cible total pas encore connu'} style={[typo.titre3, { color: p.texte }]}>
+          {total != null ? formatDuree(total) : '–'}
         </Text>
       </View>
       {total == null ? <Text style={[typo.petit, { color: p.texteDoux, paddingHorizontal: espace.e1 }]}>Remplis le temps de chaque étape pour voir le total. Il devient le temps cible de la compétition.</Text> : null}
