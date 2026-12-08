@@ -240,7 +240,7 @@ export function VueSortie({ parcours, chargementCarte, km, couleur, sport, titre
           <ScrollView contentContainerStyle={pageDefilante} showsVerticalScrollIndicator={false}>
             {ligneDate}
             {tableau}
-            {graphesHaut ? <View style={{ height: hautCourbes, marginTop: -espace.e2 }}>{graphesHaut(hautCourbes, setSurCourbe)}</View> : null}
+            {graphesHaut ? <View style={{ marginTop: -espace.e2 }}>{graphesHaut(hautCourbes, setSurCourbe)}</View> : null}
             {repartitions}
             {tours}
           </ScrollView>

@@ -37,6 +37,7 @@ const MARGE = 6;
 const ENTETE = 20; // une ligne par courbe : moyenne à gauche, nom au milieu, max à droite
 const HAUT_BARRE = 26; // la barre du haut : conseil de geste, ou les données de la portion zoomée
 const HAUT_AXE = 16;
+const HAUT_SERIE_MAX = 130; // une courbe ne dépasse jamais cette hauteur : seule, elle ne devient pas un énorme carré
 const ECART_MIN = 0.05; // une portion fait au moins 5 % de la vue
 
 interface Serie {
@@ -78,7 +79,7 @@ export function GraphesSynchro({ courbes, km, rythme, couleur, dureeS, hauteur, 
   if (!series.length) return null;
 
   const n = courbes.n;
-  const hSerie = Math.max(34, Math.floor((hauteur - HAUT_BARRE - HAUT_AXE) / series.length) - ENTETE);
+  const hSerie = Math.min(HAUT_SERIE_MAX, Math.max(34, Math.floor((hauteur - HAUT_BARRE - HAUT_AXE) / series.length) - ENTETE));
   // La partie affichée : les points de la vue (au moins 8, pour que la courbe reste une courbe)
   const [d0, d1] = vue;
   const ia = Math.min(n - 8, Math.max(0, Math.floor(d0 * (n - 1))));
