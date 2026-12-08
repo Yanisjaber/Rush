@@ -5,8 +5,7 @@ import { allureMoyenne } from './competition.ts';
 export type Discipline = 'swim' | 't1' | 'bike' | 't2' | 'run';
 
 /**
- * Une étape dans le formulaire : textes saisis (distance en mètres pour la nage, en km sinon). Le temps se saisit en heures et minutes ; pour la nage et les transitions, en minutes et secondes
- * (`heures` reste vide, `minutes` va jusqu'à 99).
+ * Une étape dans le formulaire : textes saisis (distance en mètres pour la nage, en km sinon). Le temps se saisit en heures, minutes et secondes.
  */
 export interface EtapeForm {
   disc: Discipline;
@@ -104,8 +103,7 @@ export function etapesDepuisBase(brut: unknown, type: string): EtapeForm[] {
     const metres = Number.isFinite(km) && km > 0 && km < 1000 ? (s.disc === 'swim' ? String(Math.round(km * 1000)) : String(km).replace('.', ',')) : '';
     const ok = Number.isInteger(sec) && sec >= 1 && sec <= 86400;
     const reste = ok && sec % 60 ? String(sec % 60) : '';
-    // La nage et les transitions se lisent en minutes et secondes ; vélo et course en heures et minutes
-    const temps = !ok ? { heures: '', minutes: '', secondes: '' } : (s.disc === 'swim' || s.disc === 't1' || s.disc === 't2') ? { heures: '', minutes: String(Math.floor(sec / 60)), secondes: reste } : { heures: sec >= 3600 ? String(Math.floor(sec / 3600)) : '', minutes: String(Math.floor((sec % 3600) / 60)), secondes: reste };
+    const temps = !ok ? { heures: '', minutes: '', secondes: '' } : { heures: sec >= 3600 ? String(Math.floor(sec / 3600)) : '', minutes: String(Math.floor((sec % 3600) / 60)), secondes: reste };
     lues.push({ disc: vides[i].disc, distance: estTransition(vides[i].disc) ? '' : metres, ...temps });
   }
   return lues;

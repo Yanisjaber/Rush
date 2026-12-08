@@ -6,8 +6,7 @@ import { usePalette } from '@/theme/usePalette';
 
 // Une durée en deux cases dans une seule pastille : « [ 1 ] h [ 30 ] min ». On tape au clavier numérique, plus de roue.
 // Les valeurs sont des textes de chiffres ; au-delà de 59, les minutes sont ramenées à 59.
-// `unites` change les deux unités : ['min', 's'] pour une durée en minutes et secondes (la nage).
-export function ChampDuree({ etiquette = 'Durée', heures, minutes, onChange, unites = ['h', 'min'] }: { etiquette?: string; heures: string; minutes: string; onChange: (heures: string, minutes: string) => void; unites?: [string, string] }) {
+export function ChampDuree({ etiquette = 'Durée', heures, minutes, onChange }: { etiquette?: string; heures: string; minutes: string; onChange: (heures: string, minutes: string) => void }) {
   const p = usePalette();
   const [actif, setActif] = useState(false);
   const chiffres = (t: string, max: number) => t.replace(/\D/g, '').slice(0, max);
@@ -25,10 +24,10 @@ export function ChampDuree({ etiquette = 'Durée', heures, minutes, onChange, un
           maxLength={2}
           placeholder="0"
           placeholderTextColor={p.texteMuet}
-          accessibilityLabel={`${etiquette}, ${unites[0] === 'h' ? 'heures' : unites[0] === 'min' ? 'minutes' : unites[0]}`}
+          accessibilityLabel={`${etiquette}, heures`}
           style={[styles.saisie, case_]}
         />
-        <Text style={[styles.unite, { color: p.texteDoux }]}>{unites[0]}</Text>
+        <Text style={[styles.unite, { color: p.texteDoux }]}>h</Text>
         <TextInput
           value={minutes}
           onChangeText={(t) => onChange(heures, Number(chiffres(t, 2)) > 59 ? '59' : chiffres(t, 2))}
@@ -38,10 +37,10 @@ export function ChampDuree({ etiquette = 'Durée', heures, minutes, onChange, un
           maxLength={2}
           placeholder="00"
           placeholderTextColor={p.texteMuet}
-          accessibilityLabel={`${etiquette}, ${unites[1] === 'min' ? 'minutes' : unites[1] === 's' ? 'secondes' : unites[1]}`}
+          accessibilityLabel={`${etiquette}, minutes`}
           style={[styles.saisie, case_]}
         />
-        <Text style={[styles.unite, { color: p.texteDoux }]}>{unites[1]}</Text>
+        <Text style={[styles.unite, { color: p.texteDoux }]}>min</Text>
       </View>
     </View>
   );
