@@ -88,7 +88,7 @@ test('allureEtape : nage au 100 m, vélo en km/h, course au km, rien pour une tr
 });
 
 test('totalEtapes : somme seulement quand chaque étape a un temps', () => {
-  assert.equal(totalEtapes(triM()), 145);
+  assert.equal(totalEtapes(triM()), 145 * 60);
   const e = triM();
   e[3] = { ...e[3], minutes: '' };
   assert.equal(totalEtapes(e), null);
