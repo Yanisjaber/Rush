@@ -1,6 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { ChampTemps } from '@/components/champs/ChampTemps';
-import { ChampTexte } from '@/components/champs/ChampTexte';
 import { allureEtape, estTransition, NOM_DISCIPLINE, sportDeDiscipline, totalDepuisEtapes, type EtapeForm, type TempsForm } from '@/data/calendrier/etapes-competition';
 import { espace, fondCarte, rayon } from '@/theme/couleurs';
 import { couleurSportType } from '@/theme/sports';
@@ -26,7 +25,7 @@ export function EtapesCompetition({ etapes, total, onChange }: { etapes: EtapeFo
         const numero = e.disc === 'run' && etapes.filter((x) => x.disc === 'run').length > 1 ? ` ${i === 0 ? 1 : 2}` : '';
         if (estTransition(e.disc)) {
           return (
-            <View key={i} style={[styles.transition, { borderColor: p.trait }]}>
+            <View key={i} style={[styles.transition, { borderColor: p.traitFort }]}>
               <View style={styles.titre}>
                 <View style={[styles.pastille, { backgroundColor: p.sportNeutre }]} />
                 <Text style={[typo.petit, { color: p.texteDoux }]}>{nom}</Text>
@@ -40,36 +39,39 @@ export function EtapesCompetition({ etapes, total, onChange }: { etapes: EtapeFo
         const allure = allureEtape(e);
         return (
           <View key={i} style={[styles.carte, { backgroundColor: fondCarte(p) }]}>
-            <View style={styles.titre}>
-              <View style={[styles.pastille, { backgroundColor: couleurSportType(p, sport) }]} />
-              <Text style={[typo.micro, { color: p.texteDoux }]}>{(nom + numero).toUpperCase()}</Text>
-            </View>
-            <View style={styles.champs}>
-              <View style={{ flex: 1 }}>
-                <ChampTexte
-                  sur="surface"
-                  etiquette={metres ? 'Distance (m)' : 'Distance (km)'}
+            <View style={styles.ligne}>
+              <View style={styles.titre}>
+                <View style={[styles.pastille, { backgroundColor: couleurSportType(p, sport) }]} />
+                <Text style={[typo.micro, { color: p.texteDoux }]}>{(nom + numero).toUpperCase()}</Text>
+              </View>
+              <View style={[styles.distance, { backgroundColor: p.surface2 }]}>
+                <TextInput
                   value={e.distance}
                   onChangeText={(t) => change(i, { distance: t })}
                   keyboardType="decimal-pad"
                   maxLength={7}
+                  placeholder="0"
+                  placeholderTextColor={p.texteMuet}
                   accessibilityLabel={`${nom}${numero}, distance en ${metres ? 'mètres' : 'kilomètres'}`}
+                  style={[styles.saisieDistance, { color: p.texte }]}
                 />
-              </View>
-              <View style={{ flexShrink: 0 }}>
-                <ChampTemps etiquette="Temps cible" valeur={{ heures: e.heures, minutes: e.minutes, secondes: e.secondes }} onChange={(t) => change(i, t)} />
+                <Text style={[typo.petit, { color: p.texteDoux }]}>{metres ? 'm' : 'km'}</Text>
               </View>
             </View>
-            {allure ? (
-              <Text accessibilityLabel={`${allure.libelle} ${allure.valeur}`} style={[typo.corps, { color: p.texteDoux }]}>
-                {allure.libelle} <Text style={{ fontFamily: police.texte600, color: p.texte }}>{allure.valeur}</Text>
-              </Text>
-            ) : null}
+            <View style={styles.ligne}>
+              <ChampTemps compact etiquette={`${nom}${numero}, temps cible`} valeur={{ heures: e.heures, minutes: e.minutes, secondes: e.secondes }} onChange={(t) => change(i, t)} />
+              {allure ? (
+                <Text accessibilityLabel={`${allure.libelle} ${allure.valeur}`} style={[typo.petit, { color: p.texteDoux }]}>
+                  {allure.valeur}
+                </Text>
+              ) : null}
+            </View>
           </View>
         );
       })}
-      <View style={[styles.carteTotal, { backgroundColor: fondCarte(p) }]}>
-        <ChampTemps etiquette="Temps cible total" valeur={total} onChange={(t) => onChange(etapes, t)} />
+      <View style={[styles.ligne, { paddingHorizontal: espace.e1 }]}>
+        <Text style={[typo.micro, { color: p.texteDoux }]}>TOTAL</Text>
+        <ChampTemps compact etiquette="Temps cible total" valeur={total} onChange={(t) => onChange(etapes, t)} />
       </View>
     </View>
   );
@@ -77,9 +79,10 @@ export function EtapesCompetition({ etapes, total, onChange }: { etapes: EtapeFo
 
 const styles = StyleSheet.create({
   carte: { borderRadius: rayon.bloc, padding: espace.e4, gap: espace.e3 },
+  ligne: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espace.e2 },
   titre: { flexDirection: 'row', alignItems: 'center', gap: espace.e2 },
-  champs: { flexDirection: 'row', gap: espace.e2, alignItems: 'flex-end' },
   pastille: { width: 8, height: 8, borderRadius: 4 },
-  transition: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: espace.e4, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderStyle: 'dashed' },
-  carteTotal: { borderRadius: rayon.bloc, padding: espace.e4 },
+  distance: { flexDirection: 'row', alignItems: 'center', gap: espace.e1, height: 40, minWidth: 110, borderRadius: rayon.rond, paddingHorizontal: espace.e3 },
+  saisieDistance: { flex: 1, minWidth: 56, height: 40, textAlign: 'right', fontFamily: police.texte600, fontSize: 16, paddingVertical: 0 },
+  transition: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 52, paddingHorizontal: espace.e2, borderTopWidth: 1, borderBottomWidth: 1, borderStyle: 'dashed' },
 });
