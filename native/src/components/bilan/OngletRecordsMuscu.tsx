@@ -174,10 +174,6 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
       {exercice && point && classementReps.filter((e) => e.id).length > 1 ? (
         <PodiumEfforts titre={`Classement · ${point.duree} rép. ou plus`} entrees={classementReps.filter((e) => e.id)} unite="kg" sousPremiere={null} onOuvrir={onOuvrir} />
       ) : null}
-
-      {exercice && classement.length > 1 ? (
-        <PodiumEfforts titre={`Classement · ${mesureInfo.nom}`} entrees={classement} unite={record?.unite ?? 'kg'} sousPremiere={null} onOuvrir={onOuvrir} />
-      ) : null}
     </>
   );
 }
