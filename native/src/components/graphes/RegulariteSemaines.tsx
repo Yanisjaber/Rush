@@ -23,7 +23,7 @@ export function RegulariteSemaines({ lignes, selection, onSelection, etiquette }
     <View accessible accessibilityRole="image" accessibilityLabel={etiquette} style={styles.liste}>
       {lignes.map((l, i) => (
         <View key={l.annee} style={styles.ligne}>
-          <Text numberOfLines={1} style={[typo.micro, styles.annee, { color: p.texteMuet }]}>{String(l.annee).slice(2)}</Text>
+          <Text numberOfLines={1} style={[typo.micro, styles.annee, { color: p.texteMuet }]}>{`'${String(l.annee).slice(2)}`}</Text>
           <View style={styles.semaines}>
             {l.cases.map((c, s) => {
               const choisie = selection?.mois === i && selection.jour === s;
@@ -56,7 +56,7 @@ export function RegulariteSemaines({ lignes, selection, onSelection, etiquette }
 const styles = StyleSheet.create({
   liste: { gap: 6 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  annee: { width: 22, textAlign: 'left' }, // « 17 » à « 26 » sur une seule ligne
+  annee: { width: 26, textAlign: 'left' }, // « 17 » à « 26 » sur une seule ligne
   semaines: { flex: 1, flexDirection: 'row', gap: 1 },
   // Plus hautes que larges : 53 semaines tiennent à peine sur la largeur, mais la hauteur est libre
   case: { flex: 1, aspectRatio: 0.5, borderRadius: 1.5 },
