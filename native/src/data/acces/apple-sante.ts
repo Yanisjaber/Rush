@@ -55,6 +55,8 @@ export const TYPES_LUS: readonly string[] = [SOMMEIL, ...Object.values(Q), ENTRA
 
 const CLE_ACTIF = 'rush.apple-sante.actif';
 const CLE_DERNIER = 'rush.apple-sante.dernier';
+/** Posé quand tout l'historique du poids a été importé (une seule fois par appareil). */
+const CLE_POIDS_HISTORIQUE = 'rush.apple-sante.poids-historique';
 
 /** Vrai si l'app peut parler à Santé (iPhone avec le module natif). */
 export function appleSanteDisponible(): boolean {
@@ -198,6 +200,28 @@ async function importerSeances(userId: string, jours: number): Promise<{ ajoutee
 
 const PAQUET = 400;
 
+/**
+ * Importe TOUT l'historique du poids d'Apple Santé (une pesée par jour), une seule fois par appareil : le suivi des watts par kilo a besoin du poids de chaque époque, pas seulement des 60 derniers jours.
+ * Relancer remplace les mêmes jours, ne double pas. Si Santé ne renvoie rien (accès refusé, aucune pesée), on ne marque pas « fait » : un prochain import réessaiera.
+ */
+async function importerHistoriquePoids(userId: string): Promise<void> {
+  if ((await SecureStore.getItemAsync(CLE_POIDS_HISTORIQUE)) === '1') return;
+  const h = charger();
+  if (!h || !appleSanteDisponible()) return;
+  const poids = await lireMesures(h, Q.poids, 'kg', new Date('2000-01-01T00:00:00'));
+  const lignes = lignesDepuisApple({ poids }).filter((l) => l.metric === 'poids_kg');
+  if (!lignes.length) return;
+  for (let i = 0; i < lignes.length; i += PAQUET) {
+    const lot = lignes.slice(i, i + PAQUET).map((l) => ({ user_id: userId, date: l.date, metric: l.metric, value: l.value, source: 'apple_sante' }));
+    const r = await sb.from('health_metrics').upsert(lot, { onConflict: 'user_id,date,metric,source' });
+    if (r.error) {
+      console.error('[app/apple-sante] historique poids', r.error.code || '');
+      return;
+    }
+  }
+  await SecureStore.setItemAsync(CLE_POIDS_HISTORIQUE, '1');
+}
+
 /** Importe les N derniers jours : lit Santé, calcule les lignes, les envoie (une ligne par jour, mesure et source : relancer l'import remplace, ne double pas). */
 export async function importerAppleSante(userId: string, jours = 60): Promise<{ lignes: number; jours: number; seances: number; doublons: number; erreur: string; lus: string }> {
   const brut = await lireApple(jours);
@@ -216,6 +240,7 @@ export async function importerAppleSante(userId: string, jours = 60): Promise<{ 
       return { lignes: i, jours: 0, seances: seances.ajoutees, doublons: seances.doublons, erreur: "Impossible d'enregistrer tes données Santé. Réessaie.", lus: lusTout };
     }
   }
+  await importerHistoriquePoids(userId);
   await SecureStore.setItemAsync(CLE_DERNIER, new Date().toISOString());
   return { lignes: lignes.length, jours: new Set(lignes.map((l) => l.date)).size, seances: seances.ajoutees, doublons: seances.doublons, erreur: '', lus: lusTout };
 }
