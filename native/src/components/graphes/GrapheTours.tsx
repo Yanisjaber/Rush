@@ -179,15 +179,14 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
     return reperes.map((r, i) => ({ ...r, texte: i === 0 ? `${r.texte} km` : r.texte }));
   })();
 
-  // La teinte d'une barre : avec des zones, la couleur du sport de plus en plus soutenue de la zone 1 à la dernière (comme la légende des zones) ; le tour touché prend la couleur pleine du sport, les autres pâlissent.
-  const teinte = (valeur: number, choisi: boolean, plein: boolean): string => {
-    const hex = (a: number) => Math.round(a * 255).toString(16).padStart(2, '0');
+  // La teinte d'une barre : avec des zones, la couleur du sport de plus en plus soutenue de la zone 1 à la dernière (comme la légende des zones). Toucher un tour ne change AUCUNE couleur :
+  // il est signalé par une barre posée sous lui.
+  const teinte = (valeur: number, plein: boolean): string => {
     if (zones && zones.length) {
       const a = 0.25 + (indiceZone(valeur, zones) * 0.75) / zones.length;
-      if (selection == null) return couleur + hex(a);
-      return choisi ? couleur : couleur + hex(a * 0.35);
+      return couleur + Math.round(a * 255).toString(16).padStart(2, '0');
     }
-    return plein ? couleur : selection != null ? couleur + '40' : couleur + '99';
+    return plein ? couleur : couleur + '99';
   };
 
   // Un toucher : la barre sous le doigt (ou la plus proche, les tours courts sont très fins). Retoucher la barre choisie la désélectionne.
@@ -269,10 +268,11 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
             {barres.map((t, i) => {
               const h = Math.max(4, ((HAUT - HAUT_LABEL) * (t.valeur - base)) / (meilleur - base || 1));
               const choisi = t.i === selection;
-              const plein = selection != null ? choisi : t.i === points[iMeilleur].i;
+              const plein = t.i === points[iMeilleur].i;
               return (
                 <G key={`${t.numero}-${i}`}>
-                  <Rect x={t.x0} y={HAUT - h} width={t.w} height={h} rx={3} fill={teinte(t.valeur, choisi, plein)} />
+                  <Rect x={t.x0} y={HAUT - h} width={t.w} height={h} rx={3} fill={teinte(t.valeur, plein)} />
+                  {choisi ? <Rect x={t.x0 - 1} y={HAUT + 1} width={Math.max(t.w + 2, 5)} height={3} rx={1.5} fill={p.texte} /> : null}
                 </G>
               );
             })}
