@@ -173,7 +173,7 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
       const x = espace.e3 + ((tempsA(k) - debutS) / dureeS) * zone;
       if (x >= espace.e3 - 1 && x <= espace.e3 + zone + 1) reperes.push({ x, texte: ecrire(k) });
     }
-    return reperes.map((r, i) => ({ ...r, texte: i === reperes.length - 1 ? `${r.texte} km` : r.texte }));
+    return reperes.map((r, i) => ({ ...r, texte: i === 0 ? `${r.texte} km` : r.texte }));
   })();
 
   // Un toucher : la barre sous le doigt (ou la plus proche, les tours courts sont très fins). Retoucher la barre choisie la désélectionne.
