@@ -261,7 +261,7 @@ export default function Seance() {
         tours={(onGlisse) => (
           <View style={{ gap: espace.e2 }}>
             <Text style={[typo.micro, { color: p.texteDoux }]}>TOURS</Text>
-            <ToursInteractifs tours={tours ?? null} sport={seance.sport} couleur={couleur} altitude={courbes?.altitude ?? null} brut={courbes?.brut} chargement={chargementTours} erreur={erreurTours} onGlisse={onGlisse} />
+            <ToursInteractifs tours={tours ?? null} sport={seance.sport} couleur={couleur} altitude={courbes?.altitude ?? null} brut={courbes?.brut} chargement={chargementTours} erreur={erreurTours} onGlisse={onGlisse} bandes={bandesZones} />
           </View>
         )}
         avecPageCourbes={!!courbes || mesuresZones.length > 0 || !!(tours && tours.length > 0)}

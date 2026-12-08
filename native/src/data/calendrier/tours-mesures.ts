@@ -40,3 +40,10 @@ export function mesuresParTour(tours: Tour[], brut: FluxBruts | undefined, cle: 
     return n > 0 ? { moy: somme / n, min, max } : null;
   });
 }
+
+/** La zone d'une valeur (0 = zone 1), d'après les seuils de début des zones 2, 3, 4… rangés du plus petit au plus grand. */
+export function indiceZone(valeur: number, seuils: number[]): number {
+  let z = 0;
+  for (const s of seuils) if (valeur >= s) z++;
+  return z;
+}

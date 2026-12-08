@@ -4,7 +4,7 @@ import { GrapheTours } from '@/components/graphes/GrapheTours';
 import { SelecteurSegments } from '@/components/ui/SelecteurSegments';
 import { ListeTours } from '@/components/ui/ListeTours';
 import { lignesTours } from '@/data/calendrier/seance-detail';
-import { mesuresParTour, type CleMesureTour, type MesureTour } from '@/data/calendrier/tours-mesures';
+import { indiceZone, mesuresParTour, type CleMesureTour, type MesureTour } from '@/data/calendrier/tours-mesures';
 import type { FluxBruts } from '@/data/outils/courbes-sortie';
 import { formatAllure, formatAllureDepuisKmh, formatKm } from '@/data/outils/format';
 import { familleAffichage } from '@/data/sports/familles';
@@ -28,9 +28,11 @@ interface Props {
   erreur: string;
   /** Le doigt glisse sur le mini-plan du zoom : la page ne doit pas défiler. */
   onGlisse?: (actif: boolean) => void;
+  /** Les seuils de début des zones 2, 3… de la sortie (cœur et puissance en valeur, allure en secondes par km, course seulement). */
+  bandes?: { fc?: number[]; watts?: number[]; allure?: number[] };
 }
 
-export function ToursInteractifs({ tours, sport, couleur, altitude, brut, chargement, erreur, onGlisse }: Props) {
+export function ToursInteractifs({ tours, sport, couleur, altitude, brut, chargement, erreur, onGlisse, bandes }: Props) {
   const p = usePalette();
   const famille = familleAffichage(sport);
   const [donnee, setDonnee] = useState<Donnee>('rythme');
@@ -64,6 +66,9 @@ export function ToursInteractifs({ tours, sport, couleur, altitude, brut, charge
   const ecrire = (v: number): string => (actuelle === 'rythme' ? ecrireRythme(v) : String(Math.round(v)));
   const avecUnite = (v: number): string => (actuelle === 'rythme' ? `${ecrireRythme(v)} ${uniteRythme}` : `${Math.round(v)} ${actuelle === 'fc' ? 'bpm' : 'W'}`);
   const nomDonnee = actuelle === 'fc' ? 'Cœur' : actuelle === 'watts' ? 'Puissance' : famille === 'velo' ? 'Vitesse' : 'Allure';
+  // Les seuils de zones de la donnée choisie, dans son unité (l'allure : de secondes par km à km/h) ; pas de zones pour la vitesse du vélo
+  const zones: number[] | null =
+    actuelle === 'fc' ? bandes?.fc ?? null : actuelle === 'watts' ? bandes?.watts ?? null : famille === 'course' && bandes?.allure ? bandes.allure.map((s) => 3600 / s).sort((a, b) => a - b) : null;
   const textes = valeurs.map((v) => (v != null ? avecUnite(v) : ''));
 
   // Le détail du tour touché : sa durée, sa moyenne, et le mini / maxi (pour l'allure : le plus lent / le plus rapide, pris dans la vitesse de la montre)
@@ -73,7 +78,13 @@ export function ToursInteractifs({ tours, sport, couleur, altitude, brut, charge
     const moy = valeurs[selection];
     const m = actuelle === 'rythme' ? mesures.vitesse[selection] : mesures[actuelle][selection];
     const kmhDe = (ms: number) => ms * 3.6;
-    const bornes = m ? (actuelle === 'rythme' ? [{ n: 'lent', v: avecUnite(kmhDe(m.min)) }, { n: 'rapide', v: avecUnite(kmhDe(m.max)) }] : [{ n: 'min', v: avecUnite(m.min) }, { n: 'max', v: avecUnite(m.max) }]) : [];
+    const bornes: { n: string; v: string }[] = m ? (actuelle === 'rythme' ? [{ n: 'lent', v: avecUnite(kmhDe(m.min)) }, { n: 'rapide', v: avecUnite(kmhDe(m.max)) }] : [{ n: 'min', v: avecUnite(m.min) }, { n: 'max', v: avecUnite(m.max) }]) : [];
+    // La zone du tour prend la place du mini quand la sortie a des zones pour cette donnée
+    const zone = zones && zones.length && moy != null ? `Z${indiceZone(moy, zones) + 1}` : null;
+    if (zone) {
+      if (bornes.length) bornes[0] = { n: '', v: zone };
+      else bornes.push({ n: '', v: zone });
+    }
     return { titre: `Tour ${ligne.numero} · ${ligne.duree}`, moy: moy != null ? avecUnite(moy) : null, bornes };
   })();
 
@@ -83,7 +94,7 @@ export function ToursInteractifs({ tours, sport, couleur, altitude, brut, charge
         <>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={[typo.corpsFort, { color: p.texte }]}>{detail.titre}</Text>
-            {detail.bornes.length ? <Text style={[typo.petit, { color: p.texteDoux }]}>{detail.bornes.map((b) => `${b.n} ${b.v}`).join('  ·  ')}</Text> : null}
+            {detail.bornes.length ? <Text style={[typo.petit, { color: p.texteDoux }]}>{detail.bornes.map((b) => (b.n ? `${b.n} ${b.v}` : b.v)).join('  ·  ')}</Text> : null}
           </View>
           {detail.moy ? (
             <View style={{ alignItems: 'flex-end' }}>
@@ -104,7 +115,7 @@ export function ToursInteractifs({ tours, sport, couleur, altitude, brut, charge
         <SelecteurSegments options={options} choix={actuelle} onChoix={(c: string) => setDonnee(c as Donnee)} />
       ) : null}
       {tours ? (
-        <GrapheTours tours={tours} sport={sport} couleur={couleur} altitude={actuelle === 'rythme' ? altitude : null} valeurs={valeurs} format={ecrire} selection={selection} onSelect={setSelection} panneau={panneau} nomDonnee={nomDonnee} onGlisse={onGlisse} />
+        <GrapheTours tours={tours} sport={sport} couleur={couleur} altitude={actuelle === 'rythme' ? altitude : null} valeurs={valeurs} format={ecrire} selection={selection} onSelect={setSelection} panneau={panneau} nomDonnee={nomDonnee} onGlisse={onGlisse} zones={zones} />
       ) : null}
       <ListeTours lignes={lignes} chargement={chargement} erreur={erreur} selection={selection} onSelect={setSelection} couleur={couleur} valeurs={textes} />
     </View>

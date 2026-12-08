@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { PanResponder, Pressable, StyleSheet, Text, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import Svg, { G, Path, Rect, Text as TexteSvg } from 'react-native-svg';
+import { indiceZone } from '@/data/calendrier/tours-mesures';
 import type { Tour } from '@/data/types';
 import { avecAlpha, espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
@@ -29,6 +30,8 @@ interface Props {
   panneau?: ReactNode;
   /** Ce que lit un lecteur d'écran pour la donnée tracée (« Allure », « Cœur »…). */
   nomDonnee: string;
+  /** Les seuils de début des zones 2, 3, 4… dans l'unité de la donnée tracée : chaque barre prend alors une teinte de la couleur du sport, de plus en plus soutenue avec la zone. Sans seuils : une seule teinte. */
+  zones?: number[] | null;
   /** Le doigt glisse sur le mini-plan : la page ne doit pas défiler. */
   onGlisse?: (actif: boolean) => void;
 }
@@ -42,7 +45,7 @@ const HAUT_PLAN = 22;
 
 const borne = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-export function GrapheTours({ tours, couleur, altitude, valeurs, format, selection, onSelect, panneau, nomDonnee, onGlisse }: Props) {
+export function GrapheTours({ tours, couleur, altitude, valeurs, format, selection, onSelect, panneau, nomDonnee, onGlisse, zones }: Props) {
   const p = usePalette();
   const [largeur, setLargeur] = useState(0);
   const [niveau, setNiveau] = useState(0); // l'indice dans ZOOMS
@@ -176,6 +179,17 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
     return reperes.map((r, i) => ({ ...r, texte: i === 0 ? `${r.texte} km` : r.texte }));
   })();
 
+  // La teinte d'une barre : avec des zones, la couleur du sport de plus en plus soutenue de la zone 1 à la dernière (comme la légende des zones) ; le tour touché reste bien visible, les autres pâlissent.
+  const teinte = (valeur: number, choisi: boolean, plein: boolean): string => {
+    const hex = (a: number) => Math.round(a * 255).toString(16).padStart(2, '0');
+    if (zones && zones.length) {
+      const a = 0.25 + (indiceZone(valeur, zones) * 0.75) / zones.length;
+      if (selection == null) return couleur + hex(a);
+      return choisi ? couleur + hex(Math.max(a, 0.6)) : couleur + hex(a * 0.35);
+    }
+    return plein ? couleur : selection != null ? couleur + '40' : couleur + '99';
+  };
+
   // Un toucher : la barre sous le doigt (ou la plus proche, les tours courts sont très fins). Retoucher la barre choisie la désélectionne.
   const toucher = (e: GestureResponderEvent) => {
     if (!barres.length) return;
@@ -258,7 +272,7 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
               const plein = selection != null ? choisi : t.i === points[iMeilleur].i;
               return (
                 <G key={`${t.numero}-${i}`}>
-                  <Rect x={t.x0} y={HAUT - h} width={t.w} height={h} rx={3} fill={plein ? couleur : selection != null ? couleur + '40' : couleur + '99'} />
+                  <Rect x={t.x0} y={HAUT - h} width={t.w} height={h} rx={3} fill={teinte(t.valeur, choisi, plein)} stroke={choisi && zones && zones.length ? couleur : undefined} strokeWidth={choisi && zones && zones.length ? 2 : 0} />
                 </G>
               );
             })}
