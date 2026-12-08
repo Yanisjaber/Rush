@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ChoixCouleur } from '@/components/champs/ChampsFeuille';
+import { ChampDate } from '@/components/champs/ChampDate';
 import { ChampPeriode } from '@/components/champs/ChampPeriode';
 import { ChampTexte } from '@/components/champs/ChampTexte';
 import { MenuDeroulantChoix } from '@/components/menus/MenuDeroulantChoix';
@@ -88,7 +89,16 @@ export function ChampsNote({ f, change, sur = 'fond' }: { f: FormulaireNote; cha
           <MenuDeroulantChoix sur={sur} sansVide etiquette="Type de blessure" valeur={d.nature ?? ''} options={NATURES} onChoisir={(c) => maj({ nature: c })} />
           {d.nature === 'autre' ? precise('Nature de la blessure') : null}
           <MenuDeroulantChoix sur={sur} sansVide etiquette="Douleur" valeur={d.douleur ? String(d.douleur) : ''} options={DOULEURS} onChoisir={(c) => maj({ douleur: Number(c) })} />
-          {periode}
+          {/* Une blessure peut être terminée (une période) ou encore en cours : sans date de fin, elle dure jusqu'à ce qu'on la termine */}
+          <OngletsSegment
+            champ
+            taille={13}
+            etiquette="Durée de la blessure"
+            actuel={d.en_cours ? 'encours' : 'periode'}
+            onChoisir={(v) => maj({ en_cours: v === 'encours' ? true : undefined })}
+            onglets={[{ cle: 'periode', nom: 'Période' }, { cle: 'encours', nom: 'En cours' }]}
+          />
+          {d.en_cours ? <ChampDate etiquette="Depuis le" sur={sur} date={f.de} onChange={(iso) => change({ ...f, de: iso, a: iso })} /> : periode}
           {noteLibre}
         </>
       ) : null}

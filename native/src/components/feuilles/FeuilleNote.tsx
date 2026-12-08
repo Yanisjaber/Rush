@@ -7,8 +7,8 @@ import { LogoNote } from '@/components/ui/LogoNote';
 import { ZoneClavier } from '@/components/champs/ZoneClavier';
 import { fermerAvecGarde } from '@/hooks/useGardeSortie';
 import { TYPES_NOTE, validerNote, type FormulaireNote } from '@/data/calendrier/ajouts';
-import { couleurNote } from '@/data/calendrier/annotations';
-import { periodeCourte } from '@/data/outils/format';
+import { couleurNote, estEnCours } from '@/data/calendrier/annotations';
+import { dateIsoLocale, periodeCourte } from '@/data/outils/format';
 import { lignesDetail, nettoyerDetails, titreNote } from '@/data/sante/sante-notes';
 import { useAjouts } from '@/hooks/useAjouts';
 import { avecAlpha, espace, rayon } from '@/theme/couleurs';
@@ -58,7 +58,20 @@ export function FeuilleNote({ note, onFermer }: { note: Note | null; onFermer: (
 
   async function enregistrer() {
     if (!note || !f) return;
-    const r = validerNote(f, { de: String(note.from_date).slice(0, 10), a: String(note.to_date).slice(0, 10) });
+    const r = validerNote(f, { de: String(note.from_date).slice(0, 10), a: String(note.to_date).slice(0, 10) }, dateIsoLocale());
+    if (!r.ok) return setErreur(r.erreur);
+    setEnCours(true);
+    const e = await modifierNote(note.id, r.ligne);
+    setEnCours(false);
+    if (e) return setErreur(e);
+    onFermer();
+  }
+
+  // Terminer une blessure en cours : elle s'arrête aujourd'hui (elle devient une blessure avec une période)
+  async function terminer() {
+    if (!note) return;
+    const base = versFormulaire(note);
+    const r = validerNote({ ...base, a: dateIsoLocale(), details: { ...base.details, en_cours: undefined } });
     if (!r.ok) return setErreur(r.erreur);
     setEnCours(true);
     const e = await modifierNote(note.id, r.ligne);
@@ -125,6 +138,11 @@ export function FeuilleNote({ note, onFermer }: { note: Note | null; onFermer: (
               <Bouton petit variante="danger" onPress={confirmerSuppression}>
                 {enCours ? 'Suppression…' : 'Supprimer'}
               </Bouton>
+              {estEnCours(note) ? (
+                <Bouton petit variante="discret" onPress={terminer}>
+                  Terminer
+                </Bouton>
+              ) : null}
               <Bouton petit onPress={() => setMode('edition')}>
                 Modifier
               </Bouton>

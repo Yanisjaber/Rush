@@ -15,6 +15,8 @@ export interface DetailsNote {
   cote?: string;
   nature?: string;
   douleur?: number;
+  /** Une blessure encore ouverte : pas de date de fin, elle dure jusqu'à ce qu'on la termine (voir prolongerEnCours dans annotations.ts). */
+  en_cours?: boolean;
   // indisponible
   motif?: string;
   lieu?: string;
@@ -129,6 +131,7 @@ export function nettoyerDetails(type: string, d: unknown): DetailsNote | null {
     r.nature = cleDe(NATURES, s.nature);
     const n = Number(s.douleur);
     if (Number.isInteger(n) && n >= 1 && n <= 10) r.douleur = n;
+    if (s.en_cours === true) r.en_cours = true;
     if (r.nature === 'autre') r.autre = texteCourt(s.autre);
   } else if (type === 'indisponible') {
     r.motif = cleDe(MOTIFS, s.motif);
@@ -174,6 +177,7 @@ export function lignesDetail(n: Pick<Note, 'type' | 'text'> & { details?: Detail
     lignes.push({ etiquette: 'Côté', valeur: nomDe(COTES, d.cote) });
     lignes.push({ etiquette: 'Nature', valeur: d.nature === 'autre' ? (d.autre ?? 'Autre') : nomDe(NATURES, d.nature) });
     lignes.push({ etiquette: 'Douleur', valeur: d.douleur ? `${d.douleur} / 10 · ${niveauDouleur(d.douleur)}` : null });
+    lignes.push({ etiquette: 'Statut', valeur: d.en_cours ? 'En cours' : null });
   } else if (n.type === 'indisponible') {
     lignes.push({ etiquette: 'Entraînement possible', valeur: nomDe(ENTRAINEMENT_INDISPO, d.entrainement) });
     lignes.push({ etiquette: 'Lieu', valeur: d.lieu ?? null });

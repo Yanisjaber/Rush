@@ -17,3 +17,22 @@ export const couleurNote = (couleur: unknown, parDefaut = '#60a5fa'): string => 
 
 /** Le libellé d'une note : pour une maladie, une blessure ou une indisponibilité son titre (« Grippe », « Genou droit »), suivi de son texte ; pour une simple note, son texte. */
 export const libelleNote = (n: Pick<Note, 'type' | 'text' | 'details'>): string => (n.type === 'texte' || !n.type ? n.text || 'Note' : n.text ? `${titreNote(n)} : ${n.text}` : titreNote(n));
+
+/** Une blessure « en cours » : encore ouverte, sans date de fin (le détail `en_cours` de la note). */
+export const estEnCours = (n: Pick<Note, 'type' | 'details'>): boolean => n.type === 'blessure' && n.details?.en_cours === true;
+
+/**
+ * Une blessure en cours dure jusqu'à aujourd'hui : sa fin se prolonge chaque jour sans qu'on y touche. Renvoie les notes avec cette fin à jour (les autres sont inchangées)
+ * et les identifiants dont la fin enregistrée en base est en retard (à rafraîchir pour que le coach, qui lit la base, voie la blessure toujours ouverte).
+ */
+export function prolongerEnCours(notes: Note[], aujourdhui: string): { notes: Note[]; aRafraichir: string[] } {
+  const aRafraichir: string[] = [];
+  const suite = notes.map((n) => {
+    if (!estEnCours(n)) return n;
+    const fin = String(n.to_date).slice(0, 10);
+    if (fin >= aujourdhui) return n;
+    aRafraichir.push(n.id);
+    return { ...n, to_date: aujourdhui };
+  });
+  return { notes: suite, aRafraichir };
+}

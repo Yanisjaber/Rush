@@ -6,6 +6,7 @@ import { formulaireNoteVide, validerNote } from '@/data/calendrier/ajouts';
 import { useAjouts } from '@/hooks/useAjouts';
 import { useDateAjout } from '@/hooks/useDateAjout';
 import { useGardeSortie } from '@/hooks/useGardeSortie';
+import { dateIsoLocale } from '@/data/outils/format';
 
 // Ajouter une note (une ligne de day_notes) : une note, une maladie, une blessure ou une indisponibilité, avec le détail propre à chaque type et une période.
 export default function EcranAjoutNote() {
@@ -22,7 +23,7 @@ export default function EcranAjoutNote() {
   };
 
   async function enregistrer(): Promise<boolean> {
-    const r = validerNote(f);
+    const r = validerNote(f, undefined, dateIsoLocale());
     if (!r.ok) {
       setErreur(r.erreur);
       return false;

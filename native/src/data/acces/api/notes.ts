@@ -2,18 +2,26 @@ import { sb } from '../supabase';
 import type { Note } from '../../types';
 import type { LigneNote } from '../../calendrier/ajouts';
 import { COLONNES_NOTE, resultat, UUID, type Resultat } from './commun';
+import { prolongerEnCours } from '../../calendrier/annotations';
+import { dateIsoLocale } from '../../outils/format';
 
-/** Notes qui recouvrent la période et jours de repos de la période. */
+/**
+ * Notes qui recouvrent la période et jours de repos de la période. Une blessure « en cours » (sans date de fin) recouvre toute période qui commence après son début :
+ * sa fin est ramenée à aujourd'hui, et la fin enregistrée est rafraîchie en base (sans attendre le résultat) pour que le coach la voie encore ouverte.
+ */
 export async function chargerAnnotations(userId: string, debutIso: string, finIso: string): Promise<Resultat<{ notes: Note[]; repos: string[] }>> {
   const [notes, repos] = await Promise.all([
-    sb.from('day_notes').select(COLONNES_NOTE).eq('user_id', userId).lte('from_date', finIso).gte('to_date', debutIso).order('from_date', { ascending: true }).limit(300),
+    sb.from('day_notes').select(COLONNES_NOTE).eq('user_id', userId).lte('from_date', finIso).or(`to_date.gte.${debutIso},details->>en_cours.eq.true`).order('from_date', { ascending: true }).limit(300),
     sb.from('rest_day').select('iso_date').eq('user_id', userId).gte('iso_date', debutIso).lte('iso_date', finIso).limit(400),
   ]);
   if (notes.error || repos.error) {
     console.error('[app/api] annotations', notes.error?.code || repos.error?.code || '');
     return { data: null, erreur: 'Impossible de charger tes notes.' };
   }
-  return { data: { notes: (notes.data as unknown as Note[]) || [], repos: ((repos.data as { iso_date: string }[]) || []).map((r) => r.iso_date) }, erreur: '' };
+  const aujourdhui = dateIsoLocale();
+  const prolongees = prolongerEnCours((notes.data as unknown as Note[]) || [], aujourdhui);
+  for (const id of prolongees.aRafraichir) void sb.from('day_notes').update({ to_date: aujourdhui }).eq('user_id', userId).eq('id', id);
+  return { data: { notes: prolongees.notes.filter((n) => String(n.to_date).slice(0, 10) >= debutIso), repos: ((repos.data as { iso_date: string }[]) || []).map((r) => r.iso_date) }, erreur: '' };
 }
 
 /** Écrit une note (ligne validée par validerNote) dans day_notes. */

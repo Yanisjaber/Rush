@@ -413,17 +413,20 @@ const enJours = (iso: string): number => Math.round(Date.UTC(Number(iso.slice(0,
 
 /** Vérifie une note : un texte (obligatoire pour une simple note), une couleur, une période de 90 jours au plus ; le détail est nettoyé selon le type (voir nettoyerDetails).
  * `periodeInitiale` : la période d'une note déjà enregistrée qu'on modifie. Si on n'y touche pas, la limite de 90 jours ne s'applique pas (une ancienne note plus longue reste modifiable). */
-export function validerNote(f: FormulaireNote, periodeInitiale?: { de: string; a: string }): Resultat<LigneNote> {
+export function validerNote(f: FormulaireNote, periodeInitiale?: { de: string; a: string }, aujourdhui?: string): Resultat<LigneNote> {
   if (!TYPES_NOTE.some((t) => t.cle === f.type)) return { ok: false, erreur: 'Choisis un type.' };
-  if (!dateValide(f.de) || !dateValide(f.a)) return { ok: false, erreur: 'Choisis des dates valides.' };
-  if (f.a < f.de) return { ok: false, erreur: 'La fin ne peut pas être avant le début.' };
-  const periodeInchangee = !!periodeInitiale && periodeInitiale.de === f.de && periodeInitiale.a === f.a;
-  if (!periodeInchangee && enJours(f.a) - enJours(f.de) + 1 > JOURS_MAX_NOTE) return { ok: false, erreur: `Une période dure ${JOURS_MAX_NOTE} jours au plus.` };
+  // Une blessure « en cours » n'a pas de date de fin saisie : on enregistre aujourd'hui (ou le début s'il est plus tard) ; l'app la prolonge ensuite chaque jour (annotations.ts)
+  const enCours = f.type === 'blessure' && f.details?.en_cours === true;
+  if (!dateValide(f.de) || (!enCours && !dateValide(f.a))) return { ok: false, erreur: 'Choisis des dates valides.' };
+  const fin = enCours ? (aujourdhui && dateValide(aujourdhui) && aujourdhui > f.de ? aujourdhui : f.de) : f.a;
+  if (fin < f.de) return { ok: false, erreur: 'La fin ne peut pas être avant le début.' };
+  const periodeInchangee = !!periodeInitiale && periodeInitiale.de === f.de && periodeInitiale.a === fin;
+  if (!enCours && !periodeInchangee && enJours(fin) - enJours(f.de) + 1 > JOURS_MAX_NOTE) return { ok: false, erreur: `Une période dure ${JOURS_MAX_NOTE} jours au plus.` };
   const texte = String(f.texte ?? '').trim();
   if (texte.length > TEXTE_MAX_NOTE) return { ok: false, erreur: `Le texte est trop long (${TEXTE_MAX_NOTE} caractères au plus).` };
   if (f.type === 'texte' && !texte) return { ok: false, erreur: 'Écris ta note.' };
   if (!COULEUR.test(String(f.couleur ?? ''))) return { ok: false, erreur: 'Choisis une couleur.' };
-  return { ok: true, ligne: { type: f.type, text: texte || null, color: f.couleur, from_date: f.de, to_date: f.a, details: nettoyerDetails(f.type, f.details) } };
+  return { ok: true, ligne: { type: f.type, text: texte || null, color: f.couleur, from_date: f.de, to_date: fin, details: nettoyerDetails(f.type, f.details) } };
 }
 
 // --- Sortie déjà faite ---------------------------------------------------------------------------------------------------
