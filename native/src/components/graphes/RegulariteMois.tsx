@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRef } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import type { CaseRegularite } from '@/data/bilan/synthese';
 import { couleurSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
@@ -22,23 +23,41 @@ const OPACITES = [1, 0.35, 0.6, 1];
 
 export function RegulariteMois({ parMois, dernierMois, selection = null, onSelection, etiquette }: Props) {
   const p = usePalette();
+  // Les cases sont de simples vues (372 boutons ralentissaient l'écran) : un seul capteur par ligne retrouve la case touchée d'après sa position.
+  // Un toucher qui bouge de plus de 8 pt est un défilement, pas un choix.
+  const largeurs = useRef<number[]>([]);
+  const depart = useRef<{ x: number; y: number } | null>(null);
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={etiquette} style={styles.liste}>
       {parMois.slice(0, dernierMois + 1).map((m, i) => (
         <View key={i} style={styles.ligne}>
           <Text style={[typo.micro, styles.mois, { color: p.texteMuet }]}>{LETTRES[i]}</Text>
-          <View style={styles.jours}>
+          <View
+            style={styles.jours}
+            onLayout={(e) => {
+              largeurs.current[i] = e.nativeEvent.layout.width;
+            }}
+            onTouchStart={(e) => {
+              depart.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
+            }}
+            onTouchEnd={(e) => {
+              const d = depart.current;
+              depart.current = null;
+              const l = largeurs.current[i];
+              if (!onSelection || !d || !l || Math.abs(e.nativeEvent.pageX - d.x) > 8 || Math.abs(e.nativeEvent.pageY - d.y) > 8) return;
+              const jour = Math.min(30, Math.max(0, Math.floor((e.nativeEvent.locationX / l) * 31)));
+              const c = m.cases[jour];
+              if (!c || c.vide) return;
+              onSelection(selection?.mois === i && selection.jour === jour ? null : { mois: i, jour });
+            }}
+          >
             {Array.from({ length: 31 }, (_, d) => {
               const c = m.cases[d];
               const choisie = selection?.mois === i && selection.jour === d;
-              const touchable = !!onSelection && !!c && !c.vide;
               return (
-                <Pressable
+                <View
                   key={d}
-                  disabled={!touchable}
-                  onPress={() => onSelection?.(choisie ? null : { mois: i, jour: d })}
-                  hitSlop={2}
-                  accessible={false}
+                  pointerEvents="none"
                   style={[
                     styles.case,
                     {

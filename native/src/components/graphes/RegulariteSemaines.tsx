@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRef } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import type { LigneSemaines } from '@/data/bilan/tout';
 import { couleurSport } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
@@ -19,21 +20,38 @@ const OPACITES = [1, 0.35, 0.6, 1];
 
 export function RegulariteSemaines({ lignes, selection, onSelection, etiquette }: Props) {
   const p = usePalette();
+  // Cases en simples vues (530 boutons ralentissaient l'écran) : un seul capteur par ligne retrouve la case touchée d'après sa position ; bouger de plus de 8 pt = défilement
+  const largeurs = useRef<number[]>([]);
+  const depart = useRef<{ x: number; y: number } | null>(null);
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={etiquette} style={styles.liste}>
       {lignes.map((l, i) => (
         <View key={l.annee} style={styles.ligne}>
           <Text numberOfLines={1} style={[typo.micro, styles.annee, { color: p.texteMuet }]}>{`'${String(l.annee).slice(2)}`}</Text>
-          <View style={styles.semaines}>
+          <View
+            style={styles.semaines}
+            onLayout={(e) => {
+              largeurs.current[i] = e.nativeEvent.layout.width;
+            }}
+            onTouchStart={(e) => {
+              depart.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
+            }}
+            onTouchEnd={(e) => {
+              const d = depart.current;
+              depart.current = null;
+              const w = largeurs.current[i];
+              if (!d || !w || Math.abs(e.nativeEvent.pageX - d.x) > 8 || Math.abs(e.nativeEvent.pageY - d.y) > 8) return;
+              const s = Math.min(52, Math.max(0, Math.floor((e.nativeEvent.locationX / w) * 53)));
+              if (l.cases[s]?.vide) return;
+              onSelection(selection?.mois === i && selection.jour === s ? null : { mois: i, jour: s });
+            }}
+          >
             {l.cases.map((c, s) => {
               const choisie = selection?.mois === i && selection.jour === s;
               return (
-                <Pressable
+                <View
                   key={s}
-                  disabled={c.vide}
-                  onPress={() => onSelection(choisie ? null : { mois: i, jour: s })}
-                  hitSlop={2}
-                  accessible={false}
+                  pointerEvents="none"
                   style={[
                     styles.case,
                     {
