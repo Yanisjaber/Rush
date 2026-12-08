@@ -63,7 +63,7 @@ export function TuilesRecords({ records, recordsAutre, portee, annee, maintenant
               accessibilityRole="button"
               accessibilityState={{ expanded: actif }}
               accessibilityLabel={`${x.libelle}, ${texteRecordSimple(x.top[0].valeur, x.unite)}. Voir le détail`}
-              style={[styles.tuileMini, { backgroundColor: p.surface, borderTopColor: couleur }, actif && { borderColor: p.texte, borderWidth: 1.5, borderTopWidth: 3, borderTopColor: couleur }]}
+              style={[styles.tuileMini, largeurTuile(records.length), { backgroundColor: p.surface, borderTopColor: couleur }, actif && { borderColor: p.texte, borderWidth: 1.5, borderTopWidth: 3, borderTopColor: couleur }]}
             >
               <Text numberOfLines={2} style={[styles.nomMini, { color: p.texteDoux }]}>
                 {NOM_TUILE[x.cle] ?? x.libelle}
@@ -141,6 +141,9 @@ export function TuilesRecords({ records, recordsAutre, portee, annee, maintenant
     </>
   );
 }
+
+/** Quatre tuiles par rangée ; avec 1, 2 ou 3 tuiles seulement, elles se partagent toute la largeur (écart de 8 pt entre elles). */
+const largeurTuile = (n: number): { width: `${number}%` } | null => (n === 1 ? { width: '100%' } : n === 2 ? { width: '48.8%' } : n === 3 ? { width: '31.8%' } : null);
 
 const styles = StyleSheet.create({
   mini: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
