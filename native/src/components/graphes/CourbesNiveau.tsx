@@ -18,6 +18,8 @@ interface Props {
   courbes: CourbeSport[];
   /** La couleur de chaque sport (par famille). */
   couleurs: Record<string, string>;
+  /** Combien de trimestres tiennent dans la largeur de l'écran (20 par défaut ; 4 pour une seule année, qui remplit alors la largeur). */
+  visibles?: number;
   /** Le trimestre touché (rang dans `trimestres`), ou null. */
   selection: number | null;
   onSelection: (index: number | null) => void;
@@ -39,14 +41,14 @@ const faits = (pt: { heures: number; charge: number; records: number }): string 
 
 const y = (note: number): number => H + ((100 - note) / 100) * (HAUTEUR - H - B);
 
-export function CourbesNiveau({ trimestres, courbes, couleurs, selection, onSelection }: Props) {
+export function CourbesNiveau({ trimestres, courbes, couleurs, selection, onSelection, visibles = TRIMESTRES_VISIBLES }: Props) {
   const p = usePalette();
   const defilement = useRef<ScrollViewInstance>(null);
   const [largeur, setLargeur] = useState(LARGEUR_DEFAUT);
   const n = trimestres.length;
   // La zone qui défile : 20 trimestres tiennent dans l'écran, les autres sont derrière (à gauche, plus anciens)
   const visible = Math.max(80, largeur - G);
-  const pas = (visible - 2 * MARGE) / (TRIMESTRES_VISIBLES - 1);
+  const pas = (visible - 2 * MARGE) / (visibles - 1);
   const x = (i: number): number => MARGE + i * pas;
   const contenu = Math.max(visible, 2 * MARGE + Math.max(0, n - 1) * pas);
   const rang = new Map(trimestres.map((t, i) => [t, i]));

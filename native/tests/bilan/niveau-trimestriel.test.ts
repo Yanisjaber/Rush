@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ActiviteBilan } from '../../src/data/bilan/bilan.ts';
-import { fenetre, moisDuTrimestre, nomTrimestre, notesTrimestrielles, trimestreDe } from '../../src/data/bilan/niveau-trimestriel.ts';
+import { fenetre, fenetreAnnee, moisDuTrimestre, nomTrimestre, notesTrimestrielles, trimestreDe } from '../../src/data/bilan/niveau-trimestriel.ts';
 
 const act = (iso: string, duree_min: number, extra: Partial<ActiviteBilan> = {}): ActiviteBilan => ({
   id: iso + duree_min + (extra.famille ?? ''),
@@ -98,4 +98,15 @@ test('« Autres » n\'a pas de courbe : ski, trek… n\'ont aucun rapport entre 
 test('noms', () => {
   assert.equal(nomTrimestre('2026-T1'), 'T1 2026');
   assert.equal(moisDuTrimestre('2026-T3'), 'juil. – sept.');
+});
+
+test('fenetreAnnee : les 4 trimestres d\'une année, la note reste celle de tout l\'historique, un sport sans séance cette année disparaît', () => {
+  const maintenant = new Date(2026, 5, 15, 12);
+  const courbes = notesTrimestrielles([act('2024-02-10', 600), act('2025-05-10', 300), act('2025-11-10', 300, { sport: 'velo', famille: 'velo' })], maintenant);
+  const v = fenetreAnnee(courbes, 2025, maintenant);
+  assert.deepEqual(v.trimestres, ['2025-T1', '2025-T2', '2025-T3', '2025-T4']);
+  assert.equal(v.courbes.find((c) => c.famille === 'course')?.points.length, 4);
+  assert.equal(v.courbes.find((c) => c.famille === 'velo')?.points.length, 1); // le vélo ne commence qu'au T4
+  assert.deepEqual(fenetreAnnee(courbes, 2026, maintenant).trimestres, ['2026-T1', '2026-T2']); // l\'année en cours s\'arrête au trimestre en cours
+  assert.deepEqual(fenetreAnnee(courbes, 2020, maintenant).courbes, []);
 });

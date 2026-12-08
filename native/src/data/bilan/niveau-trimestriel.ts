@@ -109,6 +109,14 @@ export function fenetre(courbes: readonly CourbeSport[], nb: number | null, main
   return { trimestres, courbes: courbes.map((c) => ({ ...c, points: c.points.filter((p) => garde.has(p.trimestre)) })).filter((c) => c.points.length > 0) };
 }
 
+/** Les trimestres d'une seule année (4, ou moins pour l'année en cours) ; les notes restent celles de tout l'historique : 100 = ton meilleur trimestre, quelle que soit son année. Un sport sans séance cette année n'a plus de courbe. */
+export function fenetreAnnee(courbes: readonly CourbeSport[], annee: number, maintenant: Date): { trimestres: string[]; courbes: CourbeSport[] } {
+  const tout = fenetre(courbes, null, maintenant);
+  const trimestres = tout.trimestres.filter((t) => t.startsWith(`${annee}-`));
+  const garde = new Set(trimestres);
+  return { trimestres, courbes: tout.courbes.map((c) => ({ ...c, points: c.points.filter((p) => garde.has(p.trimestre)) })).filter((c) => c.points.length > 0) };
+}
+
 const MOIS_DU_TRIMESTRE = ['janv. – mars', 'avril – juin', 'juil. – sept.', 'oct. – déc.'];
 /** « T1 2026 » */
 export const nomTrimestre = (t: string): string => `T${t.slice(6, 7)} ${t.slice(0, 4)}`;

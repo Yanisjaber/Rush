@@ -57,7 +57,7 @@ import { useRecordsVelo } from '@/hooks/useRecordsVelo';
 import { useHistoriqueProgression, useSeriesForceProgression } from '@/hooks/useHistoriqueProgression';
 import { useReferences } from '@/hooks/useReferences';
 import { useMenu } from '@/stores/menu';
-import { fenetre as fenetreNiveau, notesTrimestrielles } from '@/data/bilan/niveau-trimestriel';
+import { fenetre as fenetreNiveau, fenetreAnnee as fenetreNiveauAnnee, notesTrimestrielles } from '@/data/bilan/niveau-trimestriel';
 import { CourbeFormeLongue } from '@/components/graphes/CourbeFormeLongue';
 import { conditionDesSeances, conditionParSemaine } from '@/data/bilan/forme-longue';
 import { useRecordsNiveau } from '@/hooks/useRecordsNiveau';
@@ -137,7 +137,7 @@ export default function Bilan() {
   const annee = useDeferredValue(anneeChoisie);
   const toutDiffere = useDeferredValue(toutTemps);
   // « Tout » (menu de l'année) : le Résumé et le Rythme lisent tout l'historique au lieu d'une année ; ailleurs (Progrès), l'année choisie reste celle du menu
-  const modeTout = toutDiffere && (onglet === 'resume' || onglet === 'rythme' || onglet === 'records');
+  const modeTout = toutDiffere && (onglet === 'resume' || onglet === 'rythme' || onglet === 'records' || onglet === 'progres');
   const deLaVue = (acts: ActiviteBilan[]): ActiviteBilan[] => (modeTout ? activitesTout(acts, maintenant) : activitesAnnee(acts, annee, maintenant));
   // Progrès : l'historique long et le carnet de force ne se chargent qu'à la première ouverture de l'onglet
   // L'ancien Progrès (niveaux par année, formules maison) est remplacé par le niveau mois par mois, factuel (14 nov.) : ses calculs ne se lancent plus.
@@ -359,18 +359,22 @@ export default function Bilan() {
   // Le niveau global de la natation : la vitesse, l'endurance, la régularité et le volume de l'année, et la forme semaine par semaine
   const niveauNatation = useMemo(() => (progresOuvert && filtre === 'natation' ? niveauGlobalNatation(filtrees, maintenant) : null), [progresOuvert, filtre, filtrees, maintenant]);
   const formeNatation = useMemo(() => (niveauNatation ? formeNatationParSemaine(filtrees, annee, maintenant) : null), [niveauNatation, filtrees, annee, maintenant]);
-  // L'année choisie en haut ne sert que s'il y a un niveau global à lire (vélo, course, musculation ou natation) ; sinon elle reste affichée mais grisée
-  const anneeInutile = onglet === 'progres' && !(niveauNatation || progres.some(({ prog }) => (prog.famille === 'velo' && niveauGlobalVelo) || (prog.famille === 'course' && niveauCourse) || (prog.famille === 'muscu' && niveauMuscu)));
 
   // Le niveau trimestre par trimestre : heures, charge et records de chaque trimestre, sport par sport (data/bilan/niveau-trimestriel.ts)
   const [selNiveau, setSelNiveau] = useState<number | null>(null);
   // La courbe de forme (la condition, ta charge lissée sur ~6 semaines) : calculée à la volée sur les séances du filtre, avec la même formule que la base (data/bilan/forme-longue.ts).
   // Sur « Tous », le résultat colle à la base : 16,1 aujourd'hui des deux côtés, 0,3 point d'écart moyen sur 3 300 jours (le seul écart vient des données écartées, que la base retire).
   const [selForme, setSelForme] = useState<number | null>(null);
-  const semainesForme = useMemo(() => (niveauOuvert ? conditionParSemaine(conditionDesSeances(filtrees, maintenant)) : []), [niveauOuvert, filtrees, maintenant]);
+  const semainesForme = useMemo(() => {
+    if (!niveauOuvert) return [];
+    const toutes = conditionParSemaine(conditionDesSeances(filtrees, maintenant));
+    // Une année : ses semaines seulement (la forme, elle, garde son historique : elle est lissée sur ~6 semaines)
+    return modeTout ? toutes : toutes.filter((s) => s.lundi.startsWith(`${annee}-`));
+  }, [niveauOuvert, filtrees, maintenant, modeTout, annee]);
   const recordsNiveau = useRecordsNiveau(niveauOuvert, toutes); // les records de puissance, d'allure et de plus longue sortie, tous sports (le filtre ne choisit que les courbes affichées)
   const courbesNiveau = useMemo(() => (niveauOuvert && recordsNiveau.records ? notesTrimestrielles(filtrees, maintenant, recordsNiveau.records) : []), [niveauOuvert, filtrees, maintenant, recordsNiveau.records]);
-  const vueNiveau = useMemo(() => fenetreNiveau(courbesNiveau, null, maintenant), [courbesNiveau, maintenant]);
+  // Progrès : « Tout » montre tout l'historique, une année ne montre que ses 4 trimestres et ses semaines (les notes restent celles de tout l'historique)
+  const vueNiveau = useMemo(() => (modeTout ? fenetreNiveau(courbesNiveau, null, maintenant) : fenetreNiveauAnnee(courbesNiveau, annee, maintenant)), [courbesNiveau, maintenant, modeTout, annee]);
   const couleursNiveau = useMemo(() => Object.fromEntries(vueNiveau.courbes.map((c) => [c.famille, couleurSport(p, c.famille)])), [vueNiveau, p]);
   useEffect(() => {
     setSelNiveau(null);
@@ -406,15 +410,14 @@ export default function Bilan() {
           Bilan {modeTout ? 'de tout l\'historique' : annee}
         </Text>
         <View style={styles.entete}>
-          {/* Sur Progrès, l'année ne sert qu'au niveau global du vélo (niveau, point cerclé, piliers et courbe jusqu'à cette année). Sans lui, elle reste affichée
-              mais grisée et non touchable, pour que les onglets ne bougent pas */}
-          <View style={[styles.zoneAnnee, anneeInutile ? styles.anneeMasquee : null]} pointerEvents={anneeInutile ? 'none' : 'auto'} accessibilityElementsHidden={anneeInutile} importantForAccessibility={anneeInutile ? 'no-hide-descendants' : 'auto'}>
+          {/* L'année choisie sert partout : Résumé, Rythme, Records, et Progrès (les trimestres et la forme de cette année) ; « Tout » prend tout l'historique */}
+          <View style={styles.zoneAnnee}>
             <MenuMesure
               gras
               petite
               etiquette="Année"
-              valeur={toutTemps && (onglet === 'resume' || onglet === 'rythme' || onglet === 'records') ? 'tout' : String(anneeChoisie)}
-              options={[...(onglet === 'resume' || onglet === 'rythme' || onglet === 'records' ? [{ cle: 'tout', nom: 'Tout' }] /* court : « Tous temps » pousserait le sélecteur d'onglets hors de l'écran */ : []), ...annees.map((a) => ({ cle: String(a), nom: String(a) }))]}
+              valeur={toutTemps ? 'tout' : String(anneeChoisie)}
+              options={[{ cle: 'tout', nom: 'Tout' } /* court : « Tous temps » pousserait le sélecteur d'onglets hors de l'écran */, ...annees.map((a) => ({ cle: String(a), nom: String(a) }))]}
               onChoisir={(c) => {
                 setToutTemps(c === 'tout');
                 if (c !== 'tout') setAnneeChoisie(Number(c));
@@ -865,7 +868,7 @@ export default function Bilan() {
                 <>
                   <Bloc titre="Niveau trimestre par trimestre">
                     <View style={{ gap: espace.e3 }}>
-                      <CourbesNiveau trimestres={vueNiveau.trimestres} courbes={vueNiveau.courbes} couleurs={couleursNiveau} selection={selNiveau} onSelection={setSelNiveau} />
+                      <CourbesNiveau visibles={modeTout ? undefined : Math.max(2, vueNiveau.trimestres.length)} trimestres={vueNiveau.trimestres} courbes={vueNiveau.courbes} couleurs={couleursNiveau} selection={selNiveau} onSelection={setSelNiveau} />
                     </View>
                   </Bloc>
                   {semainesForme.length > 1 ? (
@@ -879,7 +882,9 @@ export default function Bilan() {
                   <Text style={[typo.corps, { color: p.texteDoux }]}>
                     {filtre === 'autre'
                       ? "Pas de niveau pour « Autres » : ce groupe réunit des sports très différents (ski, randonnée…), on ne peut pas les comparer entre eux. Choisis un sport précis dans le filtre."
-                      : "Pas encore d'heures d'entraînement pour ce filtre."}
+                      : !modeTout && courbesNiveau.length
+                        ? `Pas d'entraînement en ${annee} pour ce filtre. Choisis une autre année, ou « Tout ».`
+                        : "Pas encore d'heures d'entraînement pour ce filtre."}
                   </Text>
                 </Bloc>
               )
@@ -896,7 +901,6 @@ const styles = StyleSheet.create({
   // La pastille de l'année est centrée entre le bord de la page (la marge de 16 pt est reprise) et les onglets à sa droite
   // Largeur fixe : « Tout » et « 2026 » n'ont pas la même, et un menu qui change de largeur fait bouger la rangée d'onglets (elle prend la place restante)
   zoneAnnee: { width: 88, alignItems: 'center', marginRight: espace.e2 },
-  anneeMasquee: { opacity: 0.3 },
   titreInvisible: { position: 'absolute', width: 1, height: 1, opacity: 0 },
   page: { flex: 1 },
   contenu: { paddingHorizontal: MARGE_PAGE, paddingTop: HAUT_PAGE, gap: espace.e4 },
