@@ -7,6 +7,8 @@ import { MenuMesure } from '@/components/menus/MenuMesure';
 import { CourbeEfforts } from '@/components/graphes/CourbeEfforts';
 import { CarteWattsKilo } from '@/components/bilan/CarteWattsKilo';
 import { LectureEffort } from '@/components/graphes/LectureEffort';
+import { useWattsKilo } from '@/hooks/useWattsKilo';
+import { poidsALaDate } from '@/data/bilan/watts-kilo';
 import { indexDureeProche, recordsBasiquesVelo, SIGNAUX_VELO, texteDuree, wattsParKg, type CleSignal, type PointCourbe, type SortieVelo } from '@/data/bilan/records';
 import { texteRecordSimple, EnAnnee, enAnnee } from '@/data/bilan/records-texte';
 import { formatDateLongue } from '@/data/outils/format';
@@ -73,7 +75,9 @@ export function OngletRecordsVelo({ portee, annee, maintenant, sorties, poids, c
   const point = indexChoisi >= 0 ? courbe[indexChoisi] : null;
   const pointAutre = point ? autre.find((x) => x.duree === point.duree) : undefined;
   const meilleur = point?.top[0];
-  const wkg = meilleur && signal === 'puissance' ? wattsParKg(meilleur.valeur, poids) : null;
+  // Le poids de l'époque de l'effort (la pesée la plus proche de sa date), pas celui d'aujourd'hui : sans pesée à moins de deux mois, pas de W/kg plutôt qu'un chiffre faux
+  const { pesees } = useWattsKilo(true);
+  const wkg = meilleur && signal === 'puissance' ? wattsParKg(meilleur.valeur, poidsALaDate(pesees, meilleur.iso, poids)) : null;
   const cmpEffort = meilleur ? comparaison(meilleur.valeur, pointAutre?.top[0]?.valeur, info.unite) : null;
   // Le podium de la durée touchée : jusqu'à 30 séances, demandées au serveur ; en attendant, les trois de la courbe
   const podiumLong = usePodium(signal, point?.duree ?? null, portee === 'annee' ? annee : null);
