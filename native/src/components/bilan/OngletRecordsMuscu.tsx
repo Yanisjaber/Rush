@@ -9,17 +9,17 @@ import { Bouton } from '@/components/ui/Bouton';
 import { LectureEffort } from '@/components/graphes/LectureEffort';
 import { SelecteurExercice } from '@/components/menus/SelecteurExercice';
 import { activitesAnnee, type ActiviteBilan } from '@/data/bilan/bilan';
-import { indexDureeProche, type EntreeCourbe } from '@/data/bilan/records';
-import { classementRepetitions, courbeForce, exercicesDuCarnet, recordsExercice, recordsSeanceMuscu, REPETITIONS_COURBE_MAX, seriesDeLAnnee, type RecordsExercice } from '@/data/bilan/records-muscu';
-import { EnAnnee, enAnnee, texteRecordSimple, texteValeurRecord } from '@/data/bilan/records-texte';
+import { indexDureeProche } from '@/data/bilan/records';
+import { classementRepetitions, courbeForce, exercicesDuCarnet, recordsSeanceMuscu, REPETITIONS_COURBE_MAX, seriesDeLAnnee } from '@/data/bilan/records-muscu';
+import { EnAnnee, enAnnee, texteRecordSimple } from '@/data/bilan/records-texte';
 import { formatDateLongue } from '@/data/outils/format';
 import type { SerieForce } from '@/data/types';
 import { couleurSport } from '@/theme/sports';
-import { police, typo } from '@/theme/typo';
+import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// L'onglet Records de la musculation : tes records de séance (mini tuiles : tonnage, séries, répétitions, charge la plus lourde, durée), puis tes records par exercice
-// (1RM estimé, charge max, répétitions max, volume de séance : on choisit l'exercice et la mesure dans deux menus), avec le classement des séances, puis la courbe de tes meilleurs efforts (la charge la plus lourde tenue pour 1 à 12 répétitions, qu'on touche pour lire un nombre de répétitions et voir son classement).
+// L'onglet Records de la musculation : tes records de séance (mini tuiles : durée, tonnage, séries, répétitions), puis « Meilleurs efforts » : la charge la plus lourde tenue
+// pour 1 à 12 répétitions sur l'exercice choisi, avec le classement des séances pour le nombre de répétitions touché, et le bouton vers la page des 1RM estimés.
 // Les séries viennent du carnet de force ; l'année choisie ou « Tout » (tout l'historique) change la période, et chaque record dit ce que vaut l'autre.
 interface Props {
   portee: 'annee' | 'tout';
@@ -45,13 +45,6 @@ const AXE_REPETITIONS: AxeCourbe = {
 /** Le point montré au départ : 5 répétitions (la série de force classique). */
 const REPETITIONS_DEPART = 5;
 
-type MesureExercice = keyof RecordsExercice;
-const MESURES_EXERCICE: { cle: MesureExercice; nom: string }[] = [
-  { cle: 'rm', nom: '1RM estimé' },
-  { cle: 'poids', nom: 'Charge max' },
-  { cle: 'reps', nom: 'Répétitions' },
-  { cle: 'volume', nom: 'Volume de séance' },
-];
 
 /** Les tuiles « Charge max » et « Charge » (TSS) ne sont pas affichées dans les records de séance. */
 const sansCharge = (r: { cle: string }): boolean => r.cle !== 'poids' && r.cle !== 'tss';
@@ -64,7 +57,6 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
   const router = useRouter();
   const couleur = couleurSport(p, 'muscu');
   const [exerciceChoisi, setExerciceChoisi] = useState<string | null>(null);
-  const mesure: MesureExercice = 'rm'; // le bloc « Par exercice » est supprimé : le classement reste sur le 1RM estimé
   const [repsChoisies, setRepsChoisies] = useState<number | null>(null); // le nombre de répétitions touché sur la courbe ; null : 5
 
   const sortiesAnnee = useMemo(() => activitesAnnee(toutes, annee, maintenant), [toutes, annee, maintenant]);
@@ -77,8 +69,6 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
   // Les exercices de la période (le plus pratiqué d'abord) ; celui qu'on avait choisi reste si la période l'a encore, sinon le premier
   const exercices = useMemo(() => exercicesDuCarnet(seriesPortee), [seriesPortee]);
   const exercice = exercices.find((e) => e.cle === exerciceChoisi) ?? exercices[0] ?? null;
-  const records = useMemo(() => (exercice ? recordsExercice(seriesPortee, exercice.cle) : null), [exercice, seriesPortee]);
-  const recordsAutre = useMemo(() => (exercice ? recordsExercice(seriesAutre, exercice.cle) : null), [exercice, seriesAutre]);
   // La courbe des meilleurs efforts de l'exercice : la période choisie, et l'autre en pointillés
   const courbe = useMemo(() => (exercice ? courbeForce(seriesPortee, exercice.cle) : []), [exercice, seriesPortee]);
   const courbeAutre = useMemo(() => (exercice ? courbeForce(seriesAutre, exercice.cle) : []), [exercice, seriesAutre]);
@@ -101,10 +91,6 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
   const meilleurPoint = point?.top[0];
   const pointAutre = point ? courbeAutre.find((x) => x.duree === point.duree) : undefined;
   const classementReps = useMemo(() => (exercice && point ? classementRepetitions(seriesPortee, exercice.cle, point.duree) : []), [exercice, point, seriesPortee]);
-  const mesureInfo = MESURES_EXERCICE.find((m) => m.cle === mesure) ?? MESURES_EXERCICE[0];
-  const record = records?.[mesure] ?? null;
-  const recordAutre = recordsAutre?.[mesure] ?? null;
-  const classement: EntreeCourbe[] = (record?.top ?? []).filter((e): e is typeof e & { id: string } => !!e.id).map((e) => ({ valeur: e.valeur, id: e.id, nom: e.detail ? `${e.nom} · ${e.detail}` : e.nom, iso: e.iso }));
 
   /** Ce que vaut l'autre période : une coche quand c'est le même record. */
   const comparaison = (a: number | undefined, b: number | undefined, unite: string): { texte: string; ok: boolean } | null => {
@@ -117,7 +103,6 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
     if (Math.abs(a - b) < 1e-9) return null; // en « Tout », pas de « Fait cette année » quand c'est le même record
     return { texte: `${EnAnnee(annee, maintenant)} : ${texteRecordSimple(b, unite)}`, ok: false };
   };
-  const cmp = record?.top[0] ? comparaison(record.top[0].valeur, recordAutre?.top[0]?.valeur, record.unite) : null;
   const cmpPoint = meilleurPoint ? comparaison(meilleurPoint.valeur, pointAutre?.top[0]?.valeur, 'kg') : null;
 
   if (!basiques.length && !exercice) {
@@ -189,8 +174,5 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
 
 const styles = StyleSheet.create({
   entete: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
-  lecture: { gap: 2 },
-  valeur: { fontFamily: police.titre800, fontSize: 34, lineHeight: 38, fontVariant: ['tabular-nums'] },
-  explication: { marginBottom: 10 },
   lectureCourbe: { alignItems: 'center', gap: 2, marginTop: 10 },
 });
