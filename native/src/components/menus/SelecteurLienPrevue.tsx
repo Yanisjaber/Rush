@@ -41,10 +41,8 @@ export function SelecteurLienPrevue({ lien, couleur }: { lien: LienPrevue; coule
           <Text accessibilityRole="header" style={[typo.titre3, { color: p.texte }]}>
             Lier à une séance prévue
           </Text>
-          <Text style={[typo.petit, { color: p.texteDoux }]}>Même sport, 7 jours avant et après. Les séances déjà liées à une autre sortie ne sont pas proposées.</Text>
           <ScrollView style={{ maxHeight: 380 }} contentContainerStyle={{ gap: 8, paddingVertical: 4 }} showsVerticalScrollIndicator={false}>
             {!lien.pret ? <Text style={[typo.corps, { color: p.texteDoux }]}>Chargement…</Text> : null}
-            {lien.pret && lien.candidates.length === 0 ? <Text style={[typo.corps, { color: p.texteDoux }]}>Aucune séance prévue du même sport à proximité.</Text> : null}
             {lien.candidates.map((c) => {
               const choisie = c.id === lien.selection;
               const detail = [Number(c.duration) > 0 ? formatDuree(Number(c.duration) * 60) : null, Number(c.km) > 0 ? `${formatKm(Number(c.km))} km` : null].filter(Boolean).join(' · ');
