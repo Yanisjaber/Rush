@@ -22,7 +22,7 @@ function chargerNatif(): Natif | null {
 }
 const NATIF = chargerNatif();
 const HAUTEUR = 32; // la hauteur d'un contrôle segmenté Apple
-const LARGEUR_SEGMENT = 63; // la largeur d'un segment (le plus long nom, « Records » ou « Progrès », y tient) : un contrôle segmenté d'iOS donne la même largeur à chacun
+const LARGEUR_SEGMENT = 57; // la largeur d'un segment (le plus long nom, « Records » ou « Progrès », y tient) : un contrôle segmenté d'iOS donne la même largeur à chacun
 
 export function OngletsIcones<T extends string>(props: PropsOngletsIcones<T>) {
   const p = usePalette();
