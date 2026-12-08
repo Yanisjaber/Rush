@@ -166,7 +166,7 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
 }
 
 const styles = StyleSheet.create({
-  menus: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8, marginBottom: 10 },
+  entete: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
   lecture: { gap: 2 },
   valeur: { fontFamily: police.titre800, fontSize: 34, lineHeight: 38, fontVariant: ['tabular-nums'] },
   explication: { marginBottom: 10 },
