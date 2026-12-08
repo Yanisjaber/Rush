@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Bloc } from '@/components/feuilles/Bloc';
 import { MenuMesure } from '@/components/menus/MenuMesure';
 import { nomDuType } from '@/data/sports/catalogue-sports';
+import { OngletRecordsTous } from '@/components/bilan/OngletRecordsTous';
 import { TuilesRecords } from '@/components/bilan/TuilesRecords';
 import { activitesAnnee, type ActiviteBilan } from '@/data/bilan/bilan';
 import { recordsBasiquesActivites } from '@/data/bilan/records';
@@ -23,9 +24,11 @@ interface Props {
   /** Le sport du filtre du haut (« course », « natation », « muscu »…). */
   filtre: string;
   onOuvrir: (id: string) => void;
+  /** Ouvre le Calendrier à ce jour : sert à l'affichage « Tous les sports » d'« Autres » (le même que l'onglet « Tout »). */
+  onJour?: (iso: string) => void;
 }
 
-export function OngletRecordsSport({ portee, toutes: toutesDuFiltre, annee, maintenant, filtre, onOuvrir }: Props) {
+export function OngletRecordsSport({ portee, toutes: toutesDuFiltre, annee, maintenant, filtre, onOuvrir, onJour }: Props) {
   const p = usePalette();
   // « Autres » réunit des sports sans rapport (ski, randonnée…) : un menu choisit un sport précis, et les records sont ceux de ce sport seulement
   const [sportChoisi, setSportChoisi] = useState('tout');
@@ -47,6 +50,15 @@ export function OngletRecordsSport({ portee, toutes: toutesDuFiltre, annee, main
       </View>
     ) : null;
 
+  // « Tous les sports » d'« Autres » : le même affichage que l'onglet « Tout » (sur une séance, sur une période, en série), avec les sports en couleur
+  if (menuSport && !sport && onJour) {
+    return (
+      <>
+        {menuSport}
+        <OngletRecordsTous portee={portee} toutes={toutesDuFiltre} annee={annee} maintenant={maintenant} onOuvrir={onOuvrir} onJour={onJour} />
+      </>
+    );
+  }
   if (!records.length) {
     return (
       <>
