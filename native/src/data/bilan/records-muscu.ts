@@ -188,6 +188,29 @@ export function rmParTrimestre(series: readonly SerieForce[], cle: string): Poin
   return [...par.values()].sort((a, b) => (a.cle < b.cle ? -1 : 1));
 }
 
+export interface RmExercice {
+  cle: string;
+  nom: string;
+  groupe: string;
+  /** Le meilleur 1RM estimé de la période (kg). */
+  rm: number;
+  /** Le meilleur 1RM de chaque trimestre, du plus ancien au plus récent (pour la mini-courbe). */
+  points: number[];
+  /** Le 1RM de la fin moins celui du début (kg) ; null avec un seul trimestre. */
+  gain: number | null;
+}
+
+/** Le 1RM estimé de chaque exercice du carnet (le plus pratiqué d'abord), avec son évolution trimestre par trimestre et son gain depuis le début. */
+export function rmParExercice(series: readonly SerieForce[]): RmExercice[] {
+  return exercicesDuCarnet(series)
+    .map((e) => {
+      const points = rmParTrimestre(series, e.cle).map((x) => x.rm);
+      if (!points.length) return null;
+      return { cle: e.cle, nom: e.nom, groupe: e.groupe, rm: Math.max(...points), points, gain: points.length > 1 ? points[points.length - 1] - points[0] : null };
+    })
+    .filter((x): x is RmExercice => x !== null);
+}
+
 /** Le nombre de répétitions le plus haut de la courbe de force (au-delà, ce n'est plus de la force mais de l'endurance musculaire). */
 export const REPETITIONS_COURBE_MAX = 12;
 

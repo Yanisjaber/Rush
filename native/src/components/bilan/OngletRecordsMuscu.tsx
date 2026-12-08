@@ -4,6 +4,8 @@ import { PodiumEfforts } from '@/components/bilan/PodiumEfforts';
 import { TuilesRecords } from '@/components/bilan/TuilesRecords';
 import { Bloc } from '@/components/feuilles/Bloc';
 import { CourbeEfforts, type AxeCourbe } from '@/components/graphes/CourbeEfforts';
+import { useRouter } from 'expo-router';
+import { Bouton } from '@/components/ui/Bouton';
 import { LectureEffort } from '@/components/graphes/LectureEffort';
 import { SelecteurExercice } from '@/components/menus/SelecteurExercice';
 import { activitesAnnee, type ActiviteBilan } from '@/data/bilan/bilan';
@@ -59,6 +61,7 @@ const dateAnnee = (iso: string): string => `${formatDateLongue(iso)} ${iso.slice
 
 export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, maintenant, onOuvrir }: Props) {
   const p = usePalette();
+  const router = useRouter();
   const couleur = couleurSport(p, 'muscu');
   const [exerciceChoisi, setExerciceChoisi] = useState<string | null>(null);
   const mesure: MesureExercice = 'rm'; // le bloc « Par exercice » est supprimé : le classement reste sur le 1RM estimé
@@ -173,6 +176,12 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
 
       {exercice && point && classementReps.filter((e) => e.id).length > 1 ? (
         <PodiumEfforts titre={`Classement · ${point.duree} rép. ou plus`} entrees={classementReps.filter((e) => e.id)} unite="kg" sousPremiere={null} onOuvrir={onOuvrir} />
+      ) : null}
+
+      {exercices.length ? (
+        <Bouton variante="discret" onPress={() => router.push({ pathname: '/rm-estimes', params: { annee: portee === 'annee' ? String(annee) : 'tout' } })}>
+          Voir les 1RM estimés
+        </Bouton>
       ) : null}
     </>
   );

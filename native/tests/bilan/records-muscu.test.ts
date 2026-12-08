@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chargeParRepetitions, classementRepetitions, courbeForce, epley, exercicesDuCarnet, recordsExercice, recordsSeanceMuscu, rmParTrimestre, seriesDeLAnnee } from '../../src/data/bilan/records-muscu.ts';
+import { chargeParRepetitions, classementRepetitions, courbeForce, epley, exercicesDuCarnet, recordsExercice, recordsSeanceMuscu, rmParExercice, rmParTrimestre, seriesDeLAnnee } from '../../src/data/bilan/records-muscu.ts';
 import { texteRecordSimple } from '../../src/data/bilan/records-texte.ts';
 import type { ActiviteBilan } from '../../src/data/bilan/bilan.ts';
 import type { SerieForce } from '../../src/data/types.ts';
@@ -126,4 +126,18 @@ test('courbeForce : un point par nombre de répétitions (1 à 12), le podium de
   assert.equal(c[4].top.length, 3); // 5 répétitions : trois séances (c, a, b)
   for (let i = 1; i < c.length; i++) assert.ok(c[i].top[0].valeur <= c[i - 1].top[0].valeur);
   assert.deepEqual(courbeForce(CARNET, 'inconnu'), []);
+});
+
+test('rmParExercice : meilleur 1RM, points par trimestre et gain depuis le début', () => {
+  const r = rmParExercice([
+    serie('a', '2026-01-10', 'squat', 5, 100),
+    serie('b', '2026-05-10', 'squat', 5, 110),
+    serie('c', '2026-05-12', 'squat', 8, 80),
+    serie('d', '2026-02-01', 'bench', 5, 60),
+  ]);
+  const squat = r.find((x) => x.cle === 'squat')!;
+  assert.equal(squat.points.length, 2);
+  assert.ok(Math.abs(squat.rm - epley(110, 5)) < 1e-9);
+  assert.ok(Math.abs(squat.gain! - (epley(110, 5) - epley(100, 5))) < 1e-9);
+  assert.equal(r.find((x) => x.cle === 'bench')!.gain, null);
 });
