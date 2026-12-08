@@ -164,6 +164,8 @@ export function VueSortie({ parcours, chargementCarte, km, couleur, sport, titre
         scrollEnabled={!surCourbe}
         showsHorizontalScrollIndicator={false}
         onScroll={surDefilement}
+        // Fin du glissement : les pastilles reviennent toujours (un balayage rapide pouvait les laisser cachées)
+        onMomentumScrollEnd={() => reglerPastilles(true)}
         scrollEventThrottle={16}
         style={{ flex: 1 }}
       >
