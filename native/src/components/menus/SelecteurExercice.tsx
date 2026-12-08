@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { espace, rayon } from '@/theme/couleurs';
+import { clair, espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
@@ -16,6 +16,25 @@ interface Props {
   couleur: string;
 }
 
+// Sur iOS, la pastille est le bouton natif d'Apple (le même que celui du menu d'année : verre sur iOS 26, contour avant), qui ouvre la feuille.
+// Le module natif manque dans Expo Go et sur Android : on se rabat sur une pastille JS.
+type Natif = { ui: typeof import('@expo/ui/swift-ui'); modifs: typeof import('@expo/ui/swift-ui/modifiers'); verre: boolean };
+function chargerNatif(): Natif | null {
+  if (Platform.OS !== 'ios') return null;
+  try {
+    let verre = false;
+    try {
+      verre = (require('expo-glass-effect') as typeof import('expo-glass-effect')).isLiquidGlassAvailable();
+    } catch {
+      verre = false;
+    }
+    return { ui: require('@expo/ui/swift-ui'), modifs: require('@expo/ui/swift-ui/modifiers'), verre };
+  } catch {
+    return null;
+  }
+}
+const NATIF = chargerNatif();
+
 /** Sans accents ni majuscules : « developpe » trouve « Développé couché ». */
 const simple = (t: string): string => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -24,6 +43,7 @@ export function SelecteurExercice({ options, valeur, onChoisir, etiquette, coule
   const bas = useSafeAreaInsets().bottom;
   const [ouvert, setOuvert] = useState(false);
   const [recherche, setRecherche] = useState('');
+  const { Host, Button, HStack, Image, Text: NativeTexte } = (NATIF?.ui ?? {}) as NonNullable<Natif>['ui'];
   const choisi = options.find((o) => o.cle === valeur) ?? options[0];
   const filtrees = useMemo(() => {
     const q = simple(recherche.trim());
@@ -36,18 +56,35 @@ export function SelecteurExercice({ options, valeur, onChoisir, etiquette, coule
 
   return (
     <View>
-      <Pressable
-        onPress={() => setOuvert(true)}
-        accessibilityRole="button"
-        accessibilityLabel={`${etiquette} : ${choisi?.nom}. Changer`}
-        accessibilityState={{ expanded: ouvert }}
-        style={[styles.pastille, { borderColor: p.contourChamp }]}
-      >
-        <Text numberOfLines={1} style={[typo.petit, { color: p.texte, fontFamily: police.texte600, flexShrink: 1 }]}>
-          {choisi?.nom}
-        </Text>
-        <Text style={{ color: p.texteDoux, fontSize: 16, marginTop: -2 }}>⌄</Text>
-      </Pressable>
+      {NATIF ? (
+        <View accessibilityLabel={`${etiquette} : ${choisi?.nom}`} style={{ minHeight: 44, justifyContent: 'center' }}>
+          {/* `key` : la pastille est recréée quand l'exercice change, comme celle du menu d'année (sinon son animation se décale) */}
+          <Host key={choisi?.cle} matchContents colorScheme={p.fond === clair.fond ? 'light' : 'dark'}>
+            <Button
+              onPress={() => setOuvert(true)}
+              modifiers={[NATIF.modifs.buttonStyle(NATIF.verre ? 'glass' : 'bordered'), NATIF.modifs.buttonBorderShape('capsule'), NATIF.modifs.contentTransition('identity'), NATIF.modifs.foregroundStyle(p.texte)]}
+            >
+              <HStack spacing={6}>
+                <NativeTexte>{choisi?.nom ?? ''}</NativeTexte>
+                <Image systemName="chevron.down" size={11} />
+              </HStack>
+            </Button>
+          </Host>
+        </View>
+      ) : (
+        <Pressable
+          onPress={() => setOuvert(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`${etiquette} : ${choisi?.nom}. Changer`}
+          accessibilityState={{ expanded: ouvert }}
+          style={[styles.pastille, { borderColor: p.contourChamp }]}
+        >
+          <Text numberOfLines={1} style={[typo.petit, { color: p.texte, fontFamily: police.texte600, flexShrink: 1 }]}>
+            {choisi?.nom}
+          </Text>
+          <Text style={{ color: p.texteDoux, fontSize: 16, marginTop: -2 }}>⌄</Text>
+        </Pressable>
+      )}
       <Modal visible={ouvert} transparent animationType="slide" onRequestClose={fermer}>
         <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.5)' }]} onPress={fermer} accessibilityRole="button" accessibilityLabel="Fermer la liste" />
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.bas} pointerEvents="box-none">
