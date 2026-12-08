@@ -39,6 +39,8 @@ export interface AxeCourbe {
   reperes: [number, string][];
   cles: number[];
   texte: (v: number) => string;
+  /** Axe horizontal linéaire au lieu de logarithmique (la muscu : des répétitions de 1 à 12, que le logarithme écraserait vers la droite). */
+  lineaire?: boolean;
 }
 
 const LARGEUR = 330;
@@ -66,6 +68,7 @@ export function CourbeEfforts({ courbe, autre, selection, onSelection, couleur, 
   const coupe = !axe && mini < 60 && maxi > 60;
   const PART_COURT = 0.25;
   const frac = (v: number): number => {
+    if (axe?.lineaire) return (v - mini) / (maxi - mini);
     if (!coupe) return (Math.log(v) - Math.log(mini)) / (Math.log(maxi) - Math.log(mini));
     if (v <= 60) return PART_COURT * ((Math.log(v) - Math.log(mini)) / (Math.log(60) - Math.log(mini)));
     return PART_COURT + (1 - PART_COURT) * ((Math.log(v) - Math.log(60)) / (Math.log(maxi) - Math.log(60)));
@@ -74,6 +77,7 @@ export function CourbeEfforts({ courbe, autre, selection, onSelection, couleur, 
   /** La durée sous un point de l'axe (le contraire de x), pour le toucher. */
   const secondesDeX = (px: number) => {
     const f = Math.min(1, Math.max(0, (px - GAUCHE) / L));
+    if (axe?.lineaire) return mini + f * (maxi - mini);
     if (!coupe) return Math.exp(Math.log(mini) + f * (Math.log(maxi) - Math.log(mini)));
     if (f <= PART_COURT) return Math.exp(Math.log(mini) + (f / PART_COURT) * (Math.log(60) - Math.log(mini)));
     return Math.exp(Math.log(60) + ((f - PART_COURT) / (1 - PART_COURT)) * (Math.log(maxi) - Math.log(60)));

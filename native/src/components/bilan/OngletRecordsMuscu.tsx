@@ -35,7 +35,8 @@ interface Props {
 const AXE_REPETITIONS: AxeCourbe = {
   min: 1,
   max: REPETITIONS_COURBE_MAX,
-  reperes: [[1, '1'], [3, '3'], [5, '5'], [8, '8'], [12, '12']],
+  reperes: [[1, '1'], [3, '3'], [5, '5'], [8, '8'], [10, '10'], [12, '12']],
+  lineaire: true,
   cles: [1, 3, 5, 8, 10], // pas le 12 : sa valeur écrite sortirait de la carte, à droite de l'axe
   texte: (v) => `${v} rép.`,
 };
@@ -78,6 +79,20 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
   // La courbe des meilleurs efforts de l'exercice : la période choisie, et l'autre en pointillés
   const courbe = useMemo(() => (exercice ? courbeForce(seriesPortee, exercice.cle) : []), [exercice, seriesPortee]);
   const courbeAutre = useMemo(() => (exercice ? courbeForce(seriesAutre, exercice.cle) : []), [exercice, seriesAutre]);
+  // L'axe des charges colle aux données : de la dizaine ronde sous la plus légère à celle au-dessus de la plus lourde, un repère tous les 5 ou 10 kg
+  const echelleCharges = useMemo(() => {
+    const v = [...courbe, ...(portee === 'annee' ? courbeAutre : [])].filter((c) => c.top.length).map((c) => c.top[0].valeur);
+    if (!v.length) return undefined;
+    const lo = Math.min(...v);
+    const hi = Math.max(...v);
+    const pas = hi - lo > 40 ? 10 : 5;
+    const min = Math.max(0, Math.floor(lo / pas) * pas - (lo % pas === 0 ? pas : 0));
+    let max = Math.ceil(hi / pas) * pas;
+    if (max === hi) max += pas;
+    const reperes: number[] = [];
+    for (let w = min + pas; w <= max + 1e-9; w += pas) reperes.push(w);
+    return { min, max, reperes };
+  }, [courbe, courbeAutre, portee]);
   const indexChoisi = courbe.length ? indexDureeProche(courbe, repsChoisies ?? REPETITIONS_DEPART) : -1;
   const point = indexChoisi >= 0 ? courbe[indexChoisi] : null;
   const meilleurPoint = point?.top[0];
@@ -129,6 +144,7 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
             autre={portee === 'annee' && courbeAutre.length ? courbeAutre : undefined}
             formater={(v) => texteRecordSimple(v, 'kg')}
             axe={AXE_REPETITIONS}
+            echelleY={echelleCharges}
             serre
             selection={indexChoisi >= 0 ? indexChoisi : null}
             onSelection={(i) => setRepsChoisies(i == null ? null : (courbe[i]?.duree ?? null))}
