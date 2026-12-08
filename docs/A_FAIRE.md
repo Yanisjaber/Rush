@@ -20,8 +20,8 @@ Mise à jour : **8 décembre 2026**. Rythme supposé : 5 jours de travail par se
 - **Version de sortie** (tâches ≥ 7/10) : **52,7 jours** restants (25,9 j déjà faits).
 - **Sortie estimée : 20 février 2027** si tout se passe bien.
 - **Fourchette prudente : 12 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
-- Le reste (tâches < 7/10) : 60,2 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
-- Tâches : 67 restantes, 31 faites.
+- Le reste (tâches < 7/10) : 59,7 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
+- Tâches : 66 restantes, 32 faites.
 
 Où part le temps de la version de sortie :
 
@@ -45,7 +45,7 @@ Historique (une ligne par recalcul) :
 | 2026-12-04 | 58,3 j | 121,5 j | 24 février 2027 | 20 avril 2027 |
 | 2026-12-06 | 56,8 j | 119,7 j | 24 février 2027 | 19 avril 2027 |
 | 2026-12-07 | 56,7 j | 119,4 j | 25 février 2027 | 19 avril 2027 |
-| 2026-12-08 | 52,7 j | 112,9 j | 20 février 2027 | 12 avril 2027 |
+| 2026-12-08 | 52,7 j | 112,4 j | 20 février 2027 | 12 avril 2027 |
 <!-- ESTIMATION:FIN -->
 
 ## 1. Publication et légal
@@ -109,7 +109,7 @@ Historique (une ligne par recalcul) :
 - [x] **5/10 · 1 j** Compétition : course par étapes et segments du triathlon. Triathlon fait le 8 déc. (onglet Étapes, maquette 2, temps en h min s, total modifiable, colonne `stages`, mergé en local, pas poussé). Course par étapes sur plusieurs jours : abandonnée par Yanis (8 déc.), on la laisse
 - [x] **5/10 · 0,5 j** Garder les filtres (bouton filtre en rond) en préférence : ils restent réglés à chaque lancement de l'app. Déjà fait le 7 déc. (commit `e80cd5a8`) : le filtre est une préférence du compte (`user_preferences.filtre_sports`, colonne présente en base), avec une copie sur le téléphone ; vérifié le 8 déc. (colonne en base, 6 tests, et le réglage a bien survécu à un relancement au simulateur)
 - [ ] **4/10 · 0,5 j** Où mettre l'accès aux écrans de cycles
-- [ ] **4/10 · 0,5 j** Blessure « en cours » sans date de fin
+- [x] **4/10 · 0,5 j** Blessure « en cours » sans date de fin. Fait le 8 déc. (commit `039c1a8c`, mergé en local, pas poussé) : dans une blessure, choix « Période » ou « En cours » (« Depuis le » seulement) ; une blessure en cours dure jusqu'à aujourd'hui, la fin enregistrée est rafraîchie en base à chaque ouverture (le coach la voit ouverte) ; bouton « Terminer » dans la fenêtre de la note. Vu au simulateur : le formulaire ; pas enregistré dans ton vrai compte
 
 ## 6. Écran d'une sortie
 
