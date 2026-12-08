@@ -49,6 +49,9 @@ const MESURES_EXERCICE: { cle: MesureExercice; nom: string }[] = [
   { cle: 'volume', nom: 'Volume de séance' },
 ];
 
+/** Les tuiles « Charge max » et « Charge » (TSS) ne sont pas affichées dans les records de séance. */
+const sansCharge = (r: { cle: string }): boolean => r.cle !== 'poids' && r.cle !== 'tss';
+
 /** « Lundi 6 avril 2026 » : avec l'année, qui compte en « Tous temps ». */
 const dateAnnee = (iso: string): string => `${formatDateLongue(iso)} ${iso.slice(0, 4)}`;
 
@@ -63,8 +66,8 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
   const seriesAnnee = useMemo(() => seriesDeLAnnee(series, annee), [series, annee]);
   const seriesPortee = portee === 'annee' ? seriesAnnee : series;
   const seriesAutre = portee === 'annee' ? series : seriesAnnee;
-  const basiques = useMemo(() => recordsSeanceMuscu(portee === 'annee' ? sortiesAnnee : toutes, seriesPortee), [portee, sortiesAnnee, toutes, seriesPortee]);
-  const basiquesAutre = useMemo(() => recordsSeanceMuscu(portee === 'annee' ? toutes : sortiesAnnee, seriesAutre), [portee, sortiesAnnee, toutes, seriesAutre]);
+  const basiques = useMemo(() => recordsSeanceMuscu(portee === 'annee' ? sortiesAnnee : toutes, seriesPortee).filter(sansCharge), [portee, sortiesAnnee, toutes, seriesPortee]);
+  const basiquesAutre = useMemo(() => recordsSeanceMuscu(portee === 'annee' ? toutes : sortiesAnnee, seriesAutre).filter(sansCharge), [portee, sortiesAnnee, toutes, seriesAutre]);
 
   // Les exercices de la période (le plus pratiqué d'abord) ; celui qu'on avait choisi reste si la période l'a encore, sinon le premier
   const exercices = useMemo(() => exercicesDuCarnet(seriesPortee), [seriesPortee]);
