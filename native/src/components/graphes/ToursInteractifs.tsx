@@ -78,13 +78,21 @@ export function ToursInteractifs({ tours, sport, couleur, altitude, brut, charge
     const moy = valeurs[selection];
     const m = actuelle === 'rythme' ? mesures.vitesse[selection] : mesures[actuelle][selection];
     const kmhDe = (ms: number) => ms * 3.6;
-    // En puissance, Strava ne donne aucun mini/maxi par tour : on n'affiche que sa moyenne (et la zone), plutôt qu'un maxi douteux
-    const bornes: { n: string; v: string }[] = m && actuelle !== 'watts' ? (actuelle === 'rythme' ? [{ n: 'max', v: avecUnite(kmhDe(m.max)) }] : [{ n: 'min', v: avecUnite(m.min) }, { n: 'max', v: avecUnite(m.max) }]) : [];
+    // En puissance, Strava ne donne aucun maxi par tour : il vient des points de la courbe. Sans courbe sur ce tour, le maxi retombe sur la moyenne : on ne l'affiche pas.
+    const bornes: { n: string; v: string }[] = !m
+      ? []
+      : actuelle === 'rythme'
+        ? [{ n: 'max', v: avecUnite(kmhDe(m.max)) }]
+        : actuelle === 'watts'
+          ? m.max > m.moy
+            ? [{ n: 'max', v: avecUnite(m.max) }]
+            : []
+          : [{ n: 'min', v: avecUnite(m.min) }, { n: 'max', v: avecUnite(m.max) }];
     // La zone du tour prend la place du mini quand la sortie a des zones pour cette donnée
     const zone = zones && zones.length && moy != null ? `Z${indiceZone(moy, zones) + 1}` : null;
     if (zone) {
-      if (bornes.length) bornes[0] = { n: '', v: zone };
-      else bornes.push({ n: '', v: zone });
+      if (bornes[0]?.n === 'min') bornes[0] = { n: '', v: zone };
+      else bornes.unshift({ n: '', v: zone });
     }
     return { titre: `Tour ${ligne.numero} · ${ligne.duree}`, moy: moy != null ? avecUnite(moy) : null, bornes };
   })();
