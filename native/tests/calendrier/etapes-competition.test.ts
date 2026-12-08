@@ -147,3 +147,13 @@ test('les secondes doivent être entre 0 et 59, et les anciennes étapes (en min
   const ancien = [{ disc: 'swim', km: 1.5, min: 26 }, { disc: 't1', km: null, min: 2 }, { disc: 'bike', km: 40, min: 72 }, { disc: 't2', km: null, min: 1 }, { disc: 'run', km: 10, min: 44 }];
   assert.deepEqual(etapesDepuisBase(ancien, 'Triathlon'), triM());
 });
+
+test('une transition se saisit en minutes et secondes : 1 min 30 s', () => {
+  const e = triM();
+  e[1] = { ...e[1], minutes: '1', secondes: '30' };
+  const r = validerEtapes(e);
+  assert.ok(r.ok && r.stages);
+  assert.equal(r.stages[1].sec, 90);
+  const relu = etapesDepuisBase(r.stages, 'Triathlon')[1];
+  assert.deepEqual([relu.heures, relu.minutes, relu.secondes], ['', '1', '30']);
+});

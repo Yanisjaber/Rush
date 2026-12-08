@@ -36,10 +36,21 @@ export function EtapesCompetition({ etapes, onChange }: { etapes: EtapeForm[]; o
                   maxLength={2}
                   placeholder="0"
                   placeholderTextColor={p.texteMuet}
-                  accessibilityLabel={`${nom}, durée en minutes`}
+                  accessibilityLabel={`${nom}, minutes`}
                   style={[styles.saisieMinutes, { color: p.texte }]}
                 />
                 <Text style={[typo.petit, { color: p.texteDoux }]}>min</Text>
+                <TextInput
+                  value={e.secondes}
+                  onChangeText={(t) => change(i, { heures: '', secondes: Number(t.replace(/\D/g, '').slice(0, 2)) > 59 ? '59' : t.replace(/\D/g, '').slice(0, 2) })}
+                  keyboardType="number-pad"
+                  maxLength={2}
+                  placeholder="00"
+                  placeholderTextColor={p.texteMuet}
+                  accessibilityLabel={`${nom}, secondes`}
+                  style={[styles.saisieMinutes, { color: p.texte }]}
+                />
+                <Text style={[typo.petit, { color: p.texteDoux }]}>s</Text>
               </View>
             </View>
           );
