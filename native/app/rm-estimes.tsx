@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useMemo } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { rmParExercice, seriesDeLAnnee, type RmExercice } from '@/data/bilan/records-muscu';
@@ -36,7 +36,14 @@ export default function EcranRmEstimes() {
   const annee = /^\d{4}$/.test(String(params.annee ?? '')) ? Number(params.annee) : null;
   const couleur = couleurSport(p, 'muscu');
   const carnet = useSeriesForceProgression(true);
-  const exercices = useMemo(() => rmParExercice(annee ? seriesDeLAnnee(carnet.series, annee) : carnet.series), [carnet.series, annee]);
+  const [recherche, setRecherche] = useState('');
+  const tous = useMemo(() => rmParExercice(annee ? seriesDeLAnnee(carnet.series, annee) : carnet.series), [carnet.series, annee]);
+  // Sans accents ni majuscules : « develop » trouve « Développé couché »
+  const exercices = useMemo(() => {
+    const simple = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const q = simple(recherche.trim());
+    return q ? tous.filter((e) => simple(`${e.nom} ${e.groupe}`).includes(q)) : tous;
+  }, [tous, recherche]);
 
   const carte = (e: RmExercice) => {
     const gain = e.gain == null ? 'Un seul trimestre' : `${e.gain >= 0 ? '+' : '−'}${formatNum(Math.abs(e.gain), 1)} kg depuis le début`;
@@ -45,7 +52,7 @@ export default function EcranRmEstimes() {
         key={e.cle}
         accessible
         accessibilityLabel={`${e.nom} : 1RM estimé ${formatNum(e.rm, 1)} kilos, ${gain}`}
-        style={[styles.carte, { backgroundColor: p.surface, borderTopColor: couleur }]}
+        style={[styles.carte, { backgroundColor: p.surface }]}
       >
         <Text numberOfLines={2} style={[typo.petit, { color: p.texte, fontFamily: police.texte600, minHeight: 34 }]}>
           {e.nom}
@@ -61,10 +68,19 @@ export default function EcranRmEstimes() {
   };
 
   return (
-    <ScrollView contentContainerStyle={[styles.contenu, { paddingBottom: bas + espace.e5 }]}>
-      <Text style={[typo.petit, { color: p.texteMuet }]}>
-        La charge maximale que tu pourrais lever une seule fois, estimée d'après ta meilleure série de chaque exercice{annee ? ` en ${annee}` : ''}.
-      </Text>
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.contenu, { paddingBottom: bas + espace.e5 }]}>
+      <TextInput
+        value={recherche}
+        onChangeText={setRecherche}
+        placeholder="Chercher un exercice"
+        placeholderTextColor={p.texteMuet}
+        autoCorrect={false}
+        autoCapitalize="none"
+        clearButtonMode="while-editing"
+        returnKeyType="search"
+        accessibilityLabel="Chercher un exercice"
+        style={[styles.champ, { backgroundColor: p.surface, borderColor: p.contourChamp, color: p.texte, fontFamily: police.texte400 }]}
+      />
       {carnet.chargement && !carnet.series.length ? (
         <View accessible accessibilityLabel="Chargement" style={styles.attente}>
           <ActivityIndicator color={p.texteDoux} />
@@ -72,7 +88,7 @@ export default function EcranRmEstimes() {
       ) : exercices.length ? (
         <View style={styles.grille}>{exercices.map(carte)}</View>
       ) : (
-        <Text style={[typo.corps, { color: p.texteDoux, textAlign: 'center', paddingVertical: espace.e6 }]}>Pas encore de série avec une charge{annee ? ` en ${annee}` : ''}.</Text>
+        <Text style={[typo.corps, { color: p.texteDoux, textAlign: 'center', paddingVertical: espace.e6 }]}>{recherche.trim() ? 'Aucun exercice ne correspond.' : `Pas encore de série avec une charge${annee ? ` en ${annee}` : ''}.`}</Text>
       )}
     </ScrollView>
   );
@@ -80,7 +96,8 @@ export default function EcranRmEstimes() {
 
 const styles = StyleSheet.create({
   contenu: { padding: espace.e4, gap: espace.e4 },
+  champ: { minHeight: 44, borderRadius: rayon.base, borderWidth: 1, paddingHorizontal: 12, fontSize: 16 },
   grille: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  carte: { width: '48.5%', borderTopWidth: 3, borderRadius: rayon.base, padding: 12, gap: 4 },
+  carte: { width: '48.5%', borderRadius: rayon.base, padding: 12, gap: 4 },
   attente: { alignItems: 'center', paddingVertical: espace.e7 },
 });
