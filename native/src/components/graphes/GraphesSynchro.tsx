@@ -2,7 +2,7 @@ import { memo, useMemo, useRef, useState, type ComponentRef, type ReactElement }
 import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Line, Path, Rect } from 'react-native-svg';
 import type { CourbesSortie } from '@/data/outils/courbes-sortie';
-import { cheminDroit, fenetre, finDepuisTranches, indiceLePlusProche, indicesAdessiner, portionMin } from '@/data/outils/courbes-fines';
+import { cheminDroit, fenetre, finDepuisTranches, indiceLePlusProche, indicesAdessiner, lisserSelonZoom, portionMin } from '@/data/outils/courbes-fines';
 import { formatAllure, formatDureePrecise, formatKm, formatNombre } from '@/data/outils/format';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
@@ -85,8 +85,10 @@ const TraceSerie = memo(function TraceSerie({ f, valeurs, ia, ib, de, a, largeur
   const ecart = hi - lo || 1;
   const px = (fi: number) => MARGE + Math.min(1, Math.max(0, (fi - de) / (a - de || 1))) * l;
   const py = (v: number) => hauteur - MARGE - ((signe * v - lo) / ecart) * (hauteur - 2 * MARGE);
-  const indices = indicesAdessiner(f, valeurs, ia, ib, Math.max(1, Math.floor(l)));
-  const chemin = cheminDroit(indices.map((k) => [px(f[k]), py(valeurs[k])] as const));
+  const colonnes = Math.max(1, Math.floor(l));
+  const lisses = lisserSelonZoom(valeurs, ia, ib, colonnes); // un peu lissé en vue d'ensemble, brut dès qu'on zoome
+  const indices = indicesAdessiner(f, lisses, ia, ib, colonnes);
+  const chemin = cheminDroit(indices.map((k) => [px(f[k]), py(lisses[k])] as const));
 
   // Les bandes de zones derrière la courbe : la couleur du sport, de plus en plus soutenue de la zone 1 (en bas) à la dernière.
   // Les valeurs de l'axe suivent la courbe : pour l'allure (sens inversé), les zones rapides sont en haut.

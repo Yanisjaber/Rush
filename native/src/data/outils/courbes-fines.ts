@@ -198,3 +198,24 @@ export function finDepuisTranches(c: { n: number; vitesse?: number[]; fc?: numbe
     watts: c.watts,
   };
 }
+
+/**
+ * Lissage léger pour la vue d'ensemble : moyenne glissante dont la largeur suit le zoom (≈ 1,5 point par pixel de chaque côté).
+ * Dès qu'il y a moins d'un point par pixel (vue zoomée), rien n'est lissé : on voit les secondes brutes. Ne calcule que entre `ia` et `ib`.
+ */
+export function lisserSelonZoom(v: readonly number[], ia: number, ib: number, colonnes: number): readonly number[] {
+  const ppp = (ib - ia + 1) / Math.max(1, colonnes);
+  if (ppp < 1) return v;
+  const h = Math.max(1, Math.round(ppp * 1.5));
+  const sortie = v.slice() as number[];
+  const de = Math.max(0, ia - h);
+  const a = Math.min(v.length - 1, ib + h);
+  const cumul = new Float64Array(a - de + 2);
+  for (let k = de; k <= a; k++) cumul[k - de + 1] = cumul[k - de] + v[k];
+  for (let k = ia; k <= ib; k++) {
+    const x = Math.max(de, k - h);
+    const y = Math.min(a, k + h);
+    sortie[k] = (cumul[y - de + 1] - cumul[x - de]) / (y - x + 1);
+  }
+  return sortie;
+}
