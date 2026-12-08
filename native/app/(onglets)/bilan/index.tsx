@@ -868,7 +868,7 @@ export default function Bilan() {
                 <>
                   <Bloc titre="Niveau trimestre par trimestre">
                     <View style={{ gap: espace.e3 }}>
-                      <CourbesNiveau visibles={modeTout ? undefined : Math.max(2, vueNiveau.trimestres.length)} trimestres={vueNiveau.trimestres} courbes={vueNiveau.courbes} couleurs={couleursNiveau} selection={selNiveau} onSelection={setSelNiveau} />
+                      <CourbesNiveau parMois={!modeTout} visibles={modeTout ? undefined : Math.max(2, vueNiveau.trimestres.length)} trimestres={vueNiveau.trimestres} courbes={vueNiveau.courbes} couleurs={couleursNiveau} selection={selNiveau} onSelection={setSelNiveau} />
                     </View>
                   </Bloc>
                   {semainesForme.length > 1 ? (

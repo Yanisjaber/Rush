@@ -20,12 +20,15 @@ interface Props {
   couleurs: Record<string, string>;
   /** Combien de trimestres tiennent dans la largeur de l'écran (20 par défaut ; 4 pour une seule année, qui remplit alors la largeur). */
   visibles?: number;
+  /** Une seule année : sous chaque trimestre, ses trois mois (jan fév mar) au lieu de l'année. */
+  parMois?: boolean;
   /** Le trimestre touché (rang dans `trimestres`), ou null. */
   selection: number | null;
   onSelection: (index: number | null) => void;
 }
 
 const HAUTEUR = 200;
+const NOMS_MOIS = ['jan', 'fév', 'mar', 'avr', 'mai', 'jun', 'jul', 'aoû', 'sep', 'oct', 'nov', 'déc'];
 const G = 30; // la place des notes à gauche (axe fixe)
 const MARGE = 12; // un peu d'air de chaque côté de la courbe
 const H = 12;
@@ -41,15 +44,16 @@ const faits = (pt: { heures: number; charge: number; records: number }): string 
 
 const y = (note: number): number => H + ((100 - note) / 100) * (HAUTEUR - H - B);
 
-export function CourbesNiveau({ trimestres, courbes, couleurs, selection, onSelection, visibles = TRIMESTRES_VISIBLES }: Props) {
+export function CourbesNiveau({ trimestres, courbes, couleurs, selection, onSelection, visibles = TRIMESTRES_VISIBLES, parMois = false }: Props) {
   const p = usePalette();
   const defilement = useRef<ScrollViewInstance>(null);
   const [largeur, setLargeur] = useState(LARGEUR_DEFAUT);
   const n = trimestres.length;
   // La zone qui défile : 20 trimestres tiennent dans l'écran, les autres sont derrière (à gauche, plus anciens)
   const visible = Math.max(80, largeur - G);
-  const pas = (visible - 2 * MARGE) / (visibles - 1);
-  const x = (i: number): number => MARGE + i * pas;
+  // Une année (avec les mois) : chaque trimestre est une colonne, son point au milieu, ses trois mois autour ; sinon les points sont aux deux bouts de la largeur
+  const pas = parMois ? (visible - 2 * MARGE) / Math.max(1, visibles) : (visible - 2 * MARGE) / (visibles - 1);
+  const x = (i: number): number => (parMois ? MARGE + (i + 0.5) * pas : MARGE + i * pas);
   const contenu = Math.max(visible, 2 * MARGE + Math.max(0, n - 1) * pas);
   const rang = new Map(trimestres.map((t, i) => [t, i]));
   // Un trait vertical et l'année à chaque début d'année (T1) ; le premier trimestre affiché n'écrit son année que s'il y a la place avant le premier trait
@@ -84,7 +88,18 @@ export function CourbesNiveau({ trimestres, courbes, couleurs, selection, onSele
               <Line key={v} x1={0} x2={contenu} y1={y(v)} y2={y(v)} stroke={v === 100 ? p.texteDoux : p.trait} strokeWidth={v === 100 ? 1.2 : 1} strokeDasharray={v === 100 ? '4 4' : undefined} />
             ))}
             {/* Un trait vertical à chaque début d'année, avec l'année écrite en bas */}
-            {debutsAnnee.map(({ t, i }) => (
+            {/* Une année : les trois mois de chaque trimestre sous son point (le point est au milieu, le mois du milieu est dessous) */}
+            {parMois
+              ? trimestres.map((t, i) => {
+                  const m0 = (Number(t.slice(6, 7)) - 1) * 3;
+                  return [0, 1, 2].map((k) => (
+                    <TexteSvg key={`${t}-${k}`} x={x(i) + (k - 1) * (pas / 3)} y={HAUTEUR - 6} fontSize={10} fontFamily={police.texte500} fill={p.texteDoux} textAnchor="middle">
+                      {NOMS_MOIS[m0 + k]}
+                    </TexteSvg>
+                  ));
+                })
+              : null}
+            {(parMois ? [] : debutsAnnee).map(({ t, i }) => (
               <Fragment key={t}>
                 <Line x1={x(i)} x2={x(i)} y1={H} y2={HAUTEUR - B} stroke={p.trait} strokeWidth={1} />
                 <TexteSvg x={x(i) + 4} y={HAUTEUR - 6} fontSize={11} fontFamily={police.texte500} fill={p.texteDoux} textAnchor="start">
@@ -92,7 +107,7 @@ export function CourbesNiveau({ trimestres, courbes, couleurs, selection, onSele
                 </TexteSvg>
               </Fragment>
             ))}
-            {premiereAnnee.map(({ t, i }) => (
+            {(parMois ? [] : premiereAnnee).map(({ t, i }) => (
               <TexteSvg key={t} x={x(i)} y={HAUTEUR - 6} fontSize={11} fontFamily={police.texte500} fill={p.texteDoux} textAnchor="start">
                 {t.slice(0, 4)}
               </TexteSvg>
