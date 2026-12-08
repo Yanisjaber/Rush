@@ -894,7 +894,8 @@ export default function Bilan() {
 const styles = StyleSheet.create({
   entete: { flexDirection: 'row', alignItems: 'center' },
   // La pastille de l'année est centrée entre le bord de la page (la marge de 16 pt est reprise) et les onglets à sa droite
-  zoneAnnee: { alignItems: 'center', marginRight: espace.e2 },
+  // Largeur fixe : « Tout » et « 2026 » n'ont pas la même, et un menu qui change de largeur fait bouger la rangée d'onglets (elle prend la place restante)
+  zoneAnnee: { width: 88, alignItems: 'center', marginRight: espace.e2 },
   anneeMasquee: { opacity: 0.3 },
   titreInvisible: { position: 'absolute', width: 1, height: 1, opacity: 0 },
   page: { flex: 1 },
