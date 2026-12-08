@@ -23,7 +23,7 @@ import { MenuMesure } from '@/components/menus/MenuMesure';
 import { CumulAnnees } from '@/components/graphes/CumulAnnees';
 import { IconeSport } from '@/components/ui/IconeSport';
 import { ObjectifSegments } from '@/components/graphes/ObjectifSegments';
-import { OngletsBilan } from '@/components/menus/OngletsBilan';
+import { OngletsIcones } from '@/components/menus/OngletsIcones';
 import { OngletsSegment } from '@/components/menus/OngletsSegment';
 import { TraitTirets } from '@/components/graphes/TraitTirets';
 import { FormeSaison as FormeSaisonGraphe } from '@/components/graphes/FormeSaison';
@@ -419,7 +419,7 @@ export default function Bilan() {
               }}
             />
           </View>
-          <OngletsBilan onglets={ONGLETS} actuel={onglet} onChoisir={setOnglet} etiquette="Parties du bilan" />
+          <OngletsIcones onglets={ONGLETS} actuel={onglet} onChoisir={setOnglet} etiquette="Parties du bilan" />
         </View>
 
         {chargement ? (
