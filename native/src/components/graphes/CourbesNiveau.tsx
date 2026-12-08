@@ -117,7 +117,15 @@ export function CourbesNiveau({ trimestres, courbes, couleurs, selection, onSele
             {courbes.map((c) => {
               const couleur = couleurs[c.famille] ?? p.sportNeutre;
               const pts = c.points.filter((pt) => rang.has(pt.trimestre));
-              const d = pts.map((pt, k) => `${k ? 'L' : 'M'}${x(rang.get(pt.trimestre) as number).toFixed(1)} ${y(pt.note).toFixed(1)}`).join(' ');
+              // Une année : la note vaut pour les trois mois du trimestre, donc la courbe se prolonge à plat d'un mois avant son premier point (janvier pour T1) et après son dernier (décembre pour T4)
+              const suite = pts.map((pt) => ({ px: x(rang.get(pt.trimestre) as number), py: y(pt.note) }));
+              if (parMois && suite.length) {
+                const premier = suite[0];
+                const dernier = suite[suite.length - 1];
+                suite.unshift({ px: premier.px - pas / 3, py: premier.py });
+                suite.push({ px: dernier.px + pas / 3, py: dernier.py });
+              }
+              const d = suite.map((pt, k) => `${k ? 'L' : 'M'}${pt.px.toFixed(1)} ${pt.py.toFixed(1)}`).join(' ');
               const meilleur = rang.has(c.meilleur.trimestre) ? c.meilleur : null;
               const choisi = choisiT ? pts.find((pt) => pt.trimestre === choisiT) : null;
               return (
