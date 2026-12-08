@@ -467,7 +467,7 @@ export function lireActivite(octets: Uint8Array, maintenant = Date.now()): Lectu
 // ---------------------------------------------------------------------------------------------------------------------
 // Du fichier au formulaire « Activité déjà faite » : l'écran d'import passe ces champs (tous en texte) à l'écran de saisie, qui les valide comme n'importe quelle saisie.
 
-export const CHAMPS_IMPORT = ['type', 'heure', 'heures', 'minutes', 'distance', 'dplus', 'fc', 'nom'] as const;
+export const CHAMPS_IMPORT = ['type', 'heure', 'heures', 'minutes', 'distance', 'dplus', 'fc', 'fcMax', 'watts', 'wattsMax', 'np', 'cadence', 'kj', 'calories', 'nom'] as const;
 export type ChampsImport = Partial<Record<(typeof CHAMPS_IMPORT)[number], string>>;
 
 const deux = (n: number) => String(n).padStart(2, '0');
@@ -489,6 +489,27 @@ export function versChamps(a: ActiviteImportee): { date: string | null; champs: 
   if (a.distanceKm != null && a.distanceKm > 0) champs.distance = a.type === 'Swim' ? String(Math.round(a.distanceKm * 1000)) : String(a.distanceKm).replace('.', ',');
   if (a.denivele != null) champs.dplus = String(a.denivele);
   if (a.fc != null) champs.fc = String(a.fc);
+  // Les chiffres de l'onglet « Stats », quand le fichier les donne (FIT surtout) : entiers, vides si absents ou nuls
+  const e = a.extras;
+  // Mêmes bornes que la saisie à la main : une valeur hors bornes (capteur déréglé) est laissée vide, pour ne pas bloquer l'enregistrement
+  const BORNES = { fcMax: [30, 250], watts: [1, 2500], wattsMax: [1, 3000], np: [1, 2500], cadence: [1, 300], kj: [1, 30000], calories: [1, 20000] } as const;
+  const mettre = (cle: keyof typeof BORNES, v: number | null | undefined) => {
+    if (v == null || !Number.isFinite(v)) return;
+    const n = Math.round(v);
+    const [min, max] = BORNES[cle];
+    if (n < min || n > max) return;
+    if (cle === 'fcMax' && a.fc != null && n < a.fc) return; // une FC max sous la moyenne est une erreur du fichier
+    champs[cle] = String(n);
+  };
+  if (e) {
+    mettre('fcMax', e.max_heartrate);
+    mettre('watts', e.avg_watts);
+    mettre('wattsMax', e.max_watts);
+    mettre('np', e.np);
+    mettre('cadence', e.avg_cadence);
+    mettre('kj', e.kj);
+    mettre('calories', e.calories);
+  }
   if (a.nom) champs.nom = nettoyer(a.nom);
   return { date, champs };
 }
@@ -504,6 +525,7 @@ export function champsValides(brut: Record<string, unknown>, types: string[]): C
   if (/^\d{1,6}([.,]\d{1,2})?$/.test(texte('distance'))) sortie.distance = texte('distance');
   if (/^\d{1,5}$/.test(texte('dplus'))) sortie.dplus = texte('dplus');
   if (/^\d{2,3}$/.test(texte('fc'))) sortie.fc = texte('fc');
+  for (const cle of ['fcMax', 'watts', 'wattsMax', 'np', 'cadence', 'kj', 'calories'] as const) if (/^\d{1,5}$/.test(texte(cle))) sortie[cle] = texte(cle);
   if (texte('nom')) sortie.nom = nettoyer(texte('nom'));
   return sortie;
 }

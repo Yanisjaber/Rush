@@ -138,6 +138,21 @@ test('versChamps : heures, minutes, virgule, natation en mètres, rien d\'invent
   assert.deepEqual(versChamps({ type: null, debut: null, dureeS: 20, distanceKm: 0, denivele: null, fc: null, nom: '' }).champs, {});
 });
 
+test('versChamps : les chiffres de l\'onglet Stats viennent du fichier, hors bornes = vides', () => {
+  const extras = { avg_watts: 212.4, max_watts: 3500, np: 231, max_heartrate: 181, avg_cadence: 88.6, calories: 640, kj: 1250, avg_speed_kmh: 31 };
+  const { champs } = versChamps({ type: 'Ride', debut: null, dureeS: 3600, distanceKm: 30, denivele: null, fc: 150, nom: '', flux: [], tours: [], extras });
+  assert.equal(champs.watts, '212');
+  assert.equal(champs.wattsMax, undefined); // 3500 W : hors bornes
+  assert.equal(champs.np, '231');
+  assert.equal(champs.fcMax, '181');
+  assert.equal(champs.cadence, '89');
+  assert.equal(champs.calories, '640');
+  assert.equal(champs.kj, '1250');
+  const basse = versChamps({ type: 'Run', debut: null, dureeS: 3600, distanceKm: 10, denivele: null, fc: 160, nom: '', flux: [], tours: [], extras: { ...extras, max_heartrate: 150 } });
+  assert.equal(basse.champs.fcMax, undefined); // FC max sous la moyenne
+  assert.deepEqual(champsValides({ watts: '212', kj: 'abc', fcMax: '181' }, ['Ride']), { watts: '212', fcMax: '181' });
+});
+
 test('champsValides : les paramètres de route mal formés sont écartés', () => {
   const types = ['Run', 'Ride'];
   assert.deepEqual(champsValides({ type: 'Ride', heure: '07:05', heures: '1', minutes: '15', distance: '10,5', dplus: '85', fc: '152', nom: 'Sortie' }, types), {

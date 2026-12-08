@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ApercuImport } from '@/components/calendrier/ApercuImport';
-import { Alert, Text } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { EcranAjout } from '@/components/ecrans/EcranAjout';
 import { apercuImport, type ApercuImport as Apercu } from '@/data/calendrier/apercu-import';
 import { nomDuType } from '@/data/sports/catalogue-sports';
@@ -13,10 +13,10 @@ import { useAjouts } from '@/hooks/useAjouts';
 import { garderImport, viderImport } from '@/stores/import-en-attente';
 import { useMenu } from '@/stores/menu';
 import { useDateAjout } from '@/hooks/useDateAjout';
-import { typo } from '@/theme/typo';
+import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// Importer une activité déjà faite depuis un fichier .fit, .gpx ou .tcx (montre, Garmin Connect, Strava, Wahoo…). On lit le fichier, puis on ouvre « Activité déjà faite »
+// Importer une activité déjà faite depuis un fichier .fit, .gpx ou .tcx (montre, Garmin Connect, Strava, Wahoo…). On lit le fichier, puis on ouvre « Activité faite »
 // avec les champs remplis : l'utilisateur relit, corrige si besoin, et enregistre. Rien n'est écrit tant qu'il n'a pas validé.
 export default function EcranAjoutImport() {
   const p = usePalette();
@@ -78,19 +78,31 @@ export default function EcranAjoutImport() {
     router.back();
   }
 
-  // « Modifier » : le formulaire « Activité déjà faite », rempli. « replace » : en revenant en arrière on retombe sur le calendrier, pas sur ce choix de fichier.
+  // « Modifier » : le formulaire « Activité faite », rempli. « replace » : en revenant en arrière on retombe sur le calendrier, pas sur ce choix de fichier.
   const modifier = () => lu && router.replace({ pathname: '/ajout-sortie', params: { date: lu.date, import: '1', ...lu.champs } });
-  const annuler = () => {
-    viderImport();
-    router.back();
-  };
+  // « Annuler » jette le fichier lu : on demande d'abord confirmation
+  const annuler = () =>
+    Alert.alert('Abandonner l\'import ?', 'Le fichier lu ne sera pas enregistré.', [
+      { text: 'Continuer', style: 'cancel' },
+      {
+        text: 'Abandonner',
+        style: 'destructive',
+        onPress: () => {
+          viderImport();
+          router.back();
+        },
+      },
+    ]);
 
   return (
-    <EcranAjout bouton="Choisir un fichier" enCours={enCours} erreur={erreur} onValider={async () => false} action={() => void choisir()}>
-      <Text style={[typo.corps, { color: p.texte }]}>Choisis un fichier .fit, .gpx ou .tcx exporté par ta montre ou ton appli (Garmin, Strava, Wahoo, Coros…).</Text>
-      <Text style={[typo.petit, { color: p.texteDoux }]}>
-        On lit le sport, le jour et l'heure, la durée, la distance, le dénivelé et la FC moyenne quand le fichier les contient. Tu les vérifies et tu les corriges sur l'écran suivant avant d'enregistrer.
-      </Text>
+    <EcranAjout bouton="Choisir un fichier" boutonFixe enCours={enCours} erreur={erreur} onValider={async () => false} action={() => void choisir()}>
+      {/* Un grand titre et une seule ligne (maquette 7 du 8 déc.) : le reste de l'explication est inutile, le bouton parle de lui-même */}
+      <View style={styles.accueil}>
+        <Text accessibilityRole="header" style={[styles.titre, { color: p.texte }]}>
+          Un fichier,{'\n'}une activité.
+        </Text>
+        <Text style={[typo.corps, { color: p.texteDoux }]}>.fit, .gpx ou .tcx</Text>
+      </View>
       {lu ? (
         <ApercuImport
           ouvert
@@ -109,3 +121,9 @@ export default function EcranAjoutImport() {
     </EcranAjout>
   );
 }
+
+const styles = StyleSheet.create({
+  // Le titre est posé au tiers de la page, pas collé en haut
+  accueil: { gap: 12, paddingTop: 120, paddingHorizontal: 6 },
+  titre: { fontFamily: police.titre700, fontSize: 38, lineHeight: 42, letterSpacing: -0.5 },
+});
