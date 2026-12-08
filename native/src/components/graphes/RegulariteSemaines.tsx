@@ -23,7 +23,7 @@ export function RegulariteSemaines({ lignes, selection, onSelection, etiquette }
     <View accessible accessibilityRole="image" accessibilityLabel={etiquette} style={styles.liste}>
       {lignes.map((l, i) => (
         <View key={l.annee} style={styles.ligne}>
-          <Text style={[typo.micro, styles.annee, { color: p.texteMuet }]}>{String(l.annee).slice(2)}</Text>
+          <Text numberOfLines={1} style={[typo.micro, styles.annee, { color: p.texteMuet }]}>{String(l.annee).slice(2)}</Text>
           <View style={styles.semaines}>
             {l.cases.map((c, s) => {
               const choisie = selection?.mois === i && selection.jour === s;
@@ -46,7 +46,7 @@ export function RegulariteSemaines({ lignes, selection, onSelection, etiquette }
               );
             })}
           </View>
-          <Text style={[typo.micro, styles.nombre, { color: p.texte, textTransform: 'none' }]}>{l.actives} s</Text>
+          <Text numberOfLines={1} style={[typo.micro, styles.nombre, { color: p.texte, textTransform: 'none' }]}>{l.actives} s</Text>
         </View>
       ))}
     </View>
@@ -56,8 +56,8 @@ export function RegulariteSemaines({ lignes, selection, onSelection, etiquette }
 const styles = StyleSheet.create({
   liste: { gap: 4 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  annee: { width: 14, textAlign: 'center' },
+  annee: { width: 22, textAlign: 'left' }, // « 17 » à « 26 » sur une seule ligne
   semaines: { flex: 1, flexDirection: 'row', gap: 1 },
   case: { flex: 1, aspectRatio: 1, borderRadius: 1.5 },
-  nombre: { width: 26, textAlign: 'right', fontVariant: ['tabular-nums'], fontFamily: police.texte600 },
+  nombre: { width: 38, textAlign: 'right', fontVariant: ['tabular-nums'], fontFamily: police.texte600 },
 });
