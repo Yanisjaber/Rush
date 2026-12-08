@@ -17,11 +17,11 @@ Chaque tâche porte une étiquette : `**importance/10 · durée en jours**`.
 
 Mise à jour : **8 décembre 2026**. Rythme supposé : 5 jours de travail par semaine.
 
-- **Version de sortie** (tâches ≥ 7/10) : **56,2 jours** restants (22,4 j déjà faits).
-- **Sortie estimée : 24 février 2027** si tout se passe bien.
-- **Fourchette prudente : 19 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
+- **Version de sortie** (tâches ≥ 7/10) : **55,2 jours** restants (23,4 j déjà faits).
+- **Sortie estimée : 23 février 2027** si tout se passe bien.
+- **Fourchette prudente : 17 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
 - Le reste (tâches < 7/10) : 65,7 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
-- Tâches : 73 restantes, 25 faites.
+- Tâches : 72 restantes, 26 faites.
 
 Où part le temps de la version de sortie :
 
@@ -35,7 +35,6 @@ Où part le temps de la version de sortie :
 | 10. Qualité | 3,5 j |
 | 1. Publication et légal | 1,2 j |
 | 2. Compte et sécurité | 1 j |
-| 5. Calendrier | 1 j |
 | 7. Bilan et zones | 0,5 j |
 
 Historique (une ligne par recalcul) :
@@ -46,7 +45,7 @@ Historique (une ligne par recalcul) :
 | 2026-12-04 | 58,3 j | 121,5 j | 24 février 2027 | 20 avril 2027 |
 | 2026-12-06 | 56,8 j | 119,7 j | 24 février 2027 | 19 avril 2027 |
 | 2026-12-07 | 56,7 j | 119,4 j | 25 février 2027 | 19 avril 2027 |
-| 2026-12-08 | 56,2 j | 121,9 j | 24 février 2027 | 19 avril 2027 |
+| 2026-12-08 | 55,2 j | 120,9 j | 23 février 2027 | 17 avril 2027 |
 <!-- ESTIMATION:FIN -->
 
 ## 1. Publication et légal
@@ -104,7 +103,7 @@ Historique (une ligne par recalcul) :
 
 ## 5. Calendrier
 
-- [ ] **8/10 · 1 j** Repasser sur tout l'écran Calendrier pour repérer ce qui manque, les bugs et les corrections (parcours complet dans le simulateur, puis lister ici ce qu'on trouve). Première moitié faite le 8 déc. : formulaire Séance prévue (bug des boutons Annuler/OK de la durée corrigé), formulaire Compétition (onglet « Détails », bouton fixe en bas), légende « Que signifient les points ? » retirée, « Séance de muscu en direct » retirée du menu Ajouter, jour vide « Rien de prévu » (à venir) ou « Rien d'enregistré » (passé), prévues passées masquées. Menu Ajouter (7 entrées) : ouverture de Cycle, Activité faite, Importer et Note vérifiée le 8 déc. dans le simulateur, rien d'anormal à l'écran (« Poser un jour de repos » écrit direct en base : pas touché ; saisie et enregistrement non testés). Filtre par sport (décocher Course : la sortie du 6 déc. et la compétition du 13 déc. disparaissent, les compteurs tombent à 0), sélecteur mois/année (titre touché, année suivante, janv. 2027) et mois futur vide (« Rien de prévu », 3 compteurs à 0) vérifiés le 8 déc., ça marche. Ouverture d'une séance faite (course du 6 déc.) vérifiée le 8 déc. : carte avec trace et repères km, titre, crayon, 4 tuiles (distance, durée, allure, D+), courbe d'altitude ; détail : sur la carte, le repère « 5,7 km » est doublé d'une étiquette cachée derrière et « 3,8 km » touche le point de départ (cosmétique). Constat : le filtre par sport est gardé d'un lancement à l'autre (vu au simulateur), donc la ligne « Garder les filtres » plus bas est peut-être déjà faite. Reste à voir : tirer-pour-actualiser, VoiceOver. Fausse alerte levée : la compétition affichait « 5km de ramonville » avec 10 km parce que l'écran montrait un nom périmé (la base dit « 10km », modifiée le 9 nov.). À regarder : pourquoi un nom modifié peut rester périmé à l'écran jusqu'au rechargement de l'app
+- [x] **8/10 · 1 j** Repasser sur tout l'écran Calendrier pour repérer ce qui manque, les bugs et les corrections (parcours complet dans le simulateur, puis lister ici ce qu'on trouve). Première moitié faite le 8 déc. : formulaire Séance prévue (bug des boutons Annuler/OK de la durée corrigé), formulaire Compétition (onglet « Détails », bouton fixe en bas), légende « Que signifient les points ? » retirée, « Séance de muscu en direct » retirée du menu Ajouter, jour vide « Rien de prévu » (à venir) ou « Rien d'enregistré » (passé), prévues passées masquées. Menu Ajouter (7 entrées) : ouverture de Cycle, Activité faite, Importer et Note vérifiée le 8 déc. dans le simulateur, rien d'anormal à l'écran (« Poser un jour de repos » écrit direct en base : pas touché ; saisie et enregistrement non testés). Filtre par sport (décocher Course : la sortie du 6 déc. et la compétition du 13 déc. disparaissent, les compteurs tombent à 0), sélecteur mois/année (titre touché, année suivante, janv. 2027) et mois futur vide (« Rien de prévu », 3 compteurs à 0) vérifiés le 8 déc., ça marche. Ouverture d'une séance faite (course du 6 déc.) vérifiée le 8 déc. : carte avec trace et repères km, titre, crayon, 4 tuiles (distance, durée, allure, D+), courbe d'altitude ; détail : sur la carte, le repère « 5,7 km » est doublé d'une étiquette cachée derrière et « 3,8 km » touche le point de départ (cosmétique). Constat : le filtre par sport est gardé d'un lancement à l'autre (vu au simulateur), donc la ligne « Garder les filtres » plus bas est peut-être déjà faite. Nom périmé corrigé le 8 déc. : le Calendrier se relit au retour sur l'onglet (commit 9b288f77). Coché sur demande de Yanis ; tirer-pour-actualiser et VoiceOver restent à tester à la main sur l'iPhone. Fausse alerte levée : la compétition affichait « 5km de ramonville » avec 10 km parce que l'écran montrait un nom périmé (la base dit « 10km », modifiée le 9 nov.). À regarder : pourquoi un nom modifié peut rester périmé à l'écran jusqu'au rechargement de l'app
 - [ ] **6/10 · 1 j** Vérifier le thème clair (calendrier, pop-up d'import, compétition, dossard)
 - [ ] **6/10 · 2 j** Ouvrir une activité importée (flux, carte, tours) et calculer son vrai TSS
 - [ ] **5/10 · 2 j** Compétition : course par étapes et segments du triathlon
