@@ -165,6 +165,7 @@ export default function RootLayout() {
             />
           ))}
           {/* Un objectif annuel du Bilan : créer, modifier ou supprimer */}
+          <Stack.Screen name="objectifs" options={optionsEntete(palette, 'Objectifs')} />
           <Stack.Screen name="objectif" options={optionsEntete(palette, 'Objectif')} />
           <Stack.Screen name="cycle" options={optionsEntete(palette, 'Cycle')} />
           {/* Les Paramètres : plein écran par-dessus les onglets, ouverts par la roue dentée (en haut à droite). Leur propre pile gère ses en-têtes. */}

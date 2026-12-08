@@ -459,60 +459,9 @@ export default function Bilan() {
                   <Text style={[typo.titre2, { color: p.texte }]}>{modeTout ? "Pas encore d'activité." : `Pas encore d'activité en ${annee}.`}</Text>
                 )}
 
-                {!modeTout ? <View>
-                  <Text accessibilityRole="header" style={[typo.titre3, { color: p.texte }]}>
-                    Objectifs de {annee}
-                  </Text>
-                  {avancements.length ? (
-                    <View style={styles.pistes}>
-                      {avancements.map(({ objectif, av }) => {
-                        const dec = decimalesObjectif(av.modele.unit);
-                        const unite = nomUnite(av.modele.unit);
-                        const couleur = objectif.sport === 'tous' ? p.texte : couleurSport(p, FAMILLE_COULEUR[objectif.sport]);
-                        // En gros : ce que mesure l'objectif ; en petit : son sport (« Tous » pour un objectif tous sports)
-                        const nom = av.modele.label;
-                        const sport = objectif.sport === 'tous' ? 'Tous' : NOM_SPORT_BILAN[objectif.sport];
-                        const verdict = phraseVerdict(av, (v) => formatNum(v, dec));
-                        const repere = av.repere != null && av.repere < 100 ? `, tu devrais être à ${Math.round(av.repere)} pour cent` : '';
-                        const lu = `${nom}, ${sport} : ${av.actuel == null ? 'valeur inconnue' : `${Math.round(av.pct)} pour cent${repere}`}${verdict.texte ? `. ${verdict.texte}` : ''}`;
-                        return (
-                          <Pressable
-                            key={objectif.id}
-                            onPress={() =>
-                              router.push({
-                                pathname: '/objectif',
-                                params: { id: objectif.id, annee: String(annee), sport: objectif.sport, template: objectif.template, cible: String(objectif.target), actuel: objectif.currentManual != null ? String(objectif.currentManual) : '' },
-                              })
-                            }
-                            accessibilityRole="button"
-                            accessibilityLabel={`${lu}. Modifier l'objectif`}
-                            style={styles.caseObjectif}
-                          >
-                            <ObjectifSegments
-                              nom={nom}
-                              detail={sport}
-                              famille={objectif.sport === 'tous' ? undefined : FAMILLE_COULEUR[objectif.sport]}
-                              couleur={couleur}
-                              pct={av.actuel == null ? null : av.pct}
-                              attendu={av.repere != null && av.repere < 100 ? av.repere : null}
-                              fait={av.actuel == null ? '—' : formatNum(av.actuel, dec)}
-                              cible={`${formatNum(av.cible, dec)}${unite}`}
-                              etiquette={lu}
-                              verdict={verdict}
-                            />
-                          </Pressable>
-                        );
-                      })}
-                    </View>
-                  ) : (
-                    <Text style={[typo.corps, { color: p.texteDoux, marginTop: espace.e3 }]}>Aucun objectif</Text>
-                  )}
-                  <View style={{ marginTop: espace.e3 }}>
-                    <Bouton variante="discret" onPress={() => router.push({ pathname: '/objectif', params: { annee: String(annee), ...(familleFiltre ? { sport: familleFiltre } : {}) } })}>
-                      Ajouter un objectif
-                    </Bouton>
-                  </View>
-                </View> : null}
+                <Bouton variante="discret" onPress={() => router.push({ pathname: '/objectifs', params: { annee: String(modeTout ? anneeCourante : annee), ...(familleFiltre ? { sport: familleFiltre } : {}) } })}>
+                  Voir les objectifs
+                </Bouton>
 
                 <Bloc>
                   <View style={styles.enteteBloc}>
