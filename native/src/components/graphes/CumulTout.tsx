@@ -35,7 +35,12 @@ export function CumulTout({ dates, valeurs, formater, titre }: Props) {
     const y = (v: number) => H - BAS - (v / haut) * (H - BAS - HAUT);
     const ligne = valeurs.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
     const aire = n ? `${ligne} L${x(n - 1).toFixed(1)},${H - BAS} L${x(0).toFixed(1)},${H - BAS} Z` : '';
-    const annees = dates.map((d, i) => ({ d, i })).filter(({ d }, k, tout) => k === 0 || d.slice(0, 4) !== tout[k - 1].d.slice(0, 4)).map(({ d, i }) => ({ annee: d.slice(0, 4), x: x(i) }));
+    // Une graduation au 1er janvier de chaque année ; l'année du début s'écrit tout à gauche seulement s'il reste la place avant la suivante (sinon les deux se chevauchent)
+    const janviers = dates.map((d, i) => ({ d, i })).filter(({ d }, k, tout) => k > 0 && d.slice(0, 4) !== tout[k - 1].d.slice(0, 4)).map(({ d, i }) => ({ annee: d.slice(0, 4), x: x(i), ancre: 'middle' as 'middle' | 'start' }));
+    // L'année du début est celle du lundi de la première semaine (son dimanche peut déjà être en janvier)
+    const anneeDebut = dates.length ? new Date(new Date(`${dates[0]}T12:00:00`).getTime() - 6 * 86400000).getFullYear() : 0;
+    const debut = dates.length ? { annee: String(anneeDebut), x: GAUCHE, ancre: 'start' as const } : null;
+    const annees = debut && (!janviers.length || janviers[0].x - debut.x > 36) ? [debut, ...janviers] : janviers;
     const graduations = [1, 2, 3].map((k) => ({ valeur: (haut / 3) * k, y: y((haut / 3) * k) }));
     return { x, y, ligne, aire, annees, graduations, n };
   }, [dates, valeurs]);
@@ -72,7 +77,7 @@ export function CumulTout({ dates, valeurs, formater, titre }: Props) {
             </TexteSvg>
           ))}
           {g.annees.map((a) => (
-            <TexteSvg key={a.annee} x={Math.min(L - 14, Math.max(14, a.x))} y={H - 6} fontSize={10} fontFamily={police.texte400} fill={p.texteMuet} textAnchor="middle">
+            <TexteSvg key={a.annee} x={a.ancre === 'start' ? a.x : Math.min(L - 14, Math.max(14, a.x))} y={H - 6} fontSize={10} fontFamily={police.texte400} fill={p.texteMuet} textAnchor={a.ancre}>
               {a.annee}
             </TexteSvg>
           ))}
