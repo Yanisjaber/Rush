@@ -153,8 +153,8 @@ export default function Accueil() {
         onScroll={(e) => {
           decalageDefilement.current = e.nativeEvent.contentOffset.y;
         }}
-        contentContainerStyle={[styles.contenu, { paddingBottom: 16 + (enEdition ? 100 : 0) }]}
-        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={[styles.contenu, { paddingBottom: bas + 72 + (enEdition ? 100 : 0) }]}
+        contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         refreshControl={enEdition ? undefined : <RefreshControl refreshing={actualisation} onRefresh={recharger} tintColor={p.texteDoux} />}

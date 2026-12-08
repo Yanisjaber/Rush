@@ -70,7 +70,7 @@ function Sante() {
       <FondDegrade />
       <EnteteOnglet titre="Santé" gauche={<BoutonCheckin reponses={reponses} onPress={() => aller('/sante/checkin')} />} />
       <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
+        contentInsetAdjustmentBehavior="never"
         contentContainerStyle={[styles.contenu, { paddingTop: HAUT_PAGE, paddingBottom: bas + BARRE_ONGLETS }]}
         refreshControl={<RefreshControl refreshing={actualisation} onRefresh={() => void Promise.all([recharger(), rechargerMetriques(), rechargerMesures()])} tintColor={p.texteDoux} />}
       >

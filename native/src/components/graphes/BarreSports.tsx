@@ -158,7 +158,7 @@ function Ligne({ nom, couleur, coche, onPress, role }: { nom: string; couleur: s
 
 const styles = StyleSheet.create({
   barre: {},
-  rangee: { height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 14 },
+  rangee: { height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 17 },
   centre: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   titre: { fontFamily: police.titre700, fontSize: 17, lineHeight: 22, letterSpacing: -0.2, maxWidth: '40%' },
   gauche: { flexShrink: 1, flexDirection: 'row', alignItems: 'center' },
