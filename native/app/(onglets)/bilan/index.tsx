@@ -873,7 +873,7 @@ export default function Bilan() {
                   </Bloc>
                   {semainesForme.length > 1 ? (
                     <Bloc titre="Forme">
-                      <CourbeFormeLongue visibles={modeTout ? undefined : Math.max(2, semainesForme.length)} titreDernier={!modeTout && annee < anneeCourante ? "Fin de l'année" : undefined} semaines={semainesForme} selection={selForme} onSelection={setSelForme} couleur={filtre === 'tout' ? undefined : couleurSport(p, filtre)} />
+                      <CourbeFormeLongue parMois={!modeTout} visibles={modeTout ? undefined : Math.max(2, semainesForme.length)} titreDernier={!modeTout && annee < anneeCourante ? "Fin de l'année" : undefined} semaines={semainesForme} selection={selForme} onSelection={setSelForme} couleur={filtre === 'tout' ? undefined : couleurSport(p, filtre)} />
                     </Bloc>
                   ) : null}
                 </>

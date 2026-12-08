@@ -21,6 +21,8 @@ interface Props {
   visibles?: number;
   /** Le titre de la dernière semaine (« Aujourd'hui » par défaut ; « Fin de l'année » pour une année passée). */
   titreDernier?: string;
+  /** Une seule année : l'axe écrit les mois (au lieu de l'année) sous la courbe. */
+  parMois?: boolean;
 }
 
 const HAUTEUR = 170;
@@ -30,8 +32,9 @@ const H = 12;
 const B = 24;
 const SEMAINES_VISIBLES = 52 * 3; // 3 ans visibles, les années d'avant sont derrière (on fait glisser)
 const LARGEUR_DEFAUT = 320;
+const NOMS_MOIS = ['janv.', 'fév.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
-export function CourbeFormeLongue({ semaines, selection, onSelection, couleur, visibles = SEMAINES_VISIBLES, titreDernier = "Aujourd'hui" }: Props) {
+export function CourbeFormeLongue({ semaines, selection, onSelection, couleur, visibles = SEMAINES_VISIBLES, titreDernier = "Aujourd'hui", parMois = false }: Props) {
   const p = usePalette();
   const trait = couleur ?? p.texte;
   const defilement = useRef<ScrollViewInstance>(null);
@@ -56,6 +59,18 @@ export function CourbeFormeLongue({ semaines, selection, onSelection, couleur, v
       anneePrecedente = an;
     }
   });
+  // Une seule année : un repère par mois, à la première semaine qui commence ce mois-là
+  const debutsMois: { nom: string; i: number }[] = [];
+  if (parMois) {
+    let moisPrecedent = '';
+    semaines.forEach((s, i) => {
+      const m = s.lundi.slice(0, 7);
+      if (m !== moisPrecedent) {
+        debutsMois.push({ nom: NOMS_MOIS[Number(s.lundi.slice(5, 7)) - 1], i });
+        moisPrecedent = m;
+      }
+    });
+  }
   const d = semaines.map((s, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(s.ctl).toFixed(1)}`).join(' ');
   const surface = n > 1 ? `${d} L${x(n - 1).toFixed(1)} ${y(0).toFixed(1)} L${x(0).toFixed(1)} ${y(0).toFixed(1)} Z` : '';
   const choisie = selection != null ? semaines[selection] : null;
@@ -94,7 +109,15 @@ export function CourbeFormeLongue({ semaines, selection, onSelection, couleur, v
               {[0, maxi / 2, maxi].map((v) => (
                 <Line key={v} x1={0} x2={contenu} y1={y(v)} y2={y(v)} stroke={v === maxi ? p.texteDoux : p.trait} strokeWidth={v === maxi ? 1.2 : 1} strokeDasharray={v === maxi ? '4 4' : undefined} />
               ))}
-              {debutsAnnee.map(({ an, i }) => (
+              {debutsMois.map(({ nom, i }) => (
+                <Fragment key={`m${i}`}>
+                  <Line x1={x(i)} x2={x(i)} y1={H} y2={HAUTEUR - B} stroke={p.trait} strokeWidth={1} />
+                  <TexteSvg x={x(i) + 2} y={HAUTEUR - 6} fontSize={10} fontFamily={police.texte500} fill={p.texteDoux} textAnchor="start">
+                    {nom}
+                  </TexteSvg>
+                </Fragment>
+              ))}
+              {(parMois ? [] : debutsAnnee).map(({ an, i }) => (
                 <Fragment key={an}>
                   <Line x1={x(i)} x2={x(i)} y1={H} y2={HAUTEUR - B} stroke={p.trait} strokeWidth={1} />
                   <TexteSvg x={x(i) + 4} y={HAUTEUR - 6} fontSize={11} fontFamily={police.texte500} fill={p.texteDoux} textAnchor="start">
