@@ -274,6 +274,9 @@ export function recordsBasiquesActivites(acts: ActiviteBilan[], famille: string)
   if (famille === 'natation') {
     // L'allure moyenne se classe par vitesse (la plus haute gagne) et s'écrit en minutes et secondes pour 100 m ; sous 300 m, l'allure n'est pas fiable (départs, plongeons, repos : même seuil que la progression)
     records.push(fabrique('allure100', 'Allure moyenne', 'allure100', acts.filter((a) => a.distance_km >= DISTANCE_MIN_ALLURE_NATATION && a.duree_min > 0).map((a) => entree(a, a.distance_km / (a.duree_min / 60)))));
+    // L'allure passe avant la charge (durée, distance, allure, charge)
+    const iCharge = records.findIndex((r) => r.cle === 'tss');
+    if (iCharge >= 0) records.push(...records.splice(iCharge, 1));
   }
   return records.filter((r) => r.top.length);
 }
