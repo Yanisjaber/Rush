@@ -14,6 +14,8 @@ export type { IconeOnglet } from './OngletsIcones.types';
 // Le module natif (@expo/ui) n'existe que dans une app recompilée après son ajout. Dans une app plus ancienne (ou Expo Go), l'import échoue :
 // on le charge donc avec un try, et on se rabat sur la version JS plutôt que de planter.
 //
+// `ignoreSafeArea` : sans lui, SwiftUI ajoutait la marge de la barre d'état (~55 pt) dans le contrôle dès qu'il était posé trop haut dans l'écran : la rangée descendait sous les tuiles et y restait.
+//
 // Placement : SwiftUI ne mesure plus rien lui-même (mesurer son contenu faisait glisser la rangée sous les tuiles quand le menu d'année changeait de largeur).
 // C'est React Native qui décide : la rangée prend toute la place libre à côté du menu d'année (flex), on lit sa largeur (onLayout), et le contrôle natif reçoit
 // exactement cette largeur et une hauteur fixe. Tant que la largeur n'est pas connue, rien n'est dessiné ; si elle change, le contrôle est recréé (key).
@@ -40,7 +42,7 @@ export function OngletsIcones<T extends string>(props: PropsOngletsIcones<T>) {
     <View accessibilityLabel={etiquette} onLayout={(e) => setLargeur(Math.floor(e.nativeEvent.layout.width))} style={{ flex: 1, height: HAUTEUR }}>
       {largeur > 0 ? (
         // Le thème de l'app (clair ou sombre) s'impose au contrôle, pas celui du téléphone
-        <Host key={largeur} style={{ position: 'absolute', top: 0, left: 0, width: largeur, height: HAUTEUR }} colorScheme={p.fond === clair.fond ? 'light' : 'dark'}>
+        <Host key={largeur} ignoreSafeArea="all" style={{ position: 'absolute', top: 0, left: 0, width: largeur, height: HAUTEUR }} colorScheme={p.fond === clair.fond ? 'light' : 'dark'}>
           <Picker
             selection={rang}
             onSelectionChange={(i: number) => {
