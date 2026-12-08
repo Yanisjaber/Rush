@@ -5,6 +5,7 @@ import { TuilesRecords } from '@/components/bilan/TuilesRecords';
 import { Bloc } from '@/components/feuilles/Bloc';
 import { MenuMesure } from '@/components/menus/MenuMesure';
 import { CourbeEfforts } from '@/components/graphes/CourbeEfforts';
+import { LectureEffort } from '@/components/graphes/LectureEffort';
 import { indexDureeProche, recordsBasiquesVelo, SIGNAUX_VELO, texteDuree, wattsParKg, type CleSignal, type PointCourbe, type SortieVelo } from '@/data/bilan/records';
 import { texteRecordSimple, EnAnnee, enAnnee } from '@/data/bilan/records-texte';
 import { formatDateLongue } from '@/data/outils/format';
@@ -120,6 +121,7 @@ export function OngletRecordsVelo({ portee, annee, maintenant, sorties, poids, c
           <Text style={[typo.corps, { color: p.texteDoux }]}>{autresSignaux.erreur}</Text>
         ) : courbe.some((x) => x.top.length) ? (
           <>
+            {point && meilleur ? <LectureEffort nom={texteDuree(point.duree)} valeur={texteRecordSimple(meilleur.valeur, info.unite)} couleur={couleur} droite={wkg ? `${wkg.toFixed(1).replace('.', ',')} W/kg` : null} /> : null}
             <CourbeEfforts
               courbe={courbe}
               // En « Tout », une seule ligne : la courbe de tous les temps, sans la pointillée de l'année

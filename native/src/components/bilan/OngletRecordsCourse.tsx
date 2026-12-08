@@ -4,6 +4,7 @@ import { PodiumEfforts } from '@/components/bilan/PodiumEfforts';
 import { TuilesRecords } from '@/components/bilan/TuilesRecords';
 import { Bloc } from '@/components/feuilles/Bloc';
 import { CourbeEfforts, type AxeCourbe } from '@/components/graphes/CourbeEfforts';
+import { LectureEffort } from '@/components/graphes/LectureEffort';
 import { MenuMesure } from '@/components/menus/MenuMesure';
 import { activitesAnnee, type ActiviteBilan } from '@/data/bilan/bilan';
 import { indexDureeProche, recordsBasiquesActivites, texteDuree } from '@/data/bilan/records';
@@ -130,6 +131,7 @@ export function OngletRecordsCourse({ portee, toutes, annee, maintenant, onOuvri
           <Text style={[typo.corps, { color: p.texteDoux }]}>{erreur}</Text>
         ) : courbe.some((x) => x.top.length) ? (
           <>
+            {point && meilleur ? <LectureEffort nom={nomPoint} valeur={formater(meilleur.valeur)} couleur={couleur} droite={chrono ?? distanceFaite} /> : null}
             <CourbeEfforts
               courbe={courbe}
               autre={portee === 'annee' && autre.some((x) => x.top.length) ? autre : undefined}
