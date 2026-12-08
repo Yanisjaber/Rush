@@ -8,6 +8,7 @@ import { nomDuType } from '@/data/sports/catalogue-sports';
 import { ChampHeure } from '@/components/champs/ChampHeure';
 import { ChampParcoursGpx, type ParcoursChoisi } from '@/components/champs/ChampParcoursGpx';
 import { ChampTexte } from '@/components/champs/ChampTexte';
+import { EtapesCompetition } from '@/components/champs/EtapesCompetition';
 import { ChoixEffort } from '@/components/champs/ChoixEffort';
 import { CarteChiffre } from '@/components/ui/CarteChiffre';
 import { EcranAjout } from '@/components/ecrans/EcranAjout';
@@ -18,6 +19,7 @@ import { resumerGpx } from '@/data/outils/gpx';
 import type { PrevueComplete } from '@/data/types';
 import { aUnDenivele, aUneDistance } from '@/data/sports/capacites';
 import { allureMoyenne, lireTempsCible, TYPES_EPREUVE_VELO } from '@/data/calendrier/competition';
+import { avecEtapes, etapesVides, validerEtapes } from '@/data/calendrier/etapes-competition';
 import { formatDateCourte, formatJoursAvant, joursAvant } from '@/data/outils/format';
 import { useAjouts } from '@/hooks/useAjouts';
 import { useDateAjout } from '@/hooks/useDateAjout';
@@ -29,10 +31,11 @@ import { usePalette } from '@/theme/usePalette';
 
 // Ajouter une compétition (une ligne de activity_planned, catégorie « competition »). La carte du haut se remplit pendant la saisie ; dessous, trois onglets :
 // Épreuve (nom, sport, priorité, date, heure, type, fédération, niveau, format), Parcours (temps cible, distance, dénivelé, tours, GPX) et Détails (charge, effort, notes).
-type Onglet = 'epreuve' | 'parcours' | 'objectif';
+type Onglet = 'epreuve' | 'parcours' | 'etapes' | 'objectif';
 const ONGLETS: { cle: Onglet; nom: string }[] = [
   { cle: 'epreuve', nom: 'Épreuve' },
   { cle: 'parcours', nom: 'Parcours' },
+  { cle: 'etapes', nom: 'Étapes' }, // triathlon et duathlon seulement
   { cle: 'objectif', nom: 'Détails' },
 ];
 
@@ -66,7 +69,7 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
 
   // Changer de sport : des tours ou un type d'épreuve qui n'existent pas pour le nouveau sport sont retirés
   function changerSport(type: string) {
-    change({ ...f, type, distance: aUneDistance(type) ? f.distance : '', dplus: aUnDenivele(type) ? f.dplus : '', tours: type === 'Ride' ? f.tours : '', epreuve: (type === 'Ride') === TYPES_EPREUVE_VELO.includes(f.epreuve) ? f.epreuve : '' }); // en vélo : un des trois types ; ailleurs : un texte libre
+    change({ ...f, type, distance: aUneDistance(type) ? f.distance : '', dplus: aUnDenivele(type) ? f.dplus : '', tours: type === 'Ride' ? f.tours : '', epreuve: (type === 'Ride') === TYPES_EPREUVE_VELO.includes(f.epreuve) ? f.epreuve : '', etapes: type === f.type ? f.etapes : etapesVides(type) }); // en vélo : un des trois types ; ailleurs : un texte libre
   }
 
   async function enregistrer(): Promise<boolean> {
@@ -87,12 +90,17 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
   }
 
   // La carte du haut : nom, jour et heure, sport, type d'épreuve, distance, et le compte à rebours
-  const distance = f.distance.trim() ? `${f.distance.trim()} ${distanceEnMetres(f.type) ? 'm' : 'km'}` : '';
+  // Triathlon et duathlon : la distance de la carte est la somme des étapes
+  const sommeEtapes = avecEtapes(f.type) ? validerEtapes(f.etapes) : null;
+  const distance = sommeEtapes?.ok ? (sommeEtapes.km != null ? `${String(sommeEtapes.km).replace('.', ',')} km` : '') : f.distance.trim() ? `${f.distance.trim()} ${distanceEnMetres(f.type) ? 'm' : 'km'}` : '';
   const detail = [`${formatDateCourte(date)} · ${f.heure}`, nomDuType(f.type), f.epreuve.trim(), distance].filter(Boolean).join(' · ');
 
   // Un sport sans distance (Hyrox, foot…) n'a pas d'onglet Parcours : son temps cible passe dans l'onglet Objectif
   const avecParcours = aUneDistance(f.type);
-  const ongletAffiche: Onglet = !avecParcours && onglet === 'parcours' ? 'objectif' : onglet;
+  // Triathlon et duathlon : un onglet Étapes ; la distance et le temps cible totaux viennent des étapes, donc ces deux champs quittent l'onglet Parcours
+  const parEtapes = avecEtapes(f.type);
+  const ongletsAffiches = ONGLETS.filter((o) => (o.cle !== 'parcours' || avecParcours) && (o.cle !== 'etapes' || parEtapes));
+  const ongletAffiche: Onglet = ongletsAffiches.some((o) => o.cle === onglet) ? onglet : 'objectif';
   const champCible = <ChampTexte etiquette="Temps cible" value={f.cible} onChangeText={(t) => change({ ...f, cible: t })} maxLength={8} placeholder="3h45" autoCapitalize="none" accessibilityLabel="Temps cible, par exemple 3h45" />;
   const cible = lireTempsCible(f.cible);
   const km = Number(f.distance.replace(',', '.'));
@@ -110,7 +118,7 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
         detail={detail}
         valeur={formatJoursAvant(joursAvant(date))}
       />
-      <OngletsSegment champ onglets={avecParcours ? ONGLETS : ONGLETS.filter((o) => o.cle !== 'parcours')} actuel={ongletAffiche} onChoisir={setOnglet} etiquette="Sections de la compétition" />
+      <OngletsSegment champ onglets={ongletsAffiches} actuel={ongletAffiche} onChoisir={setOnglet} etiquette="Sections de la compétition" />
     </>
   );
 
@@ -161,14 +169,16 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
 
         {ongletAffiche === 'parcours' ? (
           <>
-            <View style={styles.ligne}>
-              <View style={{ flex: 1 }}>
-                <ChampTexte etiquette="Temps cible" value={f.cible} onChangeText={(t) => change({ ...f, cible: t })} maxLength={8} placeholder="3h45" autoCapitalize="none" accessibilityLabel="Temps cible, par exemple 3h45" />
+            {parEtapes ? null : (
+              <View style={styles.ligne}>
+                <View style={{ flex: 1 }}>
+                  <ChampTexte etiquette="Temps cible" value={f.cible} onChangeText={(t) => change({ ...f, cible: t })} maxLength={8} placeholder="3h45" autoCapitalize="none" accessibilityLabel="Temps cible, par exemple 3h45" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <ChampTexte etiquette={distanceEnMetres(f.type) ? 'Distance (m)' : 'Distance (km)'} value={f.distance} onChangeText={(t) => change({ ...f, distance: t })} keyboardType="decimal-pad" maxLength={8} accessibilityLabel={distanceEnMetres(f.type) ? 'Distance en mètres' : 'Distance en kilomètres'} />
+                </View>
               </View>
-              <View style={{ flex: 1 }}>
-                <ChampTexte etiquette={distanceEnMetres(f.type) ? 'Distance (m)' : 'Distance (km)'} value={f.distance} onChangeText={(t) => change({ ...f, distance: t })} keyboardType="decimal-pad" maxLength={8} accessibilityLabel={distanceEnMetres(f.type) ? 'Distance en mètres' : 'Distance en kilomètres'} />
-              </View>
-            </View>
+            )}
             <View style={styles.ligne}>
               <View style={{ flex: 1 }}>
                 {aUnDenivele(f.type) ? <ChampTexte etiquette="Dénivelé + (m)" value={f.dplus} onChangeText={(t) => change({ ...f, dplus: t })} keyboardType="number-pad" maxLength={5} accessibilityLabel="Dénivelé positif en mètres" /> : null}
@@ -192,17 +202,20 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
               onChange={(choisi) => {
                 // Choisir (ou rechoisir) un parcours : sa distance remplace celle du champ ; ce qu'on modifie ensuite est gardé jusqu'au prochain choix
                 setParcours(choisi);
-                if (choisi) change({ ...f, distance: champDistanceDepuisKm(choisi.resume.distanceKm, f.type) });
+                if (choisi && !parEtapes) change({ ...f, distance: champDistanceDepuisKm(choisi.resume.distanceKm, f.type) });
               }}
               onErreur={setErreur}
-              onReprendre={({ distanceKm, denivele }) => change({ ...f, distance: champDistanceDepuisKm(distanceKm, f.type), dplus: denivele != null ? String(denivele) : f.dplus })}
+              onReprendre={({ distanceKm, denivele }) => change({ ...f, distance: parEtapes ? f.distance : champDistanceDepuisKm(distanceKm, f.type), dplus: denivele != null ? String(denivele) : f.dplus })}
             />
           </>
         ) : null}
 
+        {ongletAffiche === 'etapes' ? <EtapesCompetition etapes={f.etapes} onChange={(etapes) => change({ ...f, etapes })} /> : null}
+
         {ongletAffiche === 'objectif' ? (
           <>
             {!avecParcours ? champCible : null}
+            {parEtapes ? <ChampTexte etiquette="Temps cible (si les étapes n'ont pas toutes un temps)" value={f.cible} onChangeText={(t) => change({ ...f, cible: t })} maxLength={8} placeholder="2h25" autoCapitalize="none" accessibilityLabel="Temps cible, par exemple 2h25" /> : null}
             <ChampTexte etiquette="Charge estimée (pts, facultatif)" value={f.tss} onChangeText={(t) => change({ ...f, tss: t })} keyboardType="number-pad" maxLength={4} accessibilityLabel="Charge estimée en points" />
             <ChoixEffort valeur={f.rpe} onChange={(v) => change({ ...f, rpe: v })} etiquette="Effort estimé (facultatif)" />
             <ChampTexte etiquette="Notes (facultatif)" value={f.notes} onChangeText={(t) => change({ ...f, notes: t })} maxLength={2000} multiline placeholder="Stratégie, observations, objectifs…" />

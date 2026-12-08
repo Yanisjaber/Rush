@@ -7,6 +7,7 @@ import { statsDuSport, type CleStat } from '../sports/capacites.ts';
 import { verifierParcours, type ParcoursGpx } from '../outils/gpx.ts';
 import { verifierDonneesImport, type DonneesImport } from './import-activite.ts';
 import { lireTempsCible, texteTempsCible } from './competition.ts';
+import { avecEtapes, etapesDepuisBase, etapesVides, validerEtapes, type EtapeForm } from './etapes-competition.ts';
 import { nettoyerDetails, type DetailsNote, type TypeNote } from '../sante/sante-notes.ts';
 import { metriquesDuSport, normaliser, resume, sportAvecStructure, type Bloc, type Reference } from './structure.ts';
 import type { PrevueComplete } from '../types.ts';
@@ -157,6 +158,8 @@ export interface LignePrevue {
   gpx_content?: string | null;
   /** Compétition seulement : le temps cible (en minutes, écrit en texte comme sur le site) et le nombre de tours. */
   laps?: number | null;
+  /** Triathlon et duathlon : les cinq étapes (voir etapes-competition.ts). Absent ailleurs. */
+  stages?: unknown[] | null;
 }
 
 /**
@@ -221,10 +224,12 @@ export interface FormulaireCompetition {
   tss: string; // charge estimée saisie ; vide = pas d'estimation
   rpe: number | null; // effort estimé, de 1 à 10
   notes: string;
+  /** Triathlon et duathlon : les cinq étapes saisies (vides pour les autres sports). */
+  etapes: EtapeForm[];
 }
 
 export const formulaireCompetitionVide = (filtre?: string, familles?: string[]): FormulaireCompetition => ({
-  nom: '', type: typeInitial(filtre, familles), priorite: 'A', epreuve: '', distance: '', heure: '09:00', cible: '', dplus: '', tours: '', tss: '', rpe: null, notes: '',
+  nom: '', type: typeInitial(filtre, familles), priorite: 'A', epreuve: '', distance: '', heure: '09:00', cible: '', dplus: '', tours: '', tss: '', rpe: null, notes: '', etapes: etapesVides(typeInitial(filtre, familles)),
 });
 
 /** Vérifie une compétition pour la date donnée (9 h par défaut : on ne demande pas l'heure). */
@@ -253,6 +258,11 @@ export function validerCompetition(f: FormulaireCompetition, date: string, parco
   if (notes.length > 2000) return { ok: false, erreur: 'Les notes sont trop longues (2000 caractères au plus).' };
   const erreurGpx = verifierParcours(parcours);
   if (erreurGpx) return { ok: false, erreur: erreurGpx };
+  // Triathlon et duathlon : la distance totale et le temps cible viennent des étapes (le temps seulement si chaque étape en a un)
+  const etapes = avecEtapes(f.type) ? validerEtapes(f.etapes ?? etapesVides(f.type)) : null;
+  if (etapes && !etapes.ok) return { ok: false, erreur: etapes.erreur };
+  const kmFinal = etapes?.ok && etapes.km != null ? etapes.km : km;
+  const minutesCible = etapes?.ok && etapes.minutes != null ? etapes.minutes : cible.minutes;
   return {
     ok: true,
     ligne: {
@@ -263,14 +273,15 @@ export function validerCompetition(f: FormulaireCompetition, date: string, parco
       sport: f.type,
       priority: f.priorite,
       type: epreuve || null,
-      km: km == null ? null : Math.round(km * 1000) / 1000,
+      km: kmFinal == null ? null : Math.round(kmFinal * 1000) / 1000,
       d_plus: dplus,
       // Le temps cible d'une compétition vit dans `duration` (minutes) : la colonne `target` n'existe plus en base depuis juin
-      duration: cible.minutes == null ? null : Math.round(cible.minutes),
+      duration: minutesCible == null ? null : Math.round(minutesCible),
       tss: tss == null ? null : Math.round(tss),
       rpe: f.rpe,
       notes: notes || null,
       laps: tours,
+      ...(etapes?.ok && etapes.stages ? { stages: etapes.stages } : {}),
       ...(parcours ? { gpx_name: parcours.nom, gpx_content: parcours.contenu } : {}),
     },
   };
@@ -299,7 +310,7 @@ export const prevueDepuisLigne = (id: string, l: LignePrevue): PrevueComplete =>
   start_date_local: l.start_date_local, rpe: l.rpe, notes: l.notes, structure: l.structure ?? null,
   est_watts: l.est_watts ?? null, est_bpm: l.est_bpm ?? null, est_kj: l.est_kj ?? null, est_if: l.est_if ?? null,
   gpx_name: l.gpx_name ?? null, gpx_content: l.gpx_content ?? null,
-  priority: l.priority ?? null, type: l.type ?? null, target: tempsCibleDepuisDuree(l.category, l.duration), laps: l.laps ?? null,
+  priority: l.priority ?? null, type: l.type ?? null, target: tempsCibleDepuisDuree(l.category, l.duration), laps: l.laps ?? null, stages: l.stages ?? null,
 });
 
 /** Le parcours GPX joint à une ligne, ou null. */
@@ -349,6 +360,7 @@ export function formulaireDepuisCompetition(p: PrevueComplete): FormulaireCompet
     tss: p.tss != null ? String(Math.round(Number(p.tss))) : '',
     rpe: p.rpe != null && Number.isInteger(Number(p.rpe)) ? Number(p.rpe) : null,
     notes: textOuVide(p.notes),
+    etapes: etapesDepuisBase(p.stages, p.sport),
   };
 }
 

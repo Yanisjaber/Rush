@@ -59,7 +59,7 @@ export async function creerPrevue(userId: string, ligne: LignePrevue): Promise<R
   return resultat(r, ligne.category === 'competition' ? "Impossible d'enregistrer cette compétition." : "Impossible d'enregistrer cette séance.");
 }
 
-const COLONNES_PREVUE_COMPLETE = `${COLONNES_PLANIFIEE},est_watts,est_bpm,est_kj,est_if,gpx_content,priority,type,laps`;
+const COLONNES_PREVUE_COMPLETE = `${COLONNES_PLANIFIEE},est_watts,est_bpm,est_kj,est_if,gpx_content,priority,type,laps,stages`;
 
 /** Une séance prévue ou une compétition de l'utilisateur avec toutes ses colonnes. Un identifiant qui n'est pas un UUID n'existe pas (pas de requête). */
 export async function chargerPrevue(userId: string, id: string): Promise<Resultat<PrevueComplete | null>> {
@@ -76,7 +76,7 @@ export async function chargerPrevue(userId: string, id: string): Promise<Resulta
  * Ce qu'une modification efface quand le formulaire ne le renvoie plus : sans blocs ni parcours, une ligne validée n'a pas ces clés, et un « update » les laisserait
  * telles quelles en base. On les remet donc à null explicitement, avant d'appliquer la ligne.
  */
-const EFFACES_A_LA_MODIFICATION = { structure: null, est_watts: null, est_bpm: null, est_kj: null, est_if: null, gpx_name: null, gpx_content: null };
+const EFFACES_A_LA_MODIFICATION = { structure: null, est_watts: null, est_bpm: null, est_kj: null, est_if: null, gpx_name: null, gpx_content: null, stages: null };
 
 /** Modifie une séance prévue ou une compétition qui t'appartient (ligne validée par validerSeance / validerCompetition). La catégorie ne change jamais. */
 export async function modifierPrevue(userId: string, id: string, ligne: LignePrevue): Promise<Resultat<Prevue>> {

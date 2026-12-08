@@ -115,6 +115,8 @@ export interface PrevueComplete extends Prevue {
   type: string | null;
   target: string | null;
   laps: number | null;
+  /** Triathlon et duathlon : les cinq étapes (voir etapes-competition.ts) ; null sinon. */
+  stages?: unknown[] | null;
 }
 
 /** Un objectif de compétition. */
