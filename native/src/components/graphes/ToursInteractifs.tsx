@@ -116,7 +116,7 @@ export function ToursInteractifs({ tours, sport, couleur, altitude, brut, charge
         <SelecteurSegments options={options} choix={actuelle} onChoix={(c: string) => setDonnee(c as Donnee)} />
       ) : null}
       {tours ? (
-        <GrapheTours tours={tours} sport={sport} couleur={couleur} altitude={actuelle === 'rythme' ? altitude : null} valeurs={valeurs} format={ecrire} selection={selection} onSelect={setSelection} panneau={panneau} nomDonnee={nomDonnee} onGlisse={onGlisse} zones={zones} />
+        <GrapheTours tours={tours} sport={sport} couleur={couleur} altitude={altitude ?? null} valeurs={valeurs} format={ecrire} selection={selection} onSelect={setSelection} panneau={panneau} nomDonnee={nomDonnee} onGlisse={onGlisse} zones={zones} />
       ) : null}
       <ListeTours lignes={lignes} chargement={chargement} erreur={erreur} selection={selection} onSelect={setSelection} couleur={couleur} valeurs={textes} />
     </View>
