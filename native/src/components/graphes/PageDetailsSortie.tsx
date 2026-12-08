@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { repartirRubriques } from '@/data/calendrier/repartition-rubriques';
 import type { ChiffreSeance } from '@/data/calendrier/seance-detail';
 import { espace, rayon, sombre } from '@/theme/couleurs';
 import { texteDeCouleur } from '@/theme/contraste';
@@ -65,14 +66,9 @@ export function PageDetailsSortie({ chiffres, ecarte, altitude, couleur, records
   // Les titres de rubrique dans la couleur du sport. En thème clair la couleur seule manque de contraste en petit texte (voir IDENTITE.md) :
   // on prend la même teinte, assombrie juste ce qu'il faut pour être lisible sur le tableau blanc.
   const couleurTitre = p.fond === sombre.fond ? couleur : texteDeCouleur(couleur, p.surface);
-  // Deux colonnes de rubriques, à peu près de la même hauteur : on remplit la première jusqu'à la moitié des lignes
-  const totalLignes = rubriques.reduce((n, r) => n + r.lignes.length, 0);
-  const colonnes: (typeof rubriques)[] = [[], []];
-  let vues = 0;
-  for (const r of rubriques) {
-    colonnes[vues + r.lignes.length <= totalLignes / 2 + 0.5 ? 0 : 1].push(r);
-    vues += r.lignes.length;
-  }
+  // Les rubriques rangées en deux colonnes de hauteurs les plus proches possible (on essaie toutes les coupures), ou en une seule colonne quand il y a peu de lignes
+  // (voir data/calendrier/repartition-rubriques.ts). La jauge de l'effort ressenti ajoute de la hauteur à EFFORT.
+  const colonnes = repartirRubriques(rubriques.map((r) => ({ r, nb: r.lignes.length, extra: r.titre === 'EFFORT' && rpe ? 0.7 : 0 }))).map((col) => col.map((x) => x.r));
 
   return (
     <>
