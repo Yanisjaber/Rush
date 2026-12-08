@@ -8,7 +8,7 @@ import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // Le podium d'une durée de la courbe : jusqu'à 30 séances, une coupe pour les trois premières, le nom sur une seule ligne et, pour chaque séance, l'écart avec la meilleure.
-// Une zone de hauteur fixe qui défile (cinq lignes visibles) : tout le classement sans allonger la page. On touche une ligne pour ouvrir la séance.
+// Une zone de hauteur fixe qui défile (trois lignes visibles) : tout le classement sans allonger la page. On touche une ligne pour ouvrir la séance.
 interface Props {
   titre: string;
   entrees: EntreeCourbe[];
@@ -22,7 +22,7 @@ interface Props {
 
 /** La hauteur d'une ligne, et le nombre de lignes que la zone qui défile montre d'un coup. */
 const HAUTEUR_LIGNE = 62;
-const LIGNES_VISIBLES = 5;
+const LIGNES_VISIBLES = 3;
 
 /** « Lundi 6 avril 2026 » : avec l'année, qui compte en « Tous temps ». */
 const dateAnnee = (iso: string): string => `${formatDateLongue(iso)} ${iso.slice(0, 4)}`;
