@@ -20,7 +20,7 @@ interface Props {
   couleurs: Record<string, string>;
   /** Combien de trimestres tiennent dans la largeur de l'écran (20 par défaut ; 4 pour une seule année, qui remplit alors la largeur). */
   visibles?: number;
-  /** Une seule année : sous chaque trimestre, ses trois mois (jan fév mar) au lieu de l'année. */
+  /** Une seule année : une barre verticale au début de chaque trimestre, avec son premier mois (jan, avr, jul, oct), au lieu de l'année. */
   parMois?: boolean;
   /** Le trimestre touché (rang dans `trimestres`), ou null. */
   selection: number | null;
@@ -89,16 +89,16 @@ export function CourbesNiveau({ trimestres, courbes, couleurs, selection, onSele
               <Line key={v} x1={0} x2={contenu} y1={y(v)} y2={y(v)} stroke={v === 100 ? p.texteDoux : p.trait} strokeWidth={v === 100 ? 1.2 : 1} strokeDasharray={v === 100 ? '4 4' : undefined} />
             ))}
             {/* Un trait vertical à chaque début d'année, avec l'année écrite en bas */}
-            {/* Une année : les trois mois de chaque trimestre sous son point (le point est au milieu, le mois du milieu est dessous) */}
+            {/* Une année : une barre verticale au début de chaque trimestre, avec son premier mois écrit en bas (jan, avr, jul, oct) */}
             {parMois
-              ? trimestres.map((t, i) => {
-                  const m0 = (Number(t.slice(6, 7)) - 1) * 3;
-                  return [0, 1, 2].map((k) => (
-                    <TexteSvg key={`${t}-${k}`} x={x(i) + (k - 1) * (pas / 3)} y={HAUTEUR - 6} fontSize={10} fontFamily={police.texte500} fill={p.texteDoux} textAnchor="middle">
-                      {NOMS_MOIS[m0 + k]}
+              ? [0, 1, 2, 3].map((q) => (
+                  <Fragment key={`q${q}`}>
+                    <Line x1={MARGE + q * pas} x2={MARGE + q * pas} y1={H} y2={HAUTEUR - B} stroke={p.trait} strokeWidth={1} />
+                    <TexteSvg x={MARGE + q * pas + 4} y={HAUTEUR - 6} fontSize={11} fontFamily={police.texte500} fill={p.texteDoux} textAnchor="start">
+                      {NOMS_MOIS[q * 3]}
                     </TexteSvg>
-                  ));
-                })
+                  </Fragment>
+                ))
               : null}
             {(parMois ? [] : debutsAnnee).map(({ t, i }) => (
               <Fragment key={t}>
