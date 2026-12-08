@@ -27,14 +27,22 @@ interface Props {
   onOuvrir: (id: string) => void;
 }
 
-/** L'axe de la courbe : de 300 m à 5 km. */
-const AXE: AxeCourbe = {
+/** L'axe de base : de 300 m à 5 km ; il s'arrête à la plus longue distance que tu as nagée (voir axeJusqua). */
+const AXE_COMPLET: AxeCourbe = {
   min: 300,
   max: 5000,
   reperes: [[300, '300 m'], [500, '500 m'], [1000, '1 km'], [2000, '2 km'], [5000, '5 km']],
   cles: [500, 1000, 1500, 2000, 3000],
   texte: texteDistance,
 };
+/** L'axe coupé à la plus longue distance nagée : inutile de laisser du vide à droite de la courbe. */
+function axeJusqua(plusLoin: number): AxeCourbe {
+  const max = Math.max(AXE_COMPLET.min * 2, Math.min(AXE_COMPLET.max, plusLoin));
+  const reperes = AXE_COMPLET.reperes.filter(([v]) => v <= max);
+  const dernier = reperes[reperes.length - 1]?.[0] ?? AXE_COMPLET.min;
+  if (max > dernier * 1.25) reperes.push([max, texteDistance(max)]); // la plus longue distance, écrite au bout de l'axe
+  return { ...AXE_COMPLET, max, reperes, cles: AXE_COMPLET.cles.filter((v) => v <= max) };
+}
 /** Le point montré au départ : 1 km. */
 const DEPART = 1000;
 
@@ -52,6 +60,10 @@ export function OngletRecordsNatation({ portee, toutes, annee, maintenant, onOuv
   const basiquesAutre = useMemo(() => recordsBasiquesActivites(seancesAutre, 'natation'), [seancesAutre]);
   const courbe = useMemo(() => courbeNatation(seancesPortee), [seancesPortee]);
   const autre = useMemo(() => courbeNatation(seancesAutre), [seancesAutre]);
+  const AXE = useMemo(() => {
+    const longueurs = [...courbe, ...(portee === 'annee' ? autre : [])].filter((x) => x.top.length).map((x) => x.duree);
+    return axeJusqua(longueurs.length ? Math.max(...longueurs) : AXE_COMPLET.max);
+  }, [courbe, autre, portee]);
   const indexChoisi = courbe.length ? indexDureeProche(courbe, choix ?? DEPART) : -1;
   const point = indexChoisi >= 0 ? courbe[indexChoisi] : null;
   const meilleur = point?.top[0];
