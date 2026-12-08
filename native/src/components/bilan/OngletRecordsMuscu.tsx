@@ -59,7 +59,7 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
   const p = usePalette();
   const couleur = couleurSport(p, 'muscu');
   const [exerciceChoisi, setExerciceChoisi] = useState<string | null>(null);
-  const [mesure, setMesure] = useState<MesureExercice>('rm');
+  const mesure: MesureExercice = 'rm'; // le bloc « Par exercice » est supprimé : le classement reste sur le 1RM estimé
   const [repsChoisies, setRepsChoisies] = useState<number | null>(null); // le nombre de répétitions touché sur la courbe ; null : 5
 
   const sortiesAnnee = useMemo(() => activitesAnnee(toutes, annee, maintenant), [toutes, annee, maintenant]);
@@ -113,44 +113,14 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
     <>
       {basiques.length ? <TuilesRecords records={basiques} recordsAutre={basiquesAutre} portee={portee} annee={annee} maintenant={maintenant} couleur={couleur} onOuvrir={onOuvrir} /> : null}
 
-      {exercice && record ? (
-        <Bloc>
-          <Text accessibilityRole="header" numberOfLines={1} style={[typo.titre3, { color: p.texte }]}>
-            Par exercice
-          </Text>
-          {/* Les deux menus sur leur propre ligne : avec le titre, « Développé couché » et « 1RM estimé » ne tiennent pas côte à côte */}
-          <View style={styles.menus}>
-            <MenuMesure etiquette="Exercice" valeur={exercice.cle} options={exercices.map((e) => ({ cle: e.cle, nom: e.nom }))} onChoisir={(c) => setExerciceChoisi(c)} />
-            <MenuMesure etiquette="Mesure" valeur={mesure} options={MESURES_EXERCICE.map((m) => ({ cle: m.cle, nom: m.nom }))} onChoisir={(c) => setMesure(c as MesureExercice)} />
-          </View>
-          {record.top[0] ? (
-            <View accessible accessibilityLabel={`${exercice.nom}, ${mesureInfo.nom} : ${texteRecordSimple(record.top[0].valeur, record.unite)}, ${dateAnnee(record.top[0].iso)}`} style={styles.lecture}>
-              <Text style={[styles.valeur, { color: p.texte }]}>
-                {texteValeurRecord(record.top[0].valeur, record.unite).nombre}
-                <Text style={[typo.corpsFort, { color: p.texteDoux }]}> {texteValeurRecord(record.top[0].valeur, record.unite).unite}</Text>
-              </Text>
-              <Text style={[typo.petit, { color: p.texteDoux }]}>
-                {record.top[0].detail ? `${record.top[0].detail} · ` : ''}
-                {dateAnnee(record.top[0].iso)}
-              </Text>
-              {cmp ? (
-                <Text style={[typo.petit, { color: cmp.ok ? p.texte : p.texteMuet }]}>
-                  {cmp.ok ? '✓ ' : ''}
-                  {cmp.texte}
-                </Text>
-              ) : null}
-            </View>
-          ) : (
-            <Text style={[typo.corps, { color: p.texteDoux }]}>Pas encore de {mesureInfo.nom.toLowerCase()} pour cet exercice.</Text>
-          )}
-        </Bloc>
-      ) : null}
-
       {exercice && courbe.length ? (
         <Bloc>
           <Text accessibilityRole="header" numberOfLines={1} style={[typo.titre3, { color: p.texte }]}>
             Meilleurs efforts
           </Text>
+          <View style={styles.menus}>
+            <MenuMesure etiquette="Exercice" valeur={exercice.cle} options={exercices.map((e) => ({ cle: e.cle, nom: e.nom }))} onChoisir={(c) => setExerciceChoisi(c)} />
+          </View>
           <Text style={[typo.petit, styles.explication, { color: p.texteMuet }]}>{exercice.nom} : la charge la plus lourde tenue pour au moins ce nombre de répétitions.</Text>
           <CourbeEfforts
             courbe={courbe}
