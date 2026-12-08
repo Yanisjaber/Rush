@@ -17,6 +17,10 @@ interface Props {
   onSelection: (index: number | null) => void;
   /** La couleur de la courbe : celle du sport quand le filtre en choisit un, sinon la couleur du texte. */
   couleur?: string;
+  /** Combien de semaines tiennent dans la largeur (156, trois ans, par défaut ; pour une seule année, ses semaines : la courbe remplit alors le cadre). */
+  visibles?: number;
+  /** Le titre de la dernière semaine (« Aujourd'hui » par défaut ; « Fin de l'année » pour une année passée). */
+  titreDernier?: string;
 }
 
 const HAUTEUR = 170;
@@ -27,14 +31,14 @@ const B = 24;
 const SEMAINES_VISIBLES = 52 * 3; // 3 ans visibles, les années d'avant sont derrière (on fait glisser)
 const LARGEUR_DEFAUT = 320;
 
-export function CourbeFormeLongue({ semaines, selection, onSelection, couleur }: Props) {
+export function CourbeFormeLongue({ semaines, selection, onSelection, couleur, visibles = SEMAINES_VISIBLES, titreDernier = "Aujourd'hui" }: Props) {
   const p = usePalette();
   const trait = couleur ?? p.texte;
   const defilement = useRef<ScrollViewInstance>(null);
   const [largeur, setLargeur] = useState(LARGEUR_DEFAUT);
   const n = semaines.length;
   const visible = Math.max(80, largeur - G);
-  const pas = (visible - 2 * MARGE) / (SEMAINES_VISIBLES - 1);
+  const pas = (visible - 2 * MARGE) / (visibles - 1);
   const x = (i: number): number => MARGE + i * pas;
   const contenu = Math.max(visible, 2 * MARGE + Math.max(0, n - 1) * pas);
   const pic = picCondition(semaines);
@@ -136,7 +140,7 @@ export function CourbeFormeLongue({ semaines, selection, onSelection, couleur }:
             {dernier ? (
               <View style={styles.ligne}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[typo.corpsFort, { color: p.texte }]}>Aujourd'hui</Text>
+                  <Text style={[typo.corpsFort, { color: p.texte }]}>{titreDernier}</Text>
                   <Text style={[typo.petit, { color: p.texteMuet }]}>Semaine du {dateCourte(dernier.lundi)}</Text>
                 </View>
                 <Text style={[styles.valeur, { color: p.texteDoux }]}>{dernier.ctl}</Text>
