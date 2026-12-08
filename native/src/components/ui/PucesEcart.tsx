@@ -58,5 +58,5 @@ const styles = StyleSheet.create({
   colValeur: { width: 92 },
   colCompte: { width: 72, alignItems: 'flex-end' },
   // L'interrupteur du système fait 51 pt de large : on le réduit pour qu'il reste dans la carte
-  interrupteur: { transform: [{ scale: 0.85 }], marginRight: -4 },
+  interrupteur: { transform: [{ scale: 0.85 }], marginRight: -9 },
 });
