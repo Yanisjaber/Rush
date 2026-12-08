@@ -43,7 +43,8 @@ export function effortsSeconde(valeurs: number[] | undefined, temps: number[] | 
     while (j < n - 1 && tau[j + 1] <= k) j++;
     P[k] = integrale[j] + v[j] * (k - tau[j]);
   }
-  const plancher = Math.max(1, Math.ceil(Math.max(dureeMin, mediane * 2.5)));
+  // Pas de plancher lié à l'écart des points : sur un compteur qui n'enregistre que toutes les ~17 s, chaque valeur tient jusqu'au point suivant (comme pour les records de la base)
+  const plancher = Math.max(1, Math.ceil(dureeMin));
   const durees: number[] = [];
   const meilleurs: number[] = [];
   for (let d = plancher; d <= K; d += d < JUSQUA_SECONDE ? 1 : PAS_LONG) {

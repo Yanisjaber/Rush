@@ -11,14 +11,22 @@ const watts = temps.map((i) => 150 + 100 * Math.sin(i / 37) + (i % 300 < 20 ? 25
 test('effortsSeconde : une durée par seconde, et les mêmes valeurs que le calcul par durée', () => {
   const e = effortsSeconde(watts, temps);
   assert.ok(e);
-  assert.equal(e.durees[0], 3); // la résolution : pas de fenêtre sous 2,5 points
-  assert.equal(e.durees[1], 4);
+  assert.equal(e.durees[0], 1);
+  assert.equal(e.durees[1], 2);
   for (const d of [5, 10, 60, 300, 1200, 2000]) {
     const i = e.durees.indexOf(d);
     assert.ok(i >= 0, `durée ${d}`);
     const ref = meilleureMoyenne(watts, temps, d) as number;
     assert.ok(Math.abs(e.valeurs[i] - ref) < 1e-6, `${d} s : ${e.valeurs[i]} contre ${ref}`);
   }
+});
+
+test('effortsSeconde : un compteur à un point toutes les 17 s donne quand même la courbe dès 1 s', () => {
+  const t = Array.from({ length: 200 }, (_, i) => i * 17);
+  const w = t.map((_, i) => 100 + (i % 5) * 20);
+  const e = effortsSeconde(w, t) as NonNullable<ReturnType<typeof effortsSeconde>>;
+  assert.equal(e.durees[0], 1);
+  assert.equal(e.valeurs[0], 180);
 });
 
 test('effortsSeconde : rien sans flux, ni sur une sortie trop courte', () => {
