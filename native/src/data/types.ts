@@ -57,6 +57,13 @@ export interface Tour {
   elapsed_time: number;
   moving_time: number;
   distance: number;
+  /** Les moyennes du tour calculées par Strava (null sans capteur) : ce sont celles qu'on affiche, pour retrouver les mêmes valeurs que Strava. */
+  average_watts?: number | null;
+  average_heartrate?: number | null;
+  max_heartrate?: number | null;
+  /** Les positions du tour dans les courbes de la sortie (début et fin comprises), pour retrouver son mini et son maxi. */
+  start_index?: number | null;
+  end_index?: number | null;
 }
 
 /** Un cycle d'entraînement (table training_cycles) : une période que l'utilisateur nomme et colore (« Bloc force », « Affûtage »…). Dates incluses. */

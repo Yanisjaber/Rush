@@ -7,7 +7,7 @@
 //
 // Appel (front, POST, JWT Supabase dans Authorization) :
 //   body JSON : { "activity_id": "<uuid de la ligne activities>" }
-//   réponse   : { ok: true, laps: [{ index, name, elapsed_time, moving_time, distance }] }
+//   réponse   : { ok: true, laps: [{ index, name, elapsed_time, moving_time, distance, average_watts, average_heartrate, max_heartrate, start_index, end_index }] }
 //
 // Sécurité :
 //   - l'activité doit appartenir à l'utilisateur du JWT (filtre user_id côté service role) ;
@@ -95,6 +95,12 @@ Deno.serve(async (req) => {
       elapsed_time: Number(l?.elapsed_time) || 0,
       moving_time: Number(l?.moving_time) || 0,
       distance: Number(l?.distance) || 0,
+      // Les moyennes de Strava elles-mêmes (puissance, cœur) et les bornes du tour dans les courbes : l'app s'en sert pour afficher les mêmes valeurs que Strava
+      average_watts: positif(l?.average_watts),
+      average_heartrate: positif(l?.average_heartrate),
+      max_heartrate: positif(l?.max_heartrate),
+      start_index: indice(l?.start_index),
+      end_index: indice(l?.end_index),
     }));
     return json({ ok: true, laps });
   } catch (e: any) {
@@ -102,6 +108,18 @@ Deno.serve(async (req) => {
     return json({ error: "internal_error" }, 500);
   }
 });
+
+/** Un nombre strictement positif, sinon null (Strava n'envoie pas la puissance d'un tour sans capteur). */
+function positif(v: unknown): number | null {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 && n < 100000 ? Math.round(n * 10) / 10 : null;
+}
+
+/** Une position dans les courbes de l'activité (entier positif ou nul), sinon null. */
+function indice(v: unknown): number | null {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 0 && n < 1_000_000 ? n : null;
+}
 
 function json(body: any, status = 200): Response {
   return new Response(JSON.stringify(body), {

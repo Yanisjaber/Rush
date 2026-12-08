@@ -134,5 +134,10 @@ export function toursValides(brut: unknown): Tour[] {
     elapsed_time: nombre(t?.elapsed_time, 86400),
     moving_time: nombre(t?.moving_time, 86400),
     distance: nombre(t?.distance, 1_000_000),
+    average_watts: nombre(t?.average_watts, 100_000) || null,
+    average_heartrate: nombre(t?.average_heartrate, 300) || null,
+    max_heartrate: nombre(t?.max_heartrate, 300) || null,
+    start_index: Number.isInteger(t?.start_index) && Number(t?.start_index) >= 0 ? Math.min(Number(t?.start_index), 1_000_000) : null,
+    end_index: Number.isInteger(t?.end_index) && Number(t?.end_index) >= 0 ? Math.min(Number(t?.end_index), 1_000_000) : null,
   })).filter((t) => t.elapsed_time > 0 || t.moving_time > 0);
 }

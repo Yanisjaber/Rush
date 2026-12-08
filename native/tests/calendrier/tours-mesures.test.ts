@@ -22,6 +22,24 @@ test('mesures par tour : la puissance accepte les zéros (pause de pédalage)', 
   assert.equal(r[0]?.moy, 100);
 });
 
+test('mesures par tour : la moyenne de Strava est reprise telle quelle, le maxi vient des points du tour (indices)', () => {
+  const brut = { temps: [0, 1, 2, 3, 4, 5], watts: [100, 200, 300, 50, 60, 70] };
+  const t1 = { ...tour(1, 3), average_watts: 215, start_index: 0, end_index: 2 };
+  const t2 = { ...tour(2, 3), average_watts: 60, start_index: 3, end_index: 5 };
+  const r = mesuresParTour([t1, t2], brut, 'watts');
+  assert.equal(r[0]?.moy, 215);
+  assert.equal(r[0]?.max, 300);
+  assert.equal(r[1]?.moy, 60);
+  assert.equal(r[1]?.min, 50);
+});
+
+test('mesures par tour : le cœur de Strava (moyenne et maxi) passe avant nos calculs', () => {
+  const brut = { temps: [0, 1, 2], fc: [100, 110, 120] };
+  const r = mesuresParTour([{ ...tour(1, 3), average_heartrate: 111, max_heartrate: 125, start_index: 0, end_index: 2 }], brut, 'fc');
+  assert.equal(r[0]?.moy, 111);
+  assert.equal(r[0]?.max, 125);
+});
+
 test('indice de zone : la zone d\'une valeur selon les seuils de début des zones 2, 3…', () => {
   const seuils = [150, 170, 180, 192];
   assert.equal(indiceZone(100, seuils), 0);
