@@ -7,6 +7,8 @@
 // (on peut les remettre) ; les calculs de l'app lisent les séances à travers `sansDonneesEcartees`, qui les vide. L'écran de l'activité,
 // lui, lit la séance entière et barre ce qui est écarté. Côté base : supabase/migrations/2026-11-02_donnees_ecartees.sql (mêmes règles).
 import type { Seance } from '../types.ts';
+import { formatDuree, formatKm } from '../outils/format.ts';
+import { uniteCadence } from '../sports/capacites.ts';
 
 export type DonneeEcartable = 'duree' | 'puissance' | 'cardio' | 'cadence' | 'distance' | 'denivele' | 'charge';
 
@@ -20,6 +22,8 @@ export interface PuceEcart {
   libelle: string;
   colonne: ColonneEcart;
   ecartee: boolean;
+  /** La valeur de la donnée, écrite pour l'œil (« 28 min », « 5,05 km »), « — » si la séance n'en a pas. */
+  valeur: string;
 }
 
 const positif = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
@@ -48,7 +52,29 @@ export const estEcartee = (s: Seance, cle: DonneeEcartable): boolean => {
 
 /** Les puces de l'écran d'une activité : une par donnée que la séance a (ou qu'elle a déjà écartée : on doit pouvoir la remettre). */
 export function pucesEcart(s: Seance): PuceEcart[] {
-  return DONNEES.filter((d) => d.presente(s) || s[d.colonne] === true).map((d) => ({ cle: d.cle, libelle: d.libelle, colonne: d.colonne, ecartee: s[d.colonne] === true }));
+  return DONNEES.filter((d) => d.presente(s) || s[d.colonne] === true).map((d) => ({ cle: d.cle, libelle: d.libelle, colonne: d.colonne, ecartee: s[d.colonne] === true, valeur: valeurDonnee(s, d.cle) }));
+}
+
+/** La valeur d'une donnée écrite avec son unité, pour la liste « Compte dans mes calculs ». */
+export function valeurDonnee(s: Seance, cle: DonneeEcartable): string {
+  switch (cle) {
+    case 'duree':
+      return positif(s.moving_time) ? formatDuree(s.moving_time) : '—';
+    case 'distance':
+      return positif(s.distance_km) ? `${formatKm(s.distance_km, 2)} km` : '—';
+    case 'denivele':
+      return positif(s.total_elevation_gain) ? `${Math.round(s.total_elevation_gain)} m` : '—';
+    case 'cardio':
+      return positif(s.avg_heartrate) ? `${Math.round(s.avg_heartrate)} bpm` : '—';
+    case 'puissance': {
+      const w = positif(s.np) ? s.np : positif(s.avg_watts) ? s.avg_watts : null;
+      return w != null ? `${Math.round(w)} W` : '—';
+    }
+    case 'cadence':
+      return positif(s.avg_cadence) ? `${Math.round(s.avg_cadence)} ${uniteCadence(s.sport)}` : '—';
+    case 'charge':
+      return positif(s.tss) ? `${Math.round(s.tss)} pts` : '—';
+  }
 }
 
 /** Les données dont vient chaque chiffre de l'écran (clé de `chiffresSeance`) : un chiffre est écarté dès qu'une seule d'entre elles l'est. */

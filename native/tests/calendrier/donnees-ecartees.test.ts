@@ -168,3 +168,16 @@ test('watts estimés : la charge d\'une séance reste (elle ne vient pas de la p
   assert.equal(chargeRetenue(estimee), 70);
   assert.equal(sansDonneesEcartees(estimee).tss, 70);
 });
+
+test('pucesEcart : chaque ligne porte sa valeur avec son unité', () => {
+  const v = Object.fromEntries(pucesEcart(velo()).map((p) => [p.cle, p.valeur]));
+  assert.equal(v.duree, '2h00');
+  assert.equal(v.distance, '60,00 km');
+  assert.equal(v.denivele, '800 m');
+  assert.equal(v.cardio, '140 bpm');
+  assert.equal(v.puissance, '205 W'); // la puissance normalisée d'abord
+  assert.equal(v.cadence, '88 tr/min');
+  assert.equal(v.charge, '90 pts');
+  // une donnée écartée d'une séance qui n'en a pas : « — »
+  assert.equal(pucesEcart(velo({ distance_km: null, excl_distance: true })).find((p) => p.cle === 'distance')?.valeur, '—');
+});
