@@ -1,5 +1,5 @@
 // Le suivi des watts par kilo dans le temps : le poids et la FTP de chaque époque. Fonctions pures, sans réseau ni écran.
-// - Le poids d'une date : la pesée la plus proche AVANT cette date (jusqu'à 60 jours), sinon la première pesée d'après, sinon le poids du profil.
+// - Le poids d'une date : la pesée des 60 jours d'avant, sinon des 60 jours d'après ; sans aucune pesée, le poids du profil ; sinon rien (on ne devine pas).
 // - La FTP d'une date : estimée d'après tes sorties (95 % de ta meilleure puissance sur 20 minutes dans les 90 jours qui précèdent), puisque l'app ne garde pas l'historique de ta FTP.
 // - Les W/kg d'une date : cette FTP divisée par ce poids.
 
@@ -29,21 +29,27 @@ export const ECART_POIDS_JOURS = 60;
 const jour = (iso: string): number => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86400000;
 const valable = (kg: number): boolean => Number.isFinite(kg) && kg > 20 && kg < 250;
 
-/** Le poids (kg) à une date. `repli` = le poids du profil, utilisé quand aucune pesée ne convient. Null sans aucun poids valable. */
+/**
+ * Le poids (kg) à une date : la dernière pesée des 60 jours qui précèdent, sinon la première des 60 jours qui suivent.
+ * S'il existe des pesées mais aucune assez proche, on ne devine pas : null (un W/kg avec un poids d'une autre année serait faux).
+ * `repli` (le poids du profil) ne sert que si tu n'as AUCUNE pesée.
+ */
 export function poidsALaDate(pesees: Pesee[], iso: string, repli?: number | null): number | null {
   const d = jour(iso);
   let avant: Pesee | null = null;
   let apres: Pesee | null = null;
+  let aucune = true;
   for (const p of pesees) {
     if (!valable(p.kg)) continue;
+    aucune = false;
     const e = jour(p.iso) - d;
     if (e <= 0 && (!avant || p.iso > avant.iso)) avant = p;
     if (e > 0 && (!apres || p.iso < apres.iso)) apres = p;
   }
   if (avant && d - jour(avant.iso) <= ECART_POIDS_JOURS) return avant.kg;
-  if (apres) return apres.kg;
-  if (avant) return avant.kg;
-  return repli != null && valable(repli) ? repli : null;
+  if (apres && jour(apres.iso) - d <= ECART_POIDS_JOURS) return apres.kg;
+  if (aucune && repli != null && valable(repli)) return repli;
+  return null;
 }
 
 /** La FTP estimée à une date : 95 % de la meilleure puissance sur 20 min dans les 90 jours qui précèdent (la date comprise). Null sans effort de 20 min dans la fenêtre. */
