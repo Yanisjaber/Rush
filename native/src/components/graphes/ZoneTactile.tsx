@@ -11,9 +11,11 @@ interface Props {
   children: ReactNode;
   /** Appelée à true quand le doigt se pose et à false quand il se lève : l'écran suspend alors le balayage des pages, sinon glisser sur la courbe emporterait la page. */
   onGlisse?: (actif: boolean) => void;
+  /** Un second toucher au même endroit ne désélectionne pas (une courbe où la sélection est toujours là, comme un curseur). */
+  sansBascule?: boolean;
 }
 
-export function ZoneTactile({ indexDe, selection, onSelection, children, onGlisse }: Props) {
+export function ZoneTactile({ indexDe, selection, onSelection, children, onGlisse, sansBascule }: Props) {
   const [largeur, setLargeur] = useState(0);
   // Après avoir désélectionné d'un second toucher, un léger glissement du doigt ne doit pas resélectionner aussitôt
   const ignorer = useRef(false);
@@ -27,8 +29,8 @@ export function ZoneTactile({ indexDe, selection, onSelection, children, onGliss
         onGlisse?.(true);
         const i = lire(e.nativeEvent.locationX);
         if (i == null) return;
-        ignorer.current = i === selection;
-        onSelection(i === selection ? null : i);
+        ignorer.current = !sansBascule && i === selection;
+        onSelection(!sansBascule && i === selection ? null : i);
       }}
       onTouchMove={(e) => {
         if (ignorer.current) return;
