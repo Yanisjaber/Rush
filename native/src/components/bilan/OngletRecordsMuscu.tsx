@@ -5,7 +5,7 @@ import { TuilesRecords } from '@/components/bilan/TuilesRecords';
 import { Bloc } from '@/components/feuilles/Bloc';
 import { CourbeEfforts, type AxeCourbe } from '@/components/graphes/CourbeEfforts';
 import { LectureEffort } from '@/components/graphes/LectureEffort';
-import { MenuMesure } from '@/components/menus/MenuMesure';
+import { SelecteurExercice } from '@/components/menus/SelecteurExercice';
 import { activitesAnnee, type ActiviteBilan } from '@/data/bilan/bilan';
 import { indexDureeProche, type EntreeCourbe } from '@/data/bilan/records';
 import { classementRepetitions, courbeForce, exercicesDuCarnet, recordsExercice, recordsSeanceMuscu, REPETITIONS_COURBE_MAX, seriesDeLAnnee, type RecordsExercice } from '@/data/bilan/records-muscu';
@@ -137,7 +137,7 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
             <Text accessibilityRole="header" numberOfLines={1} style={[typo.titre3, { color: p.texte, flex: 1 }]}>
               Meilleurs efforts
             </Text>
-            <MenuMesure etiquette="Exercice" valeur={exercice.cle} options={exercices.map((e) => ({ cle: e.cle, nom: e.nom }))} onChoisir={(c) => setExerciceChoisi(c)} />
+            <SelecteurExercice etiquette="Exercice" couleur={couleur} valeur={exercice.cle} options={exercices.map((e) => ({ cle: e.cle, nom: e.nom, detail: `${e.groupe ? `${e.groupe} · ` : ''}${e.nSeries} série${e.nSeries > 1 ? 's' : ''}` }))} onChoisir={(c) => setExerciceChoisi(c)} />
           </View>
           {point && meilleurPoint ? <LectureEffort nom={`${point.duree} rép. ou plus`} valeur={texteRecordSimple(meilleurPoint.valeur, 'kg')} couleur={couleur} /> : null}
           <CourbeEfforts
