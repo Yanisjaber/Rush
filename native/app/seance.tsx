@@ -276,7 +276,7 @@ export default function Seance() {
         tableau={familleSortie === 'muscu' ? detailsSortie() : undefined}
         nomPageCourbes={familleSortie === 'muscu' ? (courbes || mesuresZones.length > 0 ? 'Chiffres et courbes' : 'Chiffres') : undefined}
         repartitions={mesuresZones.length ? <RepartitionSortie mesures={mesuresZones} couleur={couleur} /> : undefined}
-        graphesHaut={courbes ? (hauteur, onGlisse) => <GraphesSynchro courbes={courbes} km={seance.distance_km ?? null} rythme={familleAffichage(seance.sport) === 'velo' ? 'vitesse' : 'allure'} couleur={couleur} sansRelief={familleSortie === 'natation'} dureeS={seance.moving_time ?? null} hauteur={hauteur} bandes={bandesZones} onGlisse={onGlisse} /> : undefined}
+        graphesHaut={courbes ? (hauteur, onGlisse) => <GraphesSynchro courbes={courbes} km={seance.distance_km ?? null} rythme={familleAffichage(seance.sport) === 'velo' ? 'vitesse' : 'allure'} couleur={couleur} sansRelief={familleSortie === 'natation'} parCentMetres={familleSortie === 'natation'} dureeS={seance.moving_time ?? null} hauteur={hauteur} bandes={bandesZones} onGlisse={onGlisse} /> : undefined}
         pageCoach={avecPageCoach && analyse ? <PageAnalyseSortie couleur={couleur} analyse={analyse} nomPlan={liee.prevue ? liee.prevue.name || 'séance du calendrier' : null} /> : undefined}
         pageDetails={(onGlisse) => (
           <>

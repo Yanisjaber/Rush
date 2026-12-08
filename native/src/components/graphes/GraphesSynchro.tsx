@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Line, Path, Rect } from 'react-native-svg';
 import type { CourbesSortie } from '@/data/outils/courbes-sortie';
 import { cheminDroit, fenetre, finDepuisTranches, indiceLePlusProche, indicesAdessiner, lisserSelonZoom, portionMin } from '@/data/outils/courbes-fines';
-import { formatAllure, formatDureePrecise, formatKm, formatNombre } from '@/data/outils/format';
+import { formatAllure, formatAllure100m, formatDureePrecise, formatKm, formatNombre } from '@/data/outils/format';
 import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -24,6 +24,8 @@ interface Props {
   couleur: string;
   /** Natation : pas de relief (l'eau n'a pas d'altitude, la montre en invente) : ni silhouette grise derrière les courbes, ni pente ni D+. */
   sansRelief?: boolean;
+  /** Natation : l'allure s'écrit au 100 m (et non au km). */
+  parCentMetres?: boolean;
   /** La durée de la sortie (s), pour le laps de temps d'une portion quand les flux n'ont pas de temps. */
   dureeS?: number | null;
   /** La hauteur disponible pour tout le bloc (barre du haut, courbes, axe) : les courbes s'y adaptent. */
@@ -116,7 +118,7 @@ const TraceSerie = memo(function TraceSerie({ f, valeurs, ia, ib, de, a, largeur
   );
 });
 
-export function GraphesSynchro({ courbes, km, rythme, couleur, sansRelief = false, dureeS, hauteur, bandes, onGlisse }: Props) {
+export function GraphesSynchro({ courbes, km, rythme, couleur, sansRelief = false, parCentMetres = false, dureeS, hauteur, bandes, onGlisse }: Props) {
   const p = usePalette();
   const [largeur, setLargeur] = useState(0);
   const [fraction, setFraction] = useState<number | null>(null); // le curseur à un doigt, dans la vue
@@ -141,7 +143,7 @@ export function GraphesSynchro({ courbes, km, rythme, couleur, sansRelief = fals
   const series = useMemo(() => {
     const s: Serie[] = [];
     if (fin.vitesse) {
-      if (rythme === 'allure') s.push({ cle: 'allure', titre: 'ALLURE', valeurs: fin.vitesse.map((v) => Math.min(1200, Math.max(150, 1000 / v))), couleur, texte: (v) => formatAllure(v), inverse: true });
+      if (rythme === 'allure') s.push({ cle: 'allure', titre: 'ALLURE', valeurs: fin.vitesse.map((v) => (parCentMetres ? Math.min(300, Math.max(30, 100 / v)) : Math.min(1200, Math.max(150, 1000 / v)))), couleur, texte: (v) => (parCentMetres ? formatAllure100m(v) : formatAllure(v)), inverse: true });
       else s.push({ cle: 'vitesse', titre: 'VITESSE', valeurs: fin.vitesse.map((v) => v * 3.6), couleur, texte: (v) => `${formatKm(v, 1)} km/h` });
     }
     if (fin.fc) s.push({ cle: 'fc', titre: 'CŒUR', valeurs: fin.fc, couleur: p.danger, texte: (v) => `${Math.round(v)} bpm` });
@@ -150,7 +152,7 @@ export function GraphesSynchro({ courbes, km, rythme, couleur, sansRelief = fals
     // Sans autre courbe, l'altitude s'affiche seule ; sinon elle sert de fond (silhouette) à toutes les autres
     if (!s.length && fin.altitude) s.push({ cle: 'altitude', titre: 'ALTITUDE', valeurs: fin.altitude, couleur: p.texteDoux, texte: (v) => `${formatNombre(Math.round(v))} m` });
     return s;
-  }, [fin, rythme, couleur, p.danger, p.texteDoux]);
+  }, [fin, rythme, couleur, parCentMetres, p.danger, p.texteDoux]);
 
   // La partie affichée : les points de la vue (au moins deux)
   const [d0, d1] = vue;
@@ -341,7 +343,7 @@ export function GraphesSynchro({ courbes, km, rythme, couleur, sansRelief = fals
       >
         {series.map((s, k) => {
           const { moy, haut, bas } = stats[k];
-          const debuts = bandes?.[s.cle as 'fc' | 'watts' | 'allure'];
+          const debuts = s.cle === 'allure' && parCentMetres ? undefined : bandes?.[s.cle as 'fc' | 'watts' | 'allure']; // les zones d'allure sont au km : pas de fond coloré à l'allure au 100 m
           return (
             <View key={s.cle} style={[k > 0 && { borderTopColor: p.trait, borderTopWidth: StyleSheet.hairlineWidth }]}>
               <View style={[styles.entete, { height: ENTETE }]}>
