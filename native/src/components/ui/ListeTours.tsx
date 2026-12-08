@@ -1,6 +1,6 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { LigneTour } from '@/data/calendrier/seance-detail';
-import { espace } from '@/theme/couleurs';
+import { avecAlpha, espace } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
@@ -9,9 +9,15 @@ interface Props {
   lignes: LigneTour[];
   chargement: boolean;
   erreur: string;
+  /** Le tour touché (position dans `lignes`) : sa ligne est surlignée de la couleur du sport. Toucher une ligne le choisit aussi. */
+  selection?: number | null;
+  onSelect?: (i: number | null) => void;
+  couleur?: string;
+  /** Ce qui s'écrit à droite de chaque ligne (la donnée choisie : allure, cœur, puissance) ; sans lui, le rythme du tour. */
+  valeurs?: string[];
 }
 
-export function ListeTours({ lignes, chargement, erreur }: Props) {
+export function ListeTours({ lignes, chargement, erreur, selection = null, onSelect, couleur, valeurs }: Props) {
   const p = usePalette();
   if (chargement) {
     return (
@@ -25,25 +31,31 @@ export function ListeTours({ lignes, chargement, erreur }: Props) {
   if (!lignes.length) return <Text style={[typo.corps, { color: p.texteDoux }]}>Pas de tour sur cette séance. Ils apparaissent quand ta montre en marque (bouton « lap »).</Text>;
   return (
     <View style={[styles.liste, { backgroundColor: p.surface }]}>
-      {lignes.map((l, i) => (
-        <View
-          key={l.cle}
-          accessible
-          accessibilityLabel={`Tour ${l.numero}${l.nom ? `, ${l.nom}` : ''}, ${l.duree}${l.distance ? `, ${l.distance}` : ''}${l.rythme ? `, ${l.rythme}` : ''}`}
-          style={[styles.tour, i > 0 && { borderTopColor: p.trait, borderTopWidth: StyleSheet.hairlineWidth }]}
-        >
-          <Text style={[typo.petit, styles.numero, { color: p.texteDoux }]}>{l.numero}</Text>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={[styles.duree, { color: p.texte }]}>{l.duree}</Text>
-            {l.nom || l.distance ? (
-              <Text numberOfLines={1} style={[typo.petit, { color: p.texteDoux }]}>
-                {[l.nom, l.distance].filter(Boolean).join(' · ')}
-              </Text>
-            ) : null}
-          </View>
-          {l.rythme ? <Text style={[typo.corpsFort, { color: p.texte }]}>{l.rythme}</Text> : null}
-        </View>
-      ))}
+      {lignes.map((l, i) => {
+        const choisi = selection === i;
+        const droite = valeurs ? valeurs[i] : l.rythme;
+        return (
+          <Pressable
+            key={l.cle}
+            onPress={onSelect ? () => onSelect(choisi ? null : i) : undefined}
+            accessibilityRole={onSelect ? 'button' : undefined}
+            accessibilityState={{ selected: choisi }}
+            accessibilityLabel={`Tour ${l.numero}${l.nom ? `, ${l.nom}` : ''}, ${l.duree}${l.distance ? `, ${l.distance}` : ''}${droite ? `, ${droite}` : ''}`}
+            style={[styles.tour, i > 0 && !choisi && { borderTopColor: p.trait, borderTopWidth: StyleSheet.hairlineWidth }, choisi && couleur ? { backgroundColor: avecAlpha(couleur, 0.14), marginHorizontal: -espace.e2, paddingHorizontal: espace.e2, borderRadius: 10 } : null]}
+          >
+            <Text style={[typo.petit, styles.numero, { color: choisi && couleur ? couleur : p.texteDoux }]}>{l.numero}</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[styles.duree, { color: p.texte }]}>{l.duree}</Text>
+              {l.nom || l.distance ? (
+                <Text numberOfLines={1} style={[typo.petit, { color: p.texteDoux }]}>
+                  {[l.nom, l.distance].filter(Boolean).join(' · ')}
+                </Text>
+              ) : null}
+            </View>
+            {droite ? <Text style={[typo.corpsFort, { color: choisi && couleur ? couleur : p.texte }]}>{droite}</Text> : null}
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

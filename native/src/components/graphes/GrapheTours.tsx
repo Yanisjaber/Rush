@@ -1,22 +1,33 @@
-import { useState } from 'react';
-import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import Svg, { G, Path, Rect, Text as TexteSvg } from 'react-native-svg';
-import { formatAllure, formatAllureDepuisKmh, formatKm } from '@/data/outils/format';
-import { familleAffichage } from '@/data/sports/familles';
 import type { Tour } from '@/data/types';
 import { espace, rayon } from '@/theme/couleurs';
-import { police, typo } from '@/theme/typo';
+import { police } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // Les tours en barres, comme sur Strava : chaque barre est d'autant plus LARGE que le tour dure longtemps et d'autant plus HAUTE qu'il est rapide
 // (course, natation : l'allure ; vélo : la vitesse). Le relief de la sortie est dessiné derrière, en silhouette. Le tour le plus rapide est dans la couleur pleine du sport.
-// Les tours sans distance sont ignorés ; moins de deux tours : pas de graphique.
+// Les tours sans valeur sont ignorés ; moins de deux tours : pas de graphique.
+// La donnée tracée (allure, cœur, puissance) est choisie par le parent (`valeurs`, une par tour). Toucher une barre la sélectionne : elle prend la couleur du sport, les autres pâlissent,
+// et `panneau` (le détail du tour choisi) s'affiche sous le graphe.
 interface Props {
   tours: Tour[];
   sport: string;
   couleur: string;
   /** L'altitude de la sortie (une valeur par tranche de distance égale), pour le relief en fond. */
   altitude?: number[] | null;
+  /** La valeur de la donnée choisie pour chaque tour (même ordre que `tours`), null si elle manque. Plus haut = barre plus haute. */
+  valeurs: (number | null)[];
+  /** Comment écrire une valeur sur la barre (« 168 », « 5'04" »…). */
+  format: (v: number) => string;
+  /** Le numéro (dans `tours`) du tour touché, ou null. */
+  selection: number | null;
+  onSelect: (i: number | null) => void;
+  /** Sous le graphe : le détail du tour touché, ou une invite. */
+  panneau?: ReactNode;
+  /** Ce que lit un lecteur d'écran pour la donnée tracée (« Allure », « Cœur »…). */
+  nomDonnee: string;
 }
 
 const HAUT = 120;
@@ -24,22 +35,19 @@ const HAUT_LABEL = 16;
 const BAS = 18;
 const ECART = 2; // l'espace entre deux barres
 
-export function GrapheTours({ tours, sport, couleur, altitude }: Props) {
+export function GrapheTours({ tours, couleur, altitude, valeurs, format, selection, onSelect, panneau, nomDonnee }: Props) {
   const p = usePalette();
   const [largeur, setLargeur] = useState(0);
-  const famille = familleAffichage(sport);
   const points = tours
     .map((t, i) => {
       const temps = t.moving_time > 0 ? t.moving_time : t.elapsed_time;
-      const kmh = t.distance > 0 && temps > 0 ? t.distance / 1000 / (temps / 3600) : 0;
-      return { numero: Number.isFinite(t.index) && t.index > 0 ? t.index : i + 1, kmh, distance: t.distance, temps };
+      return { i, numero: Number.isFinite(t.index) && t.index > 0 ? t.index : i + 1, valeur: valeurs[i] ?? 0, distance: t.distance, temps };
     })
-    .filter((t) => t.kmh > 0);
+    .filter((t) => t.valeur > 0 && t.temps > 0);
   if (points.length < 2) return null;
 
-  const texteRythme = (kmh: number): string => (famille === 'velo' ? `${formatKm(kmh, 1)}` : famille === 'natation' ? formatAllureDepuisKmh(kmh, true) : formatAllure(3600 / kmh).replace('/km', ''));
-  const unite = famille === 'velo' ? 'km/h' : famille === 'natation' ? 'allure /100 m' : 'allure /km';
-  const vitesses = points.map((t) => t.kmh);
+  const texteRythme = format;
+  const vitesses = points.map((t) => t.valeur);
   const meilleur = Math.max(...vitesses);
   const base = Math.min(...vitesses) * 0.9; // l'axe ne part pas de zéro : sinon tous les tours se ressemblent
   const iMeilleur = vitesses.indexOf(meilleur);
@@ -56,7 +64,7 @@ export function GrapheTours({ tours, sport, couleur, altitude }: Props) {
 
   // Le relief en fond : l'altitude est donnée par distance, les barres sont placées par temps. Pour chaque pixel on cherche le tour, puis la distance parcourue à cet endroit du tour.
   const relief = (() => {
-    if (!altitude || altitude.length < 2 || zone <= 0 || distanceTotale <= 0) return null;
+    if (!altitude || altitude.length < 2 || zone <= 0 || distanceTotale <= 0 || points.some((t) => !(t.distance > 0))) return null;
     const bas = Math.min(...altitude);
     const haut = Math.max(...altitude);
     if (haut <= bas) return null;
@@ -91,26 +99,46 @@ export function GrapheTours({ tours, sport, couleur, altitude }: Props) {
     return `M${espace.e3} ${HAUT} L${pts.join(' L')} L${espace.e3 + zone} ${HAUT} Z`;
   })();
 
+  // Un toucher : la barre sous le doigt (ou la plus proche, les tours courts sont très fins). Retoucher la barre choisie la désélectionne.
+  const toucher = (e: GestureResponderEvent) => {
+    const x = e.nativeEvent.locationX;
+    let choix = barres[0];
+    let ecart = Infinity;
+    for (const b of barres) {
+      const d = x >= b.x0 && x <= b.x0 + b.w ? 0 : Math.min(Math.abs(x - b.x0), Math.abs(x - (b.x0 + b.w)));
+      if (d < ecart) {
+        ecart = d;
+        choix = b;
+      }
+    }
+    onSelect(choix.i === selection ? null : choix.i);
+  };
+
   return (
     <View onLayout={(e: LayoutChangeEvent) => setLargeur(e.nativeEvent.layout.width)} style={[styles.carte, { backgroundColor: p.surface }]}>
-      <Text style={[typo.micro, styles.titre, { color: p.texteDoux }]}>{`RYTHME PAR TOUR · ${unite.toUpperCase()}`}</Text>
       {largeur > 0 ? (
-        <Svg width={largeur} height={HAUT + BAS} accessible accessibilityLabel={`Rythme de chaque tour, largeur proportionnelle au temps. Le plus rapide : tour ${points[iMeilleur].numero}, ${texteRythme(meilleur)}.`}>
+        <Pressable
+          onPress={toucher}
+          accessibilityRole="adjustable"
+          accessibilityLabel={`${nomDonnee} de chaque tour, largeur proportionnelle au temps. Le plus haut : tour ${points[iMeilleur].numero}, ${texteRythme(meilleur)}. Touche un tour pour le détail.`}
+        >
+        <Svg width={largeur} height={HAUT + BAS}>
           {relief ? <Path d={relief} fill={p.trait} opacity={0.9} /> : null}
           {barres.map((t, i) => {
-            const h = Math.max(4, ((HAUT - HAUT_LABEL) * (t.kmh - base)) / (meilleur - base || 1));
+            const h = Math.max(4, ((HAUT - HAUT_LABEL) * (t.valeur - base)) / (meilleur - base || 1));
             const centre = t.x0 + t.w / 2;
-            const best = i === iMeilleur;
+            const choisi = t.i === selection;
+            const plein = selection != null ? choisi : i === iMeilleur;
             return (
               <G key={`${t.numero}-${i}`}>
-                <Rect x={t.x0} y={HAUT - h} width={t.w} height={h} rx={3} fill={best ? couleur : couleur + '99'} />
-                {t.w >= 26 || best ? (
-                  <TexteSvg x={centre} y={HAUT - h - 4} textAnchor="middle" fontSize={10} fontFamily={police.texte600} fill={p.texte}>
-                    {texteRythme(t.kmh)}
+                <Rect x={t.x0} y={HAUT - h} width={t.w} height={h} rx={3} fill={plein ? couleur : selection != null ? couleur + '40' : couleur + '99'} />
+                {t.w >= 26 || choisi || (selection == null && i === iMeilleur) ? (
+                  <TexteSvg x={centre} y={HAUT - h - 4} textAnchor="middle" fontSize={10} fontFamily={police.texte600} fill={selection != null && !choisi ? p.texteMuet : p.texte}>
+                    {texteRythme(t.valeur)}
                   </TexteSvg>
                 ) : null}
-                {t.w >= 12 ? (
-                  <TexteSvg x={centre} y={HAUT + 13} textAnchor="middle" fontSize={10} fontFamily={police.texte400} fill={p.texteMuet}>
+                {t.w >= 12 || choisi ? (
+                  <TexteSvg x={centre} y={HAUT + 13} textAnchor="middle" fontSize={10} fontFamily={choisi ? police.texte600 : police.texte400} fill={choisi ? couleur : p.texteMuet}>
                     {t.numero}
                   </TexteSvg>
                 ) : null}
@@ -118,14 +146,15 @@ export function GrapheTours({ tours, sport, couleur, altitude }: Props) {
             );
           })}
         </Svg>
+        </Pressable>
       ) : (
         <View style={{ height: HAUT + BAS }} />
       )}
+      {panneau}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   carte: { borderRadius: rayon.base, paddingVertical: espace.e3, gap: espace.e2 },
-  titre: { letterSpacing: 1.2, paddingHorizontal: espace.e3 },
 });

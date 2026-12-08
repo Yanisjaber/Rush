@@ -9,14 +9,13 @@ import { GraphesSynchro } from '@/components/graphes/GraphesSynchro';
 import { PageAnalyseSortie } from '@/components/graphes/PageAnalyseSortie';
 import { PageDetailsSortie } from '@/components/graphes/PageDetailsSortie';
 import { VueSortie } from '@/components/graphes/VueSortie';
-import { ListeTours } from '@/components/ui/ListeTours';
 import { TuileChiffre } from '@/components/ui/TuileChiffre';
 import { sortieSupprimable } from '@/data/calendrier/ajouts';
 import { analyserSortie } from '@/data/calendrier/analyse/constats';
 import { flux1Hz } from '@/data/calendrier/analyse/flux';
 import { typeDeSeance } from '@/data/calendrier/analyse/type-seance';
 import { chiffreEcarte } from '@/data/calendrier/donnees-ecartees';
-import { chiffresSeance, lignesTours, quatreChiffres } from '@/data/calendrier/seance-detail';
+import { chiffresSeance, quatreChiffres } from '@/data/calendrier/seance-detail';
 import { deriveCardiaque } from '@/data/outils/derive-cardiaque';
 import { journeeSki, statsSki } from '@/data/outils/descentes-ski';
 import { travailAuDessusFtp } from '@/data/outils/efforts-sortie';
@@ -24,7 +23,7 @@ import { formatDateCourte, formatKm, formatNombre } from '@/data/outils/format';
 import { familleAffichage } from '@/data/sports/familles';
 import { nomDuType } from '@/data/sports/catalogue-sports';
 import { JournalSki } from '@/components/graphes/JournalSki';
-import { GrapheTours } from '@/components/graphes/GrapheTours';
+import { ToursInteractifs } from '@/components/graphes/ToursInteractifs';
 import { RecordsSortie } from '@/components/graphes/RecordsSortie';
 import { RepartitionSortie } from '@/components/graphes/RepartitionSortie';
 import { referenceCardio, zonesDuProfil, zonesPersoDuProfil } from '@/data/reglages/profil';
@@ -133,7 +132,6 @@ export default function Seance() {
     : quatreChiffres(chiffres, seance.sport);
   // Les chiffres de la page 1 ne sont pas répétés sur la page 2
   const dejaVus = quatre.map((c) => c.cle);
-  const lignes = tours ? lignesTours(tours, seance.sport) : [];
   // Début des zones cardio Z3, Z4 et Z5a, recalculées depuis le profil (jamais stockées) : sans FC max ni seuil, pas de fond coloré
   const refCardio = referenceCardio(profil);
   const zonesCardio = zonesDuProfil('cardio', profil);
@@ -263,8 +261,7 @@ export default function Seance() {
         tours={
           <View style={{ gap: espace.e2 }}>
             <Text style={[typo.micro, { color: p.texteDoux }]}>TOURS</Text>
-            {tours ? <GrapheTours tours={tours} sport={seance.sport} couleur={couleur} altitude={courbes?.altitude ?? null} /> : null}
-            <ListeTours lignes={lignes} chargement={chargementTours} erreur={erreurTours} />
+            <ToursInteractifs tours={tours ?? null} sport={seance.sport} couleur={couleur} altitude={courbes?.altitude ?? null} brut={courbes?.brut} chargement={chargementTours} erreur={erreurTours} />
           </View>
         }
         avecPageCourbes={!!courbes || mesuresZones.length > 0 || !!(tours && tours.length > 0)}
