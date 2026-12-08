@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -111,8 +111,9 @@ export default function Inscription() {
     if (chiffres.length === LONGUEUR_CODE) void valider(chiffres);
   };
 
+  // Pas de « padding » sur la vue : le ScrollView gère seul le clavier (automaticallyAdjustKeyboardInsets), en suivant son animation. Les deux ensemble faisaient sauter le champ.
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.page}>
+    <KeyboardAvoidingView style={styles.page}>
       <Stack.Screen
         options={{
           headerShown: etape !== 'bienvenue',
@@ -130,6 +131,7 @@ export default function Inscription() {
         contentContainerStyle={[styles.contenu, { paddingTop: insets.top + espace.e5, paddingBottom: insets.bottom + espace.e5 }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
+        automaticallyAdjustKeyboardInsets
       >
         {etape === 'formulaire' ? (
           <Animated.View entering={FadeIn.duration(280)}>

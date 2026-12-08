@@ -1,6 +1,6 @@
 import { FondDegrade } from '@/components/ui/FondDegrade';
 import { useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChampTexte } from '@/components/champs/ChampTexte';
@@ -41,13 +41,15 @@ export default function Connexion() {
     // En cas de succès, le changement de session fait basculer l'app vers l'Accueil tout seul
   }
 
+  // Pas de « padding » sur la vue : le ScrollView gère seul le clavier (automaticallyAdjustKeyboardInsets), en suivant son animation. Les deux ensemble faisaient sauter le champ.
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.page, { backgroundColor: 'transparent' }]}>
+    <KeyboardAvoidingView style={[styles.page, { backgroundColor: 'transparent' }]}>
       <FondDegrade />
       <ScrollView
         contentContainerStyle={[styles.contenu, { paddingTop: insets.top + espace.e5, paddingBottom: insets.bottom + espace.e5 }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
+        automaticallyAdjustKeyboardInsets
       >
         <Text accessibilityRole="header" style={[styles.titre, { color: p.texte }]}>
           Rush
