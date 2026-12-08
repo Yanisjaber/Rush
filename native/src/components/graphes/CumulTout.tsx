@@ -16,7 +16,7 @@ interface Props {
 
 const L = 340;
 const H = 190;
-const GAUCHE = 6;
+const MARGE_GAUCHE_MIN = 6; // sans graduations écrites
 const DROITE = 8;
 const HAUT = 12;
 const BAS = 22;
@@ -42,6 +42,9 @@ export function CumulTout({ dates, valeurs, formater, titre }: Props) {
     }
     const nGrad = Math.max(1, Math.ceil(maxi / pas));
     const haut = nGrad * pas;
+    // Les valeurs des graduations s'écrivent dans une marge à gauche (la courbe ne les traverse plus) : sa largeur suit la plus longue (« 1 000 » est plus large que « 15 »)
+    const plusLong = Math.max(...Array.from({ length: nGrad }, (_, i) => Math.round((i + 1) * pas).toLocaleString('fr-FR').length));
+    const GAUCHE = Math.max(MARGE_GAUCHE_MIN, 8 + plusLong * 6);
     const x = (i: number) => GAUCHE + (n > 1 ? (i / (n - 1)) * (L - GAUCHE - DROITE) : 0);
     const y = (v: number) => H - BAS - (v / haut) * (H - BAS - HAUT);
     const ligne = valeurs.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
@@ -53,12 +56,12 @@ export function CumulTout({ dates, valeurs, formater, titre }: Props) {
     const debut = dates.length ? { annee: String(anneeDebut), x: GAUCHE, ancre: 'start' as const } : null;
     const annees = debut && (!janviers.length || janviers[0].x - debut.x > 36) ? [debut, ...janviers] : janviers;
     const graduations = Array.from({ length: nGrad }, (_, i) => ({ valeur: (i + 1) * pas, y: y((i + 1) * pas) }));
-    return { x, y, ligne, aire, annees, graduations, n };
+    return { x, y, ligne, aire, annees, graduations, n, gauche: GAUCHE };
   }, [dates, valeurs]);
   const toucher = (px: number) => {
     if (!largeur || !g.n) return;
     const t = (px / largeur) * L;
-    setChoix(Math.max(0, Math.min(g.n - 1, Math.round(((t - GAUCHE) / (L - GAUCHE - DROITE)) * (g.n - 1)))));
+    setChoix(Math.max(0, Math.min(g.n - 1, Math.round(((t - g.gauche) / (L - g.gauche - DROITE)) * (g.n - 1)))));
   };
   const i = choix ?? g.n - 1;
   if (!g.n) return null;
@@ -79,11 +82,11 @@ export function CumulTout({ dates, valeurs, formater, titre }: Props) {
       >
         <Svg width="100%" viewBox={`0 0 ${L} ${H}`} style={{ aspectRatio: L / H }}>
           {g.graduations.map((gr) => (
-            <Line key={gr.valeur} x1={GAUCHE} x2={L - DROITE} y1={gr.y} y2={gr.y} stroke={p.trait} strokeWidth={1} />
+            <Line key={gr.valeur} x1={g.gauche} x2={L - DROITE} y1={gr.y} y2={gr.y} stroke={p.trait} strokeWidth={1} />
           ))}
-          <Line x1={GAUCHE} x2={L - DROITE} y1={H - BAS} y2={H - BAS} stroke={p.trait} strokeWidth={1} />
+          <Line x1={g.gauche} x2={L - DROITE} y1={H - BAS} y2={H - BAS} stroke={p.trait} strokeWidth={1} />
           {g.graduations.map((gr) => (
-            <TexteSvg key={`v${gr.valeur}`} x={8} y={gr.y - 4} fontSize={9.5} fontFamily={police.texte400} fill={p.texteMuet}>
+            <TexteSvg key={`v${gr.valeur}`} x={g.gauche - 6} y={gr.y + 3} fontSize={9.5} fontFamily={police.texte400} fill={p.texteMuet} textAnchor="end">
               {Math.round(gr.valeur).toLocaleString('fr-FR')}
             </TexteSvg>
           ))}
