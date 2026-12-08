@@ -20,8 +20,8 @@ Mise à jour : **8 décembre 2026**. Rythme supposé : 5 jours de travail par se
 - **Version de sortie** (tâches ≥ 7/10) : **52,7 jours** restants (25,9 j déjà faits).
 - **Sortie estimée : 20 février 2027** si tout se passe bien.
 - **Fourchette prudente : 12 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
-- Le reste (tâches < 7/10) : 59,2 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
-- Tâches : 65 restantes, 33 faites.
+- Le reste (tâches < 7/10) : 58,7 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
+- Tâches : 64 restantes, 34 faites.
 
 Où part le temps de la version de sortie :
 
@@ -45,7 +45,7 @@ Historique (une ligne par recalcul) :
 | 2026-12-04 | 58,3 j | 121,5 j | 24 février 2027 | 20 avril 2027 |
 | 2026-12-06 | 56,8 j | 119,7 j | 24 février 2027 | 19 avril 2027 |
 | 2026-12-07 | 56,7 j | 119,4 j | 25 février 2027 | 19 avril 2027 |
-| 2026-12-08 | 52,7 j | 111,9 j | 20 février 2027 | 12 avril 2027 |
+| 2026-12-08 | 52,7 j | 111,4 j | 20 février 2027 | 12 avril 2027 |
 <!-- ESTIMATION:FIN -->
 
 ## 1. Publication et légal
@@ -91,7 +91,7 @@ Historique (une ligne par recalcul) :
 - [ ] **5/10 · 2 j** Progression plus fine (vélo, même fractionné refait, tendance sur plusieurs semaines)
 - [ ] **5/10 · 1 j** Phrases plus « coach »
 - [ ] **4/10 · 1,5 j** 8 maquettes : carte d'un plan long, édition à la main de la structure
-- [ ] **4/10 · 0,5 j** Commencer à stocker le VO2max dans le temps
+- [x] **4/10 · 0,5 j** Commencer à stocker le VO2max dans le temps. Fait le 8 déc. : la VO2max de la montre (Apple Santé) et des tests était déjà datée ; reste celle saisie dans le Profil (course, vélo), qui n'avait que la valeur actuelle. Chaque changement est maintenant gardé avec sa date (`vo2max_course`, `vo2max_velo` dans `health_metrics`). Pas encore affichée en courbe ni lue par le Coach
 - [ ] **4/10 · 2 j** Autres sports (muscu, natation, Hyrox), cadence et relief en course
 - [ ] **4/10 · 5 j** Plus tard : « la vraie création d'un coach avec un vrai plan » (à cadrer ensemble)
 

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { chargerProfilComplet, enregistrerProfil } from '@/data/acces/api';
+import { chargerProfilComplet, enregistrerMesureSante, enregistrerProfil } from '@/data/acces/api';
+import { vo2maxAEnregistrer } from '@/data/reglages/vo2max-historique';
+import { dateIsoLocale } from '@/data/outils/format';
 import { sectionParId, validerSection, valeursDepuis, versPayload, type LigneProfil, type Section } from '@/data/reglages/profil';
 import { useAuth } from '@/stores/auth';
 
@@ -77,6 +79,8 @@ export function useProfilSection(id: string) {
       setErreur(r.erreur);
       return false;
     }
+    // Une VO2max qui change est aussi gardée avec sa date du jour (l'historique sert au Coach et au Bilan) ; si cet envoi échoue, le profil, lui, est bien enregistré
+    if (userId) for (const m of vo2maxAEnregistrer(frais.data.extras, extras)) void enregistrerMesureSante(userId, dateIsoLocale(), m.metric, m.valeur);
     appliquer(r.data);
     return true;
   }, [section, envoi, valeurs, ligne, userId, appliquer]);

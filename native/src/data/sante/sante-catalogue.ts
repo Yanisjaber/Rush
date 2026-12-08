@@ -104,6 +104,9 @@ export const MESURES: Record<string, DefMesure> = Object.fromEntries(
 
       // Tests physiques (page Profil › évaluation) : une valeur par test, datée ; la plus récente compte
       test('test_vo2max', 'VO2max (labo ou montre)', 'ml/kg/min', 20, 100, 0.1, 'haut_mieux'),
+      // VO2max saisie dans le profil : on garde chaque changement avec sa date, pour voir l'évolution
+      test('vo2max_course', 'VO2max course (profil)', 'ml/kg/min', 20, 95, 0.1, 'haut_mieux'),
+      test('vo2max_velo', 'VO2max vélo (profil)', 'ml/kg/min', 20, 95, 0.1, 'haut_mieux'),
       test('test_recup_fc', 'Récupération cardiaque 1 min', 'bpm', 0, 100, 1, 'haut_mieux'),
       test('test_sv1_pct', 'Seuil ventilatoire 1', '% VO2max', 30, 100, 1, 'haut_mieux'),
       test('test_sv2_pct', 'Seuil ventilatoire 2', '% VO2max', 40, 100, 1, 'haut_mieux'),
