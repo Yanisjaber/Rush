@@ -25,6 +25,8 @@ export default function EcranObjectifs() {
   const bas = useSafeAreaInsets().bottom;
   const params = useLocalSearchParams<{ annee?: string; sport?: string }>();
   const maintenant = useMemo(() => new Date(), []);
+  // `annee` vaut « tout » depuis le menu « Tout » du Bilan : les objectifs de toutes les années, du plus récent au plus ancien (chacun avec son année)
+  const toutes_annees = params.annee === 'tout';
   const annee = /^\d{4}$/.test(String(params.annee ?? '')) ? Number(params.annee) : maintenant.getFullYear();
   const familleFiltre = params.sport && Object.hasOwn(NOM_SPORT_BILAN, params.sport) ? params.sport : null;
   const { brutes, objectifs, chargement, erreur } = useDonneesBilan();
@@ -34,10 +36,11 @@ export default function EcranObjectifs() {
   const avancements = useMemo(
     () =>
       objectifs
-        .filter((o) => o.annee === annee && (!familleFiltre || o.sport === familleFiltre))
-        .map((o) => ({ objectif: o, av: avancement(o, toutes, annee, maintenant) }))
+        .filter((o) => (toutes_annees || o.annee === annee) && (!familleFiltre || o.sport === familleFiltre))
+        .sort((a, b) => b.annee - a.annee)
+        .map((o) => ({ objectif: o, av: avancement(o, toutes, o.annee, maintenant) }))
         .filter((x): x is { objectif: (typeof objectifs)[number]; av: NonNullable<typeof x.av> } => !!x.av),
-    [objectifs, annee, familleFiltre, toutes, maintenant],
+    [objectifs, annee, toutes_annees, familleFiltre, toutes, maintenant],
   );
 
   return (
@@ -51,7 +54,7 @@ export default function EcranObjectifs() {
           {erreur ? <Text style={[typo.petit, { color: p.alerte }]}>{erreur}</Text> : null}
           <View>
             <Text accessibilityRole="header" style={[typo.titre3, { color: p.texte }]}>
-              Objectifs de {annee}
+              {toutes_annees ? 'Tous les objectifs' : `Objectifs de ${annee}`}
             </Text>
             {avancements.length ? (
               <View style={styles.pistes}>
@@ -61,7 +64,7 @@ export default function EcranObjectifs() {
                   const couleur = objectif.sport === 'tous' ? p.texte : couleurSport(p, FAMILLE_COULEUR[objectif.sport]);
                   // En gros : ce que mesure l'objectif ; en petit : son sport (« Tous » pour un objectif tous sports)
                   const nom = av.modele.label;
-                  const sport = objectif.sport === 'tous' ? 'Tous' : NOM_SPORT_BILAN[objectif.sport];
+                  const sport = `${objectif.sport === 'tous' ? 'Tous' : NOM_SPORT_BILAN[objectif.sport]}${toutes_annees ? ` · ${objectif.annee}` : ''}`;
                   const verdict = phraseVerdict(av, (v) => formatNum(v, dec));
                   const repere = av.repere != null && av.repere < 100 ? `, tu devrais être à ${Math.round(av.repere)} pour cent` : '';
                   const lu = `${nom}, ${sport} : ${av.actuel == null ? 'valeur inconnue' : `${Math.round(av.pct)} pour cent${repere}`}${verdict.texte ? `. ${verdict.texte}` : ''}`;
@@ -71,7 +74,7 @@ export default function EcranObjectifs() {
                       onPress={() =>
                         router.push({
                           pathname: '/objectif',
-                          params: { id: objectif.id, annee: String(annee), sport: objectif.sport, template: objectif.template, cible: String(objectif.target), actuel: objectif.currentManual != null ? String(objectif.currentManual) : '' },
+                          params: { id: objectif.id, annee: String(objectif.annee), sport: objectif.sport, template: objectif.template, cible: String(objectif.target), actuel: objectif.currentManual != null ? String(objectif.currentManual) : '' },
                         })
                       }
                       accessibilityRole="button"

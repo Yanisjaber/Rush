@@ -463,8 +463,8 @@ export default function Bilan() {
                   <Text style={[typo.titre2, { color: p.texte }]}>{modeTout ? "Pas encore d'activité." : `Pas encore d'activité en ${annee}.`}</Text>
                 )}
 
-                <Bouton variante="discret" onPress={() => router.push({ pathname: '/objectifs', params: { annee: String(modeTout ? anneeCourante : annee), ...(familleFiltre ? { sport: familleFiltre } : {}) } })}>
-                  Voir les objectifs
+                <Bouton variante="discret" onPress={() => router.push({ pathname: '/objectifs', params: { annee: modeTout ? 'tout' : String(annee), ...(familleFiltre ? { sport: familleFiltre } : {}) } })}>
+                  {modeTout ? 'Voir tous les objectifs' : `Voir les objectifs de ${annee}`}
                 </Bouton>
 
                 <Bloc>
