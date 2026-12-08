@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PanResponder, Pressable, StyleSheet, Text, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import Svg, { G, Path, Rect, Text as TexteSvg } from 'react-native-svg';
 import { indiceZone } from '@/data/calendrier/tours-mesures';
@@ -82,6 +82,20 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
       onPanResponderTerminate: () => onGlisse?.(false),
     }),
   ).current;
+
+  // Un tour choisi dans la liste : si le graphe ne le montre pas, la fenêtre glisse pour le centrer (un tour touché sur le graphe est déjà visible : rien ne bouge)
+  useEffect(() => {
+    if (selection == null || tempsTotal <= 0) return;
+    let c = 0;
+    for (const t of points) {
+      if (t.i === selection) {
+        const milieu = (c + t.temps / 2) / tempsTotal;
+        if (milieu < fenDebut || milieu > fenDebut + taille) setDebut(borne(milieu - taille / 2, 0, 1 - taille));
+        return;
+      }
+      c += t.temps;
+    }
+  }, [selection]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (points.length < 2) return null;
 
