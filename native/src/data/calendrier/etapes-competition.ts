@@ -4,15 +4,21 @@ import { allureMoyenne } from './competition.ts';
 
 export type Discipline = 'swim' | 't1' | 'bike' | 't2' | 'run';
 
-/**
- * Une étape dans le formulaire : textes saisis (distance en mètres pour la nage, en km sinon). Le temps se saisit en heures, minutes et secondes.
- */
-export interface EtapeForm {
-  disc: Discipline;
-  distance: string;
+/** Un temps saisi en trois textes de chiffres (vides = pas de temps). */
+export interface TempsForm {
   heures: string;
   minutes: string;
   secondes: string;
+}
+
+export const tempsVide = (): TempsForm => ({ heures: '', minutes: '', secondes: '' });
+
+/**
+ * Une étape dans le formulaire : textes saisis (distance en mètres pour la nage, en km sinon). Le temps se saisit en heures, minutes et secondes.
+ */
+export interface EtapeForm extends TempsForm {
+  disc: Discipline;
+  distance: string;
 }
 
 /** Une étape telle qu'enregistrée en base : le temps en secondes. */
@@ -49,7 +55,7 @@ const nombre = (t: string): number | null => {
 };
 
 /** Le temps saisi d'une étape en secondes (null si vide), ou NaN si illisible. */
-function secondesDe(e: Pick<EtapeForm, 'heures' | 'minutes' | 'secondes'>): number | null {
+export function secondesDe(e: TempsForm): number | null {
   const h = String(e.heures ?? '').trim();
   const m = String(e.minutes ?? '').trim();
   const sec = String(e.secondes ?? '').trim();
@@ -89,6 +95,11 @@ export function validerEtapes(etapes: EtapeForm[]): ResultatEtapes {
   return { ok: true, stages, km, minutes };
 }
 
+/** Des secondes → les trois cases (heures seulement à partir d'une heure, secondes seulement si non nulles). */
+export function tempsDepuisSecondes(sec: number): TempsForm {
+  return { heures: sec >= 3600 ? String(Math.floor(sec / 3600)) : '', minutes: String(Math.floor((sec % 3600) / 60)), secondes: sec % 60 ? String(sec % 60) : '' };
+}
+
 /** Les étapes lues dans la base (contenu qu'on ne croit pas sur parole) → le formulaire ; des étapes vides si la colonne est vide ou illisible. */
 export function etapesDepuisBase(brut: unknown, type: string): EtapeForm[] {
   const vides = etapesVides(type);
@@ -102,8 +113,7 @@ export function etapesDepuisBase(brut: unknown, type: string): EtapeForm[] {
     const sec = Number.isFinite(Number(s.sec)) && s.sec != null ? Number(s.sec) : Number(s.min) * 60;
     const metres = Number.isFinite(km) && km > 0 && km < 1000 ? (s.disc === 'swim' ? String(Math.round(km * 1000)) : String(km).replace('.', ',')) : '';
     const ok = Number.isInteger(sec) && sec >= 1 && sec <= 86400;
-    const reste = ok && sec % 60 ? String(sec % 60) : '';
-    const temps = !ok ? { heures: '', minutes: '', secondes: '' } : { heures: sec >= 3600 ? String(Math.floor(sec / 3600)) : '', minutes: String(Math.floor((sec % 3600) / 60)), secondes: reste };
+    const temps = ok ? tempsDepuisSecondes(sec) : tempsVide();
     lues.push({ disc: vides[i].disc, distance: estTransition(vides[i].disc) ? '' : metres, ...temps });
   }
   return lues;
@@ -127,4 +137,10 @@ export function totalEtapes(etapes: EtapeForm[]): number | null {
     total += m;
   }
   return total;
+}
+
+/** Le temps total des étapes en trois cases quand chaque étape a un temps, sinon null : il remplit le temps total dès qu'on change un temps. */
+export function totalDepuisEtapes(etapes: EtapeForm[]): TempsForm | null {
+  const sec = totalEtapes(etapes);
+  return sec == null ? null : tempsDepuisSecondes(sec);
 }

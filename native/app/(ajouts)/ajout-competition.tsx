@@ -19,7 +19,7 @@ import { resumerGpx } from '@/data/outils/gpx';
 import type { PrevueComplete } from '@/data/types';
 import { aUnDenivele, aUneDistance } from '@/data/sports/capacites';
 import { allureMoyenne, lireTempsCible, TYPES_EPREUVE_VELO } from '@/data/calendrier/competition';
-import { avecEtapes, etapesVides, validerEtapes } from '@/data/calendrier/etapes-competition';
+import { avecEtapes, etapesVides, tempsVide, validerEtapes } from '@/data/calendrier/etapes-competition';
 import { formatDateCourte, formatJoursAvant, joursAvant } from '@/data/outils/format';
 import { useAjouts } from '@/hooks/useAjouts';
 import { useDateAjout } from '@/hooks/useDateAjout';
@@ -69,7 +69,7 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
 
   // Changer de sport : des tours ou un type d'épreuve qui n'existent pas pour le nouveau sport sont retirés
   function changerSport(type: string) {
-    change({ ...f, type, distance: aUneDistance(type) ? f.distance : '', dplus: aUnDenivele(type) ? f.dplus : '', tours: type === 'Ride' ? f.tours : '', epreuve: (type === 'Ride') === TYPES_EPREUVE_VELO.includes(f.epreuve) ? f.epreuve : '', etapes: type === f.type ? f.etapes : etapesVides(type) }); // en vélo : un des trois types ; ailleurs : un texte libre
+    change({ ...f, type, distance: aUneDistance(type) ? f.distance : '', dplus: aUnDenivele(type) ? f.dplus : '', tours: type === 'Ride' ? f.tours : '', epreuve: (type === 'Ride') === TYPES_EPREUVE_VELO.includes(f.epreuve) ? f.epreuve : '', etapes: type === f.type ? f.etapes : etapesVides(type), total: type === f.type ? f.total : tempsVide(), cible: avecEtapes(type) ? '' : f.cible }); // en vélo : un des trois types ; ailleurs : un texte libre
   }
 
   async function enregistrer(): Promise<boolean> {
@@ -208,12 +208,11 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
           </>
         ) : null}
 
-        {ongletAffiche === 'etapes' ? <EtapesCompetition etapes={f.etapes} onChange={(etapes) => change({ ...f, etapes })} /> : null}
+        {ongletAffiche === 'etapes' ? <EtapesCompetition etapes={f.etapes} total={f.total} onChange={(etapes, total) => change({ ...f, etapes, total })} /> : null}
 
         {ongletAffiche === 'objectif' ? (
           <>
             {!avecParcours ? champCible : null}
-            {parEtapes ? <ChampTexte etiquette="Temps cible (si les étapes n'ont pas toutes un temps)" value={f.cible} onChangeText={(t) => change({ ...f, cible: t })} maxLength={8} placeholder="2h25" autoCapitalize="none" accessibilityLabel="Temps cible, par exemple 2h25" /> : null}
             <ChampTexte etiquette="Charge estimée (pts, facultatif)" value={f.tss} onChangeText={(t) => change({ ...f, tss: t })} keyboardType="number-pad" maxLength={4} accessibilityLabel="Charge estimée en points" />
             <ChoixEffort valeur={f.rpe} onChange={(v) => change({ ...f, rpe: v })} etiquette="Effort estimé (facultatif)" />
             <ChampTexte etiquette="Notes (facultatif)" value={f.notes} onChangeText={(t) => change({ ...f, notes: t })} maxLength={2000} multiline placeholder="Stratégie, observations, objectifs…" />

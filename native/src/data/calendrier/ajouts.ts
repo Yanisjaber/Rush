@@ -7,7 +7,7 @@ import { statsDuSport, type CleStat } from '../sports/capacites.ts';
 import { verifierParcours, type ParcoursGpx } from '../outils/gpx.ts';
 import { verifierDonneesImport, type DonneesImport } from './import-activite.ts';
 import { lireTempsCible, texteTempsCible } from './competition.ts';
-import { avecEtapes, etapesDepuisBase, etapesVides, validerEtapes, type EtapeForm } from './etapes-competition.ts';
+import { avecEtapes, etapesDepuisBase, etapesVides, secondesDe, tempsDepuisSecondes, tempsVide, totalDepuisEtapes, validerEtapes, type EtapeForm, type TempsForm } from './etapes-competition.ts';
 import { nettoyerDetails, type DetailsNote, type TypeNote } from '../sante/sante-notes.ts';
 import { metriquesDuSport, normaliser, resume, sportAvecStructure, type Bloc, type Reference } from './structure.ts';
 import type { PrevueComplete } from '../types.ts';
@@ -226,10 +226,12 @@ export interface FormulaireCompetition {
   notes: string;
   /** Triathlon et duathlon : les cinq étapes saisies (vides pour les autres sports). */
   etapes: EtapeForm[];
+  /** Triathlon et duathlon : le temps total visé. Il se remplit avec la somme des étapes dès qu'on change un temps, et se retape à la main ensuite. */
+  total: TempsForm;
 }
 
 export const formulaireCompetitionVide = (filtre?: string, familles?: string[]): FormulaireCompetition => ({
-  nom: '', type: typeInitial(filtre, familles), priorite: 'A', epreuve: '', distance: '', heure: '09:00', cible: '', dplus: '', tours: '', tss: '', rpe: null, notes: '', etapes: etapesVides(typeInitial(filtre, familles)),
+  nom: '', type: typeInitial(filtre, familles), priorite: 'A', epreuve: '', distance: '', heure: '09:00', cible: '', dplus: '', tours: '', tss: '', rpe: null, notes: '', etapes: etapesVides(typeInitial(filtre, familles)), total: tempsVide(),
 });
 
 /** Vérifie une compétition pour la date donnée (9 h par défaut : on ne demande pas l'heure). */
@@ -262,7 +264,13 @@ export function validerCompetition(f: FormulaireCompetition, date: string, parco
   const etapes = avecEtapes(f.type) ? validerEtapes(f.etapes ?? etapesVides(f.type)) : null;
   if (etapes && !etapes.ok) return { ok: false, erreur: etapes.erreur };
   const kmFinal = etapes?.ok && etapes.km != null ? etapes.km : km;
-  const minutesCible = etapes?.ok && etapes.minutes != null ? etapes.minutes : cible.minutes;
+  // Le temps cible d'un triathlon : le total tapé, sinon la somme des étapes (arrondi à la minute) ; les autres sports : le champ « Temps cible »
+  let minutesCible = cible.minutes;
+  if (etapes?.ok) {
+    const totalSec = secondesDe(f.total ?? tempsVide());
+    if (Number.isNaN(totalSec) || (totalSec != null && (totalSec < 30 || totalSec > 72 * 3600))) return { ok: false, erreur: 'Le temps total doit être entre 1 minute et 72 heures.' };
+    minutesCible = totalSec != null ? Math.round(totalSec / 60) : etapes.minutes;
+  }
   return {
     ok: true,
     ligne: {
@@ -347,6 +355,7 @@ export function formulaireDepuisSeance(p: PrevueComplete): FormulaireSeance {
 /** Le formulaire d'une compétition déjà enregistrée, pour la rouvrir (heure de départ 9 h si la ligne n'en a pas). */
 export function formulaireDepuisCompetition(p: PrevueComplete): FormulaireCompetition {
   const cible = Number(p.target);
+  const etapes = etapesDepuisBase(p.stages, p.sport);
   return {
     nom: textOuVide(p.name),
     type: TYPES.has(p.sport) ? p.sport : 'Other', // un sport que l'app ne propose pas (rugby…) : « Autre sport », pas « Course »
@@ -360,7 +369,8 @@ export function formulaireDepuisCompetition(p: PrevueComplete): FormulaireCompet
     tss: p.tss != null ? String(Math.round(Number(p.tss))) : '',
     rpe: p.rpe != null && Number.isInteger(Number(p.rpe)) ? Number(p.rpe) : null,
     notes: textOuVide(p.notes),
-    etapes: etapesDepuisBase(p.stages, p.sport),
+    etapes,
+    total: avecEtapes(p.sport) ? (totalDepuisEtapes(etapes) ?? (Number.isFinite(cible) && cible > 0 ? tempsDepuisSecondes(Math.round(cible) * 60) : tempsVide())) : tempsVide(),
   };
 }
 

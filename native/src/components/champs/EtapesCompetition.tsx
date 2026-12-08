@@ -1,19 +1,22 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ChampTemps } from '@/components/champs/ChampTemps';
 import { ChampTexte } from '@/components/champs/ChampTexte';
-import { allureEtape, estTransition, NOM_DISCIPLINE, sportDeDiscipline, totalEtapes, type EtapeForm } from '@/data/calendrier/etapes-competition';
-import { formatDuree } from '@/data/outils/format';
+import { allureEtape, estTransition, NOM_DISCIPLINE, sportDeDiscipline, totalDepuisEtapes, type EtapeForm, type TempsForm } from '@/data/calendrier/etapes-competition';
 import { espace, fondCarte, rayon } from '@/theme/couleurs';
 import { couleurSportType } from '@/theme/sports';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // Les étapes d'un triathlon ou d'un duathlon : une carte par discipline (distance, temps cible, allure ou vitesse), les transitions en fines lignes entre elles,
-// et le total en bas. Tout est facultatif ; le temps total ne s'affiche que quand chaque étape a un temps.
-export function EtapesCompetition({ etapes, onChange }: { etapes: EtapeForm[]; onChange: (suite: EtapeForm[]) => void }) {
+// et le temps total en bas. Le total se remplit tout seul avec la somme des temps dès qu'on change un temps (quand chaque étape en a un) ; on peut aussi le taper à la main.
+export function EtapesCompetition({ etapes, total, onChange }: { etapes: EtapeForm[]; total: TempsForm; onChange: (etapes: EtapeForm[], total: TempsForm) => void }) {
   const p = usePalette();
-  const change = (i: number, suite: Partial<EtapeForm>) => onChange(etapes.map((e, k) => (k === i ? { ...e, ...suite } : e)));
-  const total = totalEtapes(etapes);
+  const change = (i: number, suite: Partial<EtapeForm>) => {
+    const nouvelles = etapes.map((e, k) => (k === i ? { ...e, ...suite } : e));
+    // Changer un temps met le total à jour ; changer une distance le laisse tel quel
+    const touche = ['heures', 'minutes', 'secondes'].some((c) => c in suite);
+    onChange(nouvelles, (touche ? totalDepuisEtapes(nouvelles) : null) ?? total);
+  };
 
   return (
     <View style={{ gap: espace.e3 }}>
@@ -65,13 +68,10 @@ export function EtapesCompetition({ etapes, onChange }: { etapes: EtapeForm[]; o
           </View>
         );
       })}
-      <View style={styles.total}>
-        <Text style={[typo.micro, { color: p.texteDoux }]}>TEMPS CIBLE TOTAL</Text>
-        <Text accessibilityLabel={total != null ? `Temps cible total ${formatDuree(total)}` : 'Temps cible total pas encore connu'} style={[typo.titre3, { color: p.texte }]}>
-          {total != null ? formatDuree(total) : '–'}
-        </Text>
+      <View style={[styles.carteTotal, { backgroundColor: fondCarte(p) }]}>
+        <ChampTemps etiquette="Temps cible total" valeur={total} onChange={(t) => onChange(etapes, t)} />
+        <Text style={[typo.petit, { color: p.texteDoux }]}>Il se met à jour dès que tu changes le temps d'une étape. Tu peux aussi le taper.</Text>
       </View>
-      {total == null ? <Text style={[typo.petit, { color: p.texteDoux, paddingHorizontal: espace.e1 }]}>Remplis le temps de chaque étape pour voir le total. Il devient le temps cible de la compétition.</Text> : null}
     </View>
   );
 }
@@ -82,5 +82,5 @@ const styles = StyleSheet.create({
   champs: { flexDirection: 'row', gap: espace.e2, alignItems: 'flex-end' },
   pastille: { width: 8, height: 8, borderRadius: 4 },
   transition: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: espace.e4, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderStyle: 'dashed' },
-  total: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: espace.e4 },
+  carteTotal: { borderRadius: rayon.bloc, padding: espace.e4, gap: espace.e3 },
 });

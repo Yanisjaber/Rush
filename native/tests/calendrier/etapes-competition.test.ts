@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { allureEtape, etapesDepuisBase, etapesVides, totalEtapes, validerEtapes, type EtapeForm } from '../../src/data/calendrier/etapes-competition.ts';
+import { allureEtape, etapesDepuisBase, etapesVides, totalDepuisEtapes, totalEtapes, validerEtapes, type EtapeForm } from '../../src/data/calendrier/etapes-competition.ts';
 import { formulaireCompetitionVide, formulaireDepuisCompetition, prevueDepuisLigne, validerCompetition } from '../../src/data/calendrier/ajouts.ts';
 
 const DATE = '2027-06-12';
@@ -103,12 +103,31 @@ test('validerCompetition : un triathlon prend sa distance, son temps cible et se
   assert.equal(r.ligne.stages?.length, 5);
 });
 
-test('validerCompetition : sans étapes remplies, le temps cible saisi reste utilisé et aucune étape n\'est écrite', () => {
-  const f = { ...formulaireCompetitionVide('triathlon', []), nom: 'Triathlon', type: 'Triathlon', cible: '2h30' };
+test('validerCompetition : sans étapes remplies, le temps total tapé devient le temps cible', () => {
+  const f = { ...formulaireCompetitionVide('triathlon', []), nom: 'Triathlon', type: 'Triathlon', total: { heures: '2', minutes: '30', secondes: '' } };
   const r = validerCompetition(f, DATE);
   assert.ok(r.ok);
   assert.equal(r.ligne.duration, 150);
   assert.equal('stages' in r.ligne, false);
+});
+
+test('validerCompetition : le total tapé passe avant la somme des étapes ; un total illisible est refusé', () => {
+  const f = { ...formulaireCompetitionVide('triathlon', []), nom: 'Triathlon', type: 'Triathlon', etapes: triM(), total: { heures: '2', minutes: '20', secondes: '' } };
+  const r = validerCompetition(f, DATE);
+  assert.ok(r.ok);
+  assert.equal(r.ligne.duration, 140); // pas 145 : on a retapé le total
+  assert.equal(validerCompetition({ ...f, total: { heures: '', minutes: '75', secondes: '' } }, DATE).ok, true); // 75 min tapées d'un coup : 1 h 15
+  assert.equal(validerCompetition({ ...f, total: { heures: '', minutes: '', secondes: '90' } }, DATE).ok, false); // secondes > 59
+  assert.equal(validerCompetition({ ...f, total: { heures: '', minutes: '', secondes: '10' } }, DATE).ok, false); // moins d'une minute
+});
+
+test('totalDepuisEtapes : le total se remplit quand chaque étape a un temps', () => {
+  assert.deepEqual(totalDepuisEtapes(triM()), { heures: '2', minutes: '25', secondes: '' });
+  const e = triM();
+  e[0] = { ...e[0], minutes: '26', secondes: '30' };
+  assert.deepEqual(totalDepuisEtapes(e), { heures: '2', minutes: '25', secondes: '30' });
+  e[2] = { ...e[2], heures: '', minutes: '', secondes: '' };
+  assert.equal(totalDepuisEtapes(e), null);
 });
 
 test('validerCompetition : un sport sans étapes n\'écrit jamais d\'étapes', () => {
@@ -156,4 +175,16 @@ test('une transition se saisit en minutes et secondes : 1 min 30 s', () => {
   assert.equal(r.stages[1].sec, 90);
   const relu = etapesDepuisBase(r.stages, 'Triathlon')[1];
   assert.deepEqual([relu.heures, relu.minutes, relu.secondes], ['', '1', '30']);
+});
+
+test('rouvrir une compétition de triathlon : le total revient (somme des étapes avec leurs secondes, sinon le temps cible enregistré)', () => {
+  const e = triM();
+  e[0] = { ...e[0], minutes: '26', secondes: '30' };
+  const f = { ...formulaireCompetitionVide('triathlon', []), nom: 'Triathlon', type: 'Triathlon', etapes: e };
+  const r = validerCompetition(f, DATE);
+  assert.ok(r.ok);
+  assert.deepEqual(formulaireDepuisCompetition(prevueDepuisLigne('id', r.ligne)).total, { heures: '2', minutes: '25', secondes: '30' });
+  const sans = validerCompetition({ ...formulaireCompetitionVide('triathlon', []), nom: 'T', type: 'Triathlon', total: { heures: '2', minutes: '30', secondes: '' } }, DATE);
+  assert.ok(sans.ok);
+  assert.deepEqual(formulaireDepuisCompetition(prevueDepuisLigne('id', sans.ligne)).total, { heures: '2', minutes: '30', secondes: '' });
 });
