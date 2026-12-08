@@ -2,6 +2,7 @@ import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { nomDuType } from '@/data/sports/catalogue-sports';
+import { ChampDuree } from '@/components/champs/ChampDuree';
 import { ChampHeure } from '@/components/champs/ChampHeure';
 import { ChampParcoursGpx, type ParcoursChoisi } from '@/components/champs/ChampParcoursGpx';
 import { ChampTexte } from '@/components/champs/ChampTexte';
@@ -18,7 +19,7 @@ import { deplacerBloc, nomDuBloc, peutAjouterBloc } from '@/data/calendrier/bloc
 import { resumerGpx, type ResumeGpx } from '@/data/outils/gpx';
 import { aUnDenivele, aUneDistance, aUnParcours } from '@/data/sports/capacites';
 import { COULEURS_ZONE, indiceZone, metriquesDuSport, milieu, NOM_TYPE, resume, sportAvecStructure, texteCible, texteDuree, tousSegments, type Bloc } from '@/data/calendrier/structure';
-import { heureDepuisDuree, heuresMinutesDepuis, minutesDepuisHeure, texteDureeSaisie } from '@/data/outils/heure';
+import { heuresMinutesDepuis } from '@/data/outils/heure';
 import { useAjouts } from '@/hooks/useAjouts';
 import { useDateAjout } from '@/hooks/useDateAjout';
 import { useGardeSortie } from '@/hooks/useGardeSortie';
@@ -204,12 +205,10 @@ function FormulaireSeance({ prevue }: { prevue: PrevueComplete | null }) {
         {(() => {
           const champDuree = (
             <View key="duree" style={{ flex: 1 }}>
-              {/* Comme « Activité déjà faite » : la durée se choisit sur les roues d'Apple (heures et minutes) */}
-              <ChampHeure
-                etiquette="Durée"
-                valeur={heureDepuisDuree(dureeSaisie.heures, dureeSaisie.minutes)}
-                affichage={texteDureeSaisie(dureeSaisie.heures, dureeSaisie.minutes)}
-                onChange={(h) => change({ ...f, duree: minutesDepuisHeure(h) })}
+              <ChampDuree
+                heures={dureeSaisie.heures}
+                minutes={dureeSaisie.minutes}
+                onChange={(h, m) => change({ ...f, duree: h === '' && m === '' ? '' : String(Number(h || 0) * 60 + Number(m || 0)) })}
               />
             </View>
           );

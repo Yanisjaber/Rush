@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { nomDuType } from '@/data/sports/catalogue-sports';
+import { ChampDuree } from '@/components/champs/ChampDuree';
 import { ChampHeure } from '@/components/champs/ChampHeure';
 import { ChampTexte } from '@/components/champs/ChampTexte';
 import { ChoixEffort } from '@/components/champs/ChoixEffort';
@@ -17,7 +18,6 @@ import { OngletsSegment } from '@/components/menus/OngletsSegment';
 import { chargeEstimeeSortie, distanceEnMetres, formulaireDepuisSortie, formulaireSortieVide, ligneDeModification, sortieSupprimable, SPORTS_AJOUT, validerSortie } from '@/data/calendrier/ajouts';
 import { champsValides } from '@/data/calendrier/import-activite';
 import { dateIsoLocale } from '@/data/outils/format';
-import { dureeDepuisHeure, heureDepuisDuree, texteDureeSaisie } from '@/data/outils/heure';
 import { useAjouts } from '@/hooks/useAjouts';
 import { useDateAjout } from '@/hooks/useDateAjout';
 import { useSeance, type RetourSeance } from '@/hooks/useSeance';
@@ -149,12 +149,7 @@ function FormulaireSortie({ seance, basculerDonnee }: { seance: Seance | null; b
           {(() => {
             const champs = [
               <View key="duree" style={{ flex: 1 }}>
-                <ChampHeure
-                  etiquette="Durée"
-                  valeur={heureDepuisDuree(f.heures, f.minutes)}
-                  affichage={texteDureeSaisie(f.heures, f.minutes)}
-                  onChange={(h) => change({ ...f, ...dureeDepuisHeure(h) })}
-                />
+                <ChampDuree heures={f.heures} minutes={f.minutes} onChange={(heures, minutes) => change({ ...f, heures, minutes })} />
               </View>,
               aUneDistance(f.type) ? (
                 <View key="distance" style={{ flex: 1 }}>
