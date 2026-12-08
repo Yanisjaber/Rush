@@ -1,5 +1,6 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ChevronBas } from '@/components/ui/ChevronBas';
 import { CATALOGUE, GROUPES_AUTRES, nomDuType } from '@/data/sports/catalogue-sports';
 import { SPORTS_CYCLE } from '@/data/calendrier/cycles';
 import { rayon } from '@/theme/couleurs';
@@ -59,7 +60,7 @@ export function MenuDeroulantSport({ valeur, onChoisir, etiquette = 'Sport', ave
       >
         {point(valeur ? couleurDe(valeur) : p.texteMuet, !valeur)}
         <Text style={[typo.corpsFort, { color: p.texte, flex: 1 }]}>{nom}</Text>
-        <Text style={{ color: p.texteDoux, fontSize: 18 }}>⌄</Text>
+        <ChevronBas />
       </Pressable>
       <Modal visible={ouvert} transparent animationType="fade" onRequestClose={() => setOuvert(false)}>
         <Pressable style={StyleSheet.absoluteFill} onPress={() => setOuvert(false)} accessibilityLabel="Fermer la liste des sports" accessibilityRole="button" />

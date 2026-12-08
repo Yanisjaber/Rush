@@ -6,10 +6,10 @@ import { usePalette } from '@/theme/usePalette';
 // Des onglets en pastille : un bloc arrondi, l'onglet choisi est plein (comme les pastilles de priorité). Chaque onglet fait au moins 44 pt de haut.
 // `taille` : la taille du texte (15 par défaut ; 13 quand il y a quatre onglets).
 // `proportionnel` : chaque onglet est large comme son texte (5 onglets dont un long mot : sans ça, « Endurance » est coupé) ; par défaut, tous égaux.
-export function OngletsSegment<T extends string>({ onglets, actuel, onChoisir, etiquette, taille = 15, proportionnel = false }: { onglets: { cle: T; nom: string }[]; actuel: T; onChoisir: (cle: T) => void; etiquette: string; taille?: number; proportionnel?: boolean }) {
+export function OngletsSegment<T extends string>({ onglets, actuel, onChoisir, etiquette, taille = 15, proportionnel = false, champ = false }: { onglets: { cle: T; nom: string }[]; actuel: T; onChoisir: (cle: T) => void; etiquette: string; taille?: number; proportionnel?: boolean; champ?: boolean }) {
   const p = usePalette();
   return (
-    <View accessibilityRole="tablist" accessibilityLabel={etiquette} style={[styles.cadre, { backgroundColor: p.surface }]}>
+    <View accessibilityRole="tablist" accessibilityLabel={etiquette} style={[styles.cadre, champ && { padding: 2 }, { backgroundColor: p.surface }]}>
       {onglets.map((o) => {
         const actif = o.cle === actuel;
         return (

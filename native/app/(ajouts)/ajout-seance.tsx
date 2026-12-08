@@ -124,6 +124,7 @@ function FormulaireSeance({ prevue }: { prevue: PrevueComplete | null }) {
     <>
       <Stack.Screen options={{ title: prevue ? 'Modifier la séance' : 'Séance prévue' }} />
       <EcranAjout
+        boutonFixe
         bouton={prevue ? 'Enregistrer' : 'Planifier'}
         enCours={enCours}
         erreur={erreur}
@@ -131,7 +132,10 @@ function FormulaireSeance({ prevue }: { prevue: PrevueComplete | null }) {
         supprimer={prevue ? { libelle: 'Supprimer la séance', titre: 'Supprimer cette séance ?', message: 'Elle disparaîtra du calendrier. Cette action est définitive.', onConfirmer: () => supprimerPrevue(prevue.id) } : undefined}
       >
         <ChampTexte etiquette="Nom (facultatif)" value={f.nom} onChangeText={(t) => change({ ...f, nom: t })} maxLength={120} placeholder={nomSport(f.type)} returnKeyType="done" />
-        <ChampDate date={date} onChange={(iso) => { setDate(iso); setErreur(''); }} />
+        <View style={{ gap: 6 }}>
+          {etiquette('Date')}
+          <ChampDate date={date} onChange={(iso) => { setDate(iso); setErreur(''); }} />
+        </View>
         <View style={styles.ligne}>
           <View style={{ flex: 1.4, gap: 6 }}>
             {etiquette('Sport')}

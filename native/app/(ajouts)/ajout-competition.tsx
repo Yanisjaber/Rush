@@ -1,7 +1,7 @@
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { PastillesChoix } from '@/components/champs/ChampsFeuille';
+import { OngletsSegment } from '@/components/menus/OngletsSegment';
 import { ChampDate } from '@/components/champs/ChampDate';
 import { AvecPrevue } from '@/components/calendrier/AvecPrevue';
 import { nomDuType } from '@/data/sports/catalogue-sports';
@@ -13,7 +13,6 @@ import { CarteChiffre } from '@/components/ui/CarteChiffre';
 import { EcranAjout } from '@/components/ecrans/EcranAjout';
 import { MenuDeroulantChoix } from '@/components/menus/MenuDeroulantChoix';
 import { MenuDeroulantSport } from '@/components/menus/MenuDeroulantSport';
-import { OngletsSegment } from '@/components/menus/OngletsSegment';
 import { champDistanceDepuisKm, distanceEnMetres, formulaireCompetitionVide, formulaireDepuisCompetition, parcoursDePrevue, validerCompetition } from '@/data/calendrier/ajouts';
 import { resumerGpx } from '@/data/outils/gpx';
 import type { PrevueComplete } from '@/data/types';
@@ -29,12 +28,12 @@ import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // Ajouter une compétition (une ligne de activity_planned, catégorie « competition »). La carte du haut se remplit pendant la saisie ; dessous, trois onglets :
-// Épreuve (nom, sport, priorité, date, heure, type, fédération, niveau, format), Parcours (temps cible, distance, dénivelé, tours, GPX) et Objectif (charge, effort, notes).
+// Épreuve (nom, sport, priorité, date, heure, type, fédération, niveau, format), Parcours (temps cible, distance, dénivelé, tours, GPX) et Détails (charge, effort, notes).
 type Onglet = 'epreuve' | 'parcours' | 'objectif';
 const ONGLETS: { cle: Onglet; nom: string }[] = [
   { cle: 'epreuve', nom: 'Épreuve' },
   { cle: 'parcours', nom: 'Parcours' },
-  { cle: 'objectif', nom: 'Objectif' },
+  { cle: 'objectif', nom: 'Détails' },
 ];
 
 // Avec un paramètre « id », c'est la modification d'une compétition déjà enregistrée : le formulaire part de ses valeurs (voir AvecPrevue).
@@ -111,7 +110,7 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
         detail={detail}
         valeur={formatJoursAvant(joursAvant(date))}
       />
-      <OngletsSegment onglets={avecParcours ? ONGLETS : ONGLETS.filter((o) => o.cle !== 'parcours')} actuel={ongletAffiche} onChoisir={setOnglet} etiquette="Sections de la compétition" />
+      <OngletsSegment champ onglets={avecParcours ? ONGLETS : ONGLETS.filter((o) => o.cle !== 'parcours')} actuel={ongletAffiche} onChoisir={setOnglet} etiquette="Sections de la compétition" />
     </>
   );
 
@@ -124,6 +123,7 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
         erreur={erreur}
         onValider={enregistrer}
         entete={entete}
+        boutonFixe
         supprimer={prevue ? { libelle: 'Supprimer la compétition', titre: 'Supprimer cette compétition ?', message: 'Elle disparaîtra du calendrier. Cette action est définitive.', onConfirmer: () => supprimerPrevue(prevue.id) } : undefined}
       >
         {ongletAffiche === 'epreuve' ? (
@@ -133,32 +133,29 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
               {etiquette('Sport')}
               <MenuDeroulantSport parType valeur={f.type} avecTous={false} onChoisir={(type) => changerSport(type ?? 'Run')} />
             </View>
+            <View style={styles.ligne}>
+              <View style={{ flex: 1.8, gap: 6 }}>
+                {etiquette('Date')}
+                <ChampDate date={date} onChange={(iso) => { setDate(iso); setErreur(''); }} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <ChampHeure etiquette="Heure de départ" valeur={f.heure} onChange={(h) => change({ ...f, heure: h })} />
+              </View>
+            </View>
             <View style={{ gap: 6 }}>
               {etiquette('Priorité')}
-              <PastillesChoix
-                valeurs={[
-                  { cle: 'A' as const, nom: 'Objectif' },
-                  { cle: 'B' as const, nom: 'Préparation' },
-                ]}
+              <OngletsSegment
+                champ
+                onglets={[{ cle: 'A' as const, nom: 'Objectif' }, { cle: 'B' as const, nom: 'Préparation' }]}
                 actuel={f.priorite}
                 onChoisir={(v) => change({ ...f, priorite: v })}
                 etiquette="Priorité"
               />
-              <Text style={[typo.petit, { color: p.texteDoux, paddingLeft: 16 }]}>{f.priorite === 'A' ? 'Ta course principale : la préparation vise cette date.' : 'Une course pour te tester, sans viser le pic de forme.'}</Text>
             </View>
-            <ChampDate date={date} onChange={(iso) => { setDate(iso); setErreur(''); }} />
-            <View style={styles.ligne}>
-              <View style={{ flex: 1 }}>
-                <ChampHeure etiquette="Heure de départ" valeur={f.heure} onChange={(h) => change({ ...f, heure: h })} />
-              </View>
-              <View style={{ flex: 1.3 }}>
-                {f.type === 'Ride' ? (
-                  <MenuDeroulantChoix etiquette="Type d'épreuve" valeur={f.epreuve} options={TYPES_EPREUVE_VELO.map((t) => ({ cle: t, nom: t }))} onChoisir={(t) => change({ ...f, epreuve: t })} />
-                ) : (
-                  <ChampTexte etiquette="Type d'épreuve" value={f.epreuve} onChangeText={(t) => change({ ...f, epreuve: t })} maxLength={60} placeholder="Route, trail…" />
-                )}
-              </View>
-            </View>
+            {/* Le type d'épreuve en texte libre est supprimé ; en vélo, le choix parmi les trois types reste */}
+            {f.type === 'Ride' ? (
+              <MenuDeroulantChoix etiquette="Type d'épreuve" valeur={f.epreuve} options={TYPES_EPREUVE_VELO.map((t) => ({ cle: t, nom: t }))} onChoisir={(t) => change({ ...f, epreuve: t })} />
+            ) : null}
           </>
         ) : null}
 

@@ -97,7 +97,7 @@ export function ChoixCouleur({ couleurs, actuelle, onChoisir }: { couleurs: { he
                   accessibilityRole="button"
                   accessibilityState={{ selected: actuelle.toLowerCase() === hex }}
                   accessibilityLabel={`Couleur ${hex}`}
-                  style={styles.couleurZone}
+                  style={styles.couleurCase}
                 >
                   <View style={[styles.couleur, { backgroundColor: hex, borderColor: actuelle.toLowerCase() === hex ? p.texte : 'transparent' }]} />
                 </Pressable>
@@ -110,15 +110,17 @@ export function ChoixCouleur({ couleurs, actuelle, onChoisir }: { couleurs: { he
   );
 }
 
-const TAILLE_COULEUR = 32; // la pastille ; sa zone tactile est plus grande (voir couleurZone)
+const TAILLE_COULEUR = 26; // la pastille ; sa zone tactile est plus grande (voir couleurZone)
 
 const styles = StyleSheet.create({
   pastilles: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   pastille: { minHeight: 44, minWidth: 44, borderWidth: 1.5, borderRadius: rayon.rond, paddingHorizontal: 11, alignItems: 'center', justifyContent: 'center' },
-  couleurs: { flexDirection: 'row', flexWrap: 'wrap' },
+  couleurs: { flexDirection: 'row' }, // une seule ligne : chaque zone prend sa part de la largeur (9 couleurs + la roue)
   // Zone tactile de 40 × 44 pt autour d'une pastille de 32 pt (neuf pastilles tiennent sur une ligne)
-  couleurZone: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
-  couleur: { width: TAILLE_COULEUR, height: TAILLE_COULEUR, borderRadius: TAILLE_COULEUR / 2, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center' },
+  couleurZone: { flex: 1, minWidth: 32, height: 44, alignItems: 'center', justifyContent: 'center' },
+  // La palette complète (fenêtre) : cases de 40 × 44 pt en grille de 8
+  couleurCase: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
+  couleur: { width: TAILLE_COULEUR, height: TAILLE_COULEUR, borderRadius: TAILLE_COULEUR / 2, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   centrePalette: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'center' },
   panneauPalette: { width: 8 * 40 + 24, borderWidth: 1, borderRadius: rayon.bloc, padding: 12, gap: 8 },
   grillePalette: { flexDirection: 'row', flexWrap: 'wrap' },

@@ -168,14 +168,14 @@ export function lignesDetail(n: Pick<Note, 'type' | 'text'> & { details?: Detail
   if (n.type === 'maladie') {
     lignes.push({ etiquette: 'Symptômes', valeur: d.symptomes?.length ? d.symptomes.map((c) => nomDe(SYMPTOMES, c)).filter(Boolean).join(', ') : null });
     lignes.push({ etiquette: 'Gravité', valeur: nomDe(GRAVITES, d.gravite) });
-    lignes.push({ etiquette: 'Entraînement', valeur: nomDe(ENTRAINEMENT_MALADIE, d.entrainement) });
+    lignes.push({ etiquette: 'Entraînement possible', valeur: nomDe(ENTRAINEMENT_MALADIE, d.entrainement) });
   } else if (n.type === 'blessure') {
     lignes.push({ etiquette: 'Zone', valeur: nomDe(ZONES, d.zone) });
     lignes.push({ etiquette: 'Côté', valeur: nomDe(COTES, d.cote) });
     lignes.push({ etiquette: 'Nature', valeur: d.nature === 'autre' ? (d.autre ?? 'Autre') : nomDe(NATURES, d.nature) });
     lignes.push({ etiquette: 'Douleur', valeur: d.douleur ? `${d.douleur} / 10 · ${niveauDouleur(d.douleur)}` : null });
   } else if (n.type === 'indisponible') {
-    lignes.push({ etiquette: 'Entraînement', valeur: nomDe(ENTRAINEMENT_INDISPO, d.entrainement) });
+    lignes.push({ etiquette: 'Entraînement possible', valeur: nomDe(ENTRAINEMENT_INDISPO, d.entrainement) });
     lignes.push({ etiquette: 'Lieu', valeur: d.lieu ?? null });
   }
   if (n.type !== 'texte') lignes.push({ etiquette: 'Note', valeur: n.text || null });

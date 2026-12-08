@@ -159,7 +159,7 @@ export default function RootLayout() {
             <Stack.Screen
               key={nom}
               name={`(ajouts)/${nom}`}
-              options={optionsEntete(palette, { 'ajout-seance': 'Séance prévue', 'ajout-sortie': 'Activité déjà faite', 'ajout-import': 'Importer une séance', 'ajout-competition': 'Compétition', 'ajout-note': 'Note' }[nom])}
+              options={optionsEntete(palette, { 'ajout-seance': 'Séance prévue', 'ajout-sortie': 'Activité faite', 'ajout-import': 'Importer une activité', 'ajout-competition': 'Compétition', 'ajout-note': 'Note' }[nom])}
             />
           ))}
           {/* Un objectif annuel du Bilan : créer, modifier ou supprimer */}

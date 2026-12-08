@@ -1,5 +1,6 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ChevronBas } from '@/components/ui/ChevronBas';
 import { rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
@@ -42,7 +43,7 @@ export function MenuDeroulantChoix({ etiquette, valeur, options, onChoisir, vide
         <Text numberOfLines={1} style={[typo.corpsFort, { color: choisi && choisi.cle ? p.texte : p.texteMuet, flex: 1 }]}>
           {choisi && choisi.cle ? choisi.nom : vide}
         </Text>
-        <Text style={{ color: p.texteDoux, fontSize: 18 }}>⌄</Text>
+        <ChevronBas />
       </Pressable>
       <Modal visible={ouvert} transparent animationType="fade" onRequestClose={() => setOuvert(false)}>
         <Pressable style={StyleSheet.absoluteFill} onPress={() => setOuvert(false)} accessibilityLabel="Fermer la liste" accessibilityRole="button" />

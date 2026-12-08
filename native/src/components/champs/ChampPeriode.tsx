@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ChevronBas } from '@/components/ui/ChevronBas';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bouton } from '@/components/ui/Bouton';
 import { CalendrierPeriode } from '@/components/calendrier/CalendrierPeriode';
@@ -40,7 +41,7 @@ export function ChampPeriode({ de, a, couleur, onChange, sur = 'fond' }: { de: s
         <View style={[styles.duree, { backgroundColor: avecAlpha(couleur, 0.25) }]}>
           <Text style={[typo.petit, { color: p.texte, fontFamily: police.titre700 }]}>{texte(jours)}</Text>
         </View>
-        <Text style={{ color: p.texteDoux, fontSize: 18 }}>⌄</Text>
+        <ChevronBas />
       </Pressable>
       <Modal visible={ouvert} transparent animationType="slide" onRequestClose={() => setOuvert(false)}>
         <Pressable style={styles.voile} onPress={() => setOuvert(false)} accessibilityRole="button" accessibilityLabel="Fermer sans changer" />

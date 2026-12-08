@@ -114,10 +114,8 @@ export default function EcranCycle() {
   }
 
   return (
-    <ScrollView contentContainerStyle={[styles.contenu, { paddingBottom: bas + espace.e5 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-      <Text accessibilityRole="header" style={[typo.titre3, { color: p.texte }]}>
-        {existant ? 'Modifier le cycle' : 'Nouveau cycle'}
-      </Text>
+    <View style={{ flex: 1 }}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.contenu, { paddingBottom: espace.e4 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
       <ChampTexte
         etiquette="Nom"
         value={nom}
@@ -167,14 +165,17 @@ export default function EcranCycle() {
           }}
         />
       </View>
-      
-      <BoutonEnregistrer onEnregistrer={enregistrer} envoi={enCours} libelle={existant ? 'Enregistrer' : 'Créer le cycle'} />
       {existant ? (
         <Bouton variante="danger" onPress={confirmerSuppression}>
           Supprimer ce cycle
         </Bouton>
       ) : null}
     </ScrollView>
+    {/* Le bouton reste collé en bas, comme sur l'écran Compétition */}
+    <View style={{ paddingHorizontal: espace.e4, paddingTop: espace.e2, paddingBottom: bas + espace.e3 }}>
+      <BoutonEnregistrer onEnregistrer={enregistrer} envoi={enCours} libelle={existant ? 'Enregistrer' : 'Créer le cycle'} />
+    </View>
+    </View>
   );
 }
 

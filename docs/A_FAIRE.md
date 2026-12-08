@@ -15,13 +15,13 @@ Chaque tâche porte une étiquette : `**importance/10 · durée en jours**`.
 <!-- ESTIMATION:DEBUT -->
 ## Estimation de la sortie (calculée par `node docs/estimer-a-faire.mjs`)
 
-Mise à jour : **6 décembre 2026**. Rythme supposé : 5 jours de travail par semaine.
+Mise à jour : **8 décembre 2026**. Rythme supposé : 5 jours de travail par semaine.
 
-- **Version de sortie** (tâches ≥ 7/10) : **56,8 jours** restants (22,1 j déjà faits).
+- **Version de sortie** (tâches ≥ 7/10) : **56,2 jours** restants (22,4 j déjà faits).
 - **Sortie estimée : 24 février 2027** si tout se passe bien.
 - **Fourchette prudente : 19 avril 2027** (durées ×1.5 + 14 jours pour Apple, les accès API, le domaine…).
-- Le reste (tâches < 7/10) : 62,9 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
-- Tâches : 73 restantes, 23 faites.
+- Le reste (tâches < 7/10) : 65,7 jours, à faire après la sortie ou si on a de la marge. « Après la sortie » : 26 jours.
+- Tâches : 73 restantes, 25 faites.
 
 Où part le temps de la version de sortie :
 
@@ -33,9 +33,9 @@ Où part le temps de la version de sortie :
 | 4. Accueil et widgets | 8 j |
 | 3. Coach IA | 7,5 j |
 | 10. Qualité | 3,5 j |
-| 5. Calendrier | 1,5 j |
-| 1. Publication et légal | 1,3 j |
+| 1. Publication et légal | 1,2 j |
 | 2. Compte et sécurité | 1 j |
+| 5. Calendrier | 1 j |
 | 7. Bilan et zones | 0,5 j |
 
 Historique (une ligne par recalcul) :
@@ -45,6 +45,8 @@ Historique (une ligne par recalcul) :
 | 2026-11-13 | 66 j | 129,4 j | 14 février 2027 | 15 avril 2027 |
 | 2026-12-04 | 58,3 j | 121,5 j | 24 février 2027 | 20 avril 2027 |
 | 2026-12-06 | 56,8 j | 119,7 j | 24 février 2027 | 19 avril 2027 |
+| 2026-12-07 | 56,7 j | 119,4 j | 25 février 2027 | 19 avril 2027 |
+| 2026-12-08 | 56,2 j | 121,9 j | 24 février 2027 | 19 avril 2027 |
 <!-- ESTIMATION:FIN -->
 
 ## 1. Publication et légal
@@ -55,7 +57,8 @@ Historique (une ligne par recalcul) :
 - [ ] **8/10 · 0,5 j** E-mails de confirmation : avec un expéditeur Gmail ils finissent souvent en spams. Prendre un domaine à toi pour l'expéditeur (SMTP Brevo, SPF/DKIM)
 - [ ] **7/10 · 0,5 j** Suivi des plantages : savoir quand l'app plante chez un utilisateur
 - [x] **10/10 · 0,5 j** Première build TestFlight (4 déc.) : compte Apple Developer, EAS (`@yanisjaber/rush`, `eas.json`), certificats, envoi à App Store Connect, app installée sur l'iPhone de Yanis
-- [ ] **9/10 · 0,3 j** Deuxième build TestFlight : correctif du retour Strava (`rush://strava`), enregistreur de muscu, Profil sans avatar 3D ; puis tout retester sur l'iPhone (Strava, import GPX, mot de passe, export, muscu)
+- [x] **9/10 · 0,3 j** Deuxième build TestFlight : correctif du retour Strava (`rush://strava`), enregistreur de muscu, Profil sans avatar 3D. Fait : on en est à la 6e build (7 déc.)
+- [ ] **9/10 · 0,2 j** Retester sur l'iPhone avec la dernière build : Strava, import GPX, mot de passe, export, muscu
 - [x] **7/10 · 0,2 j** Historique git : `.strava_tokens.json` et `.whoop_tokens.json` effacés de tout l'historique publié (4 déc., après `yala`). Une copie neuve de GitHub n'en contient plus aucune trace (0 commit, 0 fichier). Contenu de `main` et de `claude/ia-coach` identique à avant, dépôt local recalé, anciens objets et sauvegardes supprimés. Reste seulement, si on veut une purge complète : demander au support GitHub d'effacer les anciens commits gardés par leur identifiant (`c1d15baf`, `ef4647ab`, `16859a3f`) ; 0 fork et 0 pull request, risque minime, jetons déjà révoqués
 
 ## 2. Compte et sécurité
@@ -101,7 +104,7 @@ Historique (une ligne par recalcul) :
 
 ## 5. Calendrier
 
-- [ ] **8/10 · 1,5 j** Repasser sur tout l'écran Calendrier pour repérer ce qui manque, les bugs et les corrections (parcours complet dans le simulateur, puis lister ici ce qu'on trouve)
+- [ ] **8/10 · 1 j** Repasser sur tout l'écran Calendrier pour repérer ce qui manque, les bugs et les corrections (parcours complet dans le simulateur, puis lister ici ce qu'on trouve). Première moitié faite le 8 déc. : formulaire Séance prévue (bug des boutons Annuler/OK de la durée corrigé), formulaire Compétition (onglet « Détails », bouton fixe en bas), légende « Que signifient les points ? » retirée, « Séance de muscu en direct » retirée du menu Ajouter, jour vide « Rien de prévu » (à venir) ou « Rien d'enregistré » (passé), prévues passées masquées. Reste à voir : les 7 formulaires du menu Ajouter (sans rien enregistrer), l'ouverture d'une séance faite, le filtre par sport, le changement d'année, un mois futur vide, tirer-pour-actualiser, VoiceOver. Fausse alerte levée : la compétition affichait « 5km de ramonville » avec 10 km parce que l'écran montrait un nom périmé (la base dit « 10km », modifiée le 9 nov.). À regarder : pourquoi un nom modifié peut rester périmé à l'écran jusqu'au rechargement de l'app
 - [ ] **6/10 · 1 j** Vérifier le thème clair (calendrier, pop-up d'import, compétition, dossard)
 - [ ] **6/10 · 2 j** Ouvrir une activité importée (flux, carte, tours) et calculer son vrai TSS
 - [ ] **5/10 · 2 j** Compétition : course par étapes et segments du triathlon
@@ -130,6 +133,7 @@ Historique (une ligne par recalcul) :
 
 - [x] **8/10 · 1 j** Terminer la page Bilan en vue « Tous » : Résumé, Rythme, Records et Niveau (ex-Progrès) sont faits (14 nov.)
 - [x] **8/10 · 2 j** Supprimer ou modifier l'onglet Progrès avec des valeurs factuelles plutôt que des formules inventées (14 nov. : courbe de niveau trimestre par trimestre, une courbe par sport ; note du trimestre = moyenne de 3 pourcentages : heures, charge, records posés pendant ces 3 mois, le meilleur trimestre = 100). Records = puissance du vélo (5 s à 2 h), allure de la course et de la natation (1 min à 2 h), plus longue sortie ; top 5 de chaque record, la 1re séance pèse 1 et la 5e 0,2. Le 45 min est remplacé par 40 min (non gardé en base). Reste à ajouter les records de muscu par exercice
+- [ ] **6/10 · 3 j** Prévu vs réalisé : l'afficher dans le Bilan et dans la page de chaque activité (pas dans le calendrier, décision du 8 déc.) ; 8 maquettes pour chacun. Déjà prêt : colonnes `activite_liee_id` et `liee_aucune` sur `activity_planned` (migration du 8 déc., appliquée), calcul du lien dans `native/src/data/calendrier/lien-prevue-faite.ts` (même jour + même sport + durée la plus proche, le choix à la main passe avant). Reste : l'affichage, l'écran pour corriger le lien à la main, et décider si une prévue passée non faite compte dans le « prévu » du Bilan (elle disparaît déjà du calendrier)
 - [ ] **5/10 · 1,5 j** Niveau : ajouter les records de musculation par exercice (1RM de chaque exercice du carnet, top 5 avec dates) dans la note du trimestre
 - [x] **4/10 · 2 j** Condition (CTL) à la volée : `daily_metrics` est devenue une vue calculée à partir des séances (14 nov.), les fonctions du Coach, l'Accueil et la Santé la lisent sans changement
 - [x] **3/10 · 0,3 j** Supprimer la table `daily_metrics_ancienne` et les fonctions `recalc_daily_metrics` et `trg_recalc_daily_metrics` (14 nov. : l'Accueil et la Santé vérifiés par Yanis)
@@ -157,7 +161,7 @@ Historique (une ligne par recalcul) :
 - [ ] **10/10 · 1 j** **URGENT · Conformité Strava** (Politique API du 1er juin 2026, lue le 4 déc., voir `docs/installation/SOURCES_ACTIVITES.md`) : le texte interdit d'utiliser les données de l'API pour « faire tourner » une IA (5.3, y compris le contexte d'un modèle) ou de les envoyer à un fournisseur d'IA même avec accord (5.10), et limite le cache à 7 jours (6.2) ; le Coach lit des séances Strava et la base les garde sans limite. Pas d'exception pour les coachs dans le texte lu. À faire : (1) relire la politique soi-même ; (2) envoyer à Strava la question rédigée dans `docs/installation/MAIL_STRAVA_EXTENDED_ACCESS.md` (rien d'autre avant la réponse) ; (3) selon la réponse, soit sortir les séances Strava du Coach et limiter leur conservation, soit continuer. Aucun changement de code avant la réponse
 - [ ] **7/10 · 0,5 j** Strava : passer `delete-account` de `/oauth/deauthorize` (retiré le 1er juin 2027) à `/oauth/revoke`, envoyer les jetons dans les en-têtes seulement, lire `id_str` pour les identifiants d'activités (64 bits possibles), et prévoir la nouvelle adresse de base de l'API (`https://api-v3.strava.com`, dès le 4 janv. 2027). À faire avant le 1er juin 2027 ; fonctions déployées : annoncer avant de les redéployer
 - [ ] **6/10 · 0,2 j** Strava : abonnement Strava nécessaire sur le compte qui possède l'app (hors Extended Access) ; une app démarre à 1 athlète et passe à 10 d'elle-même, au-delà il faut une revue de Strava sans délai garanti : vérifier le nombre de testeurs connectés avant d'en inviter d'autres (source : blog tiers et page des limites de Strava, à confirmer sur developers.strava.com)
-- [ ] **8/10 · 8 j** Brancher les API des montres et des apps de sport (Garmin, Polar, Coros, Suunto, Wahoo, Whoop, Apple Santé…) pour que Strava ne soit plus la seule source. À cadrer : lesquelles d'abord, ce que chaque API autorise (accès à débloquer, GPS, flux), et comment éviter les doublons quand une sortie arrive de deux sources. Garmin est « Bientôt disponible » depuis la décision du 13 oct. Les accès développeur peuvent prendre des semaines : à demander tôt
+- [ ] **8/10 · 8 j** Brancher les API des montres et des apps de sport (Garmin, Polar, Coros, Suunto, Wahoo, Whoop, Apple Santé…) pour que Strava ne soit plus la seule source. À cadrer : lesquelles d'abord, ce que chaque API autorise (accès à débloquer, GPS, flux), et comment éviter les doublons quand une sortie arrive de deux sources. Garmin est « Bientôt disponible » depuis la décision du 13 oct. Les accès développeur peuvent prendre des semaines : à demander tôt **Recherche faite le 7 déc. pour les 64 sources : `docs/installation/ACCES_API.md`** (reste : choisir l'ordre avec Yanis, déposer les dossiers lents, relire la clause IA de chaque API avant de donner les données au Coach). **Fait le 7 déc. : Apple Santé étape 1** (sommeil, HRV, FC repos, poids, VO2max → `health_metrics`, écran Connexions refait) ; à tester sur TestFlight (build 7, HealthKit natif). Reste : Apple Santé étape 2 (séances/GPS, doublons avec Strava), Polar, Withings, Oura, Whoop, Health Connect (Android)
 - [ ] **6/10 · 1,5 j** Synchro Strava : tâche serveur planifiée (pg_cron) pour ne plus garder l'écran ouvert
 
 ## 10. Qualité

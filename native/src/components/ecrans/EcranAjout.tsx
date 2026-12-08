@@ -21,7 +21,7 @@ export interface Suppression {
   onConfirmer: () => Promise<string>;
 }
 
-export function EcranAjout({ bouton, enCours, erreur, onValider, action, entete, supprimer, children }: { bouton: string; enCours: boolean; erreur: string; onValider: () => Promise<boolean>; action?: () => void; entete?: ReactNode; supprimer?: Suppression; children: ReactNode }) {
+export function EcranAjout({ bouton, enCours, erreur, onValider, action, entete, supprimer, boutonFixe = false, children }: { bouton: string; enCours: boolean; erreur: string; onValider: () => Promise<boolean>; action?: () => void; entete?: ReactNode; supprimer?: Suppression; /** Le bouton d'enregistrement reste collé en bas de l'écran, au même endroit quelle que soit la hauteur du formulaire (au lieu de suivre la fin des champs). */ boutonFixe?: boolean; children: ReactNode }) {
   const p = usePalette();
   const router = useRouter();
   useToastErreur(erreur);
@@ -48,20 +48,21 @@ export function EcranAjout({ bouton, enCours, erreur, onValider, action, entete,
       },
     ]);
   };
+  const boutonEnregistrer = action ? (
+    // Un bouton qui n'enregistre rien (ex. « Choisir un fichier ») : ni coche verte, ni fermeture de la page
+    <Bouton disabled={enCours || suppression} onPress={() => { if (!enCours && !suppression) action(); }}>{enCours ? 'Enregistrement…' : bouton}</Bouton>
+  ) : (
+    <BoutonEnregistrer onEnregistrer={onValider} envoi={enCours} inactif={suppression} libelle={bouton} />
+  );
   return (
     <>
       {entete ? <View style={[styles.entete, { backgroundColor: p.fond }]}>{entete}</View> : null}
-    <ScrollView contentContainerStyle={{ paddingBottom: bas + espace.e6 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
+    <ScrollView style={boutonFixe ? { flex: 1 } : undefined} contentContainerStyle={{ paddingBottom: boutonFixe ? espace.e4 : bas + espace.e6 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
       {/* Toucher à côté d'un champ ferme le clavier (le curseur disparaît, ce qui est tapé reste) ; les champs et les boutons gardent leur propre toucher */}
       <Pressable accessible={false} onPress={Keyboard.dismiss} style={styles.contenu}>
         {children}
         
-        {action ? (
-          // Un bouton qui n'enregistre rien (ex. « Choisir un fichier ») : ni coche verte, ni fermeture de la page
-          <Bouton disabled={enCours || suppression} onPress={() => { if (!enCours && !suppression) action(); }}>{enCours ? 'Enregistrement…' : bouton}</Bouton>
-        ) : (
-          <BoutonEnregistrer onEnregistrer={onValider} envoi={enCours} inactif={suppression} libelle={bouton} />
-        )}
+        {boutonFixe ? null : boutonEnregistrer}
         {supprimer ? (
           <View style={{ gap: espace.e2 }}>
             
@@ -72,11 +73,13 @@ export function EcranAjout({ bouton, enCours, erreur, onValider, action, entete,
         ) : null}
       </Pressable>
     </ScrollView>
+      {boutonFixe ? <View style={[styles.fixe, { backgroundColor: p.fond, paddingBottom: bas + espace.e3 }]}>{boutonEnregistrer}</View> : null}
     </>
   );
 }
 
 const styles = StyleSheet.create({
   contenu: { padding: espace.e4, gap: espace.e4 },
+  fixe: { paddingHorizontal: espace.e4, paddingTop: espace.e2 },
   entete: { paddingHorizontal: espace.e4, paddingTop: espace.e2, paddingBottom: espace.e3, gap: espace.e3 },
 });

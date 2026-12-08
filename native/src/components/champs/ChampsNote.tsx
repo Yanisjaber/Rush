@@ -40,7 +40,7 @@ export function ChampsNote({ f, change, sur = 'fond' }: { f: FormulaireNote; cha
       onChangeText={(t) => change({ ...f, texte: t })}
       maxLength={TEXTE_MAX_NOTE}
       multiline
-      placeholder="Un mot sur ta journée…"
+      placeholder={{ texte: 'Un mot sur ta journée…', maladie: 'Fièvre, fatigue, reprise…', blessure: 'Où ça tire, depuis quand…', indisponible: "Ce qui t'empêche de t'entraîner…" }[f.type]}
       accessibilityLabel="Texte de la note"
     />
   );
@@ -51,7 +51,7 @@ export function ChampsNote({ f, change, sur = 'fond' }: { f: FormulaireNote; cha
 
   return (
     <View style={{ gap: espace.e4 }}>
-      <OngletsSegment taille={13} etiquette="Type de note" actuel={f.type} onChoisir={choisirType} onglets={TYPES_NOTE.map((t) => ({ cle: t.cle, nom: t.nom }))} />
+      <OngletsSegment champ taille={13} etiquette="Type de note" actuel={f.type} onChoisir={choisirType} onglets={TYPES_NOTE.map((t) => ({ cle: t.cle, nom: t.nom }))} />
 
       {f.type === 'texte' ? (
         <>
@@ -70,7 +70,7 @@ export function ChampsNote({ f, change, sur = 'fond' }: { f: FormulaireNote; cha
           {d.maladie === 'autre' ? precise('Nom de la maladie') : null}
           <MenuDeroulantMulti sur={sur} etiquette="Symptômes" valeurs={d.symptomes ?? []} options={SYMPTOMES} onChange={(c) => maj({ symptomes: c })} vide="Aucun symptôme" />
           <MenuDeroulantChoix sur={sur} sansVide etiquette="Gravité" valeur={d.gravite ?? ''} options={GRAVITES} onChoisir={(c) => maj({ gravite: c })} />
-          <MenuDeroulantChoix sur={sur} sansVide etiquette="Entraînement" valeur={d.entrainement ?? ''} options={ENTRAINEMENT_MALADIE} onChoisir={(c) => maj({ entrainement: c })} />
+          <MenuDeroulantChoix sur={sur} sansVide etiquette="Entraînement possible" valeur={d.entrainement ?? ''} options={ENTRAINEMENT_MALADIE} onChoisir={(c) => maj({ entrainement: c })} />
           {periode}
           {noteLibre}
         </>

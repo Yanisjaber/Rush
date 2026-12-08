@@ -39,7 +39,7 @@ export default function EcranAjoutNote() {
   }
 
   return (
-    <EcranAjout bouton={BOUTON_AJOUT[f.type]} enCours={enCours} erreur={erreur} onValider={enregistrer}>
+    <EcranAjout bouton={BOUTON_AJOUT[f.type]} boutonFixe enCours={enCours} erreur={erreur} onValider={enregistrer}>
       <ChampsNote f={f} change={change} />
     </EcranAjout>
   );

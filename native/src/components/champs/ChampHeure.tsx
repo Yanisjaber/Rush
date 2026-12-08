@@ -64,18 +64,23 @@ export function ChampHeure({ valeur, onChange, etiquette = 'Heure', affichage }:
           </Text>
           <RepliSiErreur repli={<SecoursHeure valeur={valeur} etiquette={etiquette} onValider={(h) => { onChange(h); setOuvert(false); }} />}>
             <DateTimePicker value={choix} mode="time" display="spinner" is24Hour locale="fr-FR" themeVariant={p.fond === sombre.fond ? 'dark' : 'light'} onValueChange={(_e, d) => setChoix(d)} />
+            {/* Chaque bouton prend la moitié de la ligne : un bouton natif n'a pas de largeur propre, sans ça il s'écrasait au bord droit */}
             <View style={styles.boutons}>
-              <Bouton variante="discret" onPress={() => setOuvert(false)}>
-                Annuler
-              </Bouton>
-              <Bouton
-                onPress={() => {
-                  onChange(heureDepuisDate(choix));
-                  setOuvert(false);
-                }}
-              >
-                OK
-              </Bouton>
+              <View style={styles.moitie}>
+                <Bouton variante="discret" onPress={() => setOuvert(false)}>
+                  Annuler
+                </Bouton>
+              </View>
+              <View style={styles.moitie}>
+                <Bouton
+                  onPress={() => {
+                    onChange(heureDepuisDate(choix));
+                    setOuvert(false);
+                  }}
+                >
+                  OK
+                </Bouton>
+              </View>
             </View>
           </RepliSiErreur>
         </View>
@@ -90,5 +95,6 @@ const styles = StyleSheet.create({
   fond: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.55)' },
   feuille: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: 1, borderTopLeftRadius: rayon.bloc, borderTopRightRadius: rayon.bloc, padding: espace.e4, gap: espace.e3 },
   poignee: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2 },
-  boutons: { flexDirection: 'row', gap: espace.e2, justifyContent: 'flex-end' },
+  boutons: { flexDirection: 'row', gap: espace.e2 },
+  moitie: { flex: 1 },
 });
