@@ -8,7 +8,7 @@ import { espace, rayon } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
-// Le temps passé dans chaque zone pendant la sortie : un histogramme (une colonne par zone, les bornes dessous) et trois onglets Cœur / Puissance / Allure (le contrôle segmenté natif sur iPhone).
+// Le temps passé dans chaque zone pendant la sortie : un histogramme (une colonne par zone, les bornes dessous) et trois onglets Puissance / Cœur / Allure (le contrôle segmenté natif sur iPhone).
 // Seules les mesures qu'on sait calculer (flux présents ET référence dans le profil) ont un onglet. Les zones sont recalculées depuis le profil, jamais stockées.
 interface Props {
   mesures: MesureZones[];
@@ -23,8 +23,12 @@ const HAUT_LABEL = 16; // la place du temps au-dessus de la colonne la plus haut
 /** 45 → « 45" » ; 860 → « 14'20" » ; 5400 → « 1h30 ». */
 const texteTemps = (s: number): string => (s < 1 ? '0' : formatDureePrecise(s));
 
-export function RepartitionSortie({ mesures, couleur }: Props) {
+// L'ordre des onglets : Puissance, Cœur, puis Allure
+const ORDRE = ['watts', 'fc', 'allure'];
+
+export function RepartitionSortie({ mesures: mesuresBrutes, couleur }: Props) {
   const p = usePalette();
+  const mesures = [...mesuresBrutes].sort((a, b) => ORDRE.indexOf(a.cle) - ORDRE.indexOf(b.cle));
   const [choix, setChoix] = useState(mesures[0]?.cle);
   const [largeur, setLargeur] = useState(0);
   if (!mesures.length) return null;
