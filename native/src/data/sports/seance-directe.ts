@@ -71,6 +71,7 @@ export function ligneDemarrage(debut: Date): LigneSortie {
     moving_time: 60,
     tss: estimerTss(1, 5),
     rpe: null,
+    sensation: null,
     distance_km: null,
     total_elevation_gain: null,
     avg_heartrate: null,

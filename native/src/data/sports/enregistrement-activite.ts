@@ -347,6 +347,7 @@ export function ligneFin(e: EntreeFin): LigneSortie {
     moving_time: Math.max(60, Math.round(e.dureeS)),
     tss: estimerTss(minutes, 5),
     rpe: null,
+    sensation: null,
     distance_km: a.distanceKm,
     total_elevation_gain: a.denivele,
     avg_heartrate: a.fc,

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CATALOGUE } from '../../src/data/sports/catalogue-sports.ts';
 import { normaliser, sportAvecStructure } from '../../src/data/calendrier/structure.ts';
+import { statsDuSport, uniteCadence } from '../../src/data/sports/capacites.ts';
 import { champDistanceDepuisKm, formulaireDepuisSortie, ligneDeModification, sortieModifiable, sortieSupprimable, distanceEnMetres, estimerTss, formulaireCompetitionVide, formulaireNoteVide, formulaireSeanceVide, validerCompetition, validerNote, validerSeance, validerSortie, formulaireSortieVide, cleDuType, typeDeCle, chargeEstimee, chargeEstimeeSortie, typeInitial, SPORTS_AJOUT, blocsDePrevue, formulaireDepuisCompetition, formulaireDepuisSeance, parcoursDePrevue, prevueDepuisLigne, type LignePrevue } from '../../src/data/calendrier/ajouts.ts';
 import type { PrevueComplete } from '../../src/data/types.ts';
 
@@ -103,6 +104,71 @@ test('validerSortie : une sortie valide devient une ligne activities saisie à l
     assert.equal(r.ligne.start_date_local, '2026-10-22T07:30:00');
     assert.equal(r.ligne.tss, estimerTss(45, 5));
   }
+});
+
+test('validerSortie : sans heure, l\'activité est rangée à midi ; le formulaire vide n\'a pas d\'heure', () => {
+  assert.equal(formulaireSortieVide().heure, '');
+  const r = validerSortie({ ...formulaireSortieVide(), type: 'Run', heures: '0', minutes: '30' }, '2026-10-22', AUJ, 'Course');
+  assert.ok(r.ok);
+  if (r.ok) assert.equal(r.ligne.start_date_local, '2026-10-22T12:00:00');
+});
+
+test('validerSortie : les chiffres de l\'onglet Stats ne sont écrits que s\'ils sont remplis, et vérifiés', () => {
+  const vide = validerSortie({ ...formulaireSortieVide(), type: 'Ride', heures: '1', minutes: '0' }, '2026-10-22', AUJ, 'Vélo');
+  assert.ok(vide.ok);
+  if (vide.ok) for (const k of ['max_heartrate', 'avg_watts', 'max_watts', 'np', 'avg_cadence', 'calories']) assert.equal(k in vide.ligne, false, k);
+  const plein = validerSortie({ ...formulaireSortieVide(), type: 'Ride', heures: '1', minutes: '0', fc: '140', fcMax: '172', watts: '210', wattsMax: '780', np: '225', cadence: '88', kj: '1250', calories: '640' }, '2026-10-22', AUJ, 'Vélo');
+  assert.ok(plein.ok);
+  if (plein.ok) {
+    assert.equal(plein.ligne.max_heartrate, 172);
+    assert.equal(plein.ligne.avg_watts, 210);
+    assert.equal(plein.ligne.max_watts, 780);
+    assert.equal(plein.ligne.np, 225);
+    assert.equal(plein.ligne.avg_cadence, 88);
+    assert.equal(plein.ligne.calories, 640);
+    assert.equal(plein.ligne.kj, 1250);
+  }
+  const refus = (f: Partial<ReturnType<typeof formulaireSortieVide>>) => validerSortie({ ...formulaireSortieVide(), type: 'Ride', heures: '1', minutes: '0', ...f }, '2026-10-22', AUJ, 'Vélo');
+  assert.equal(refus({ fc: '150', fcMax: '140' }).ok, false);
+  assert.equal(refus({ watts: '9999' }).ok, false);
+  assert.equal(refus({ cadence: '12,5' }).ok, false);
+});
+
+test('validerSortie : des watts tapés puis un changement de sport (natation) ne sont pas écrits', () => {
+  const r = validerSortie({ ...formulaireSortieVide(), type: 'Swim', heures: '1', minutes: '0', watts: '200', cadence: '30', fcMax: '170' }, '2026-10-22', AUJ, 'Natation');
+  assert.ok(r.ok);
+  if (r.ok) {
+    assert.equal('avg_watts' in r.ligne, false);
+    assert.equal('avg_cadence' in r.ligne, false);
+    assert.equal(r.ligne.max_heartrate, 170);
+  }
+});
+
+test('validerSortie : la sensation est facultative, de 1 à 5', () => {
+  const base = { ...formulaireSortieVide(), heures: '1', minutes: '0' };
+  const vide = validerSortie(base, '2026-10-22', AUJ, 'Course');
+  assert.ok(vide.ok);
+  if (vide.ok) assert.equal(vide.ligne.sensation, null);
+  const bonne = validerSortie({ ...base, sensation: 4 }, '2026-10-22', AUJ, 'Course');
+  assert.ok(bonne.ok);
+  if (bonne.ok) assert.equal(bonne.ligne.sensation, 4);
+  assert.equal(validerSortie({ ...base, sensation: 6 }, '2026-10-22', AUJ, 'Course').ok, false);
+  assert.equal(validerSortie({ ...base, sensation: 0 }, '2026-10-22', AUJ, 'Course').ok, false);
+});
+
+test('statsDuSport : les chiffres suivent le sport', () => {
+  assert.deepEqual(statsDuSport('Ride'), ['fc', 'fcMax', 'watts', 'wattsMax', 'np', 'cadence', 'kj', 'calories']);
+  assert.deepEqual(statsDuSport('EBikeRide'), ['fc', 'fcMax', 'cadence', 'calories']);
+  assert.deepEqual(statsDuSport('Run'), ['fc', 'fcMax', 'watts', 'cadence', 'calories']);
+  assert.deepEqual(statsDuSport('Elliptical'), ['fc', 'fcMax', 'cadence', 'calories']);
+  assert.deepEqual(statsDuSport('Swim'), ['fc', 'fcMax', 'calories']);
+  assert.deepEqual(statsDuSport('Rowing'), ['fc', 'fcMax', 'watts', 'cadence', 'kj', 'calories']);
+  assert.deepEqual(statsDuSport('WeightTraining'), ['fc', 'fcMax', 'calories']);
+  assert.deepEqual(statsDuSport('Yoga'), ['fc', 'calories']);
+  assert.deepEqual(statsDuSport('Soccer'), ['fc', 'fcMax', 'calories']);
+  assert.equal(uniteCadence('Ride'), 'tr/min');
+  assert.equal(uniteCadence('Run'), 'pas/min');
+  assert.equal(uniteCadence('Kayaking'), 'coups/min');
 });
 
 test('validerSortie : sans nom, celui du sport ; la natation en mètres ; durée en heures et minutes', () => {

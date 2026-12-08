@@ -3,6 +3,7 @@
 // ici on écrit seulement des messages clairs.
 //
 import { CATALOGUE } from '../sports/catalogue-sports.ts';
+import { statsDuSport, type CleStat } from '../sports/capacites.ts';
 import { verifierParcours, type ParcoursGpx } from '../outils/gpx.ts';
 import { verifierDonneesImport, type DonneesImport } from './import-activite.ts';
 import { lireTempsCible, texteTempsCible } from './competition.ts';
@@ -381,12 +382,21 @@ export interface FormulaireSortie {
   distance: string; // mètres en natation, kilomètres sinon
   dplus: string;
   fc: string; // fréquence cardiaque moyenne
+  // L'onglet « Stats » (selon le sport) : tout est facultatif
+  fcMax: string;
+  watts: string; // puissance moyenne
+  wattsMax: string;
+  np: string; // puissance normalisée
+  cadence: string;
+  calories: string;
+  kj: string; // travail en kilojoules
+  sensation: number | null; // de 1 (très mal) à 5 (très bien)
   rpe: number | null; // effort ressenti, de 1 à 10
   tss: string; // charge saisie à la main (facultatif) ; vide = estimée d'après la durée et l'effort
   notes: string;
 }
 
-export const formulaireSortieVide = (filtre?: string, familles?: string[]): FormulaireSortie => ({ nom: '', type: typeInitial(filtre, familles), heure: '07:30', heures: '0', minutes: '45', distance: '', dplus: '', fc: '', rpe: null, tss: '', notes: '' });
+export const formulaireSortieVide = (filtre?: string, familles?: string[]): FormulaireSortie => ({ nom: '', type: typeInitial(filtre, familles), heure: '', heures: '0', minutes: '45', distance: '', dplus: '', fc: '', fcMax: '', watts: '', wattsMax: '', np: '', cadence: '', calories: '', kj: '', sensation: null, rpe: null, tss: '', notes: '' });
 
 /** La charge (points) estimée d'une activité déjà faite, d'après sa durée et son effort ressenti (5 par défaut), pour l'afficher avant d'enregistrer. Null si la durée n'est pas lisible. */
 export function chargeEstimeeSortie(f: Pick<FormulaireSortie, 'heures' | 'minutes' | 'rpe'>): number | null {
@@ -407,10 +417,19 @@ export interface LigneSortie extends DonneesImport {
   moving_time: number; // secondes
   tss: number;
   rpe: number | null;
+  sensation: number | null;
   distance_km: number | null;
   total_elevation_gain: number | null;
   avg_heartrate: number | null;
   user_notes: string | null;
+}
+
+/** Un chiffre de l'onglet « Stats » : vide = pas renseigné (null) ; sinon un entier dans la fourchette, sinon une erreur. */
+function statEntiere(texte: string, nom: string, min: number, max: number): { ok: true; valeur: number | null } | { ok: false; erreur: string } {
+  const n = nombreOuNull(texte);
+  if (n == null) return { ok: true, valeur: null };
+  if (!(Number.isInteger(n) && n >= min && n <= max)) return { ok: false, erreur: `${nom} : un nombre entier entre ${min} et ${max}.` };
+  return { ok: true, valeur: n };
 }
 
 /** Vérifie une activité déjà faite : le jour ne peut pas être dans le futur (`aujourdhui`, AAAA-MM-JJ). La charge est estimée d'après la durée et l'effort. */
@@ -420,7 +439,9 @@ export function validerSortie(f: FormulaireSortie, date: string, aujourdhui: str
   const nom = (String(f.nom ?? '').trim() || nomParDefaut).replace(/\s+/g, ' ');
   if (nom.length > 120) return { ok: false, erreur: 'Le nom est trop long (120 caractères au plus).' };
   if (!TYPES.has(f.type)) return { ok: false, erreur: 'Choisis un sport.' };
-  if (!HEURE.test(String(f.heure ?? ''))) return { ok: false, erreur: "L'heure n'est pas valide (par exemple 07:30)." };
+  // L'heure est facultative : sans heure, l'activité est rangée à midi dans la journée
+  const heure = String(f.heure ?? '').trim() || '12:00';
+  if (!HEURE.test(heure)) return { ok: false, erreur: "L'heure n'est pas valide (par exemple 07:30)." };
   const h = nombreOuNull(f.heures) ?? 0;
   const m = nombreOuNull(f.minutes) ?? 0;
   if (!Number.isInteger(h) || !Number.isInteger(m) || h < 0 || m < 0 || m > 59) return { ok: false, erreur: 'La durée doit être en heures et minutes (minutes de 0 à 59).' };
@@ -432,7 +453,22 @@ export function validerSortie(f: FormulaireSortie, date: string, aujourdhui: str
   if (dplus != null && !(Number.isInteger(dplus) && dplus >= 0 && dplus <= 30000)) return { ok: false, erreur: 'Le dénivelé doit être un nombre entier entre 0 et 30000 m.' };
   const fc = nombreOuNull(f.fc);
   if (fc != null && !(Number.isInteger(fc) && fc >= 30 && fc <= 250)) return { ok: false, erreur: 'La fréquence cardiaque doit être entre 30 et 250.' };
+  const stats = {
+    fcMax: statEntiere(f.fcMax, 'FC max', 30, 250),
+    watts: statEntiere(f.watts, 'Watts moyens', 0, 2500),
+    wattsMax: statEntiere(f.wattsMax, 'Watts max', 0, 3000),
+    np: statEntiere(f.np, 'Watts normalisés', 0, 2500),
+    cadence: statEntiere(f.cadence, 'Cadence', 0, 300),
+    calories: statEntiere(f.calories, 'Calories', 0, 20000),
+    kj: statEntiere(f.kj, 'Kilojoules', 0, 30000),
+  };
+  for (const r of Object.values(stats)) if (!r.ok) return { ok: false, erreur: r.erreur };
+  // Seuls les chiffres du sport choisi comptent : des watts tapés en vélo, puis un passage en natation, ne partent pas dans la base
+  const permis = statsDuSport(f.type);
+  const v = (r: (typeof stats)[keyof typeof stats], cle: CleStat) => (r.ok && permis.includes(cle) ? r.valeur : null);
+  if (v(stats.fcMax, 'fcMax') != null && fc != null && v(stats.fcMax, 'fcMax')! < fc) return { ok: false, erreur: 'La FC max ne peut pas être plus basse que la FC moyenne.' };
   if (f.rpe != null && !(Number.isInteger(f.rpe) && f.rpe >= 1 && f.rpe <= 10)) return { ok: false, erreur: "L'effort ressenti doit être entre 1 et 10." };
+  if (f.sensation != null && !(Number.isInteger(f.sensation) && f.sensation >= 1 && f.sensation <= 5)) return { ok: false, erreur: 'La sensation doit être entre 1 et 5.' };
   const tssSaisi = nombreOuNull(f.tss);
   if (tssSaisi != null && !(tssSaisi >= 0 && tssSaisi <= 1000)) return { ok: false, erreur: 'La charge doit être entre 0 et 1000 points.' };
   const notes = String(f.notes ?? '').trim();
@@ -447,14 +483,23 @@ export function validerSortie(f: FormulaireSortie, date: string, aujourdhui: str
       source: 'manual',
       category: 'entrainement',
       name: nom,
-      start_date_local: `${date}T${f.heure}:00`,
+      start_date_local: `${date}T${heure}:00`,
       sport: f.type,
       moving_time: duree * 60,
       tss: tssSaisi != null ? Math.round(tssSaisi) : estimerTss(duree, f.rpe ?? 5),
       rpe: f.rpe,
+      sensation: f.sensation,
       distance_km: km == null ? null : Math.round(km * 1000) / 1000,
       total_elevation_gain: dplus,
       avg_heartrate: fc,
+      // Les chiffres de l'onglet « Stats » : écrits seulement s'ils sont remplis (un champ vide ne retire rien de ce qu'un fichier ou Strava a déjà donné)
+      ...(v(stats.fcMax, 'fcMax') != null ? { max_heartrate: v(stats.fcMax, 'fcMax')! } : {}),
+      ...(v(stats.watts, 'watts') != null ? { avg_watts: v(stats.watts, 'watts')! } : {}),
+      ...(v(stats.wattsMax, 'wattsMax') != null ? { max_watts: v(stats.wattsMax, 'wattsMax')! } : {}),
+      ...(v(stats.np, 'np') != null ? { np: v(stats.np, 'np')! } : {}),
+      ...(v(stats.cadence, 'cadence') != null ? { avg_cadence: v(stats.cadence, 'cadence')! } : {}),
+      ...(v(stats.calories, 'calories') != null ? { calories: v(stats.calories, 'calories')! } : {}),
+      ...(v(stats.kj, 'kj') != null ? { kj: v(stats.kj, 'kj')! } : {}),
       user_notes: notes || null,
     },
   };
@@ -480,10 +525,19 @@ export function formulaireDepuisSortie(s: {
   distance_km: number | null;
   total_elevation_gain: number | null;
   avg_heartrate: number | null;
+  max_heartrate?: number | null;
+  avg_watts?: number | null;
+  max_watts?: number | null;
+  np?: number | null;
+  avg_cadence?: number | null;
+  calories?: number | null;
+  kj?: number | null;
   tss: number | null;
   rpe?: number | null;
+  sensation?: number | null;
   user_notes?: string | null;
 }): { date: string; f: FormulaireSortie } {
+  const entier = (n: number | null | undefined) => (n != null ? String(Math.round(Number(n))) : '');
   const minutes = Math.round((Number(s.moving_time) || 0) / 60);
   const rpe = s.rpe != null && Number.isInteger(Number(s.rpe)) ? Number(s.rpe) : null;
   const type = TYPES.has(s.sport) ? s.sport : 'Run';
@@ -493,12 +547,20 @@ export function formulaireDepuisSortie(s: {
     f: {
       nom: textOuVide(s.name),
       type,
-      heure: heureDe(s.start_date_local, '07:30'),
+      heure: heureDe(s.start_date_local, ''),
       heures: String(Math.floor(minutes / 60)),
       minutes: String(minutes % 60),
       distance: distanceEcrite(s.distance_km, type),
       dplus: s.total_elevation_gain != null ? String(Math.round(Number(s.total_elevation_gain))) : '',
       fc: s.avg_heartrate != null ? String(Math.round(Number(s.avg_heartrate))) : '',
+      fcMax: entier(s.max_heartrate),
+      watts: entier(s.avg_watts),
+      wattsMax: entier(s.max_watts),
+      np: entier(s.np),
+      cadence: entier(s.avg_cadence),
+      calories: entier(s.calories),
+      kj: entier(s.kj),
+      sensation: s.sensation != null && Number.isInteger(Number(s.sensation)) ? Number(s.sensation) : null,
       rpe,
       tss: tssSaisi ? String(Math.round(Number(s.tss))) : '',
       notes: textOuVide(s.user_notes),
@@ -511,7 +573,7 @@ export function formulaireDepuisSortie(s: {
  * nombre entier) garde sa valeur exacte d'origine tant qu'on n'y a pas touché. Une activité importée garde ainsi ses secondes et ses décimales.
  */
 export function ligneDeModification(
-  origine: { moving_time: number; avg_heartrate: number | null; total_elevation_gain: number | null; tss?: number | null; rpe?: number | null; sport?: string },
+  origine: { moving_time: number; avg_heartrate: number | null; total_elevation_gain: number | null; tss?: number | null; rpe?: number | null; sport?: string; max_heartrate?: number | null; avg_watts?: number | null; max_watts?: number | null; np?: number | null; avg_cadence?: number | null; calories?: number | null; kj?: number | null },
   ligne: LigneSortie,
 ): LigneSortie {
   const garde = (nouvelle: number | null, ancienne: number | null | undefined, arrondi: (n: number) => number): number | null =>
@@ -526,6 +588,14 @@ export function ligneDeModification(
     ...ligne,
     moving_time: garde(ligne.moving_time, origine.moving_time, (n) => Math.round(n / 60) * 60) ?? ligne.moving_time,
     avg_heartrate: garde(ligne.avg_heartrate, origine.avg_heartrate, Math.round),
+    // Les chiffres de « Stats » qu'on n'a pas touchés gardent leur valeur exacte d'origine (le formulaire ne les montre qu'arrondis)
+    ...(ligne.max_heartrate != null ? { max_heartrate: garde(ligne.max_heartrate, origine.max_heartrate, Math.round) ?? ligne.max_heartrate } : {}),
+    ...(ligne.avg_watts != null ? { avg_watts: garde(ligne.avg_watts, origine.avg_watts, Math.round) ?? ligne.avg_watts } : {}),
+    ...(ligne.max_watts != null ? { max_watts: garde(ligne.max_watts, origine.max_watts, Math.round) ?? ligne.max_watts } : {}),
+    ...(ligne.np != null ? { np: garde(ligne.np, origine.np, Math.round) ?? ligne.np } : {}),
+    ...(ligne.avg_cadence != null ? { avg_cadence: garde(ligne.avg_cadence, origine.avg_cadence, Math.round) ?? ligne.avg_cadence } : {}),
+    ...(ligne.kj != null ? { kj: garde(ligne.kj, origine.kj, Math.round) ?? ligne.kj } : {}),
+    ...(ligne.calories != null ? { calories: garde(ligne.calories, origine.calories, Math.round) ?? ligne.calories } : {}),
     total_elevation_gain: garde(ligne.total_elevation_gain, origine.total_elevation_gain, Math.round),
     tss,
     // Un sport que le formulaire ne propose pas (randonnée, rameur…) y apparaît comme « course » : tant que c'est ce repli qui est choisi, on garde le vrai sport d'origine
