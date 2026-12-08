@@ -23,6 +23,8 @@ interface Props {
   titreDernier?: string;
   /** Une seule année : l'axe écrit les mois (au lieu de l'année) sous la courbe. */
   parMois?: boolean;
+  /** L'année affichée (avec `parMois`) : l'axe va du 1er janvier au 31 décembre, chaque mois a sa vraie largeur. */
+  annee?: number;
 }
 
 const HAUTEUR = 170;
@@ -35,7 +37,7 @@ const LARGEUR_DEFAUT = 320;
 // Trois lettres, sans point : chaque mois dispose d'environ 25 pt
 const NOMS_MOIS = ['jan', 'fév', 'mar', 'avr', 'mai', 'jun', 'jul', 'aoû', 'sep', 'oct', 'nov', 'déc'];
 
-export function CourbeFormeLongue({ semaines, selection, onSelection, couleur, visibles = SEMAINES_VISIBLES, titreDernier = "Aujourd'hui", parMois = false }: Props) {
+export function CourbeFormeLongue({ semaines, selection, onSelection, couleur, visibles = SEMAINES_VISIBLES, titreDernier = "Aujourd'hui", parMois = false, annee = new Date().getFullYear() }: Props) {
   const p = usePalette();
   const trait = couleur ?? p.texte;
   const defilement = useRef<ScrollViewInstance>(null);
@@ -43,8 +45,21 @@ export function CourbeFormeLongue({ semaines, selection, onSelection, couleur, v
   const n = semaines.length;
   const visible = Math.max(80, largeur - G);
   const pas = (visible - 2 * MARGE) / (visibles - 1);
-  const x = (i: number): number => MARGE + i * pas;
-  const contenu = Math.max(visible, 2 * MARGE + Math.max(0, n - 1) * pas);
+  // Une année : l'axe est le calendrier (1er janvier → 31 décembre), la position d'une semaine vient de sa date ; sinon, les semaines sont régulières
+  const jan1 = Date.UTC(annee, 0, 1);
+  const joursAnnee = (Date.UTC(annee + 1, 0, 1) - jan1) / 86400000;
+  const largeurAnnee = visible - 2 * MARGE;
+  const xDate = (ms: number): number => MARGE + Math.max(0, Math.min(1, (ms - jan1) / 86400000 / joursAnnee)) * largeurAnnee;
+  const dateMs = (iso: string): number => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+  const x = (i: number): number => (parMois && semaines[i] ? xDate(dateMs(semaines[i].lundi)) : MARGE + i * pas);
+  const contenu = parMois ? visible : Math.max(visible, 2 * MARGE + Math.max(0, n - 1) * pas);
+  // La semaine la plus proche d'un point touché
+  const indexDeX = (px: number): number => {
+    if (!parMois) return Math.max(0, Math.min(n - 1, Math.round((px - MARGE) / pas)));
+    let meilleur = 0;
+    for (let i = 1; i < n; i++) if (Math.abs(x(i) - px) < Math.abs(x(meilleur) - px)) meilleur = i;
+    return meilleur;
+  };
   const pic = picCondition(semaines);
   const indexPic = pic ? semaines.findIndex((s) => s.lundi === pic.lundi) : -1;
   // L'échelle : de 0 au plus haut (arrondi à la dizaine au-dessus), le même pour tout l'historique
@@ -60,18 +75,8 @@ export function CourbeFormeLongue({ semaines, selection, onSelection, couleur, v
       anneePrecedente = an;
     }
   });
-  // Une seule année : un repère par mois, à la première semaine qui commence ce mois-là
-  const debutsMois: { nom: string; i: number }[] = [];
-  if (parMois) {
-    let moisPrecedent = '';
-    semaines.forEach((s, i) => {
-      const m = s.lundi.slice(0, 7);
-      if (m !== moisPrecedent) {
-        debutsMois.push({ nom: NOMS_MOIS[Number(s.lundi.slice(5, 7)) - 1], i });
-        moisPrecedent = m;
-      }
-    });
-  }
+  // Une seule année : un repère au 1er de chaque mois, à sa vraie date (les mois ont donc leur vraie largeur)
+  const debutsMois: { nom: string; px: number }[] = parMois ? NOMS_MOIS.map((nom, m) => ({ nom, px: xDate(Date.UTC(annee, m, 1)) })) : [];
   const d = semaines.map((s, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(s.ctl).toFixed(1)}`).join(' ');
   const surface = n > 1 ? `${d} L${x(n - 1).toFixed(1)} ${y(0).toFixed(1)} L${x(0).toFixed(1)} ${y(0).toFixed(1)} Z` : '';
   const choisie = selection != null ? semaines[selection] : null;
@@ -102,7 +107,7 @@ export function CourbeFormeLongue({ semaines, selection, onSelection, couleur, v
             accessibilityLabel={etiquette}
             onPress={(e) => {
               if (n === 0) return;
-              const i = Math.max(0, Math.min(n - 1, Math.round((e.nativeEvent.locationX - MARGE) / pas)));
+              const i = indexDeX(e.nativeEvent.locationX);
               onSelection(selection === i ? null : i);
             }}
           >
@@ -110,10 +115,10 @@ export function CourbeFormeLongue({ semaines, selection, onSelection, couleur, v
               {[0, maxi / 2, maxi].map((v) => (
                 <Line key={v} x1={0} x2={contenu} y1={y(v)} y2={y(v)} stroke={v === maxi ? p.texteDoux : p.trait} strokeWidth={v === maxi ? 1.2 : 1} strokeDasharray={v === maxi ? '4 4' : undefined} />
               ))}
-              {debutsMois.map(({ nom, i }) => (
-                <Fragment key={`m${i}`}>
-                  <Line x1={x(i)} x2={x(i)} y1={H} y2={HAUTEUR - B} stroke={p.trait} strokeWidth={1} />
-                  <TexteSvg x={x(i) + 2} y={HAUTEUR - 6} fontSize={10} fontFamily={police.texte500} fill={p.texteDoux} textAnchor="start">
+              {debutsMois.map(({ nom, px }) => (
+                <Fragment key={nom}>
+                  <Line x1={px} x2={px} y1={H} y2={HAUTEUR - B} stroke={p.trait} strokeWidth={1} />
+                  <TexteSvg x={px + 2} y={HAUTEUR - 6} fontSize={10} fontFamily={police.texte500} fill={p.texteDoux} textAnchor="start">
                     {nom}
                   </TexteSvg>
                 </Fragment>
