@@ -836,7 +836,7 @@ export default function Bilan() {
                   maintenant={maintenant}
                   onOuvrir={(id) => router.push({ pathname: '/seance', params: { id } })}
                 />
-              ) : filtre === 'tout' || estMultiple(filtre) ? (
+              ) : filtre === 'tout' || filtre === 'autre' || estMultiple(filtre) ? (
                 <OngletRecordsTous
                   portee={toutTemps ? 'tout' : 'annee'}
                   toutes={filtrees}
@@ -856,10 +856,6 @@ export default function Bilan() {
                   maintenant={maintenant}
                   filtre={filtre}
                   onOuvrir={(id) => router.push({ pathname: '/seance', params: { id } })}
-                  onJour={(iso) => {
-                    demanderJour(iso);
-                    router.navigate('/calendrier');
-                  }}
                 />
               )
             ) : null}
