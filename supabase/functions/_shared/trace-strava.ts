@@ -2,6 +2,8 @@
 // Fonction pure : aucune base, aucun réseau. Utilisée par strava-trace, testée dans supabase/tests/edge/trace-strava.test.mts.
 
 export const POINTS_MAX = 600;
+/** Les courbes gardent tous leurs points (1 par seconde) pour les records seconde par seconde : 40 000 s = plus de 11 h. Au-delà, on allège. */
+export const POINTS_MAX_COURBES = 40000;
 
 export interface TraceNettoyee {
   /** Les positions [latitude, longitude], 600 au plus. */
@@ -59,12 +61,12 @@ const CLES_COURBES = ['distance', 'velocity_smooth', 'heartrate', 'altitude', 'c
 
 /**
  * Les courbes d'une réponse « streams » de Strava (distance, vitesse, cœur, altitude, cadence, puissance, temps écoulé), même forme que la réponse : { type: { data: [...] } }.
- * Un flux qui n'est pas fait que de nombres, ou dont la longueur diffère de celle de la distance, est écarté. 600 points au plus, mêmes indices pour tous. Null sans aucune courbe.
+ * Un flux qui n'est pas fait que de nombres, ou dont la longueur diffère de celle de la distance, est écarté. `POINTS_MAX_COURBES` points au plus (toute la sortie à 1 point par seconde en pratique), mêmes indices pour tous. Null sans aucune courbe.
  */
 export function nettoyerCourbes(brut: unknown): Record<string, { data: number[] }> | null {
   const longueur = Math.max(0, ...CLES_COURBES.map((c) => donnees(brut, c).length));
   if (longueur < 2) return null;
-  const choisis = alleger(Array.from({ length: longueur }, (_, i) => i), POINTS_MAX);
+  const choisis = alleger(Array.from({ length: longueur }, (_, i) => i), POINTS_MAX_COURBES);
   const sortie: Record<string, { data: number[] }> = {};
   for (const cle of CLES_COURBES) {
     const d = donnees(brut, cle);
