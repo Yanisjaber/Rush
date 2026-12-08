@@ -10,7 +10,7 @@ import { usePalette } from '@/theme/usePalette';
 // (allure ou vitesse, cœur, puissance). Le relief de la sortie est dessiné derrière, en silhouette. Les tours sans valeur sont ignorés ; moins de deux tours : pas de graphique.
 // La donnée tracée est choisie par le parent (`valeurs`, une par tour). Toucher une barre la sélectionne : elle prend la couleur du sport, les autres pâlissent,
 // et `panneau` (le détail du tour choisi) s'affiche sous le graphe.
-// Zoom (maquette 3 du 8 déc. 2026) : « − » en haut à gauche, « + » en haut à droite (×1, ×2, ×4, ×8, centré sur le tour touché s'il y en a un). Zoomé, un mini-plan sous le graphe
+// Zoom (maquette 3 du 8 déc. 2026) : « − » en haut à gauche, « + » en haut à droite (×1, ×2, ×4, ×8, ×12, centré sur le tour touché s'il y en a un). Zoomé, un mini-plan sous le graphe
 // montre toute la sortie avec la fenêtre en couleur ; on le fait glisser pour se déplacer (le balayage des pages est suspendu pendant ce glissement : `onGlisse`).
 interface Props {
   tours: Tour[];
@@ -37,7 +37,7 @@ const HAUT = 120;
 const HAUT_LABEL = 16;
 const BAS = 18;
 const ECART = 2; // l'espace entre deux barres
-const ZOOMS = [1, 2, 4, 8];
+const ZOOMS = [1, 2, 4, 8, 12];
 const HAUT_PLAN = 22;
 
 const borne = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -222,16 +222,21 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
               const centre = t.x0 + t.w / 2;
               const choisi = t.i === selection;
               const plein = selection != null ? choisi : t.i === points[iMeilleur].i;
+              // 0 = caché, 1 = bien visible : de 14 à 30 px de large pour la valeur, de 14 à 24 px pour le numéro (le tour touché ou le plus haut sans sélection restent toujours écrits)
+              const toujours = choisi || (selection == null && plein);
+              const valeurVisible = toujours ? 1 : borne((t.w - 14) / 16, 0, 1);
+              const numeroVisible = choisi ? 1 : borne((t.w - 14) / 10, 0, 1);
               return (
                 <G key={`${t.numero}-${i}`}>
                   <Rect x={t.x0} y={HAUT - h} width={t.w} height={h} rx={3} fill={plein ? couleur : selection != null ? couleur + '40' : couleur + '99'} />
-                  {t.w >= 26 || choisi || (selection == null && plein) ? (
-                    <TexteSvg x={centre} y={HAUT - h - 4} textAnchor="middle" fontSize={10} fontFamily={police.texte600} fill={selection != null && !choisi ? p.texteMuet : p.texte}>
+                  {/* Les chiffres restent au milieu de la partie visible de leur tour (la barre est rognée au bord du graphe) et s'effacent peu à peu quand elle devient trop étroite, au lieu de sauter */}
+                  {valeurVisible > 0 ? (
+                    <TexteSvg x={centre} y={HAUT - h - 4} textAnchor="middle" fontSize={10} fontFamily={police.texte600} fill={selection != null && !choisi ? p.texteMuet : p.texte} opacity={valeurVisible}>
                       {texteRythme(t.valeur)}
                     </TexteSvg>
                   ) : null}
-                  {t.w >= 12 || choisi ? (
-                    <TexteSvg x={centre} y={HAUT + 13} textAnchor="middle" fontSize={10} fontFamily={choisi ? police.texte600 : police.texte400} fill={choisi ? couleur : p.texteMuet}>
+                  {numeroVisible > 0 ? (
+                    <TexteSvg x={centre} y={HAUT + 13} textAnchor="middle" fontSize={10} fontFamily={choisi ? police.texte600 : police.texte400} fill={choisi ? couleur : p.texteMuet} opacity={numeroVisible}>
                       {t.numero}
                     </TexteSvg>
                   ) : null}
