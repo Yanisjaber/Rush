@@ -11,7 +11,7 @@ import { usePalette } from '@/theme/usePalette';
 // (allure ou vitesse, cœur, puissance). Le relief de la sortie est dessiné derrière, en silhouette. Les tours sans valeur sont ignorés ; moins de deux tours : pas de graphique.
 // Aucun chiffre sur les barres ni sous elles, sauf une échelle en km sous le graphe (elle suit le zoom). La donnée tracée est choisie par le parent (`valeurs`, une par tour). Toucher une barre la sélectionne : elle prend la couleur du sport, les autres pâlissent,
 // et `panneau` (le détail du tour choisi) s'affiche sous le graphe.
-// Zoom (maquette 3 du 8 déc. 2026) : « − » en haut à gauche, « + » en haut à droite (×1, ×2, ×4, ×8, ×12, centré sur le tour touché s'il y en a un). Zoomé, un mini-plan sous le graphe
+// Zoom (maquette 3 du 8 déc. 2026) : « − » en haut à gauche, « + » en haut à droite (×1, ×2, ×4, ×8, ×16, centré sur le tour touché s'il y en a un). Zoomé, un mini-plan sous le graphe
 // montre toute la sortie avec la fenêtre en couleur ; on le fait glisser pour se déplacer (le balayage des pages est suspendu pendant ce glissement : `onGlisse`).
 interface Props {
   tours: Tour[];
@@ -40,7 +40,7 @@ const HAUT = 120;
 const HAUT_LABEL = 16;
 const BAS = 18;
 const ECART = 2; // l'espace entre deux barres
-const ZOOMS = [1, 2, 4, 8, 12];
+const ZOOMS = [1, 2, 4, 8, 16];
 const HAUT_PLAN = 22;
 
 const borne = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
