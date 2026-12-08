@@ -63,6 +63,7 @@ import { conditionDesSeances, conditionParSemaine } from '@/data/bilan/forme-lon
 import { useRecordsNiveau } from '@/hooks/useRecordsNiveau';
 import { demanderJour } from '@/stores/jour-demande';
 import { choisirMesure, useMesuresBilan } from '@/stores/mesures-bilan';
+import { choisirPeriode, reinitialiserAnnee, usePeriodeBilan } from '@/stores/periode-bilan';
 import { usePiliersAnnuels } from '@/hooks/usePiliersAnnuels';
 import { usePiliersCourse } from '@/hooks/usePiliersCourse';
 import { avecAlpha, espace, rayon } from '@/theme/couleurs';
@@ -111,18 +112,19 @@ export default function Bilan() {
     });
     return () => abonnement.remove();
   }, [actualiserDate]);
-  const [anneeChoisie, setAnneeChoisie] = useState(maintenant.getFullYear());
-  // « Tous temps » : une option du menu de l'année, seulement sur l'onglet Records (les records de tout l'historique au lieu de ceux d'une année)
-  const [toutTemps, setToutTemps] = useState(false);
-  // Nouvel An pendant que l'onglet est ouvert : si on regardait l'année qui vient de finir (l'« année en cours »), on passe à la nouvelle
+  // Le menu d'année (une année, ou « Tout » : tout l'historique) est gardé tant que l'app n'est pas fermée, voir stores/periode-bilan
+  const periode = usePeriodeBilan();
   const anneeCourante = maintenant.getFullYear();
+  const anneeChoisie = periode.annee ?? anneeCourante;
+  const toutTemps = periode.tout;
+  // Nouvel An pendant que l'onglet est ouvert : si on regardait l'année qui vient de finir, on passe à la nouvelle
   const anneeVue = useRef(anneeCourante);
   useEffect(() => {
     if (anneeVue.current === anneeCourante) return;
     const ancienne = anneeVue.current;
     anneeVue.current = anneeCourante;
-    setAnneeChoisie((choisie) => (choisie === ancienne ? anneeCourante : choisie));
-  }, [anneeCourante]);
+    if (periode.annee === ancienne) reinitialiserAnnee();
+  }, [anneeCourante, periode.annee]);
   const [onglet, setOnglet] = useState<OngletBilan>('resume');
   // Les mesures des menus (distance, temps…) : gardées tant que l'app n'est pas fermée, voir stores/mesures-bilan
   const mesures = useMesuresBilan();
@@ -419,8 +421,7 @@ export default function Bilan() {
               valeur={toutTemps ? 'tout' : String(anneeChoisie)}
               options={[{ cle: 'tout', nom: 'Tout' } /* court : « Tous temps » pousserait le sélecteur d'onglets hors de l'écran */, ...annees.map((a) => ({ cle: String(a), nom: String(a) }))]}
               onChoisir={(c) => {
-                setToutTemps(c === 'tout');
-                if (c !== 'tout') setAnneeChoisie(Number(c));
+                choisirPeriode(c === 'tout' ? 'tout' : Number(c));
               }}
             />
           </View>
