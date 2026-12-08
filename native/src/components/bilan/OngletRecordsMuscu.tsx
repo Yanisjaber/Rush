@@ -86,7 +86,7 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
     const lo = Math.min(...v);
     const hi = Math.max(...v);
     const pas = hi - lo > 40 ? 10 : 5;
-    const min = Math.max(0, Math.floor(lo / pas) * pas - (lo % pas === 0 ? pas : 0));
+    const min = Math.max(0, Math.floor((lo - 0.01) / 10) * 10); // une dizaine ronde sous la charge la plus légère (jamais 35 en bas)
     let max = Math.ceil(hi / pas) * pas;
     if (max === hi) max += pas;
     const reperes: number[] = [];
