@@ -138,6 +138,7 @@ export default function EcranRmEstimes() {
             placeholder: "Chercher un exercice",
             autoCapitalize: "none",
             hideWhenScrolling: false,
+            placement: 'stacked', // en haut, sous le titre (sur iOS 26 le défaut la mettrait en bas de l'écran)
             onChangeText: (e: { nativeEvent: { text: string } }) =>
               setRecherche(e.nativeEvent.text),
           },
