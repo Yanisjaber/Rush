@@ -8,7 +8,7 @@ import { usePalette } from '@/theme/usePalette';
 
 // Les tours en barres, comme sur Strava : chaque barre est d'autant plus LARGE que le tour dure longtemps et d'autant plus HAUTE que la donnée choisie est forte
 // (allure ou vitesse, cœur, puissance). Le relief de la sortie est dessiné derrière, en silhouette. Les tours sans valeur sont ignorés ; moins de deux tours : pas de graphique.
-// La donnée tracée est choisie par le parent (`valeurs`, une par tour). Toucher une barre la sélectionne : elle prend la couleur du sport, les autres pâlissent,
+// Aucun chiffre sur les barres ni sous elles, sauf une échelle en km sous le graphe (elle suit le zoom). La donnée tracée est choisie par le parent (`valeurs`, une par tour). Toucher une barre la sélectionne : elle prend la couleur du sport, les autres pâlissent,
 // et `panneau` (le détail du tour choisi) s'affiche sous le graphe.
 // Zoom (maquette 3 du 8 déc. 2026) : « − » en haut à gauche, « + » en haut à droite (×1, ×2, ×4, ×8, ×12, centré sur le tour touché s'il y en a un). Zoomé, un mini-plan sous le graphe
 // montre toute la sortie avec la fenêtre en couleur ; on le fait glisser pour se déplacer (le balayage des pages est suspendu pendant ce glissement : `onGlisse`).
@@ -101,10 +101,7 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
     if (b <= debutS || a >= debutS + dureeS) return [];
     const x0 = espace.e3 + (Math.max(a, debutS) - debutS) / dureeS * zone;
     const x1 = espace.e3 + (Math.min(b, debutS + dureeS) - debutS) / dureeS * zone;
-    // `milieu` : le milieu du tour ENTIER (même si la barre est rognée au bord) ; `large` : sa largeur entière. Les chiffres s'y accrochent et ne glissent pas.
-    const milieu = espace.e3 + ((a + b) / 2 - debutS) / dureeS * zone;
-    const large = (t.temps / dureeS) * zone - ECART;
-    return [{ ...t, x0, w: Math.max(2, x1 - x0 - ECART), milieu, large }];
+    return [{ ...t, x0, w: Math.max(2, x1 - x0 - ECART) }];
   });
 
   // Le relief en fond : l'altitude est donnée par distance, les barres sont placées par temps. Pour chaque pixel on cherche le tour, puis la distance parcourue à cet endroit du tour.
@@ -142,6 +139,41 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
       pts.push(`${(espace.e3 + px).toFixed(1)} ${y.toFixed(1)}`);
     }
     return `M${espace.e3} ${HAUT} L${pts.join(' L')} L${espace.e3 + zone} ${HAUT} Z`;
+  })();
+
+  // L'échelle sous le graphe : des repères en km (les barres sont placées par temps, la distance se retrouve en suivant les tours un à un, comme pour le relief)
+  const graduations = (() => {
+    if (zone <= 0 || distanceTotale <= 0 || points.some((t) => !(t.distance > 0))) return [];
+    const kmA = (tS: number): number => {
+      let t0 = 0;
+      let d0 = 0;
+      for (const t of points) {
+        if (t0 + t.temps >= tS) return (d0 + ((tS - t0) / t.temps) * t.distance) / 1000;
+        t0 += t.temps;
+        d0 += t.distance;
+      }
+      return distanceTotale / 1000;
+    };
+    const tempsA = (km: number): number => {
+      let t0 = 0;
+      let d0 = 0;
+      for (const t of points) {
+        if (d0 + t.distance >= km * 1000) return t0 + ((km * 1000 - d0) / t.distance) * t.temps;
+        t0 += t.temps;
+        d0 += t.distance;
+      }
+      return tempsTotal;
+    };
+    const kmDebut = kmA(debutS);
+    const kmFin = kmA(debutS + dureeS);
+    const pas = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100].find((x) => (kmFin - kmDebut) / x <= 5) ?? 100;
+    const ecrire = (v: number) => (pas >= 1 ? String(Math.round(v)) : v.toFixed(1).replace('.', ','));
+    const reperes: { x: number; texte: string }[] = [];
+    for (let k = Math.ceil(kmDebut / pas - 1e-9) * pas; k <= kmFin + 1e-9; k += pas) {
+      const x = espace.e3 + ((tempsA(k) - debutS) / dureeS) * zone;
+      if (x >= espace.e3 - 1 && x <= espace.e3 + zone + 1) reperes.push({ x, texte: ecrire(k) });
+    }
+    return reperes.map((r, i) => ({ ...r, texte: i === reperes.length - 1 ? `${r.texte} km` : r.texte }));
   })();
 
   // Un toucher : la barre sous le doigt (ou la plus proche, les tours courts sont très fins). Retoucher la barre choisie la désélectionne.
@@ -222,32 +254,19 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
             {relief ? <Path d={relief} fill={p.trait} opacity={0.9} /> : null}
             {barres.map((t, i) => {
               const h = Math.max(4, ((HAUT - HAUT_LABEL) * (t.valeur - base)) / (meilleur - base || 1));
-              const centre = t.milieu;
               const choisi = t.i === selection;
               const plein = selection != null ? choisi : t.i === points[iMeilleur].i;
-              // 0 = caché, 1 = bien visible. Les chiffres restent au milieu de leur tour entier : ils s'effacent quand ce milieu s'approche du bord du graphe ou quand le tour est trop étroit.
-              // De 14 à 30 px de large pour la valeur, de 14 à 24 px pour le numéro ; le tour touché (ou le plus haut sans sélection) reste écrit tant que son milieu est à l'écran.
-              const toujours = choisi || (selection == null && plein);
-              const bord = borne(Math.min(t.milieu - espace.e3, espace.e3 + zone - t.milieu) / 14, 0, 1);
-              const valeurVisible = bord * (toujours ? 1 : borne((t.large - 14) / 16, 0, 1));
-              const numeroVisible = bord * (choisi ? 1 : borne((t.large - 14) / 10, 0, 1));
               return (
                 <G key={`${t.numero}-${i}`}>
                   <Rect x={t.x0} y={HAUT - h} width={t.w} height={h} rx={3} fill={plein ? couleur : selection != null ? couleur + '40' : couleur + '99'} />
-                  {/* Les chiffres restent au milieu de leur tour entier et s'effacent peu à peu (bord du graphe, barre trop étroite), au lieu de glisser ou de sauter */}
-                  {valeurVisible > 0 ? (
-                    <TexteSvg x={centre} y={HAUT - h - 4} textAnchor="middle" fontSize={10} fontFamily={police.texte600} fill={selection != null && !choisi ? p.texteMuet : p.texte} opacity={valeurVisible}>
-                      {texteRythme(t.valeur)}
-                    </TexteSvg>
-                  ) : null}
-                  {numeroVisible > 0 ? (
-                    <TexteSvg x={centre} y={HAUT + 13} textAnchor="middle" fontSize={10} fontFamily={choisi ? police.texte600 : police.texte400} fill={choisi ? couleur : p.texteMuet} opacity={numeroVisible}>
-                      {t.numero}
-                    </TexteSvg>
-                  ) : null}
                 </G>
               );
             })}
+            {graduations.map((g, i) => (
+              <TexteSvg key={i} x={g.x} y={HAUT + 13} textAnchor={g.x < espace.e3 + 14 ? 'start' : g.x > espace.e3 + zone - 24 ? 'end' : 'middle'} fontSize={10} fontFamily={police.texte400} fill={p.texteMuet}>
+                {g.texte}
+              </TexteSvg>
+            ))}
           </Svg>
         </Pressable>
       ) : (
