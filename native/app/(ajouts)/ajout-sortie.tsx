@@ -22,6 +22,7 @@ import { useAjouts } from '@/hooks/useAjouts';
 import { useDateAjout } from '@/hooks/useDateAjout';
 import { useSeance, type RetourSeance } from '@/hooks/useSeance';
 import { useGardeSortie } from '@/hooks/useGardeSortie';
+import { SelecteurLienPrevue } from '@/components/menus/SelecteurLienPrevue';
 import { useLienPrevue } from '@/hooks/useLienPrevue';
 import { viderImport, lireImport } from '@/stores/import-en-attente';
 import { useMenu } from '@/stores/menu';
@@ -76,7 +77,7 @@ function FormulaireSortie({ seance, basculerDonnee }: { seance: Seance | null; b
   const [enCours, setEnCours] = useState(false);
   const [onglet, setOnglet] = useState<'activite' | 'stats'>('activite');
   const lien = useLienPrevue(seance); // « Séance prévue » : à la modification seulement
-  const autoriser = useGardeSortie({ date, f, lien: lien.valeur }, importe != null); // quitter avec une saisie non enregistrée demande confirmation
+  const autoriser = useGardeSortie({ date, f, lien: lien.selection }, importe != null); // quitter avec une saisie non enregistrée demande confirmation
 
   const change = (suite: typeof f) => {
     setF(suite);
@@ -131,7 +132,8 @@ function FormulaireSortie({ seance, basculerDonnee }: { seance: Seance | null; b
       entete={<OngletsSegment champ onglets={[{ cle: 'activite', nom: 'Activité' }, { cle: 'stats', nom: 'Stats' }]} actuel={onglet} onChoisir={setOnglet} etiquette="Sections de l'activité" />}
       supprimer={seance && sortieSupprimable(seance) ? { libelle: 'Supprimer cette activité', titre: 'Supprimer cette activité ?', message: 'Elle disparaîtra du calendrier et de tes totaux. Cette action est définitive.', onConfirmer: () => supprimerSortie(seance.id) } : undefined}
     >
-      {seance ? <Stack.Screen options={{ title: "Modifier l'activité" }} /> : null}
+      {/* À la modification : la pastille « Lien » en haut à droite ouvre le choix de la séance prévue reliée à cette sortie */}
+      {seance ? <Stack.Screen options={{ title: "Modifier l'activité", headerRight: () => <SelecteurLienPrevue lien={lien} couleur={couleurSport(p, seance.sport)} /> }} /> : null}
       {onglet === 'activite' ? (
         <>
           <View style={{ gap: 6 }}>
@@ -192,8 +194,6 @@ function FormulaireSortie({ seance, basculerDonnee }: { seance: Seance | null; b
           })()}
           <ChoixEffort valeur={f.rpe} onChange={(v) => change({ ...f, rpe: v })} etiquette="Effort ressenti (facultatif)" />
           <ChampTexte etiquette="Notes (facultatif)" value={f.notes} onChangeText={(t) => change({ ...f, notes: t })} maxLength={2000} multiline placeholder="Un mot sur l'activité…" />
-          {/* Le lien avec une séance prévue du calendrier (pour « prévu contre réalisé ») : seulement s'il y en a de proches */}
-          {seance && lien.disponible ? <MenuDeroulantChoix etiquette="Séance prévue" valeur={lien.valeur} options={lien.options} sansVide onChoisir={lien.choisir} /> : null}
           {/* « Compte dans mes calculs » : écarter une donnée des calculs se fait ici, à la modification (la page de la sortie ne l'affiche plus). Chaque touche est enregistrée tout de suite. */}
           {seance && pucesEcart(seance).length ? (
             <PucesEcart

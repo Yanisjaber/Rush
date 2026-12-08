@@ -62,19 +62,30 @@ test('lien : sans durée prévue, la distance départage', () => {
   assert.equal(l.parPrevue.get('p'), 'juste');
 });
 
-import { changementsLien, choixLien, LIEN_AUCUNE, LIEN_AUTO, prevuesProches } from '../../src/data/calendrier/lien-prevue-faite.ts';
+import { changementsLien, choixLien, LIEN_AUCUNE, LIEN_AUTO, prevueReliee, prevuesProches } from '../../src/data/calendrier/lien-prevue-faite.ts';
 
-test('choix : les prévues proches (3 jours, sans compétition ni lien avec une autre sortie)', () => {
+test('choix : les prévues proches (7 jours, même sport, sans compétition ni lien avec une autre sortie)', () => {
   const s = faite('f', '2026-12-06', 'Run', 45);
+  const autre = faite('g', '2026-12-04', 'Run', 50);
   const liste = [
     prevue('veille', '2026-12-05', 'Run', 50),
-    prevue('loin', '2026-12-01', 'Run', 50),
+    prevue('semaine', '2026-11-30', 'Run', 50),
+    prevue('trop-loin', '2026-11-28', 'Run', 50),
     prevue('course', '2026-12-06', 'Run', 60, { category: 'competition' }),
     prevue('prise', '2026-12-06', 'Run', 60, { activite_liee_id: 'autre' }),
-    prevue('memejour', '2026-12-06', 'Ride', 60),
-    prevue('memejourcourse', '2026-12-06', 'Run', 60),
+    prevue('velo', '2026-12-06', 'Ride', 60),
+    prevue('memejour', '2026-12-06', 'Run', 60),
+    prevue('prise-auto', '2026-12-04', 'Run', 50), // le rapprochement automatique la donne à une autre sortie du 4
   ];
-  assert.deepEqual(prevuesProches(liste, s).map((p) => p.id), ['memejourcourse', 'memejour', 'veille']);
+  assert.deepEqual(prevuesProches(liste, s, [s, autre]).map((p) => p.id), ['memejour', 'veille', 'semaine']);
+});
+
+test('choix : la prévue reliée à cette sortie, à la main ou toute seule', () => {
+  const s = faite('f', '2026-12-06', 'Run', 45);
+  assert.equal(prevueReliee([prevue('p', '2026-12-06', 'Run', 45)], [s], 'f'), 'p');
+  assert.equal(prevueReliee([prevue('p', '2026-12-04', 'Run', 45, { activite_liee_id: 'f' })], [s], 'f'), 'p');
+  assert.equal(prevueReliee([prevue('p', '2026-12-04', 'Run', 45)], [s], 'f'), null);
+  assert.equal(prevueReliee([prevue('p', '2026-12-06', 'Run', 45, { liee_aucune: true })], [s], 'f'), null);
 });
 
 test('choix : auto par défaut, « aucune » quand toutes les prévues du jour le disent, le lien à la main sinon', () => {

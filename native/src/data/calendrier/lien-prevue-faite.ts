@@ -78,17 +78,30 @@ export interface ChangementLien {
   liee_aucune: boolean;
 }
 
-const SEMAINE_JOURS = 3;
+const FENETRE_JOURS = 7;
 const enMs = (iso: string): number => new Date(`${jourDe(iso)}T12:00:00`).getTime();
 
-/** Les séances prévues (pas les compétitions) à moins de 3 jours de la sortie, sans lien avec une autre sortie : les plus proches en date d'abord, le même sport avant les autres. */
-export function prevuesProches(prevues: PrevueAvecLien[], seance: Pick<Seance, 'id' | 'sport' | 'start_date_local'>, jours = SEMAINE_JOURS): PrevueAvecLien[] {
+/**
+ * Les séances prévues qu'on peut relier à cette sortie : du même sport (même famille), à 7 jours près, ni compétition, ni déjà prises par une autre sortie
+ * (par un lien à la main ou par le rapprochement automatique, calculé avec les sorties de la période). Les plus proches en date d'abord.
+ */
+export function prevuesProches(prevues: PrevueAvecLien[], seance: Pick<Seance, 'id' | 'sport' | 'start_date_local'>, seancesPeriode: Seance[] = [], jours = FENETRE_JOURS): PrevueAvecLien[] {
   const centre = enMs(seance.start_date_local);
   const famille = familleSport(seance.sport);
+  const prises = relierPrevuesEtFaites(prevues, seancesPeriode).parPrevue; // prévue → sortie qui la prend
   const ecartJours = (p: PrevueAvecLien) => Math.abs(enMs(p.date) - centre) / 86400000;
   return prevues
-    .filter((p) => p.category !== 'competition' && ecartJours(p) <= jours + 0.01 && (!p.activite_liee_id || p.activite_liee_id === seance.id))
-    .sort((a, b) => ecartJours(a) - ecartJours(b) || Number(familleSport(b.sport) === famille) - Number(familleSport(a.sport) === famille));
+    .filter((p) => {
+      if (p.category === 'competition' || familleSport(p.sport) !== famille || ecartJours(p) > jours + 0.01) return false;
+      const prise = p.activite_liee_id ?? prises.get(p.id) ?? null;
+      return prise == null || prise === seance.id;
+    })
+    .sort((a, b) => ecartJours(a) - ecartJours(b) || jourDe(a.date).localeCompare(jourDe(b.date)));
+}
+
+/** La séance prévue actuellement reliée à cette sortie (à la main, ou par le rapprochement automatique), null s'il n'y en a pas. */
+export function prevueReliee(prevues: PrevueAvecLien[], seances: Seance[], seanceId: string): string | null {
+  return relierPrevuesEtFaites(prevues, seances).parFaite.get(seanceId) ?? null;
 }
 
 // Les séances prévues du même jour et du même sport que la sortie (celles que l'app relierait toute seule), hors celles déjà prises par une autre sortie

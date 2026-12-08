@@ -22,13 +22,13 @@ export function usePrevueLiee(seance: Seance | null): { prevue: PrevueAnalyse | 
     if (!userId) return setEtat({ prevue: null, chargee: true });
     let annule = false;
     void (async () => {
-      // Une fenêtre de 3 jours de chaque côté : le lien choisi à la main peut viser une prévue d'un autre jour
+      // Une fenêtre de 7 jours de chaque côté : le lien choisi à la main peut viser une prévue d'un autre jour
       const decale = (n: number) => {
         const d = dateDepuisJour(jour);
         d.setDate(d.getDate() + n);
         return jourDepuisDate(d);
       };
-      const liste = await chargerPlanifiees(userId, decale(-3), decale(3));
+      const liste = await chargerPlanifiees(userId, decale(-7), decale(7));
       // 1. le lien choisi à la main ; 2. sinon le rapprochement automatique du jour, sans les prévues mises sur « aucune » ni prises par une autre sortie
       const main = liste.data?.find((p) => p.activite_liee_id === id) ?? null;
       const auto = liste.data ? choisirPrevue({ sport, start_date_local: `${jour}T12:00:00`, moving_time: duree }, liste.data.filter((p) => !p.liee_aucune && !p.activite_liee_id)) : null;
