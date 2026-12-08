@@ -1,0 +1,91 @@
+import { useMemo, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Line, Path, Text as TexteSvg } from 'react-native-svg';
+import { echelleRonde } from '@/data/outils/echelle';
+import { police, typo } from '@/theme/typo';
+import { usePalette } from '@/theme/usePalette';
+
+// Le cumul de toute la vie : une seule courbe qui monte, semaine après semaine, avec une graduation à chaque janvier.
+// Poser le doigt dessus (et le faire glisser) déplace une ligne : la date et la valeur s'écrivent au-dessus.
+interface Props {
+  dates: string[];
+  valeurs: number[];
+  formater: (valeur: number) => string;
+  /** Phrase lue par VoiceOver à la place du dessin. */
+  titre: string;
+}
+
+const L = 340;
+const H = 190;
+const GAUCHE = 6;
+const DROITE = 8;
+const HAUT = 12;
+const BAS = 22;
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const libelleDate = (iso: string) => `${Number(iso.slice(8, 10))} ${MOIS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+
+export function CumulTout({ dates, valeurs, formater, titre }: Props) {
+  const p = usePalette();
+  const [largeur, setLargeur] = useState(0);
+  const [choix, setChoix] = useState<number | null>(null);
+  const g = useMemo(() => {
+    const n = valeurs.length;
+    const haut = Math.max(1, echelleRonde(Math.max(0, ...valeurs)).haut);
+    const x = (i: number) => GAUCHE + (n > 1 ? (i / (n - 1)) * (L - GAUCHE - DROITE) : 0);
+    const y = (v: number) => H - BAS - (v / haut) * (H - BAS - HAUT);
+    const ligne = valeurs.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const aire = n ? `${ligne} L${x(n - 1).toFixed(1)},${H - BAS} L${x(0).toFixed(1)},${H - BAS} Z` : '';
+    const annees = dates.map((d, i) => ({ d, i })).filter(({ d }, k, tout) => k === 0 || d.slice(0, 4) !== tout[k - 1].d.slice(0, 4)).map(({ d, i }) => ({ annee: d.slice(0, 4), x: x(i) }));
+    const graduations = [1, 2, 3].map((k) => ({ valeur: (haut / 3) * k, y: y((haut / 3) * k) }));
+    return { x, y, ligne, aire, annees, graduations, n };
+  }, [dates, valeurs]);
+  const toucher = (px: number) => {
+    if (!largeur || !g.n) return;
+    const t = (px / largeur) * L;
+    setChoix(Math.max(0, Math.min(g.n - 1, Math.round(((t - GAUCHE) / (L - GAUCHE - DROITE)) * (g.n - 1)))));
+  };
+  const i = choix ?? g.n - 1;
+  if (!g.n) return null;
+  return (
+    <View>
+      <Text style={[typo.petit, styles.lecture, { color: choix == null ? p.texteMuet : p.texte }]} accessibilityLiveRegion="none">
+        {choix == null ? "Aujourd'hui" : libelleDate(dates[i])} : {formater(valeurs[i])}
+      </Text>
+      <View
+        onLayout={(e) => setLargeur(e.nativeEvent.layout.width)}
+        onTouchStart={(e) => toucher(e.nativeEvent.locationX)}
+        onTouchMove={(e) => toucher(e.nativeEvent.locationX)}
+        onTouchEnd={() => setChoix(null)}
+        onTouchCancel={() => setChoix(null)}
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={`${titre} : ${formater(valeurs[g.n - 1])} depuis le ${libelleDate(dates[0])}`}
+      >
+        <Svg width="100%" viewBox={`0 0 ${L} ${H}`} style={{ aspectRatio: L / H }}>
+          {g.graduations.map((gr) => (
+            <Line key={gr.valeur} x1={GAUCHE} x2={L - DROITE} y1={gr.y} y2={gr.y} stroke={p.trait} strokeWidth={1} />
+          ))}
+          <Line x1={GAUCHE} x2={L - DROITE} y1={H - BAS} y2={H - BAS} stroke={p.trait} strokeWidth={1} />
+          {g.graduations.map((gr) => (
+            <TexteSvg key={`v${gr.valeur}`} x={8} y={gr.y - 4} fontSize={9.5} fontFamily={police.texte400} fill={p.texteMuet}>
+              {Math.round(gr.valeur).toLocaleString('fr-FR')}
+            </TexteSvg>
+          ))}
+          {g.annees.map((a) => (
+            <TexteSvg key={a.annee} x={Math.min(L - 14, Math.max(14, a.x))} y={H - 6} fontSize={10} fontFamily={police.texte400} fill={p.texteMuet} textAnchor="middle">
+              {a.annee}
+            </TexteSvg>
+          ))}
+          <Path d={g.aire} fill={p.texte} opacity={0.08} />
+          <Path d={g.ligne} fill="none" stroke={p.texte} strokeWidth={2.6} strokeLinejoin="round" strokeLinecap="round" />
+          {choix != null ? <Line x1={g.x(i)} x2={g.x(i)} y1={HAUT} y2={H - BAS} stroke={p.texte} strokeWidth={1.5} /> : null}
+          <Circle cx={g.x(i)} cy={g.y(valeurs[i])} r={4.5} fill={p.texte} stroke={p.texte} strokeWidth={1.8} />
+        </Svg>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  lecture: { minHeight: 20, marginBottom: 4, textAlign: 'center' },
+});

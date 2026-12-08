@@ -32,8 +32,12 @@ import { ProgresSport } from '@/components/graphes/ProgresSport';
 import type { IconeOnglet } from '@/components/menus/OngletsIcones.types';
 import {
   activitesAnnee, anneesDisponibles, avancement, avecForce, cumulParAnnee, dansLeFiltre, disciplinesDuFiltre, kmParDiscipline, valeursParMois, moyennesParJourSemaine, semainesDeLAnnee, mesureParSemaine, MESURES_CUMUL, mesureDef, mesureValide, mesuresDuSport, NOM_SPORT_BILAN, normaliser,
-  regulariteAnnee, repartitionSport, sommer, familleBilanDuFiltre, decimalesObjectif, phraseVerdict, type MetriqueCumul,
+  regulariteAnnee, repartitionSport, sommer, familleBilanDuFiltre, decimalesObjectif, phraseVerdict, type ActiviteBilan, type MetriqueCumul,
 } from '@/data/bilan/bilan';
+import { activitesTout, anneesDuDebut, cumulContinu, joursDepuisDebut, moyennesParJourSemaineTout, regulariteSemaines, valeursParAnnee, valeursParMoisTout } from '@/data/bilan/tout';
+import { BarresEtiquetees } from '@/components/graphes/BarresEtiquetees';
+import { CumulTout } from '@/components/graphes/CumulTout';
+import { RegulariteSemaines } from '@/components/graphes/RegulariteSemaines';
 import { formatAllure, formatAllure100m, formatDateLongue, formatNum, texteHM } from '@/data/outils/format';
 import { nomDuType } from '@/data/sports/catalogue-sports';
 import { estMultiple } from '@/data/sports/filtre';
@@ -128,6 +132,9 @@ export default function Bilan() {
   const mesureRepartition = mesures.repartition;
   const { brutes, objectifs, chargement, erreur, pret, actualisation, recharger } = useDonneesBilan();
   const annee = anneeChoisie;
+  // « Tout » (menu de l'année) : le Résumé et le Rythme lisent tout l'historique au lieu d'une année ; ailleurs (Progrès), l'année choisie reste celle du menu
+  const modeTout = toutTemps && (onglet === 'resume' || onglet === 'rythme' || onglet === 'records');
+  const deLaVue = (acts: ActiviteBilan[]): ActiviteBilan[] => (modeTout ? activitesTout(acts, maintenant) : activitesAnnee(acts, annee, maintenant));
   // Progrès : l'historique long et le carnet de force ne se chargent qu'à la première ouverture de l'onglet
   // L'ancien Progrès (niveaux par année, formules maison) est remplacé par le niveau mois par mois, factuel (14 nov.) : ses calculs ne se lancent plus.
   // Reste à retirer ce code (docs/A_FAIRE.md).
@@ -152,7 +159,7 @@ export default function Bilan() {
   const multisport = disciplines.length > 0;
   const kmDe = (d: string): number => (kmDisciplines as Record<string, number>)[d] ?? 0;
 
-  const courant = useMemo(() => sommer(activitesAnnee(filtrees, annee, maintenant)), [filtrees, annee, maintenant]);
+  const courant = useMemo(() => sommer(modeTout ? activitesTout(filtrees, maintenant) : activitesAnnee(filtrees, annee, maintenant)), [filtrees, annee, maintenant, modeTout]);
   // Le grand chiffre : la distance de l'année (ou les séances quand le sport n'a pas de distance, comme la musculation), puis trois chiffres en colonnes
   const enCours = annee === maintenant.getFullYear();
   // Plusieurs sports d'endurance : le grand chiffre est le temps (additionner des km de natation, de vélo et de course n'a pas de sens) et les trois colonnes sont les km de chaque discipline
@@ -169,7 +176,7 @@ export default function Bilan() {
   // Les trois chiffres sous le grand : le temps, puis ce qui compte pour le sport (musculation : les séries et le tonnage ; sinon, course comprise, les séances et la charge)
   // Moins de 10 h : « 0h30 », « 4h12 » (« 0 h » dirait que rien n'a été fait) ; au-delà, des heures rondes
   const temps = courant.heures > 0 ? (courant.heures < 10 ? { cle: 'heures', libelle: 'Temps', val: texteHM(Math.round(courant.heures * 60)), unite: '' } : { cle: 'heures', libelle: 'Temps', val: formatNum(courant.heures, 0), unite: 'h' }) : null;
-  const kmDisciplines = kmParDiscipline(activitesAnnee(filtrees, annee, maintenant));
+  const kmDisciplines = kmParDiscipline(deLaVue(filtrees));
   const colonnes = (
     // La course garde les trois chiffres des autres sports (demande de Yanis, 4 nov. 2026) : l'allure et la FC sont dans le Rythme
     multisport
@@ -182,12 +189,12 @@ export default function Bilan() {
   const familleFiltre = familleBilanDuFiltre(filtre);
   // Sur un onglet de sport, seulement les objectifs de ce sport : ceux « tous sports » n'apparaissent que sur l'onglet Tous
   const avancements = useMemo(() => {
-    if (onglet !== 'resume') return [];
+    if (onglet !== 'resume' || modeTout) return [];
     return objectifs
       .filter((o) => o.annee === annee && (!familleFiltre || o.sport === familleFiltre))
       .map((o) => ({ objectif: o, av: avancement(o, toutes, annee, maintenant) }))
       .filter((x): x is { objectif: (typeof objectifs)[number]; av: NonNullable<typeof x.av> } => !!x.av);
-  }, [onglet, objectifs, annee, familleFiltre, toutes, maintenant]);
+  }, [onglet, objectifs, annee, familleFiltre, toutes, maintenant, modeTout]);
 
   // Chaque onglet ne calcule que ses propres chiffres, et seulement quand ses données changent
   // Records : les sorties à vélo avec leurs colonnes en plus (puissance par durée, vitesse, énergie), chargées seulement sur l'onglet d'un sport vélo
@@ -201,6 +208,7 @@ export default function Bilan() {
   const defautCumul: MetriqueCumul = filtre === 'tout' ? 'heures' : 'distance_km';
   const metrique = mesureValide(mesures.cumul ?? defautCumul, mesuresCumul, defautCumul);
   const cumul = useMemo(() => (onglet === 'resume' ? cumulParAnnee(filtrees, [annee, annee - 1, annee - 2], metrique, maintenant) : { etiquettes: [], series: [] }), [onglet, filtrees, annee, metrique, maintenant]);
+  const cumulVie = useMemo(() => (onglet === 'resume' && modeTout ? cumulContinu(activitesTout(filtrees, maintenant), metrique, maintenant) : { dates: [], valeurs: [] }), [onglet, modeTout, filtrees, metrique, maintenant]);
   const mesure = mesureDef(metrique);
   // Rythme : par mois (en km, ou en heures quand le sport n'a pas de distance, comme la musculation), charge par semaine, régularité
   const enKm = courant.distance > 0;
@@ -224,7 +232,7 @@ export default function Bilan() {
     setSelSemaine(null);
     setSelJourSemaine(null);
     setSelJour(null);
-  }, [annee, filtre, onglet, mesureMois, mesureSemaine, mesureJour]);
+  }, [annee, modeTout, filtre, onglet, mesureMois, mesureSemaine, mesureJour]);
   // Une valeur écrite avec son unité : « 4h12 » pour le temps, un simple nombre pour les séances (le titre le dit), « 1 040 km » sinon
   // L'allure se lit en minutes et secondes par km (la valeur calculée est en minutes par km : 5,5 → 5'30"/km) ; la FC en bpm
   const texteMesure = (v: number, cle: MetriqueCumul, unite: string, decimales = 0): string =>
@@ -242,7 +250,7 @@ export default function Bilan() {
   const moisEnCours = annee === maintenant.getFullYear() ? maintenant.getMonth() : null;
   const dernierMois = moisEnCours ?? 11;
   const rythme = useMemo(() => {
-    if (onglet !== 'rythme') return null;
+    if (onglet !== 'rythme' || modeTout) return null;
     const parMois = valeursParMois(filtrees, annee, mesureMois);
     // Les semaines de l'année choisie (les à-venir restent vides), et leur moyenne : le total divisé par les semaines écoulées, comme la pastille « Par semaine » du haut
     const { lundis, derniere: derniereSemaine } = semainesDeLAnnee(annee, maintenant);
@@ -251,8 +259,31 @@ export default function Bilan() {
     const moyenneSemaine = mesureS.moyenne ? totalMoyen(mesureSemaine) : semaines.reduce((t, v) => t + v, 0) / Math.max(1, regularite.jours / 7);
     const jourSemaine = moyennesParJourSemaine(activitesAnnee(filtrees, annee, maintenant), annee, maintenant, mesureJour);
     return { parMois, jourSemaine, lundis, derniereSemaine, meilleurMois: Math.max(0, ...parMois), semaines, moyenneSemaine, regularite };
-  }, [onglet, filtrees, annee, maintenant, mesureMois, mesureSemaine, mesureJour, courant, mesureS]);
-  const repartition = useMemo(() => (onglet === 'resume' ? repartitionSport(activitesAnnee(filtrees, annee, maintenant), mesureRepartition, filtre !== 'tout') : []), [onglet, filtre, filtrees, annee, maintenant, mesureRepartition]);
+  }, [onglet, modeTout, filtrees, annee, maintenant, mesureMois, mesureSemaine, mesureJour, courant, mesureS]);
+  // Rythme sur tout l'historique : par année, par mois, régularité en semaines, semaine type
+  const rythmeTout = useMemo(() => {
+    if (onglet !== 'rythme' || !modeTout) return null;
+    const t = activitesTout(filtrees, maintenant);
+    const annees = anneesDuDebut(t, maintenant);
+    const parAnnee = valeursParAnnee(t, annees, mesureMois);
+    const { mois, valeurs: parMoisTout } = valeursParMoisTout(t, annees, mesureSemaine, maintenant);
+    const premier = t.length ? t.reduce((m, a) => (a.iso < m ? a.iso : m), t[0].iso) : null;
+    // Les mois d'avant la première séance ne comptent pas dans la moyenne
+    const debutMois = premier ? (Number(premier.slice(0, 4)) - annees[0]) * 12 + Number(premier.slice(5, 7)) - 1 : 0;
+    const moisFinis = parMoisTout.slice(debutMois, Math.max(debutMois + 1, parMoisTout.length - 1));
+    const anneesFinies = parAnnee.length > 1 ? parAnnee.slice(0, -1) : parAnnee;
+    return {
+      annees, parAnnee, mois, parMoisTout, debutMois,
+      moyenneAnnee: anneesFinies.reduce((a, v) => a + v, 0) / Math.max(1, anneesFinies.length),
+      moyenneMois: moisFinis.reduce((a, v) => a + v, 0) / Math.max(1, moisFinis.length),
+      reg: regulariteSemaines(t, annees, maintenant),
+      jourSemaine: moyennesParJourSemaineTout(t, mesureJour, maintenant),
+      jours: joursDepuisDebut(t, maintenant),
+      joursActifs: new Set(t.map((a) => a.iso)).size,
+      heuresParDiscipline: disciplines.map((d) => valeursParMoisTout(t.filter((a) => a.famille === d), annees, 'heures', maintenant).valeurs),
+    };
+  }, [onglet, modeTout, filtrees, maintenant, mesureMois, mesureSemaine, mesureJour, disciplines]);
+  const repartition = useMemo(() => (onglet === 'resume' ? repartitionSport(deLaVue(filtrees), mesureRepartition, filtre !== 'tout') : []), [onglet, filtre, filtrees, annee, maintenant, mesureRepartition, modeTout]);
   // `court` : pour le gros chiffre du haut, le mot « séances » est de trop (le libellé dessous le dit déjà)
   const texteRep = (v: number, court = false): string =>
     mesureRep.unite === 'h' ? texteHM(Math.round(v * 60)) : court && mesureRep.unite === 'séances' ? formatNum(v, 0) : `${formatNum(v, 0)} ${mesureRep.unite}`;
@@ -263,18 +294,20 @@ export default function Bilan() {
   // La moyenne par mois : les mois terminés (le mois en cours ne l'est pas, comme la semaine en cours pour la moyenne par semaine) ; en janvier, le seul mois qu'on a
   const moisTermines = rythme ? (moisEnCours != null && moisEnCours > 0 ? parMois.slice(0, moisEnCours) : moisEnCours != null ? parMois.slice(0, 1) : parMois) : [];
   const moyenneMois = mesureM.moyenne ? totalMoyen(mesureMois) : moisTermines.length ? moisTermines.reduce((t, v) => t + v, 0) / moisTermines.length : 0;
-  const seancesParSemaine = (n: number) => (regularite?.jours ? n / (regularite.jours / 7) : 0);
+  // Les jours écoulés et les jours actifs : ceux de l'année, ou de tout l'historique
+  const statsJours = rythme ? { jours: regularite.jours, joursActifs: regularite.joursActifs } : rythmeTout ? { jours: rythmeTout.jours, joursActifs: rythmeTout.joursActifs } : null;
+  const seancesParSemaine = (n: number) => (statsJours?.jours ? n / (statsJours.jours / 7) : 0);
   const heuresParSemaine = seancesParSemaine; // même calcul : une quantité divisée par le nombre de semaines écoulées
   // Les trois chiffres en haut de l'onglet Rythme
   const parSemaineH = { libelle: 'Par semaine', val: texteHM(Math.round(heuresParSemaine(courant.heures) * 60)), unite: '', note: '' };
   const seancesSemaine = { libelle: 'Par semaine', val: formatNum(seancesParSemaine(courant.seances), 1), unite: 'séances', note: '' };
   // Course : l'allure et la FC de l'année ; musculation : les séances et les séries par semaine ; les autres sports : le temps, les jours actifs et les séances
-  const statsRythme: { libelle: string; val: string; unite: string; note: string }[] = regularite
+  const statsRythme: { libelle: string; val: string; unite: string; note: string }[] = statsJours
     ? filtre === 'course'
       ? [parSemaineH, { libelle: 'Allure moy.', val: courant.allure > 0 ? formatAllure(courant.allure * 60).replace('/km', '') : '—', unite: courant.allure > 0 ? '/km' : '', note: '' }, { libelle: 'FC moy.', val: courant.fc > 0 ? formatNum(courant.fc, 0) : '—', unite: courant.fc > 0 ? 'bpm' : '', note: '' }]
       : filtre === 'muscu'
         ? [parSemaineH, seancesSemaine, { libelle: 'Par semaine', val: formatNum(seancesParSemaine(courant.series), 0), unite: 'séries', note: '' }]
-        : [parSemaineH, { libelle: 'Jours actifs', val: String(regularite.joursActifs), unite: `/ ${regularite.jours}`, note: '' }, seancesSemaine]
+        : [parSemaineH, { libelle: 'Jours actifs', val: String(statsJours.joursActifs), unite: `/ ${statsJours.jours}`, note: '' }, seancesSemaine]
     : [];
   // Un bloc par sport mesurable : celui du filtre, ou tous ceux que tu pratiques sur « Tout »
   const progres = useMemo(() => {
@@ -340,6 +373,21 @@ export default function Bilan() {
     setSelForme(null);
   }, [filtre, onglet]);
 
+  const bandeauStats = (
+    <View style={styles.bandeauRythme}>
+      {statsRythme.map((c, k) => (
+        <View key={k} accessible style={[styles.statRythme, { backgroundColor: avecAlpha(p.surface, 0.78) }]}>
+          <Text style={[styles.valeurSerie, { color: p.texte }]}>
+            {c.val}
+            <Text style={[typo.petit, { color: p.texteDoux }]}> {c.unite}</Text>
+          </Text>
+          <Text style={[typo.micro, { color: p.texteDoux, textAlign: 'center' }]}>{c.libelle}</Text>
+          {c.note ? <Text style={[typo.petit, { color: p.texteMuet, textAlign: 'center' }]}>{c.note}</Text> : null}
+        </View>
+      ))}
+    </View>
+  );
+
   return (
     <View style={[styles.page, { backgroundColor: 'transparent' }]}>
       <FondDegrade />
@@ -351,7 +399,7 @@ export default function Bilan() {
       >
         {/* Pas de titre à l'écran (l'onglet du bas et les pastilles d'année le disent déjà) ; VoiceOver le lit quand même */}
         <Text accessibilityRole="header" style={styles.titreInvisible}>
-          Bilan {annee}
+          Bilan {modeTout ? 'de tout l\'historique' : annee}
         </Text>
         <View style={styles.entete}>
           {/* Sur Progrès, l'année ne sert qu'au niveau global du vélo (niveau, point cerclé, piliers et courbe jusqu'à cette année). Sans lui, elle reste affichée
@@ -361,8 +409,8 @@ export default function Bilan() {
               gras
               petite
               etiquette="Année"
-              valeur={onglet === 'records' && toutTemps ? 'tout' : String(annee)}
-              options={[...(onglet === 'records' ? [{ cle: 'tout', nom: 'Tout' }] /* court : « Tous temps » pousserait le sélecteur d'onglets hors de l'écran */ : []), ...annees.map((a) => ({ cle: String(a), nom: String(a) }))]}
+              valeur={modeTout ? 'tout' : String(annee)}
+              options={[...(onglet === 'resume' || onglet === 'rythme' || onglet === 'records' ? [{ cle: 'tout', nom: 'Tout' }] /* court : « Tous temps » pousserait le sélecteur d'onglets hors de l'écran */ : []), ...annees.map((a) => ({ cle: String(a), nom: String(a) }))]}
               onChoisir={(c) => {
                 setToutTemps(c === 'tout');
                 if (c !== 'tout') setAnneeChoisie(Number(c));
@@ -389,7 +437,7 @@ export default function Bilan() {
             {pret && onglet === 'resume' ? (
               <>
                 {grand ? (
-                  <CarteChiffre etiquette={enCours ? 'Depuis janvier' : `En ${annee}`} valeur={grand.val} uniteValeur={grand.unite} sport={filtre !== 'tout' ? filtre : undefined} chiffreMax={44}>
+                  <CarteChiffre etiquette={modeTout ? 'Depuis le début' : enCours ? 'Depuis janvier' : `En ${annee}`} valeur={grand.val} uniteValeur={grand.unite} sport={filtre !== 'tout' ? filtre : undefined} chiffreMax={44}>
                     {colonnes.length ? (
                       <View style={styles.separateurChiffre}>
                         <TraitTirets couleur={avecAlpha(p.texte, 0.28)} epaisseur={1.5} />
@@ -408,10 +456,10 @@ export default function Bilan() {
                     ) : null}
                   </CarteChiffre>
                 ) : (
-                  <Text style={[typo.titre2, { color: p.texte }]}>Pas encore d'activité en {annee}.</Text>
+                  <Text style={[typo.titre2, { color: p.texte }]}>{modeTout ? "Pas encore d'activité." : `Pas encore d'activité en ${annee}.`}</Text>
                 )}
 
-                <View>
+                {!modeTout ? <View>
                   <Text accessibilityRole="header" style={[typo.titre3, { color: p.texte }]}>
                     Objectifs de {annee}
                   </Text>
@@ -464,21 +512,25 @@ export default function Bilan() {
                       Ajouter un objectif
                     </Bouton>
                   </View>
-                </View>
+                </View> : null}
 
                 <Bloc>
                   <View style={styles.enteteBloc}>
                     <Text accessibilityRole="header" numberOfLines={1} style={[typo.titre3, { color: p.texte, flex: 1 }]}>
-                      Cumul sur 3 ans
+                      {modeTout ? 'Cumul depuis le début' : 'Cumul sur 3 ans'}
                     </Text>
                     <MenuMesure etiquette="Mesure" valeur={metrique} options={mesuresCumul.map((m) => ({ cle: m.cle, nom: m.nom }))} onChoisir={(c) => choisirMesure('cumul', c as MetriqueCumul)} />
                   </View>
-                  <CumulAnnees
-                    series={cumul.series}
-                    enCours={enCours}
-                    formater={(v) => `${formatNum(v)} ${mesure.unite}`}
-                    titre={`Cumul ${mesure.phrase} sur trois ans`}
-                  />
+                  {modeTout ? (
+                    <CumulTout dates={cumulVie.dates} valeurs={cumulVie.valeurs} formater={(v) => `${formatNum(v)} ${mesure.unite}`} titre={`Cumul ${mesure.phrase} depuis le début`} />
+                  ) : (
+                    <CumulAnnees
+                      series={cumul.series}
+                      enCours={enCours}
+                      formater={(v) => `${formatNum(v)} ${mesure.unite}`}
+                      titre={`Cumul ${mesure.phrase} sur trois ans`}
+                    />
+                  )}
                 </Bloc>
 
                 {/* Sur « Tous » : les sports entre eux ; sur un sport : ses disciplines (route, VTT…), et rien s'il n'en a qu'une */}
@@ -494,7 +546,7 @@ export default function Bilan() {
                       <View style={[styles.statsRepartition, { borderColor: p.trait }]}>
                         <View style={styles.statRepartition}>
                           <Text style={[styles.valeurSerie, { color: p.texte }]}>{texteRep(repartition.reduce((t, r) => t + r.valeur, 0), true)}</Text>
-                          <Text style={[typo.micro, { color: p.texteMuet, textTransform: 'none' }]}>{mesureRep.nom} en {annee}</Text>
+                          <Text style={[typo.micro, { color: p.texteMuet, textTransform: 'none' }]}>{mesureRep.nom} {modeTout ? 'au total' : `en ${annee}`}</Text>
                         </View>
                         <View style={[styles.statRepartition, { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: p.trait }]}>
                           <Text style={[styles.valeurSerie, { color: p.texte }]}>{repartition.length}</Text>
@@ -529,7 +581,7 @@ export default function Bilan() {
                         ))}
                       </View>
                     ) : (
-                      <Text style={[typo.corps, { color: p.texteDoux }]}>Pas encore d'activité en {annee}.</Text>
+                      <Text style={[typo.corps, { color: p.texteDoux }]}>{modeTout ? "Pas encore d'activité." : `Pas encore d'activité en ${annee}.`}</Text>
                     )}
                   </Bloc>
                 ) : null}
@@ -538,18 +590,7 @@ export default function Bilan() {
 
             {pret && onglet === 'rythme' && rythme ? (
               <>
-                <View style={styles.bandeauRythme}>
-                  {statsRythme.map((c, k) => (
-                    <View key={k} accessible style={[styles.statRythme, { backgroundColor: avecAlpha(p.surface, 0.78) }]}>
-                      <Text style={[styles.valeurSerie, { color: p.texte }]}>
-                        {c.val}
-                        <Text style={[typo.petit, { color: p.texteDoux }]}> {c.unite}</Text>
-                      </Text>
-                      <Text style={[typo.micro, { color: p.texteDoux, textAlign: 'center' }]}>{c.libelle}</Text>
-                      {c.note ? <Text style={[typo.petit, { color: p.texteMuet, textAlign: 'center' }]}>{c.note}</Text> : null}
-                    </View>
-                  ))}
-                </View>
+                {bandeauStats}
 
                 <Bloc>
                   <View style={[styles.enteteBloc, { marginBottom: 0 }]}>
@@ -585,6 +626,7 @@ export default function Bilan() {
                   {mesureSemaine === 'tss' && semaines.every((v) => v === 0) ? (
                     <Text style={[typo.corps, { color: p.texteDoux, marginBottom: 12 }]}>Pas de charge (TSS) enregistrée sur cette période : les séances sans puissance ni cardio n'en ont pas.</Text>
                   ) : null}
+
                   <Text style={[typo.petit, styles.lecture, { color: selSemaine != null ? p.texte : p.texteMuet }]}>
                     {selSemaine != null
                       ? `Semaine du ${jourMois(lundis[selSemaine] < `${annee}-01-01` ? `${annee}-01-01` : lundis[selSemaine])}${enCours && selSemaine === derniereSemaine ? ' (en cours)' : ''} : ${texteMesure(semaines[selSemaine] ?? 0, mesureSemaine, mesureS.unite, decimalesSemaine)}`
@@ -667,6 +709,128 @@ export default function Bilan() {
                   )}
                 </Bloc>
 
+              </>
+            ) : null}
+
+            {pret && onglet === 'rythme' && rythmeTout ? (
+              <>
+                {bandeauStats}
+
+                {/* Tout l'historique : une barre par année (la place du « par mois »), puis une par mois (la place du « par semaine ») */}
+                <Bloc>
+                  <View style={[styles.enteteBloc, { marginBottom: 0 }]}>
+                    <Text accessibilityRole="header" numberOfLines={1} style={[typo.titre3, { color: p.texte, flex: 1 }]}>
+                      {mesureM.nom} par année
+                    </Text>
+                    <MenuMesure etiquette="Mesure par année" valeur={mesureMois} options={mesuresSport.map((m) => ({ cle: m.cle, nom: m.nom }))} onChoisir={(c) => choisirMesure('mois', c as MetriqueCumul)} />
+                  </View>
+                  <Text style={[typo.petit, styles.lecture, { color: selMois != null ? p.texte : p.texteMuet }]}>
+                    {selMois != null
+                      ? `${rythmeTout.annees[selMois]} : ${texteMesure(rythmeTout.parAnnee[selMois] ?? 0, mesureMois, mesureM.unite, decimalesMois)}`
+                      : `Moyenne : ${texteMesure(mesureM.moyenne ? totalMoyen(mesureMois) : rythmeTout.moyenneAnnee, mesureMois, mesureM.unite, decimalesMois)}${mesureM.moyenne ? '' : ' par année'}`}
+                  </Text>
+                  <BarresEtiquetees
+                    valeurs={rythmeTout.parAnnee}
+                    etiquettes={rythmeTout.annees.map((a) => (rythmeTout.annees.length > 7 ? `'${String(a).slice(2)}` : String(a)))}
+                    couleur={p.texte}
+                    repere={mesureM.moyenne ? totalMoyen(mesureMois) : rythmeTout.moyenneAnnee}
+                    unite={uniteGraphe(mesureM)}
+                    ecart={rythmeTout.annees.length > 7 ? 4 : 8}
+                    rayonBarre={4}
+                    selection={selMois}
+                    onSelection={setSelMois}
+                    etiquette={`${mesureM.nom} par année (${mesureM.unite}) : ${rythmeTout.annees.map((a, i) => `${a} ${formatNum(rythmeTout.parAnnee[i], decimalesMois)}`).join(', ')}.`}
+                  />
+                </Bloc>
+
+                <Bloc>
+                  <View style={[styles.enteteBloc, { marginBottom: 0 }]}>
+                    <Text accessibilityRole="header" numberOfLines={1} style={[typo.titre3, { color: p.texte, flex: 1 }]}>
+                      {mesureS.nom} par mois
+                    </Text>
+                    <MenuMesure etiquette="Mesure par mois" valeur={mesureSemaine} options={mesuresSport.map((m) => ({ cle: m.cle, nom: m.nom }))} onChoisir={(c) => choisirMesure('semaine', c as MetriqueCumul)} />
+                  </View>
+                  {mesureSemaine === 'tss' && rythmeTout.parMoisTout.every((v) => v === 0) ? (
+                    <Text style={[typo.corps, { color: p.texteDoux, marginBottom: 12 }]}>Pas de charge (TSS) enregistrée sur cette période : les séances sans puissance ni cardio n'en ont pas.</Text>
+                  ) : null}
+                  <Text style={[typo.petit, styles.lecture, { color: selSemaine != null ? p.texte : p.texteMuet }]}>
+                    {selSemaine != null
+                      ? `${majuscule(NOMS_MOIS[rythmeTout.mois[selSemaine].mois])} ${rythmeTout.mois[selSemaine].annee} : ${texteMesure(rythmeTout.parMoisTout[selSemaine] ?? 0, mesureSemaine, mesureS.unite, decimalesSemaine)}`
+                      : `Moyenne : ${texteMesure(mesureS.moyenne ? totalMoyen(mesureSemaine) : rythmeTout.moyenneMois, mesureSemaine, mesureS.unite, decimalesSemaine)}${mesureS.moyenne ? '' : ' par mois'}`}
+                  </Text>
+                  <BarresEtiquetees
+                    valeurs={rythmeTout.parMoisTout}
+                    etiquettes={rythmeTout.mois.map((m) => (m.mois === 0 ? String(m.annee) : null))}
+                    couleur={p.texte}
+                    repere={mesureS.moyenne ? totalMoyen(mesureSemaine) : rythmeTout.moyenneMois}
+                    unite={uniteGraphe(mesureS)}
+                    ecart={rythmeTout.mois.length > 60 ? 1 : 2}
+                    rayonBarre={rythmeTout.mois.length > 60 ? 1 : 2}
+                    selection={selSemaine}
+                    onSelection={setSelSemaine}
+                    etiquette={`${mesureS.nom} par mois depuis ${rythmeTout.mois[rythmeTout.debutMois]?.annee ?? ''} (${mesureS.unite}). Moyenne ${formatNum(mesureS.moyenne ? totalMoyen(mesureSemaine) : rythmeTout.moyenneMois, decimalesSemaine)}.`}
+                  />
+                </Bloc>
+
+                {multisport ? (
+                  <Bloc titre="Temps par discipline">
+                    <Text style={[typo.petit, styles.lecture, { color: p.texteMuet }]}>
+                      {disciplines.map((d, k) => `${NOM_DISCIPLINE[d]} ${texteHM(Math.round(rythmeTout.heuresParDiscipline[k].reduce((t, v) => t + v, 0) * 60))}`).join(' · ')}
+                    </Text>
+                    <BarresEmpilees
+                      series={disciplines.map((d, k) => ({ nom: NOM_DISCIPLINE[d], couleur: couleurSport(p, d), valeurs: rythmeTout.heuresParDiscipline[k] }))}
+                      etiquettes={[]}
+                      hauteur={140}
+                      etiquette={`Heures par mois et par discipline depuis le début : ${disciplines.map((d) => NOM_DISCIPLINE[d]).join(', ')}`}
+                    />
+                  </Bloc>
+                ) : null}
+
+                <Bloc titre="Régularité">
+                  <Text style={[typo.petit, styles.lecture, { color: selJour ? p.texte : p.texteMuet }]}>
+                    {(() => {
+                      const c = selJour ? rythmeTout.reg.lignes[selJour.mois]?.cases[selJour.jour] : null;
+                      if (!c?.iso) return `${rythmeTout.reg.semainesActives} semaines actives sur ${rythmeTout.reg.semaines} · série record ${rythmeTout.reg.serieRecord}`;
+                      const debut = `Semaine du ${jourMois(c.iso)} ${c.iso.slice(0, 4)}`;
+                      if (!c.seances) return `${debut} : repos`;
+                      return `${debut} : ${c.famille ? SPORTS[c.famille as keyof typeof SPORTS]?.nom ?? 'Autre' : 'Autre'}, ${c.seances} ${c.seances > 1 ? 'séances' : 'séance'}, charge ${formatNum(c.charge, 0)}`;
+                    })()}
+                  </Text>
+                  <RegulariteSemaines
+                    lignes={rythmeTout.reg.lignes}
+                    selection={selJour}
+                    onSelection={setSelJour}
+                    etiquette={`Régularité semaine par semaine : ${rythmeTout.reg.semainesActives} semaines actives sur ${rythmeTout.reg.semaines}. Série record ${rythmeTout.reg.serieRecord} semaines, série en cours ${rythmeTout.reg.serieEnCours}. ${rythmeTout.reg.lignes.map((l) => `${l.annee} ${l.actives}`).join(', ')}.`}
+                  />
+                </Bloc>
+
+                <Bloc>
+                  <View style={[styles.enteteBloc, { marginBottom: 0 }]}>
+                    <Text accessibilityRole="header" numberOfLines={1} style={[typo.titre3, { color: p.texte, flex: 1 }]}>
+                      Semaine type
+                    </Text>
+                    <MenuMesure etiquette="Mesure de la semaine type" valeur={mesureJour} options={mesuresSport.map((m) => ({ cle: m.cle, nom: m.nom }))} onChoisir={(c) => choisirMesure('jour', c as MetriqueCumul)} />
+                  </View>
+                  {rythmeTout.jourSemaine.every((v) => v === 0) ? (
+                    <Text style={[typo.corps, { color: p.texteDoux }]}>Pas encore d'activité.</Text>
+                  ) : (
+                    <>
+                      <Text style={[typo.petit, styles.lecture, { color: selJourSemaine != null ? p.texte : p.texteMuet }]}>
+                        {selJourSemaine != null
+                          ? `${majuscule(['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'][selJourSemaine])} : ${texteMesure(rythmeTout.jourSemaine[selJourSemaine] ?? 0, mesureJour, mesureJ.unite, mesureJour === 'seances' ? 1 : mesureJ.decimales)}${mesureJ.moyenne ? '' : ' en moyenne'}`
+                          : (mesureJ.moyenne ? `Moyenne : ${texteMesure(totalMoyen(mesureJour), mesureJour, mesureJ.unite, mesureJ.decimales)}` : `Moyenne : ${texteMesure(rythmeTout.jourSemaine.reduce((t, v) => t + v, 0) / 7, mesureJour, mesureJ.unite, mesureJour === 'seances' ? 1 : mesureJ.decimales)} par jour`)}
+                      </Text>
+                      <CourbeSemaine
+                        valeurs={rythmeTout.jourSemaine}
+                        couleur={filtre === 'tout' ? p.texte : couleurSport(p, filtre)}
+                        formater={(v) => texteJour(v)}
+                        selection={selJourSemaine}
+                        onSelection={setSelJourSemaine}
+                        etiquette={`${mesureJ.nom} en moyenne par jour de la semaine sur tout l'historique : ${['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'].map((j, i) => `${j} ${texteJour(rythmeTout.jourSemaine[i])}`).join(', ')}.`}
+                      />
+                    </>
+                  )}
+                </Bloc>
               </>
             ) : null}
 
