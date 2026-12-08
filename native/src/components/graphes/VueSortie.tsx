@@ -9,6 +9,7 @@ import { IconeSport } from '@/components/ui/IconeSport';
 import type { PointCarte, RegionCarte } from '@/data/calendrier/apercu-import';
 import { longueurKm, pointAuFraction } from '@/data/outils/trace';
 import { espace, rayon, sombre } from '@/theme/couleurs';
+import { texteDeCouleur } from '@/theme/contraste';
 import { typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
@@ -143,8 +144,8 @@ export function VueSortie({ parcours, chargementCarte, km, couleur, sport, titre
     <View accessible accessibilityLabel={`${nomSport ?? ''} ${date}`.trim()} style={styles.ligneDate}>
       <View style={styles.gaucheDate}>
         <IconeSport sport={sport} taille={16} />
-        {/* Le nom du sport dans sa couleur en thème sombre (en thème clair la couleur de sport reste réservée aux aplats : contraste insuffisant en petit texte, voir IDENTITE.md) */}
-        {nomSport ? <Text style={[typo.petit, { color: p.fond === sombre.fond ? couleur : p.texteDoux }]}>{nomSport}</Text> : null}
+        {/* Le nom du sport dans sa couleur ; en thème clair la même teinte, assombrie juste ce qu'il faut pour rester lisible en petit texte (voir IDENTITE.md) */}
+        {nomSport ? <Text style={[typo.petit, { color: p.fond === sombre.fond ? couleur : texteDeCouleur(couleur, p.fond) }]}>{nomSport}</Text> : null}
       </View>
       <Text style={[typo.micro, { color: p.texte, letterSpacing: 1.2 }]}>{date}</Text>
     </View>

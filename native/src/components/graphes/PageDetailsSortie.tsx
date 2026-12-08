@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { ChiffreSeance } from '@/data/calendrier/seance-detail';
 import { espace, rayon, sombre } from '@/theme/couleurs';
+import { texteDeCouleur } from '@/theme/contraste';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
@@ -61,8 +62,9 @@ export function PageDetailsSortie({ chiffres, ecarte, altitude, couleur, records
     { titre: 'ÉNERGIE', lignes: [...ligne('watts', 'Puiss. moyenne'), ...chiffreNote('watts', 'Puiss. normalisée', 'W'), ...ligne('pmax', 'Puiss. max'), ...ligne('energie', 'Travail'), ...ligne('kjftp', 'Dont > FTP'), ...ligne('calories'), ...ligne('cho')] },
   ].filter((r) => r.lignes.length > 0);
   const rpe = parCle('rpe');
-  // Les titres de rubrique dans la couleur du sport en thème sombre ; en thème clair elle manque de contraste en petit texte (voir IDENTITE.md), on garde le texte
-  const couleurTitre = p.fond === sombre.fond ? couleur : p.texte;
+  // Les titres de rubrique dans la couleur du sport. En thème clair la couleur seule manque de contraste en petit texte (voir IDENTITE.md) :
+  // on prend la même teinte, assombrie juste ce qu'il faut pour être lisible sur le tableau blanc.
+  const couleurTitre = p.fond === sombre.fond ? couleur : texteDeCouleur(couleur, p.surface);
   // Deux colonnes de rubriques, à peu près de la même hauteur : on remplit la première jusqu'à la moitié des lignes
   const totalLignes = rubriques.reduce((n, r) => n + r.lignes.length, 0);
   const colonnes: (typeof rubriques)[] = [[], []];

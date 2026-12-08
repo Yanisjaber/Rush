@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { luminance, melanger, meilleurTexte, rapportContraste } from '../../src/theme/contraste.ts';
+import { luminance, melanger, meilleurTexte, rapportContraste, texteDeCouleur } from '../../src/theme/contraste.ts';
 
 test('rapportContraste : noir sur blanc = 21, deux couleurs identiques = 1', () => {
   assert.ok(Math.abs(rapportContraste('#000000', '#ffffff') - 21) < 1e-9);
@@ -35,4 +35,16 @@ test('les cases de la carte de chaleur restent lisibles (au moins 4,5 : 1) pour 
     // Le pire cas du milieu de l'échelle est autour de 3,5 : on exige au moins 3 pour du texte gras de grande taille (les notes sont en 700, 15 pt)
     assert.ok(Math.min(...pires) >= 3, `contraste minimum ${Math.min(...pires)} avec ${velo}`);
   }
+});
+
+test('texteDeCouleur : la couleur du sport en petit texte atteint 4,5 : 1 sur blanc, en restant de la même teinte', () => {
+  for (const c of ['#e85d0c', '#2f6fe8', '#0788a0', '#e63b30', '#c99a00']) {
+    const t = texteDeCouleur(c, '#ffffff');
+    assert.ok(rapportContraste(t, '#ffffff') >= 4.5, `${c} → ${t}`);
+  }
+  // Déjà assez contrastée : inchangée
+  assert.equal(texteDeCouleur('#14151a', '#ffffff'), '#14151a');
+  // Le bleu du vélo reste nettement bleu (le canal bleu domine)
+  const [r, , b] = [1, 3, 5].map((i) => parseInt(texteDeCouleur('#2f6fe8', '#ffffff').slice(i, i + 2), 16));
+  assert.ok(b > r * 2);
 });

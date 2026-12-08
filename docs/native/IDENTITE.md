@@ -41,7 +41,7 @@ Valeurs dans `src/theme/couleurs.ts` (copie de `tokens.css`). Contrastes mesuré
 Texte courant : `texte` 17:1, `texteDoux` 7,5:1, `texteMuet` 5,8:1 (sombre) et 4,9:1 (clair). Tous passent AA (4,5:1).
 
 **Deux règles issues de cette mesure :**
-1. **Thème clair : jamais la couleur de sport en petit texte.** Course, natation, muscu et hybride restent sous 4,5:1 sur le fond clair. On les réserve aux aplats, liserés, graphes et gros chiffres (≥ 24 px, seuil 3:1). Pour un texte coloré en clair, on utilise `sportHybrideTexte` (hybride) ou on écrit en `texte` avec un repère de couleur à côté.
+1. **Thème clair : jamais la couleur de sport en petit texte.** Course, natation, muscu et hybride restent sous 4,5:1 sur le fond clair. On les réserve aux aplats, liserés, graphes et gros chiffres (≥ 24 px, seuil 3:1). Pour un texte coloré en clair, on utilise `texteDeCouleur(couleur, fond)` (`theme/contraste.ts`) : la même teinte, assombrie juste ce qu'il faut pour atteindre 4,5:1 (titres de rubrique et nom du sport d'une sortie), ou `sportHybrideTexte` (hybride), ou on écrit en `texte` avec un repère de couleur à côté.
 2. **Traits d'interface** (`trait` / `traitFort`) : 1,5 à 1,9:1, donc **décoratifs seulement**. Les contours de champs de saisie et de boutons doivent atteindre 3:1 : on ajoute un jeton `contourChamp` (sombre `#6b7280`, clair `#7a7f8a`, à valider à l'écran) au moment de faire les formulaires.
 
 États : `ok`, `alerte`, `danger` ne se lisent **jamais seuls** : toujours accompagnés d'une icône ou d'un mot (daltonisme).

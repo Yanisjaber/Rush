@@ -36,3 +36,15 @@ export function melanger(devant: string, alpha: number, derriere: string): strin
 export function meilleurTexte(fond: string, candidats: readonly string[]): string {
   return candidats.reduce((meilleure, c) => (rapportContraste(fond, c) > rapportContraste(fond, meilleure) ? c : meilleure));
 }
+
+/**
+ * La couleur d'un petit texte écrit « dans la couleur du sport » sur un fond clair : la couleur elle-même si elle est assez contrastée,
+ * sinon la même teinte assombrie juste ce qu'il faut pour atteindre `ratioMin` (4,5 : texte courant). Le bleu du vélo reste bleu, le jaune devient un ocre.
+ */
+export function texteDeCouleur(couleur: string, fond: string, ratioMin = 4.5): string {
+  for (let noir = 0; noir <= 1; noir += 0.04) {
+    const c = noir === 0 ? couleur : melanger('#000000', noir, couleur);
+    if (rapportContraste(c, fond) >= ratioMin) return c;
+  }
+  return '#000000';
+}
