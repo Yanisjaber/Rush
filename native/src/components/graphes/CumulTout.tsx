@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as TexteSvg } from 'react-native-svg';
-import { echelleRonde } from '@/data/outils/echelle';
 import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
@@ -30,7 +29,19 @@ export function CumulTout({ dates, valeurs, formater, titre }: Props) {
   const [choix, setChoix] = useState<number | null>(null);
   const g = useMemo(() => {
     const n = valeurs.length;
-    const haut = Math.max(1, echelleRonde(Math.max(0, ...valeurs)).haut);
+    // L'échelle colle à la courbe : un pas rond (1, 2, 2,5 ou 5 fois une puissance de 10) qui donne au plus 5 graduations, et le haut est le premier multiple au-dessus du maximum
+    // (33 → 4 graduations de 10, haut 40 ; le haut en multiple de 3 donnait 45 et du vide au-dessus de la courbe)
+    const maxi = Math.max(0, ...valeurs);
+    let pas = 1;
+    for (let puissance = 1; ; puissance *= 10) {
+      const trouve = [1, 2, 2.5, 5, 10].map((m) => m * puissance).find((c) => Number.isInteger(c) && Math.ceil(maxi / c) <= 5);
+      if (trouve) {
+        pas = trouve;
+        break;
+      }
+    }
+    const nGrad = Math.max(1, Math.ceil(maxi / pas));
+    const haut = nGrad * pas;
     const x = (i: number) => GAUCHE + (n > 1 ? (i / (n - 1)) * (L - GAUCHE - DROITE) : 0);
     const y = (v: number) => H - BAS - (v / haut) * (H - BAS - HAUT);
     const ligne = valeurs.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
@@ -41,7 +52,7 @@ export function CumulTout({ dates, valeurs, formater, titre }: Props) {
     const anneeDebut = dates.length ? new Date(new Date(`${dates[0]}T12:00:00`).getTime() - 6 * 86400000).getFullYear() : 0;
     const debut = dates.length ? { annee: String(anneeDebut), x: GAUCHE, ancre: 'start' as const } : null;
     const annees = debut && (!janviers.length || janviers[0].x - debut.x > 36) ? [debut, ...janviers] : janviers;
-    const graduations = [1, 2, 3].map((k) => ({ valeur: (haut / 3) * k, y: y((haut / 3) * k) }));
+    const graduations = Array.from({ length: nGrad }, (_, i) => ({ valeur: (i + 1) * pas, y: y((i + 1) * pas) }));
     return { x, y, ligne, aire, annees, graduations, n };
   }, [dates, valeurs]);
   const toucher = (px: number) => {
