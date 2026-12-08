@@ -43,8 +43,22 @@ export function CourbeRecordsSortie({ efforts, toutTemps, course, formaterAxe, s
   const { durees, valeurs } = efforts;
   const mini = durees[0];
   const maxi = durees[durees.length - 1];
-  const x = (s: number) => GAUCHE + ((Math.log(s) - Math.log(mini)) / (Math.log(maxi) - Math.log(mini))) * (LARGEUR - GAUCHE - DROITE);
-  const secondesDeX = (px: number) => Math.exp(Math.log(mini) + ((px - GAUCHE) / (LARGEUR - GAUCHE - DROITE)) * (Math.log(maxi) - Math.log(mini)));
+  // L'axe horizontal est logarithmique, mais la partie avant 1 min (1 s à 1 min = 6 décades de secondes serrées) est comprimée au quart de la largeur : le reste va aux durées longues.
+  const L = LARGEUR - GAUCHE - DROITE;
+  const coupe = mini < 60 && maxi > 60;
+  const PART_COURT = 0.25;
+  const frac = (s: number): number => {
+    if (!coupe) return (Math.log(s) - Math.log(mini)) / (Math.log(maxi) - Math.log(mini));
+    if (s <= 60) return PART_COURT * ((Math.log(s) - Math.log(mini)) / (Math.log(60) - Math.log(mini)));
+    return PART_COURT + (1 - PART_COURT) * ((Math.log(s) - Math.log(60)) / (Math.log(maxi) - Math.log(60)));
+  };
+  const x = (s: number) => GAUCHE + frac(s) * L;
+  const secondesDeX = (px: number) => {
+    const f = Math.min(1, Math.max(0, (px - GAUCHE) / L));
+    if (!coupe) return Math.exp(Math.log(mini) + f * (Math.log(maxi) - Math.log(mini)));
+    if (f <= PART_COURT) return Math.exp(Math.log(mini) + (f / PART_COURT) * (Math.log(60) - Math.log(mini)));
+    return Math.exp(Math.log(60) + ((f - PART_COURT) / (1 - PART_COURT)) * (Math.log(maxi) - Math.log(60)));
+  };
   // L'axe vertical : sur la sortie seule. Le record, souvent bien plus haut sur les durées courtes, sort du cadre (rogné) au lieu d'écraser la courbe.
   const echelle = useMemo(() => (course ? echelleAllure([durees.map((_, i) => ({ top: [{ valeur: valeurs[i] }] }))]) : echelleRecadree(valeurs)), [course, durees, valeurs]);
   // Le tracé : un point de la courbe tous les ~1,2 pt d'écran (milliers de secondes, inutile de tout dessiner)
@@ -52,14 +66,14 @@ export function CourbeRecordsSortie({ efforts, toutTemps, course, formaterAxe, s
     const idx: number[] = [];
     let dernier = -Infinity;
     for (let i = 0; i < durees.length; i++) {
-      const px = GAUCHE + ((Math.log(durees[i]) - Math.log(mini)) / (Math.log(maxi) - Math.log(mini))) * (LARGEUR - GAUCHE - DROITE);
+      const px = x(durees[i]);
       if (i === 0 || i === durees.length - 1 || px - dernier >= 1.2) {
         idx.push(i);
         dernier = px;
       }
     }
     return idx;
-  }, [durees, mini, maxi]);
+  }, [durees, mini, maxi, coupe]);
   if (!echelle) return null;
   const etendue = Math.max(1e-6, echelle.max - echelle.min);
   const y = (v: number) => HAUTEUR - BAS - ((v - echelle.min) / etendue) * (HAUTEUR - BAS - HAUT);
