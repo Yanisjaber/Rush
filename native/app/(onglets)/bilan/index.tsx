@@ -85,6 +85,8 @@ const ONGLETS: { cle: OngletBilan; nom: string; icone: IconeOnglet }[] = [
   { cle: 'progres', nom: 'Progrès', icone: 'progres' },
 ];
 const nomUnite = (u: string) => (u ? ` ${u}` : '');
+// Une durée en minutes : « 4h12 » ; à partir de 1 000 h, les heures seules (« 1 053 h »), les minutes n'apportent plus rien
+const texteDuree = (minutes: number): string => (minutes >= 60000 ? `${formatNum(Math.round(minutes / 60), 0)} h` : texteHM(minutes));
 const NOM_DISCIPLINE: Record<string, string> = { natation: 'Natation', velo: 'Vélo', course: 'Course' };
 // Famille de bilan d'un objectif → famille de couleur de l'app (la couleur désigne le sport)
 const FAMILLE_COULEUR: Record<string, string> = { cyclisme: 'velo', course: 'course', natation: 'natation', musculation: 'muscu', hyrox: 'hyrox', autre: 'autre' };
@@ -236,7 +238,7 @@ export default function Bilan() {
   // Une valeur écrite avec son unité : « 4h12 » pour le temps, un simple nombre pour les séances (le titre le dit), « 1 040 km » sinon
   // L'allure se lit en minutes et secondes par km (la valeur calculée est en minutes par km : 5,5 → 5'30"/km) ; la FC en bpm
   const texteMesure = (v: number, cle: MetriqueCumul, unite: string, decimales = 0): string =>
-    cle === 'heures' ? texteHM(Math.round(v * 60))
+    cle === 'heures' ? texteDuree(Math.round(v * 60))
       : cle === 'seances' ? `${formatNum(v, decimales)} ${v === 1 ? 'séance' : 'séances'}`
         : cle === 'allure' ? (v > 0 ? formatAllure(v * 60) : '—')
           : cle === 'allure100' ? (v > 0 ? formatAllure100m(v * 60) : '—')
@@ -286,7 +288,7 @@ export default function Bilan() {
   const repartition = useMemo(() => (onglet === 'resume' ? repartitionSport(deLaVue(filtrees), mesureRepartition, filtre !== 'tout') : []), [onglet, filtre, filtrees, annee, maintenant, mesureRepartition, modeTout]);
   // `court` : pour le gros chiffre du haut, le mot « séances » est de trop (le libellé dessous le dit déjà)
   const texteRep = (v: number, court = false): string =>
-    mesureRep.unite === 'h' ? texteHM(Math.round(v * 60)) : court && mesureRep.unite === 'séances' ? formatNum(v, 0) : `${formatNum(v, 0)} ${mesureRep.unite}`;
+    mesureRep.unite === 'h' ? texteDuree(Math.round(v * 60)) : court && mesureRep.unite === 'séances' ? formatNum(v, 0) : `${formatNum(v, 0)} ${mesureRep.unite}`;
   const dense = repartition.length > 6; // beaucoup de sports : lignes et barres plus serrées
   const mesureRep = MESURES_CUMUL.find((m) => m.cle === mesureRepartition) ?? MESURES_CUMUL[0];
   // Les valeurs de l'onglet Rythme : elles n'existent que sur cet onglet (l'affichage plus bas est gardé par `rythme`)
@@ -601,7 +603,7 @@ export default function Bilan() {
                 {multisport ? (
                   <Bloc titre="Temps par discipline">
                     <Text style={[typo.petit, styles.lecture, { color: p.texteMuet }]}>
-                      {disciplines.map((d) => `${NOM_DISCIPLINE[d]} ${texteHM(Math.round(activitesAnnee(filtrees.filter((a) => a.famille === d), annee, maintenant).reduce((t, a) => t + a.duree_min, 0)))}`).join(' · ')}
+                      {disciplines.map((d) => `${NOM_DISCIPLINE[d]} ${texteDuree(Math.round(activitesAnnee(filtrees.filter((a) => a.famille === d), annee, maintenant).reduce((t, a) => t + a.duree_min, 0)))}`).join(' · ')}
                     </Text>
                     <BarresEmpilees
                       series={disciplines.map((d) => ({ nom: NOM_DISCIPLINE[d], couleur: couleurSport(p, d), valeurs: mesureParSemaine(filtrees.filter((a) => a.famille === d), annee, 'heures').slice(0, derniereSemaine + 1) }))}
@@ -724,7 +726,7 @@ export default function Bilan() {
                 {multisport ? (
                   <Bloc titre="Temps par discipline">
                     <Text style={[typo.petit, styles.lecture, { color: p.texteMuet }]}>
-                      {disciplines.map((d, k) => `${NOM_DISCIPLINE[d]} ${texteHM(Math.round(rythmeTout.heuresParDiscipline[k].reduce((t, v) => t + v, 0) * 60))}`).join(' · ')}
+                      {disciplines.map((d, k) => `${NOM_DISCIPLINE[d]} ${texteDuree(Math.round(rythmeTout.heuresParDiscipline[k].reduce((t, v) => t + v, 0) * 60))}`).join(' · ')}
                     </Text>
                     <BarresEmpilees
                       series={disciplines.map((d, k) => ({ nom: NOM_DISCIPLINE[d], couleur: couleurSport(p, d), valeurs: rythmeTout.heuresParDiscipline[k] }))}
