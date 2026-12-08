@@ -32,7 +32,8 @@ const H = 12;
 const B = 24;
 const SEMAINES_VISIBLES = 52 * 3; // 3 ans visibles, les années d'avant sont derrière (on fait glisser)
 const LARGEUR_DEFAUT = 320;
-const NOMS_MOIS = ['janv.', 'fév.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+// Trois lettres, sans point : chaque mois dispose d'environ 25 pt
+const NOMS_MOIS = ['jan', 'fév', 'mar', 'avr', 'mai', 'jun', 'jul', 'aoû', 'sep', 'oct', 'nov', 'déc'];
 
 export function CourbeFormeLongue({ semaines, selection, onSelection, couleur, visibles = SEMAINES_VISIBLES, titreDernier = "Aujourd'hui", parMois = false }: Props) {
   const p = usePalette();
