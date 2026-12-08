@@ -3,6 +3,7 @@
 //
 // Appelée par l'app (POST, JWT Supabase) :
 //   { "action": "sync" }        → importe dans `health_metrics` (source « oura ») les nuits (durées, HRV, FC de repos, respiration) et la SpO₂ des 30 derniers jours
+//   { "action": "sync", "annee": 2021 } → pareil pour toute l'année 2021 (l'app l'appelle année par année : tout l'historique)
 //   { "action": "disconnect" }  → révoque l'accès chez Oura, retire la connexion et les mesures venues de Oura
 //
 // Le jeton de renouvellement d'Oura est à USAGE UNIQUE : le NOUVEAU jeton remplace l'ancien à chaque renouvellement
@@ -40,11 +41,11 @@ async function lire(chemin: string, jeton: string, params: Record<string, string
   return await res.json().catch(() => ({}));
 }
 
-/** Toutes les pages d'une collection (data[] + next_token), 10 pages au plus. Les dates sont AAAA-MM-JJ. */
-async function toutesLesPages(chemin: string, jeton: string, debut: string, fin: string): Promise<any[]> {
+/** Toutes les pages d'une collection (data[] + next_token), 10 pages au plus (40 pour une année entière). Les dates sont AAAA-MM-JJ. */
+async function toutesLesPages(chemin: string, jeton: string, debut: string, fin: string, pagesMax = 10): Promise<any[]> {
   const donnees: any[] = [];
   let suite = "";
-  for (let page = 0; page < 10; page++) {
+  for (let page = 0; page < pagesMax; page++) {
     const corps = await lire(chemin, jeton, { start_date: debut, end_date: fin, ...(suite ? { next_token: suite } : {}) });
     if (Array.isArray(corps.data)) donnees.push(...corps.data);
     suite = typeof corps.next_token === "string" ? corps.next_token : "";
@@ -84,7 +85,11 @@ Deno.serve(async (req) => {
     const jwt = (req.headers.get("Authorization") || "").replace("Bearer ", "").trim();
     const { data: { user }, error: authErr } = await createClient(SUPABASE_URL, SUPABASE_ANON_KEY).auth.getUser(jwt);
     if (authErr || !user) return json({ error: "unauthorized" }, 401);
-    const action = String((await req.json().catch(() => ({})))?.action || "sync");
+    const corps = await req.json().catch(() => ({}));
+    const action = String(corps?.action || "sync");
+    // `annee` : importer UNE année civile entière (l'import de tout l'historique, année par année) au lieu des derniers jours
+    const anneeBrute = Number(corps?.annee);
+    const annee = Number.isInteger(anneeBrute) && anneeBrute >= 2000 && anneeBrute <= new Date().getFullYear() ? anneeBrute : null;
 
     const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
     const { data: conn } = await sb.from("connexions_app").select("id, expires_at").eq("user_id", user.id).eq("app", "oura").maybeSingle();
@@ -114,10 +119,12 @@ Deno.serve(async (req) => {
 
     const lancer = async (jeton: string): Promise<LigneSanteOura[]> => {
       const jour = (d: Date) => d.toISOString().slice(0, 10);
-      const debut = jour(new Date(Date.now() - 30 * 86_400_000));
-      const fin = jour(new Date(Date.now() + 86_400_000)); // demain : une nuit finie ce matin est bien incluse, quel que soit le fuseau
-      const nuits = await toutesLesPages("/v2/usercollection/sleep", jeton, debut, fin);
-      const spo2 = await toutesLesPages("/v2/usercollection/daily_spo2", jeton, debut, fin).catch((e) => {
+      const debut = annee ? `${annee}-01-01` : jour(new Date(Date.now() - 30 * 86_400_000));
+      // demain : une nuit finie ce matin est bien incluse, quel que soit le fuseau (une année entière : jusqu'au 1er janvier suivant, la nuit du 31 décembre finit le 1er)
+      const fin = annee ? `${annee + 1}-01-01` : jour(new Date(Date.now() + 86_400_000));
+      const pagesMax = annee ? 40 : 10;
+      const nuits = await toutesLesPages("/v2/usercollection/sleep", jeton, debut, fin, pagesMax);
+      const spo2 = await toutesLesPages("/v2/usercollection/daily_spo2", jeton, debut, fin, pagesMax).catch((e) => {
         if (e instanceof JetonRefuse || e instanceof TropDeRequetes) throw e;
         return []; // la SpO₂ n'existe pas sur tous les modèles de bague : on garde le reste
       });

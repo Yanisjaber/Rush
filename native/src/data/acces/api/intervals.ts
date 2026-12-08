@@ -57,8 +57,9 @@ export interface ResultatSynchroIntervals {
   jours: number;
 }
 
-/** Importe les activités (60 jours, sans doublon) et le bien-être (90 jours) d'Intervals.icu. */
-export async function synchroniserIntervals(): Promise<Resultat<ResultatSynchroIntervals>> {
+/** Importe les activités (60 jours, sans doublon) et le bien-être (90 jours) d'Intervals.icu.
+ * `annee` : toute cette année civile à la place des derniers jours (l'import de tout l'historique l'appelle année par année). */
+export async function synchroniserIntervals(annee?: number): Promise<Resultat<ResultatSynchroIntervals>> {
   const echec = { data: null, erreur: 'Impossible de synchroniser Intervals.icu. Réessaie dans un instant.' };
   const j = await jeton();
   if (!j) return echec;
@@ -66,7 +67,7 @@ export async function synchroniserIntervals(): Promise<Resultat<ResultatSynchroI
     const res = await fetch(`${SUPABASE_URL}/functions/v1/intervals-sync`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${j}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'sync' }),
+      body: JSON.stringify({ action: 'sync', ...(annee ? { annee } : {}) }),
     });
     const corps = (await res.json().catch(() => null)) as { error?: string; lus?: number; ajoutees?: number; doublons?: number; jours?: number } | null;
     if (res.status === 409) return { data: null, erreur: 'Intervals.icu ne répond plus à Rush. Déconnecte puis reconnecte Intervals.icu.' };

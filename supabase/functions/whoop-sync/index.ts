@@ -3,6 +3,7 @@
 //
 // Appelée par l'app (POST, JWT Supabase) :
 //   { "action": "sync" }        → importe dans `health_metrics` (source « whoop ») les nuits et la récupération des 30 derniers jours
+//   { "action": "sync", "annee": 2021 } → pareil pour toute l'année 2021 (l'app l'appelle année par année : tout l'historique)
 //   { "action": "disconnect" }  → révoque l'accès chez Whoop, retire la connexion et les mesures venues de Whoop
 //
 // Le jeton d'accès Whoop dure environ une heure : il est renouvelé ici, et le NOUVEAU jeton de renouvellement remplace l'ancien
@@ -38,12 +39,12 @@ async function lire(chemin: string, jeton: string, params: Record<string, string
   return await res.json().catch(() => ({}));
 }
 
-/** Toutes les pages d'une collection (25 par page, 10 pages au plus). */
-async function toutesLesPages(chemin: string, jeton: string, debut: string): Promise<any[]> {
+/** Toutes les pages d'une collection (25 par page, 10 pages au plus ; 40 pour une année entière, bornée par `fin`). */
+async function toutesLesPages(chemin: string, jeton: string, debut: string, fin?: string, pagesMax = 10): Promise<any[]> {
   const records: any[] = [];
   let suite = "";
-  for (let page = 0; page < 10; page++) {
-    const corps = await lire(chemin, jeton, { limit: "25", start: debut, ...(suite ? { nextToken: suite } : {}) });
+  for (let page = 0; page < pagesMax; page++) {
+    const corps = await lire(chemin, jeton, { limit: "25", start: debut, ...(fin ? { end: fin } : {}), ...(suite ? { nextToken: suite } : {}) });
     if (Array.isArray(corps.records)) records.push(...corps.records);
     suite = typeof corps.next_token === "string" ? corps.next_token : "";
     if (!suite) break;
@@ -82,7 +83,11 @@ Deno.serve(async (req) => {
     const jwt = (req.headers.get("Authorization") || "").replace("Bearer ", "").trim();
     const { data: { user }, error: authErr } = await createClient(SUPABASE_URL, SUPABASE_ANON_KEY).auth.getUser(jwt);
     if (authErr || !user) return json({ error: "unauthorized" }, 401);
-    const action = String((await req.json().catch(() => ({})))?.action || "sync");
+    const corps = await req.json().catch(() => ({}));
+    const action = String(corps?.action || "sync");
+    // `annee` : importer UNE année civile entière (l'import de tout l'historique, année par année) au lieu des derniers jours
+    const anneeBrute = Number(corps?.annee);
+    const annee = Number.isInteger(anneeBrute) && anneeBrute >= 2000 && anneeBrute <= new Date().getFullYear() ? anneeBrute : null;
 
     const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
     const { data: conn } = await sb.from("connexions_app").select("id, expires_at").eq("user_id", user.id).eq("app", "whoop").maybeSingle();
@@ -111,9 +116,12 @@ Deno.serve(async (req) => {
     if (!access || !conn.expires_at || new Date(conn.expires_at).getTime() - Date.now() < 2 * 60_000) access = await renouveler(sb, user.id, jetons.refresh_token);
 
     const lancer = async (jeton: string): Promise<LigneSanteWhoop[]> => {
-      const debut = new Date(Date.now() - 30 * 86_400_000).toISOString();
-      const nuits = await toutesLesPages("/v2/activity/sleep", jeton, debut);
-      const recup = await toutesLesPages("/v2/recovery", jeton, debut);
+      // Une année précise : de la veille du 1er janvier (une nuit commence la veille) au 2 janvier suivant (la nuit du 31 décembre finit le 1er)
+      const debut = annee ? new Date(Date.parse(`${annee}-01-01T00:00:00Z`) - 86_400_000).toISOString() : new Date(Date.now() - 30 * 86_400_000).toISOString();
+      const fin = annee ? new Date(Date.parse(`${annee + 1}-01-02T00:00:00Z`)).toISOString() : undefined;
+      const pagesMax = annee ? 40 : 10;
+      const nuits = await toutesLesPages("/v2/activity/sleep", jeton, debut, fin, pagesMax);
+      const recup = await toutesLesPages("/v2/recovery", jeton, debut, fin, pagesMax);
       const sommeil = lignesSommeilWhoop(nuits);
       return [...sommeil.lignes, ...lignesRecuperationWhoop(recup, sommeil.jourParNuit)];
     };

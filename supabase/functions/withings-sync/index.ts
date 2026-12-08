@@ -4,6 +4,7 @@
 // Appelée par l'app (POST, JWT Supabase) :
 //   { "action": "sync" }        → importe dans `health_metrics` (source « withings ») les 90 derniers jours de poids, masse grasse et masse
 //                                  musculaire, et les nuits des 30 derniers jours
+//   { "action": "sync", "annee": 2021 } → pareil pour toute l'année 2021 (l'app l'appelle année par année : tout l'historique)
 //   { "action": "disconnect" }  → retire la connexion et les mesures venues de Withings
 //
 // Le jeton d'accès Withings dure 3 h : il est renouvelé ici quand il approche de la fin, et le NOUVEAU jeton de renouvellement remplace l'ancien
@@ -87,7 +88,11 @@ Deno.serve(async (req) => {
     const jwt = (req.headers.get("Authorization") || "").replace("Bearer ", "").trim();
     const { data: { user }, error: authErr } = await createClient(SUPABASE_URL, SUPABASE_ANON_KEY).auth.getUser(jwt);
     if (authErr || !user) return json({ error: "unauthorized" }, 401);
-    const action = String((await req.json().catch(() => ({})))?.action || "sync");
+    const corps = await req.json().catch(() => ({}));
+    const action = String(corps?.action || "sync");
+    // `annee` : importer UNE année civile entière (l'import de tout l'historique, année par année) au lieu des derniers jours
+    const anneeBrute = Number(corps?.annee);
+    const annee = Number.isInteger(anneeBrute) && anneeBrute >= 2000 && anneeBrute <= new Date().getFullYear() ? anneeBrute : null;
 
     const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
     const { data: conn } = await sb.from("connexions_app").select("id, expires_at").eq("user_id", user.id).eq("app", "withings").maybeSingle();
@@ -110,12 +115,21 @@ Deno.serve(async (req) => {
 
     const lancer = async (jeton: string) => {
       const maintenant = Math.floor(Date.now() / 1000);
-      const mesures = await toutesLesPages("/measure", jeton, { action: "getmeas", meastypes: "1,6,76", category: "1", startdate: String(maintenant - 90 * 86_400), enddate: String(maintenant) }, "measuregrps");
-      const nuits = await toutesLesPages("/v2/sleep", jeton, {
-        action: "getsummary", startdateymd: jourIso(new Date(Date.now() - 30 * 86_400_000)), enddateymd: jourIso(new Date()),
-        data_fields: "total_sleep_time,deepsleepduration,lightsleepduration,remsleepduration,wakeupduration",
-      }, "series");
-      return [...lignesMesuresWithings(mesures.elements, mesures.fuseau), ...lignesSommeilWithings(nuits.elements, nuits.fuseau)];
+      const champs = "total_sleep_time,deepsleepduration,lightsleepduration,remsleepduration,wakeupduration";
+      // Une année précise : les mesures de l'année, les nuits par semestre (Withings limite une demande de nuits à 200 jours)
+      const debutMesures = annee ? Math.floor(Date.parse(`${annee}-01-01T00:00:00Z`) / 1000) : maintenant - 90 * 86_400;
+      const finMesures = annee ? Math.min(maintenant, Math.floor(Date.parse(`${annee + 1}-01-01T00:00:00Z`) / 1000)) : maintenant;
+      const mesures = await toutesLesPages("/measure", jeton, { action: "getmeas", meastypes: "1,6,76", category: "1", startdate: String(debutMesures), enddate: String(finMesures) }, "measuregrps");
+      const periodesNuits = annee
+        ? [[`${annee}-01-01`, `${annee}-06-30`], [`${annee}-07-01`, `${annee}-12-31`]]
+        : [[jourIso(new Date(Date.now() - 30 * 86_400_000)), jourIso(new Date())]];
+      const lignesNuits: LigneSanteWithings[] = [];
+      for (const [de, a] of periodesNuits) {
+        if (annee && de > jourIso(new Date())) continue; // un semestre qui n'est pas encore arrivé
+        const nuits = await toutesLesPages("/v2/sleep", jeton, { action: "getsummary", startdateymd: de, enddateymd: a, data_fields: champs }, "series");
+        lignesNuits.push(...lignesSommeilWithings(nuits.elements, nuits.fuseau));
+      }
+      return [...lignesMesuresWithings(mesures.elements, mesures.fuseau), ...lignesNuits];
     };
     let lignes: LigneSanteWithings[];
     try {

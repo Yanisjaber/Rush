@@ -4,6 +4,7 @@
 // Appelée par l'app (POST, JWT Supabase) :
 //   { "action": "sync" }        → importe les activités des 60 derniers jours dans `activities` (source « intervals », sans doubler une sortie déjà là)
 //                                  et le bien-être des 90 derniers jours (poids, FC de repos, HRV, sommeil, SpO₂, VO2max) dans `health_metrics`
+//   { "action": "sync", "annee": 2021 } → pareil, mais pour toute l'année 2021 (l'app l'appelle année par année pour importer tout l'historique)
 //   { "action": "disconnect" }  → révoque l'accès chez Intervals.icu, retire la connexion et ce qui en vient
 //
 // Les activités qu'Intervals.icu a reçues de Strava ne sont pas lisibles par son API : on les ignore (Strava les donne directement).
@@ -50,7 +51,11 @@ Deno.serve(async (req) => {
     const jwt = (req.headers.get("Authorization") || "").replace("Bearer ", "").trim();
     const { data: { user }, error: authErr } = await createClient(SUPABASE_URL, SUPABASE_ANON_KEY).auth.getUser(jwt);
     if (authErr || !user) return json({ error: "unauthorized" }, 401);
-    const action = String((await req.json().catch(() => ({})))?.action || "sync");
+    const corps = await req.json().catch(() => ({}));
+    const action = String(corps?.action || "sync");
+    // `annee` : importer UNE année civile entière (l'import de tout l'historique, année par année) au lieu des derniers jours
+    const anneeBrute = Number(corps?.annee);
+    const annee = Number.isInteger(anneeBrute) && anneeBrute >= 2000 && anneeBrute <= new Date().getFullYear() ? anneeBrute : null;
     if (action !== "sync" && action !== "disconnect") return json({ error: "invalid_action" }, 400);
 
     const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
@@ -70,16 +75,20 @@ Deno.serve(async (req) => {
     if (!token) return json({ error: "no_token" }, 409);
 
     // « 0 » = l'athlète du jeton
-    const activites = await lire("/athlete/0/activities", token, { oldest: `${jour(new Date(Date.now() - 60 * 86_400_000))}T00:00:00`, newest: `${jour(new Date(Date.now() + 86_400_000))}T23:59:59` });
+    const debutActivites = annee ? `${annee}-01-01` : jour(new Date(Date.now() - 60 * 86_400_000));
+    const finActivites = annee ? `${annee}-12-31` : jour(new Date(Date.now() + 86_400_000));
+    const activites = await lire("/athlete/0/activities", token, { oldest: `${debutActivites}T00:00:00`, newest: `${finActivites}T23:59:59` });
     let bienEtre: any[] = [];
     try {
-      bienEtre = await lire("/athlete/0/wellness", token, { oldest: jour(new Date(Date.now() - 90 * 86_400_000)), newest: jour(new Date()) });
+      bienEtre = await lire("/athlete/0/wellness", token, annee ? { oldest: `${annee}-01-01`, newest: `${annee}-12-31` } : { oldest: jour(new Date(Date.now() - 90 * 86_400_000)), newest: jour(new Date()) });
     } catch (e) {
       if (e instanceof AccesRefuse || e instanceof TropDeRequetes) throw e; // le bien-être est une permission à part : sans lui, on garde les activités
     }
 
-    const depuis = new Date(Date.now() - 70 * 86_400_000).toISOString();
-    const { data: existantes, error: errLecture } = await sb.from("activities").select("start_date_local, elapsed_time, moving_time, client_id, source").eq("user_id", user.id).gte("start_date_local", depuis).limit(5000);
+    // Les sorties déjà là, à 10 jours près autour de la période lue (pour ne rien doubler)
+    const depuis = annee ? new Date(Date.parse(`${annee}-01-01`) - 10 * 86_400_000).toISOString() : new Date(Date.now() - 70 * 86_400_000).toISOString();
+    const jusqua = annee ? new Date(Date.parse(`${annee}-12-31`) + 10 * 86_400_000).toISOString() : new Date(Date.now() + 10 * 86_400_000).toISOString();
+    const { data: existantes, error: errLecture } = await sb.from("activities").select("start_date_local, elapsed_time, moving_time, client_id, source").eq("user_id", user.id).gte("start_date_local", depuis).lte("start_date_local", jusqua).limit(5000);
     if (errLecture) return json({ error: "read_activities_failed" }, 500);
     const dejaImportes = new Set((existantes ?? []).filter((x: any) => x.source === "intervals" && x.client_id).map((x: any) => x.client_id as string));
     const { lignes, doublons, ignorees } = lignesSeancesIntervals(activites, existantes ?? [], dejaImportes);
