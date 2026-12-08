@@ -36,7 +36,7 @@ const LIGNES: Record<Exclude<ChoixAjout, 'repos'>, { nom: string; phrase: string
 
 const GROUPES: { titre: string; choix: Exclude<ChoixAjout, 'repos'>[] }[] = [
   { titre: 'Prévoir', choix: ['seance', 'competition', 'cycle'] },
-  { titre: 'Enregistrer', choix: ['muscu', 'sortie', 'import'] },
+  { titre: 'Enregistrer', choix: ['sortie', 'import'] },
   { titre: 'Noter', choix: ['note'] },
 ];
 

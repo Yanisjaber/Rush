@@ -13,7 +13,6 @@ import { ApercuCycle } from '@/components/calendrier/ApercuCycle';
 import { MenuAjout, type ChoixAjout } from '@/components/menus/MenuAjout';
 import { FeuilleNote } from '@/components/feuilles/FeuilleNote';
 import { IconeSport } from '@/components/ui/IconeSport';
-import { LegendeCalendrier } from '@/components/calendrier/LegendeCalendrier';
 import { LogoNote } from '@/components/ui/LogoNote';
 import { ResumeJour } from '@/components/calendrier/ResumeJour';
 import { SelecteurMois } from '@/components/champs/SelecteurMois';
@@ -141,7 +140,7 @@ export default function Calendrier() {
       <FondDegrade />
       <EnteteOnglet titre="Calendrier" />
       <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
+        contentInsetAdjustmentBehavior="never"
         contentContainerStyle={[styles.contenu, { paddingBottom: bas + BARRE_ONGLETS }]}
         refreshControl={<RefreshControl refreshing={actualisation} onRefresh={recharger} tintColor={p.texteDoux} />}
       >
@@ -233,9 +232,6 @@ export default function Calendrier() {
             </View>
 
             {detail ? <Detail key={detail.iso} jour={detail} /> : null}
-
-            {/* La légende des points, tout en bas de la page */}
-            <LegendeCalendrier />
           </>
         </View>
       </ScrollView>
@@ -539,7 +535,7 @@ function Detail({ jour }: { jour: JourGrille }) {
       <ResumeJour jour={jour} />
       
       {jourVide(jour) && !jour.cycles.length ? (
-        <Text style={[styles.tiret, { color: p.texteMuet }]}>—</Text>
+        <Text style={[typo.corps, { color: p.texteMuet }]}>{jour.futur || jour.aujourdhui ? 'Rien de prévu' : 'Rien d\'enregistré'}</Text>
       ) : (
         <View>
           {jour.objectifs.map((o) => (
@@ -725,7 +721,6 @@ const styles = StyleSheet.create({
   reposLigne: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
   reposTrait: { flex: 1, height: 1 },
   reposRetirer: { minHeight: 44, justifyContent: 'center' },
-  tiret: { fontSize: 28, lineHeight: 32 },
   // Le logo du sport au début de la ligne de détail (« 4,5 km · 19 pts · 03:48 »)
   detailSport: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   objectif: { borderRadius: rayon.base, paddingHorizontal: 12, paddingVertical: 8 },

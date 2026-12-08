@@ -40,6 +40,17 @@ test('grilleMois : des semaines de 7 jours, de lundi à dimanche, aujourd\'hui m
   assert.equal(g.semaines.flat().find((j) => j.iso === '2026-10-20')?.futur, true);
 });
 
+test('grilleMois : une séance prévue dont la date est passée disparaît, celle d\'aujourd\'hui et du futur restent', () => {
+  const passee = { id: 'p1', date: '2026-10-10', sport: 'Run' } as Prevue;
+  const dujour = { id: 'p2', date: '2026-10-19', sport: 'Run' } as Prevue;
+  const future = { id: 'p3', date: '2026-10-22', sport: 'Run' } as Prevue;
+  const g = grilleMois(2026, 9, { planifiees: [passee, dujour, future] }, new Date('2026-10-19T12:00:00'));
+  const jour = (iso: string) => g.semaines.flat().find((j) => j.iso === iso)!;
+  assert.equal(jour('2026-10-10').planifiees.length, 0);
+  assert.equal(jour('2026-10-19').planifiees.length, 1);
+  assert.equal(jour('2026-10-22').planifiees.length, 1);
+});
+
 test('grilleMois : range séances, séances prévues, objectifs, notes et repos dans le bon jour', () => {
   const seance = { id: 's', sport: 'Run', start_date_local: '2026-10-14T18:00:00+00:00' } as Seance;
   const prevue = { id: 'p', date: '2026-10-21', sport: 'Ride' } as Prevue;

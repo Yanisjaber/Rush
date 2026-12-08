@@ -116,7 +116,8 @@ export function grilleMois(
         aujourdhui: iso === auj,
         futur: iso > auj,
         seances: parSeance.get(iso) || [],
-        planifiees: parPlan.get(iso) || [],
+        // Une séance prévue dont la date est passée disparaît du calendrier (elle reste en base) ; aujourd'hui et le futur la gardent
+        planifiees: iso < auj ? [] : parPlan.get(iso) || [],
         objectifs: parObjectif.get(iso) || [],
         // on compare les jours seuls : une date qui porterait une heure (2026-10-05T00:00:00) ne doit pas faire disparaître la note de son premier jour
         notes: notes.filter((n) => iso10(n.from_date) <= iso && iso <= iso10(n.to_date)),

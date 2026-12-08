@@ -84,6 +84,10 @@ export interface Prevue {
   /** Dénivelé prévu, en mètres (facultatif). */
   d_plus?: number | null;
   programme_id?: string;
+  /** Activité faite que l'utilisateur a reliée à la main à cette séance prévue (voir data/calendrier/lien-prevue-faite.ts). */
+  activite_liee_id?: string | null;
+  /** « Aucune séance faite ne correspond » : pas de lien automatique. */
+  liee_aucune?: boolean | null;
 }
 
 /** Une séance prévue ou une compétition avec toutes ses colonnes (blocs, notes, parcours GPX…), telle qu'on la lit pour l'ouvrir ou la modifier. */

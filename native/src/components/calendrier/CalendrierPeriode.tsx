@@ -79,7 +79,7 @@ export function CalendrierPeriode({ debut, fin, couleur, onChange }: { debut: st
                     premier && dernier && styles.arrondiTout,
                   ]}
                 >
-                  <Text style={[typo.corpsFort, { color: plein ? p.encreSurCouleur : j.dansMois ? p.texte : p.texteMuet }]}>{j.num}</Text>
+                  <Text style={[typo.corpsFort, { fontSize: 14, lineHeight: 18, color: plein ? p.encreSurCouleur : j.dansMois ? p.texte : p.texteMuet }]}>{j.num}</Text>
                 </View>
               </Pressable>
             );
@@ -94,15 +94,15 @@ export function CalendrierPeriode({ debut, fin, couleur, onChange }: { debut: st
 }
 
 const styles = StyleSheet.create({
-  carte: { borderRadius: rayon.bloc, padding: espace.e3, gap: 2 },
-  entete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
-  fleche: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  carte: { borderRadius: rayon.bloc, paddingHorizontal: espace.e3, paddingTop: espace.e2, paddingBottom: espace.e3, gap: 0 },
+  entete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 },
+  fleche: { width: 40, height: 36, alignItems: 'center', justifyContent: 'center' },
   rangee: { flexDirection: 'row' },
   lettre: { width: `${100 / 7}%`, textAlign: 'center', paddingBottom: 4 },
-  casePeriode: { width: `${100 / 7}%`, height: 44, justifyContent: 'center' },
-  fondJour: { height: 36, alignItems: 'center', justifyContent: 'center' },
+  casePeriode: { width: `${100 / 7}%`, height: 34, justifyContent: 'center' },
+  fondJour: { height: 30, alignItems: 'center', justifyContent: 'center' },
   arrondiGauche: { borderTopLeftRadius: 10, borderBottomLeftRadius: 10 },
   arrondiDroit: { borderTopRightRadius: 10, borderBottomRightRadius: 10 },
   arrondiTout: { borderRadius: 10 },
-  resume: { textAlign: 'center', marginTop: 6 },
+  resume: { textAlign: 'center', marginTop: 4 },
 });
