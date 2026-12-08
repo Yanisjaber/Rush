@@ -98,8 +98,6 @@ export function OngletRecordsVelo({ portee, annee, maintenant, sorties, poids, c
         </Bloc>
       )}
 
-      <CarteWattsKilo couleur={couleur} actif />
-
       <Bloc>
         {/* Le signal de la courbe : la puissance, puis ce que le serveur calcule depuis les streams (FC, cadence, couple, vitesse, VAM, descente). Le menu natif d'Apple, comme celui de l'année */}
         <View style={styles.entete}>
@@ -171,6 +169,8 @@ export function OngletRecordsVelo({ portee, annee, maintenant, sorties, poids, c
           onOuvrir={onOuvrir}
         />
       ) : null}
+
+      <CarteWattsKilo couleur={couleur} />
     </>
   );
 }

@@ -152,6 +152,8 @@ export default function RootLayout() {
             name="prevue"
             options={optionsEntete(palette, 'Séance prévue')}
           />
+          {/* Le suivi des watts par kilo : tableau année par année et courbe, ouvert par le widget de Bilan › Records */}
+          <Stack.Screen name="watts-kilo" options={optionsEntete(palette, 'Watts par kilo')} />
           {/* Les cycles d'entraînement : la liste, puis le formulaire pour en créer ou en modifier un */}
           <Stack.Screen name="cycles" options={optionsEntete(palette, 'Cycles')} />
           {/* Les écrans d'ajout du « + » du calendrier : un par type d'ajout, tous avec le même en-tête */}
