@@ -711,7 +711,12 @@ export default function Bilan() {
                   </Text>
                   <BarresEtiquetees
                     valeurs={rythmeTout.parMoisTout}
-                    etiquettes={rythmeTout.mois.map((m) => (m.mois === 0 ? String(m.annee) : null))}
+                    // Sous chaque janvier : l'année, en deux chiffres dès 7 ans (« '17 ») pour ne pas se toucher, et une sur deux au-delà de 12 ans
+                    etiquettes={rythmeTout.mois.map((m) => {
+                      const nb = rythmeTout.annees.length;
+                      if (m.mois !== 0 || (nb > 12 && (m.annee - rythmeTout.annees[0]) % 2 === 1)) return null;
+                      return nb > 6 ? `'${String(m.annee).slice(2)}` : String(m.annee);
+                    })}
                     couleur={p.texte}
                     repere={mesureS.moyenne ? totalMoyen(mesureSemaine) : rythmeTout.moyenneMois}
                     unite={uniteGraphe(mesureS)}
