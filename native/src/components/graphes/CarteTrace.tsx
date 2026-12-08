@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Polyline } from 'react-native-svg';
+import Svg, { Circle, G, Path, Polyline } from 'react-native-svg';
 import type { PointCarte, RegionCarte } from '@/data/calendrier/apercu-import';
+import { fleches as flechesDuTrace, reperesKm, type Zone } from '@/data/calendrier/carte-reperes';
 import { rayon } from '@/theme/couleurs';
-import { typo } from '@/theme/typo';
+import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 import { RepliSiErreur } from '@/components/ecrans/RepliSiErreur';
 import { useSchemaClair } from '@/theme/schema';
@@ -19,6 +20,8 @@ interface Props {
   plein?: boolean;
   /** Un point à montrer sur la trace (le curseur du profil d'altitude). */
   curseur?: PointCarte | null;
+  /** La distance réelle de la sortie (km) : les repères de kilomètre s'y calent (sinon, la longueur du tracé GPS). */
+  distanceKm?: number | null;
   /** Ce qui masque la carte en haut (en-tête) et en bas (feuille), en pixels : la trace est cadrée entière dans la zone libre. */
   marges?: { haut: number; bas: number };
 }
@@ -35,10 +38,20 @@ export function CarteTrace(props: Props) {
   );
 }
 
-function CarteNative({ trace, region, couleur, curseur, marges, plein }: Props) {
+function CarteNative({ trace, region, couleur, curseur, marges, plein, distanceKm }: Props) {
   const p = usePalette();
   const sombre = !useSchemaClair();
   const [cartes, setCartes] = useState<typeof import('react-native-maps') | null | false>(null);
+  const [zone, setZone] = useState<Zone | null>(null); // la zone visible : les flèches de sens n'apparaissent qu'en zoomant
+  const reperes = useMemo(() => reperesKm(trace, distanceKm), [trace, distanceKm]);
+  // L'étendue de la trace (en degrés) : tant que la carte montre à peu près toute la trace, pas de flèches ; elles viennent quand on zoome
+  const etendue = useMemo(() => {
+    const lats = trace.map((t) => t.latitude);
+    const lons = trace.map((t) => t.longitude);
+    return Math.max(Math.max(...lats) - Math.min(...lats), Math.max(...lons) - Math.min(...lons));
+  }, [trace]);
+  // Une flèche tous les ~50 points d'écran : le pas en mètres suit la hauteur de la carte visible
+  const fleches = useMemo(() => (zone && etendue > 0 && zone.latitudeDelta < etendue * 0.6 ? flechesDuTrace(trace, zone, (zone.latitudeDelta * 111320) / 16) : []), [trace, zone, etendue]);
   const carte = useRef<{ fitToCoordinates: (points: PointCarte[], options: { edgePadding: { top: number; right: number; bottom: number; left: number }; animated: boolean }) => void } | null>(null);
   // Cadre toute la trace dans la zone libre (sous l'en-tête, au-dessus de la feuille) : au chargement de la carte, puis quand la trace ou les marges changent
   const ajuster = () => {
@@ -66,6 +79,7 @@ function CarteNative({ trace, region, couleur, curseur, marges, plein }: Props) 
         carte.current = m as typeof carte.current;
       }}
       onMapReady={ajuster}
+      onRegionChangeComplete={(r) => setZone({ latitude: r.latitude, longitude: r.longitude, latitudeDelta: r.latitudeDelta, longitudeDelta: r.longitudeDelta })}
       style={StyleSheet.absoluteFill}
       initialRegion={region}
       userInterfaceStyle={sombre ? 'dark' : 'light'}
@@ -84,6 +98,25 @@ function CarteNative({ trace, region, couleur, curseur, marges, plein }: Props) 
       <Marker coordinate={trace[trace.length - 1]} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false} accessibilityLabel="Arrivée">
         {point(couleur)}
       </Marker>
+      {reperes.map((r, i) => (
+        <Marker key={`km${i}`} coordinate={r.point} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false} accessibilityLabel={`Repère ${r.texte}`}>
+          <View style={styles.plaque}>
+            <Text style={[typo.micro, styles.texteRepere]}>{r.texte}</Text>
+          </View>
+        </Marker>
+      ))}
+      {fleches.map((f) => (
+        // La clé suit la position et le cap : le marqueur n'est pas redessiné (tracksViewChanges), il faut donc un nouveau marqueur quand la flèche change
+        <Marker key={`fl${f.point.latitude},${f.point.longitude},${Math.round(f.cap)}`} coordinate={f.point} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false} accessible={false}>
+          <Svg width={22} height={22} viewBox="-11 -11 22 22">
+            {/* Une flèche fine, tournée selon le cap (Apple Plans ne tourne pas les marqueurs) : liseré sombre dessous pour rester lisible sur la trace */}
+            <G rotation={f.cap}>
+              <Path d="M0 7 V-6 M-5 -1 L0 -6 L5 -1" fill="none" stroke="#0b0c10" strokeWidth={4.2} strokeLinecap="round" strokeLinejoin="round" />
+              <Path d="M0 7 V-6 M-5 -1 L0 -6 L5 -1" fill="none" stroke="#fff" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" />
+            </G>
+          </Svg>
+        </Marker>
+      ))}
       {curseur ? (
         <Marker coordinate={curseur} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false} accessibilityLabel="Position sur le profil" zIndex={10}>
           <View style={[styles.curseur, { backgroundColor: p.texte, borderColor: couleur }]} />
@@ -127,4 +160,7 @@ const styles = StyleSheet.create({
   point: { width: 16, height: 16, borderRadius: 8, borderWidth: 3 },
   curseur: { width: 22, height: 22, borderRadius: 11, borderWidth: 5 },
   note: { position: 'absolute', left: 12, bottom: 8 },
+  // Le repère de kilomètre : une plaque sombre à fin liseré blanc (maquette 6 du 8 déc. 2026)
+  plaque: { backgroundColor: '#0b0c10', borderColor: '#fff', borderWidth: 1.2, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
+  texteRepere: { color: '#fff', fontFamily: police.texte600, fontSize: 11, lineHeight: 14, textTransform: 'none', letterSpacing: 0 },
 });
