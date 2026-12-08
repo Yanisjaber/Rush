@@ -21,6 +21,7 @@ function chargerNatif(): Natif | null {
   }
 }
 const NATIF = chargerNatif();
+const HAUTEUR = 32; // la hauteur d'un contrôle segmenté Apple
 
 export function OngletsIcones<T extends string>(props: PropsOngletsIcones<T>) {
   const p = usePalette();
@@ -30,9 +31,10 @@ export function OngletsIcones<T extends string>(props: PropsOngletsIcones<T>) {
   const { onglets, actuel, onChoisir, etiquette } = props;
   const rang = Math.max(0, onglets.findIndex((o) => o.cle === actuel));
   return (
-    <View accessibilityLabel={etiquette}>
-      {/* Le thème de l'app (clair ou sombre) s'impose au contrôle, pas celui du téléphone */}
-      <Host matchContents colorScheme={p.fond === clair.fond ? 'light' : 'dark'}>
+    <View accessibilityLabel={etiquette} style={{ height: HAUTEUR }}>
+      {/* Le thème de l'app (clair ou sombre) s'impose au contrôle, pas celui du téléphone. Seule la largeur suit le contenu : la hauteur est fixe, car SwiftUI la mesurait parfois à 0
+          (le menu disparaissait ou passait derrière les tuiles) après un retour sur l'écran ou un rechargement */}
+      <Host matchContents={{ horizontal: true, vertical: false }} style={{ height: HAUTEUR }} colorScheme={p.fond === clair.fond ? 'light' : 'dark'}>
         <Picker
           selection={rang}
           onSelectionChange={(i: number) => {
