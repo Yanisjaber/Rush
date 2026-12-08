@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { chargerAnnotations, chargerCycles, chargerPlanifiees, chargerSeancesPeriode, chargerSeriesPeriode } from '@/data/acces/api';
 import { assemblerDonnees, bornesGrille, type DonneesCalendrier } from '@/data/calendrier/calendrier';
 import { useAuth } from '@/stores/auth';
@@ -7,6 +8,9 @@ import { useVersionEcarts } from '@/stores/ecarts';
 import { useVersionCycles } from '@/stores/cycles';
 
 export type { DonneesCalendrier };
+
+// Retour sur l'onglet Calendrier : au-delà de ce délai depuis la dernière lecture, on relit en silence
+const DELAI_CALENDRIER_MS = 60_000;
 
 const vide: DonneesCalendrier = { seances: [], planifiees: [], objectifs: [], notes: [], repos: [], cycles: [], series: [] };
 
@@ -28,6 +32,7 @@ export function useDonneesCalendrier(annee: number, mois: number): {
   const [reel, setReel] = useState<{ cle: string; donnees: DonneesCalendrier; erreur: string } | null>(null);
   const [actualisation, setActualisation] = useState(false);
   const numeroRequete = useRef(0);
+  const chargeA = useRef<number | null>(null); // l'heure de la dernière lecture réussie à la base
   const dernier = useRef<{ cle: string; donnees: DonneesCalendrier } | null>(null); // les dernières données reçues, pour ne pas les perdre si un rechargement échoue
 
   const charger = useCallback(async () => {
@@ -39,12 +44,21 @@ export function useDonneesCalendrier(annee: number, mois: number): {
     const precedent = dernier.current?.cle === cle ? dernier.current.donnees : null;
     const { donnees, erreur } = assemblerDonnees(precedent, s, p, a, c, f);
     dernier.current = { cle, donnees };
+    chargeA.current = Date.now();
     setReel({ cle, donnees, erreur });
   }, [userId, debut, fin, cle, version]);
 
   useEffect(() => {
     void charger();
   }, [charger]);
+
+  // Retour sur l'onglet (depuis l'Accueil, le Bilan…) : une donnée modifiée hors de l'app (autre appareil, synchro Strava, base) n'apparaissait
+  // qu'au relancement. Si la dernière lecture date de plus d'une minute, on relit en silence ; premier chargement en cours : rien à faire.
+  useFocusEffect(
+    useCallback(() => {
+      if (userId && chargeA.current != null && Date.now() - chargeA.current > DELAI_CALENDRIER_MS) void charger();
+    }, [userId, charger]),
+  );
 
   const recharger = useCallback(async () => {
     setActualisation(true);
