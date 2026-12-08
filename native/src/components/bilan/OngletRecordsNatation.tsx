@@ -4,6 +4,7 @@ import { PodiumEfforts } from '@/components/bilan/PodiumEfforts';
 import { TuilesRecords } from '@/components/bilan/TuilesRecords';
 import { Bloc } from '@/components/feuilles/Bloc';
 import { CourbeEfforts, type AxeCourbe } from '@/components/graphes/CourbeEfforts';
+import { LectureEffort } from '@/components/graphes/LectureEffort';
 import { activitesAnnee, type ActiviteBilan } from '@/data/bilan/bilan';
 import { indexDureeProche, recordsBasiquesActivites } from '@/data/bilan/records';
 import { allureAxe, echelleAllure, texteDistance } from '@/data/bilan/records-course';
@@ -84,10 +85,11 @@ export function OngletRecordsNatation({ portee, toutes, annee, maintenant, onOuv
 
       {courbe.length ? (
         <Bloc>
-          <Text accessibilityRole="header" numberOfLines={1} style={[typo.titre3, { color: p.texte }]}>
+          {/* Même présentation que les Meilleurs efforts du vélo : le titre, la valeur en grand, puis la courbe */}
+          <Text accessibilityRole="header" numberOfLines={1} style={[typo.titre3, { color: p.texte }, styles.titre]}>
             Meilleurs efforts
           </Text>
-          <Text style={[typo.petit, styles.explication, { color: p.texteMuet }]}>Ta meilleure allure au 100 m sur une séance d'au moins cette distance.</Text>
+          {point && meilleur ? <LectureEffort nom={`${texteDistance(point.duree)} ou plus`} valeur={formater(meilleur.valeur)} couleur={couleur} /> : null}
           <CourbeEfforts
             courbe={courbe}
             autre={portee === 'annee' && autre.length ? autre : undefined}
@@ -107,7 +109,7 @@ export function OngletRecordsNatation({ portee, toutes, annee, maintenant, onOuv
           {point && meilleur ? (
             <View accessible accessibilityLabel={`${texteDistance(point.duree)} ou plus : ${formater(meilleur.valeur)}, ${meilleur.nom}, ${dateAnnee(meilleur.iso)}`} style={styles.lecture}>
               <Text numberOfLines={2} style={[typo.petit, { color: p.texteDoux, textAlign: 'center' }]}>
-                {meilleur.nom} · {dateAnnee(meilleur.iso)}
+                {dateAnnee(meilleur.iso)}
               </Text>
               {cmp ? (
                 <Text style={[typo.petit, { color: cmp.ok ? p.texte : p.texteMuet, textAlign: 'center' }]}>
@@ -128,6 +130,6 @@ export function OngletRecordsNatation({ portee, toutes, annee, maintenant, onOuv
 }
 
 const styles = StyleSheet.create({
-  explication: { marginBottom: 10 },
+  titre: { marginBottom: 8 },
   lecture: { alignItems: 'center', gap: 2, marginTop: 10 },
 });
