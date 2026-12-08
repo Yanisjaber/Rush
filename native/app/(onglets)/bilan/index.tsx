@@ -23,7 +23,7 @@ import { MenuMesure } from '@/components/menus/MenuMesure';
 import { CumulAnnees } from '@/components/graphes/CumulAnnees';
 import { IconeSport } from '@/components/ui/IconeSport';
 import { ObjectifSegments } from '@/components/graphes/ObjectifSegments';
-import { OngletsIcones } from '@/components/menus/OngletsIcones';
+import { OngletsBilan } from '@/components/menus/OngletsBilan';
 import { OngletsSegment } from '@/components/menus/OngletsSegment';
 import { TraitTirets } from '@/components/graphes/TraitTirets';
 import { FormeSaison as FormeSaisonGraphe } from '@/components/graphes/FormeSaison';
@@ -419,7 +419,7 @@ export default function Bilan() {
               }}
             />
           </View>
-          <OngletsIcones onglets={ONGLETS} actuel={onglet} onChoisir={setOnglet} etiquette="Parties du bilan" />
+          <OngletsBilan onglets={ONGLETS} actuel={onglet} onChoisir={setOnglet} etiquette="Parties du bilan" />
         </View>
 
         {chargement ? (
@@ -890,9 +890,9 @@ export default function Bilan() {
 }
 
 const styles = StyleSheet.create({
-  entete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  entete: { flexDirection: 'row', alignItems: 'center' },
   // La pastille de l'année est centrée entre le bord de la page (la marge de 16 pt est reprise) et les onglets à sa droite
-  zoneAnnee: { flex: 1, alignItems: 'center', marginLeft: -espace.e4 },
+  zoneAnnee: { alignItems: 'center', marginLeft: -espace.e4, marginRight: espace.e2 },
   anneeMasquee: { opacity: 0.3 },
   titreInvisible: { position: 'absolute', width: 1, height: 1, opacity: 0 },
   page: { flex: 1 },
