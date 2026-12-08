@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Bloc } from '@/components/feuilles/Bloc';
-import { CourbeEfforts, type AxeCourbe } from '@/components/graphes/CourbeEfforts';
+import { CourbeRecordsSortie } from '@/components/graphes/CourbeRecordsSortie';
 import { indexDureeProche, texteDuree } from '@/data/bilan/records';
-import { allureAxe, echelleAllure } from '@/data/bilan/records-course';
+import { allureAxe } from '@/data/bilan/records-course';
 import { texteRecordSimple } from '@/data/bilan/records-texte';
 import { effortsDeSortie } from '@/data/outils/efforts-sortie';
 import type { FluxBruts } from '@/data/outils/courbes-sortie';
 import { useCourbeCourse } from '@/hooks/useCourbeCourse';
 import { useRecordsVelo } from '@/hooks/useRecordsVelo';
-import { typo } from '@/theme/typo';
+import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // Les records de la sortie : la courbe de ses meilleurs efforts (la meilleure moyenne sur chaque durée), comme Bilan › Records, avec tes records de tous les temps en pointillés.
@@ -20,20 +20,14 @@ interface Props {
   /** Date de la sortie (AAAA-MM-JJ). */
   iso: string;
   couleur: string;
+  /** Le doigt est (ou n'est plus) sur la courbe : l'écran suspend le balayage des pages. */
+  onGlisse?: (actif: boolean) => void;
 }
 
-/** L'axe des durées de la course : de 1 min à 3 h. */
-const AXE_DUREE_COURSE: AxeCourbe = {
-  min: 60,
-  max: 10800,
-  reperes: [[60, '1 min'], [300, '5 min'], [600, '10 min'], [1200, '20 min'], [3600, '1 h'], [10800, '3 h']],
-  cles: [60, 300, 600, 1200, 3600],
-  texte: texteDuree,
-};
 /** La durée montrée au départ : 20 minutes (celle de ton niveau). */
 const DUREE_DEPART = 1200;
 
-export function RecordsSortie({ brut, famille, iso, couleur }: Props) {
+export function RecordsSortie({ brut, famille, iso, couleur, onGlisse }: Props) {
   const p = usePalette();
   const [choix, setChoix] = useState<number | null>(null);
   const annee = Number(iso.slice(0, 4)) || new Date().getFullYear();
@@ -55,36 +49,42 @@ export function RecordsSortie({ brut, famille, iso, couleur }: Props) {
   const estRecord = valeur != null && record != null && valeur >= record - 1e-6;
   const distanceFaite = point && valeur != null && course ? `${texteRecordSimple((valeur * point.duree) / 3600, 'km')} en ${texteDuree(point.duree)}` : null;
 
+  const pourcent = valeur != null && record != null && record > 0 ? Math.round((valeur / record) * 100) : null;
+  const grand = { fontFamily: police.titre800, fontSize: 30, lineHeight: 34, letterSpacing: -0.4 } as const;
+
   return (
     <Bloc titre="Records de la sortie">
-      <CourbeEfforts
-        courbe={courbe}
-        autre={toutTemps.some((x) => x.top.length) ? toutTemps : undefined}
-        formater={formater}
-        axe={course ? AXE_DUREE_COURSE : undefined}
-        formaterAxe={course ? allureAxe : undefined}
-        echelleY={course ? (echelleAllure([courbe, toutTemps]) ?? undefined) : undefined}
-        serre={false}
-        selection={indexChoisi >= 0 ? indexChoisi : null}
-        onSelection={(i) => setChoix(i == null ? null : (courbe[i]?.duree ?? null))}
-        couleur={couleur}
-        etiquette={`Meilleurs efforts de la sortie : ${courbe.map((x) => `${texteDuree(x.duree)} ${formater(x.top[0].valeur)}`).join(', ')}.`}
-      />
+      {/* La lecture, fixe au-dessus de la courbe : la durée touchée, la valeur de la sortie, ton record et le pourcentage (maquette 8) */}
       {point && valeur != null ? (
         <View accessible accessibilityLabel={`${texteDuree(point.duree)} : ${formater(valeur)}${record != null ? (estRecord ? ', ton record' : `, ton record ${formater(record)}`) : ''}`} style={styles.lecture}>
-          <Text style={[typo.petit, { color: p.texte, textAlign: 'center' }]}>
-            {`${texteDuree(point.duree)} : ${formater(valeur)}`}
-            {distanceFaite ? ` · ${distanceFaite}` : ''}
-          </Text>
+          <View style={{ flex: 1 }}>
+            <Text style={[typo.micro, { color: p.texteMuet }]}>{texteDuree(point.duree)}</Text>
+            <Text style={[grand, { color: couleur }]}>{formater(valeur)}</Text>
+            {distanceFaite ? <Text style={[typo.petit, { color: p.texteDoux }]}>{distanceFaite}</Text> : null}
+          </View>
           {record != null ? (
-            <Text style={[typo.petit, { color: estRecord ? p.texte : p.texteMuet, textAlign: 'center' }]}>{estRecord ? '✓ Ton record sur cette durée' : `Ton record : ${formater(record)}`}</Text>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={[typo.micro, { color: p.texteMuet }]}>{estRecord ? 'Record' : 'Ton record'}</Text>
+              <Text style={[typo.corpsFort, { color: p.texte }]}>{estRecord ? '✓ cette sortie' : `${formater(record)}${pourcent != null ? ` · ${pourcent} %` : ''}`}</Text>
+            </View>
           ) : null}
         </View>
       ) : null}
+      <CourbeRecordsSortie
+        courbe={courbe}
+        toutTemps={toutTemps}
+        course={course}
+        formaterAxe={allureAxe}
+        selection={indexChoisi >= 0 ? indexChoisi : null}
+        onSelection={(i) => setChoix(i == null ? null : (courbe[i]?.duree ?? null))}
+        couleur={couleur}
+        onGlisse={onGlisse}
+        etiquette={`Meilleurs efforts de la sortie : ${courbe.map((x) => `${texteDuree(x.duree)} ${formater(x.top[0].valeur)}`).join(', ')}.`}
+      />
     </Bloc>
   );
 }
 
 const styles = StyleSheet.create({
-  lecture: { alignItems: 'center', gap: 2, marginTop: 10 },
+  lecture: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, marginBottom: 6 },
 });

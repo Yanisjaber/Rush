@@ -205,14 +205,14 @@ export default function Seance() {
     ]);
 
   // Le tableau des chiffres (Effort, Cœur, Énergie…), les records et ce qui suit (journal de ski, notes, suppression) : page 2 de la plupart des sorties, page 3 de la muscu
-  const detailsSortie = (
+  const detailsSortie = (onGlisse?: (actif: boolean) => void) => (
       <PageDetailsSortie
         chiffres={chiffres}
         dejaVus={dejaVus}
         ecarte={(cle) => chiffreEcarte(seance, cle)}
         altitude={trace && trace.altitudeMin != null && trace.altitudeMax != null ? { min: trace.altitudeMin, max: trace.altitudeMax } : null}
         couleur={couleur}
-        records={familleSortie === 'course' || familleSortie === 'velo' ? <RecordsSortie brut={courbes?.brut} famille={familleSortie} iso={String(seance.start_date_local).slice(0, 10)} couleur={couleur} /> : undefined}
+        records={familleSortie === 'course' || familleSortie === 'velo' ? <RecordsSortie brut={courbes?.brut} famille={familleSortie} iso={String(seance.start_date_local).slice(0, 10)} couleur={couleur} onGlisse={onGlisse} /> : undefined}
       >
         {etapesSki && etapesSki.some((e) => e.type === 'descente') ? <JournalSki etapes={etapesSki} couleur={couleur} departMin={heureLue && heureLue !== '00:00' ? Number(heureLue.slice(0, 2)) * 60 + Number(heureLue.slice(3, 5)) : null} /> : null}
         {notes ? (
@@ -266,7 +266,7 @@ export default function Seance() {
         )}
         avecPageCourbes={!!courbes || mesuresZones.length > 0 || !!(tours && tours.length > 0)}
         // Muscu : la page 2 ne garde que les exercices ; « Effort, Cœur, Énergie… », les notes et la suppression sont sur la page 3, qui existe alors même sans courbes
-        tableau={familleSortie === 'muscu' ? detailsSortie : undefined}
+        tableau={familleSortie === 'muscu' ? detailsSortie() : undefined}
         nomPageCourbes={familleSortie === 'muscu' ? (courbes || mesuresZones.length > 0 ? 'Chiffres et courbes' : 'Chiffres') : undefined}
         repartitions={mesuresZones.length ? <RepartitionSortie mesures={mesuresZones} couleur={couleur} /> : undefined}
         graphesHaut={courbes ? (hauteur, onGlisse) => <GraphesSynchro courbes={courbes} km={seance.distance_km ?? null} rythme={familleAffichage(seance.sport) === 'velo' ? 'vitesse' : 'allure'} couleur={couleur} dureeS={seance.moving_time ?? null} hauteur={hauteur} bandes={bandesZones} onGlisse={onGlisse} /> : undefined}
@@ -275,7 +275,7 @@ export default function Seance() {
           <>
           {/* Muscu : le carnet de la séance (une carte par exercice) ouvre la page 2, avant le tableau des autres chiffres */}
           {familleSortie === 'muscu' ? <ExercicesMuscu series={force.series} chargement={force.chargement} erreur={force.erreur} couleur={couleur} historique={historiqueForce} idSeance={seance.id} isoSeance={String(seance.start_date_local).slice(0, 10)} edition={{ ajouter: force.ajouter, modifier: force.modifier, supprimer: force.supprimer }} /> : null}
-          {familleSortie === 'muscu' ? null : detailsSortie}
+          {familleSortie === 'muscu' ? null : detailsSortie(onGlisse)}
           </>
         )}
       />
