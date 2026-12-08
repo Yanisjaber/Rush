@@ -70,7 +70,6 @@ export function EtapesCompetition({ etapes, total, onChange }: { etapes: EtapeFo
       })}
       <View style={[styles.carteTotal, { backgroundColor: fondCarte(p) }]}>
         <ChampTemps etiquette="Temps cible total" valeur={total} onChange={(t) => onChange(etapes, t)} />
-        <Text style={[typo.petit, { color: p.texteDoux }]}>Il se met à jour dès que tu changes le temps d'une étape. Tu peux aussi le taper.</Text>
       </View>
     </View>
   );
@@ -82,5 +81,5 @@ const styles = StyleSheet.create({
   champs: { flexDirection: 'row', gap: espace.e2, alignItems: 'flex-end' },
   pastille: { width: 8, height: 8, borderRadius: 4 },
   transition: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: espace.e4, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderStyle: 'dashed' },
-  carteTotal: { borderRadius: rayon.bloc, padding: espace.e4, gap: espace.e3 },
+  carteTotal: { borderRadius: rayon.bloc, padding: espace.e4 },
 });
