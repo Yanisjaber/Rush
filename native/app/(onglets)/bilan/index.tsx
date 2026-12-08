@@ -153,10 +153,15 @@ export default function Bilan() {
   const { hrMax } = useReferences(); // la même FC max que le widget de l'accueil : sinon les deux ne diraient pas la même chose
 
   const toutes = useMemo(() => avecForce(brutes.map(normaliser), carnet.series), [brutes, carnet.series]);
-  const annees = useMemo(() => anneesDisponibles(toutes, maintenant), [toutes, maintenant]);
   // Le filtre global de sport concerne les chiffres, records et graphiques ; pas les objectifs annuels
   // (plusieurs sports cochés : « course+velo » garde les séances de chacun)
   const filtrees = useMemo(() => (filtre === 'tout' ? toutes : toutes.filter((a) => dansLeFiltre(a, filtre))), [toutes, filtre]);
+  // Le menu d'année ne propose que les années où le filtre a des séances (plus l'année en cours, et celle déjà choisie pour qu'elle reste cochée)
+  const annees = useMemo(() => {
+    const liste = new Set(anneesDisponibles(filtrees, maintenant));
+    if (!toutTemps) liste.add(anneeChoisie);
+    return [...liste].sort((a, b) => b - a);
+  }, [filtrees, maintenant, toutTemps, anneeChoisie]);
   // Plusieurs sports d'endurance cochés (natation, vélo, course) : le temps et les kilomètres se lisent discipline par discipline ;
   // avec de la muscu, de l'Hyrox ou un autre sport dans la sélection, on garde la lecture générale (comme sur « Tous »)
   const disciplines = useMemo(() => {
