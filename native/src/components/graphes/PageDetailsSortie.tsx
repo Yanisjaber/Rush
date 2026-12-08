@@ -47,8 +47,8 @@ export function PageDetailsSortie({ chiffres, ecarte, altitude, couleur, records
   // Quatre rubriques seulement (le temps écoulé va avec l'effort ; le rythme et le relief vont ensemble) : moins de titres, donc moins de hauteur
   const rubriques: { titre: string; lignes: Ligne[] }[] = [
     { titre: 'SORTIE', lignes: [...ligne('duree'), ...(tempsTotal ? [{ cle: 'ecoule', libelle: 'Temps écoulé', valeur: tempsTotal }] : []), ...ligne('distance'), ...ligne('denivele', 'Dénivelé +'), ...ligne('descendu', 'Dénivelé descendu'), ...ligne('descentes'), ...ligne('vmax', 'Vitesse max')] },
-    { titre: 'EFFORT', lignes: [...ligne('charge'), ...ligne('if', 'Intensité (IF)'), ...ligne('rpe', 'Effort ressenti'), ...ligne('type')] },
-    { titre: 'CŒUR', lignes: [...ligne('fc', 'FC moyenne'), ...chiffreNote('fc', 'FC max', 'bpm'), ...ligne('derive', 'Dérive'), ...ligne('ef', 'Efficacité P/FC'), ...ligne('trimp', 'TRIMP')] },
+    { titre: 'EFFORT', lignes: [...ligne('charge'), ...ligne('if', 'Intensité (IF)'), ...ligne('pol'), ...ligne('rpe', 'Effort ressenti'), ...ligne('type')] },
+    { titre: 'CŒUR', lignes: [...ligne('fc', 'FC moyenne'), ...chiffreNote('fc', 'FC max', 'bpm'), ...ligne('derive', 'Dérive'), ...ligne('ef', 'Efficacité P/FC'), ...ligne('trimp', 'TRIMP'), ...ligne('rc')] },
     {
       titre: 'RYTHME ET RELIEF',
       lignes: [
@@ -59,7 +59,7 @@ export function PageDetailsSortie({ chiffres, ecarte, altitude, couleur, records
         ...ligne('temperature'),
       ],
     },
-    { titre: 'ÉNERGIE', lignes: [...ligne('watts', 'Puiss. moyenne'), ...chiffreNote('watts', 'Puiss. normalisée', 'W'), ...ligne('pmax', 'Puiss. max'), ...ligne('energie', 'Travail'), ...ligne('kjftp', 'Dont > FTP'), ...ligne('calories'), ...ligne('cho')] },
+    { titre: 'ÉNERGIE', lignes: [...ligne('watts', 'Puiss. moyenne'), ...chiffreNote('watts', 'Puiss. normalisée', 'W'), ...ligne('pmax', 'Puiss. max'), ...ligne('vi'), ...ligne('eftp'), ...ligne('cp'), ...ligne('energie', 'Travail'), ...ligne('kjftp', 'Dont > FTP'), ...ligne('calories'), ...ligne('cho')] },
   ].filter((r) => r.lignes.length > 0);
   const rpe = parCle('rpe');
   // Les titres de rubrique dans la couleur du sport. En thème clair la couleur seule manque de contraste en petit texte (voir IDENTITE.md) :

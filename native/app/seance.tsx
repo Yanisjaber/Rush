@@ -119,6 +119,13 @@ export default function Seance() {
     // Pas de CHO en course : la formule du serveur suppose 1 kJ de travail = 1 kcal (vrai à vélo) et surestime beaucoup en course, où la puissance est estimée
     ...(aPuissance && familleAffichage(seance.sport) === 'velo' && mesure('cho_g') ? [{ cle: 'cho', libelle: 'CHO estimé', valeur: String(Math.round(mesure('cho_g')!)), unite: 'g' }] : []),
     ...(aPuissance && travailFtp != null ? [{ cle: 'kjftp', libelle: 'Travail > FTP', valeur: formatKm(travailFtp, 1), unite: 'kJ' }] : []),
+    // Calculés par le serveur sur les flux complets : la FTP estimée d'après cette sortie, la puissance critique, la récupération cardiaque (baisse de FC une minute après l'effort),
+    // la répartition de l'effort entre les zones (Pyramidal, Polarisé, Seuil, Endurance) ; et l'indice de variabilité (puissance normalisée ÷ moyenne : 1,00 = effort régulier)
+    ...(aPuissance && mesure('eftp') ? [{ cle: 'eftp', libelle: 'eFTP', valeur: String(Math.round(mesure('eftp')!)), unite: 'W' }] : []),
+    ...(aPuissance && mesure('cp') ? [{ cle: 'cp', libelle: 'CP', valeur: String(Math.round(mesure('cp')!)), unite: 'W' }] : []),
+    ...(aPuissance && nP && Number(seance.avg_watts) > 0 ? [{ cle: 'vi', libelle: 'VI', valeur: formatKm(nP / Number(seance.avg_watts), 2) }] : []),
+    ...(mesure('hrrc') ? [{ cle: 'rc', libelle: 'Récup. cardiaque', valeur: String(Math.round(mesure('hrrc')!)), unite: 'bpm' }] : []),
+    ...(typeof m.pol_class === 'string' && m.pol_class ? [{ cle: 'pol', libelle: 'Polarisation', valeur: m.pol_class }] : []),
   ];
   const chiffres = [...chiffresBase, ...supplements];
 
