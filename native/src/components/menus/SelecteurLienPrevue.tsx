@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bouton } from '@/components/ui/Bouton';
 import type { LienPrevue } from '@/hooks/useLienPrevue';
@@ -9,7 +10,7 @@ import { police, typo } from '@/theme/typo';
 import { usePalette } from '@/theme/usePalette';
 
 // La pastille « Lien » de l'écran de modification d'une sortie (maquette 4 du 8 déc. 2026) et la feuille qui s'ouvre dessous : les séances prévues du même sport à 7 jours près.
-// iOS pose déjà la pastille dans une capsule de verre : sans fond ni contour à nous quand rien n'est lié. « Lien » tant qu'aucune séance prévue n'est reliée, de la couleur du sport « Liée » quand il y en a une. La séance déjà reliée (même par l'app toute seule) est cochée à l'ouverture.
+// iOS pose déjà la pastille dans une capsule de verre : sans fond ni contour à nous quand rien n'est lié. un chaînon (maquette 4 + icône choisie par Yanis le 8 déc.) ; il se remplit de la couleur du sport quand une séance prévue est reliée. La séance déjà reliée (même par l'app toute seule) est cochée à l'ouverture.
 export function SelecteurLienPrevue({ lien, couleur }: { lien: LienPrevue; couleur: string }) {
   const p = usePalette();
   const bas = useSafeAreaInsets().bottom;
@@ -27,7 +28,11 @@ export function SelecteurLienPrevue({ lien, couleur }: { lien: LienPrevue; coule
         accessibilityLabel={liee ? 'Séance prévue liée. Changer' : 'Lier à une séance prévue'}
         style={[styles.pastille, liee ? { backgroundColor: couleur } : null]}
       >
-        <Text style={[typo.petit, { color: liee ? p.encreSurCouleur : p.texte, fontFamily: police.texte600 }]}>{liee ? '✓ Liée' : 'Lien'}</Text>
+        {/* Le chaînon : noir quand rien n'est lié, blanc sur la couleur du sport quand une séance est liée */}
+        <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke={liee ? p.encreSurCouleur : p.texte} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke={liee ? p.encreSurCouleur : p.texte} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
       </Pressable>
       <Modal visible={ouvert} transparent animationType="fade" onRequestClose={() => setOuvert(false)}>
         <Pressable accessibilityLabel="Fermer" accessibilityRole="button" onPress={() => setOuvert(false)} style={styles.fond} />
@@ -77,7 +82,7 @@ export function SelecteurLienPrevue({ lien, couleur }: { lien: LienPrevue; coule
 }
 
 const styles = StyleSheet.create({
-  pastille: { height: 36, minWidth: 64, paddingHorizontal: 14, borderRadius: rayon.rond, alignItems: 'center', justifyContent: 'center' },
+  pastille: { width: 36, height: 36, borderRadius: rayon.rond, alignItems: 'center', justifyContent: 'center' },
   fond: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.45)' },
   feuille: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: 1, borderTopLeftRadius: rayon.bloc, borderTopRightRadius: rayon.bloc, padding: 16, gap: 10 },
   poignee: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2 },
