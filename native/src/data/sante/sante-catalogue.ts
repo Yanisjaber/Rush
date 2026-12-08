@@ -36,6 +36,7 @@ export const FAMILLES: Record<FamilleMesure, string> = {
 };
 
 const test = (cle: string, nom: string, unite: string, min: number, max: number, pas: number, sens: SensMesure): DefMesure => ({ cle, nom, famille: 'test', type: 'nombre', unite, min, max, pas, sens });
+const appareil = (cle: string, nom: string, unite: string, min: number, max: number, pas: number, sens: SensMesure): DefMesure => ({ cle, nom, famille: 'appareil', type: 'nombre', unite, min, max, pas, sens });
 const echelle = (cle: string, nom: string, sens: SensMesure, libelles: string[], aide: string): DefMesure => ({ cle, nom, famille: 'ressenti', type: 'echelle', min: 1, max: 5, pas: 1, sens, libelles, aide });
 
 export const MESURES: Record<string, DefMesure> = Object.fromEntries(
@@ -85,6 +86,21 @@ export const MESURES: Record<string, DefMesure> = Object.fromEntries(
       { cle: 'hrv_nuit_ms', nom: 'HRV de nuit (SDNN)', famille: 'appareil', type: 'nombre', unite: 'ms', min: 1, max: 400, pas: 0.1, sens: 'haut_mieux', aide: "Apple mesure la SDNN, pas la RMSSD des autres montres : les deux ne se comparent pas." },
       { cle: 'fc_repos_bpm', nom: 'FC de repos', famille: 'appareil', type: 'nombre', unite: 'bpm', min: 25, max: 130, pas: 1, sens: 'bas_mieux' },
       { cle: 'vo2max_appareil', nom: 'VO2max estimée par la montre', famille: 'appareil', type: 'nombre', unite: 'ml/kg/min', min: 10, max: 100, pas: 0.1, sens: 'haut_mieux' },
+      // Importées d'Apple Santé, une valeur par jour (voir data/sante/apple-jours.ts)
+      appareil('pas_jour', 'Pas', 'pas', 0, 200000, 1, 'haut_mieux'),
+      appareil('distance_marche_km', 'Distance à pied (marche et course)', 'km', 0, 300, 0.01, 'haut_mieux'),
+      appareil('etages_jour', 'Étages montés', 'étages', 0, 2000, 1, 'haut_mieux'),
+      appareil('energie_active_kcal', 'Énergie active', 'kcal', 0, 20000, 1, 'haut_mieux'),
+      appareil('energie_repos_kcal', 'Énergie au repos', 'kcal', 0, 10000, 1, 'neutre'),
+      appareil('exercice_min', "Minutes d'exercice", 'min', 0, 1440, 1, 'haut_mieux'),
+      appareil('lumiere_jour_min', 'Temps à la lumière du jour', 'min', 0, 1440, 1, 'haut_mieux'),
+      appareil('fc_moy_jour', 'FC moyenne du jour', 'bpm', 25, 220, 1, 'neutre'),
+      appareil('fc_min_jour', 'FC minimale du jour', 'bpm', 20, 200, 1, 'bas_mieux'),
+      appareil('fc_max_jour', 'FC maximale du jour', 'bpm', 40, 260, 1, 'neutre'),
+      appareil('fc_marche_bpm', 'FC moyenne en marchant', 'bpm', 40, 220, 1, 'bas_mieux'),
+      appareil('recup_fc_1min', 'Récupération cardiaque à 1 min', 'bpm', 0, 120, 1, 'haut_mieux'),
+      appareil('temp_poignet_c', 'Température du poignet pendant le sommeil', '°C', 20, 45, 0.01, 'neutre'),
+      appareil('masse_maigre_kg', 'Masse maigre', 'kg', 5, 150, 0.1, 'neutre'),
 
       // Tests physiques (page Profil › évaluation) : une valeur par test, datée ; la plus récente compte
       test('test_vo2max', 'VO2max (labo ou montre)', 'ml/kg/min', 20, 100, 0.1, 'haut_mieux'),

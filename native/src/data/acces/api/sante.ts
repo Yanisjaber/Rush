@@ -1,5 +1,6 @@
 import { dateIsoLocale } from '../../outils/format';
 import { sb } from '../supabase';
+import { MESURES_VOLUMINEUSES } from '../../sante/apple-jours';
 import { valeurValide, type LigneMesure } from '../../sante/sante-catalogue';
 import type { Nuit } from '../../types';
 import { resultat, type Reponse, type Resultat } from './commun';
@@ -40,6 +41,8 @@ export async function chargerMesuresSante(userId: string, jours = 120): Promise<
     .select('date,metric,value,source')
     .eq('user_id', userId)
     .gte('date', dateIsoLocale(depuis))
+    // Les totaux de chaque jour (pas, FC du jour…) font ~15 lignes par jour : ils ne passent pas par ici, ils noieraient les 8 000 lignes utiles
+    .not('metric', 'in', `(${MESURES_VOLUMINEUSES.join(',')})`)
     .order('date', { ascending: false })
     .limit(8000);
   return resultat<LigneMesure[]>(r, 'Impossible de charger tes données de santé.');
