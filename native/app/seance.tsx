@@ -126,6 +126,9 @@ export default function Seance() {
     ...(aPuissance && nP && Number(seance.avg_watts) > 0 ? [{ cle: 'vi', libelle: 'VI', valeur: formatKm(nP / Number(seance.avg_watts), 2) }] : []),
     ...(mesure('hrrc') ? [{ cle: 'rc', libelle: 'Récup. cardiaque', valeur: String(Math.round(mesure('hrrc')!)), unite: 'bpm' }] : []),
     ...(typeof m.pol_class === 'string' && m.pol_class ? [{ cle: 'pol', libelle: 'Polarisation', valeur: m.pol_class }] : []),
+    // L'indice de polarisation peut être nul ou négatif : on le lit sans passer par `mesure` (qui ne garde que les valeurs positives). W′ est en joules dans la base.
+    ...(typeof m.pol_index === 'number' && Number.isFinite(m.pol_index) ? [{ cle: 'polindice', libelle: 'Indice de polarisation', valeur: formatKm(m.pol_index, 2) }] : []),
+    ...(aPuissance && mesure('w_prime') ? [{ cle: 'wprime', libelle: 'W′', valeur: formatKm(mesure('w_prime')! / 1000, 1), unite: 'kJ' }] : []),
   ];
   const chiffres = [...chiffresBase, ...supplements];
 
