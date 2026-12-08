@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { chargerPlanifiees, chargerPrevue } from '@/data/acces/api';
 import { choisirPrevue } from '@/data/calendrier/analyse/plan';
 import type { PrevueAnalyse } from '@/data/calendrier/analyse/plan';
+import { dateDepuisJour, jourDepuisDate } from '@/data/outils/heure';
 import { useAuth } from '@/stores/auth';
 import type { Seance } from '@/data/types';
 
@@ -21,8 +22,17 @@ export function usePrevueLiee(seance: Seance | null): { prevue: PrevueAnalyse | 
     if (!userId) return setEtat({ prevue: null, chargee: true });
     let annule = false;
     void (async () => {
-      const liste = await chargerPlanifiees(userId, jour, jour);
-      const choisie = liste.data ? choisirPrevue({ sport, start_date_local: `${jour}T12:00:00`, moving_time: duree }, liste.data) : null;
+      // Une fenêtre de 3 jours de chaque côté : le lien choisi à la main peut viser une prévue d'un autre jour
+      const decale = (n: number) => {
+        const d = dateDepuisJour(jour);
+        d.setDate(d.getDate() + n);
+        return jourDepuisDate(d);
+      };
+      const liste = await chargerPlanifiees(userId, decale(-3), decale(3));
+      // 1. le lien choisi à la main ; 2. sinon le rapprochement automatique du jour, sans les prévues mises sur « aucune » ni prises par une autre sortie
+      const main = liste.data?.find((p) => p.activite_liee_id === id) ?? null;
+      const auto = liste.data ? choisirPrevue({ sport, start_date_local: `${jour}T12:00:00`, moving_time: duree }, liste.data.filter((p) => !p.liee_aucune && !p.activite_liee_id)) : null;
+      const choisie = main ?? auto;
       // La liste ne contient pas toujours la structure complète : on relit la séance choisie en entier
       const complete = choisie ? await chargerPrevue(userId, choisie.id) : null;
       if (annule) return;

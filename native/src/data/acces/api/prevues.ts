@@ -101,3 +101,12 @@ export async function chargerModeles(userId: string): Promise<Resultat<Modele[]>
   const r = await sb.from('activity_template').select(COLONNES_MODELE).eq('user_id', userId).order('name', { ascending: true }).limit(500);
   return resultat(r, 'Impossible de charger tes modèles.');
 }
+
+/** Écrit le lien d'une séance prévue avec une activité faite (choisi à la main) : voir data/calendrier/lien-prevue-faite.ts. Ne touche à rien d'autre. */
+export async function majLienPrevue(userId: string, id: string, lien: { activite_liee_id: string | null; liee_aucune: boolean }): Promise<{ erreur: string }> {
+  if (!UUID.test(String(id))) return { erreur: 'Séance introuvable.' };
+  if (lien.activite_liee_id != null && !UUID.test(String(lien.activite_liee_id))) return { erreur: 'Activité introuvable.' };
+  const r = await sb.from('activity_planned').update({ activite_liee_id: lien.activite_liee_id, liee_aucune: lien.liee_aucune }).eq('user_id', userId).eq('id', id).select('id').maybeSingle();
+  const res = resultat<{ id: string } | null>(r, 'Impossible de relier cette séance.');
+  return { erreur: res.erreur || (res.data ? '' : 'Séance introuvable.') };
+}

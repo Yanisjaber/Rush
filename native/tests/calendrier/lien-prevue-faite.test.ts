@@ -61,3 +61,46 @@ test('lien : sans durée prévue, la distance départage', () => {
   const l = relierPrevuesEtFaites(prevues, [faite('petit', '2026-11-07', 'Run', 40, 5), faite('juste', '2026-11-07', 'Run', 40, 9.8)]);
   assert.equal(l.parPrevue.get('p'), 'juste');
 });
+
+import { changementsLien, choixLien, LIEN_AUCUNE, LIEN_AUTO, prevuesProches } from '../../src/data/calendrier/lien-prevue-faite.ts';
+
+test('choix : les prévues proches (3 jours, sans compétition ni lien avec une autre sortie)', () => {
+  const s = faite('f', '2026-12-06', 'Run', 45);
+  const liste = [
+    prevue('veille', '2026-12-05', 'Run', 50),
+    prevue('loin', '2026-12-01', 'Run', 50),
+    prevue('course', '2026-12-06', 'Run', 60, { category: 'competition' }),
+    prevue('prise', '2026-12-06', 'Run', 60, { activite_liee_id: 'autre' }),
+    prevue('memejour', '2026-12-06', 'Ride', 60),
+    prevue('memejourcourse', '2026-12-06', 'Run', 60),
+  ];
+  assert.deepEqual(prevuesProches(liste, s).map((p) => p.id), ['memejourcourse', 'memejour', 'veille']);
+});
+
+test('choix : auto par défaut, « aucune » quand toutes les prévues du jour le disent, le lien à la main sinon', () => {
+  const s = faite('f', '2026-12-06', 'Run', 45);
+  assert.equal(choixLien([prevue('p', '2026-12-06', 'Run', 45)], s), LIEN_AUTO);
+  assert.equal(choixLien([prevue('p', '2026-12-06', 'Run', 45, { liee_aucune: true })], s), LIEN_AUCUNE);
+  assert.equal(choixLien([prevue('p', '2026-12-05', 'Run', 45, { activite_liee_id: 'f' })], s), 'p');
+  assert.equal(choixLien([], s), LIEN_AUTO);
+});
+
+test('choix : relier à une prévue d\'un autre jour écrit le lien ; changer de prévue défait l\'ancien en premier', () => {
+  const s = faite('f', '2026-12-06', 'Run', 45);
+  const liste = [prevue('a', '2026-12-05', 'Run', 50, { activite_liee_id: 'f' }), prevue('b', '2026-12-07', 'Run', 40)];
+  assert.deepEqual(changementsLien(liste, s, 'b'), [
+    { id: 'a', activite_liee_id: null, liee_aucune: false },
+    { id: 'b', activite_liee_id: 'f', liee_aucune: false },
+  ]);
+  // rien ne change : aucun écrit
+  assert.deepEqual(changementsLien(liste, s, 'a'), []);
+});
+
+test('choix : « aucune » marque les prévues du jour, « auto » les rend au rapprochement automatique', () => {
+  const s = faite('f', '2026-12-06', 'Run', 45);
+  const liste = [prevue('p', '2026-12-06', 'Run', 45), prevue('autre', '2026-12-06', 'Ride', 45)];
+  assert.deepEqual(changementsLien(liste, s, LIEN_AUCUNE), [{ id: 'p', activite_liee_id: null, liee_aucune: true }]);
+  const marquees = [prevue('p', '2026-12-06', 'Run', 45, { liee_aucune: true })];
+  assert.deepEqual(changementsLien(marquees, s, LIEN_AUTO), [{ id: 'p', activite_liee_id: null, liee_aucune: false }]);
+  assert.deepEqual(changementsLien([prevue('p', '2026-12-06', 'Run', 45)], s, LIEN_AUTO), []);
+});

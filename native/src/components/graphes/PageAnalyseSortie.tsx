@@ -19,7 +19,8 @@ export function PageAnalyseSortie({ couleur, analyse, nomPlan }: Props) {
     <>
       <View style={{ gap: 2 }}>
         <Text style={[typo.micro, { color: p.texteDoux }]}>ANALYSE</Text>
-        <Text style={[typo.petit, { color: p.texteMuet }]}>{nomPlan ? `Jugée contre ta séance prévue : ${nomPlan}` : 'Aucune séance prévue reliée à cette sortie'}</Text>
+        {/* Sans séance prévue reliée, rien à dire : le lien se règle dans la modification de la sortie (le crayon) */}
+        {nomPlan ? <Text style={[typo.petit, { color: p.texteMuet }]}>{`Jugée contre ta séance prévue : ${nomPlan}`}</Text> : null}
       </View>
 
       {analyse.compteRendu ? (

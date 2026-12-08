@@ -61,3 +61,67 @@ export function relierPrevuesEtFaites(prevues: PrevueAvecLien[], seances: Seance
   }
   return { parPrevue, parFaite };
 }
+
+// --- Choisir le lien à la main, depuis l'écran de modification d'une sortie ---------------------------------------------------------------
+// Le choix s'écrit sur les séances prévues (colonnes activite_liee_id et liee_aucune) :
+//   'auto'   : l'app relie toute seule (même jour, même sport) ;
+//   'aucune' : aucune séance prévue ne correspond à cette sortie ;
+//   un id    : la séance prévue choisie à la main.
+export type ChoixLien = string;
+export const LIEN_AUTO = 'auto';
+export const LIEN_AUCUNE = 'aucune';
+
+/** Une séance prévue modifiée par le choix : ses deux colonnes de lien après le choix. */
+export interface ChangementLien {
+  id: string;
+  activite_liee_id: string | null;
+  liee_aucune: boolean;
+}
+
+const SEMAINE_JOURS = 3;
+const enMs = (iso: string): number => new Date(`${jourDe(iso)}T12:00:00`).getTime();
+
+/** Les séances prévues (pas les compétitions) à moins de 3 jours de la sortie, sans lien avec une autre sortie : les plus proches en date d'abord, le même sport avant les autres. */
+export function prevuesProches(prevues: PrevueAvecLien[], seance: Pick<Seance, 'id' | 'sport' | 'start_date_local'>, jours = SEMAINE_JOURS): PrevueAvecLien[] {
+  const centre = enMs(seance.start_date_local);
+  const famille = familleSport(seance.sport);
+  const ecartJours = (p: PrevueAvecLien) => Math.abs(enMs(p.date) - centre) / 86400000;
+  return prevues
+    .filter((p) => p.category !== 'competition' && ecartJours(p) <= jours + 0.01 && (!p.activite_liee_id || p.activite_liee_id === seance.id))
+    .sort((a, b) => ecartJours(a) - ecartJours(b) || Number(familleSport(b.sport) === famille) - Number(familleSport(a.sport) === famille));
+}
+
+// Les séances prévues du même jour et du même sport que la sortie (celles que l'app relierait toute seule), hors celles déjà prises par une autre sortie
+const memeJourMemeSport = (prevues: PrevueAvecLien[], seance: Pick<Seance, 'id' | 'sport' | 'start_date_local'>): PrevueAvecLien[] =>
+  prevues.filter((p) => p.category !== 'competition' && jourDe(p.date) === jourDe(seance.start_date_local) && familleSport(p.sport) === familleSport(seance.sport) && (!p.activite_liee_id || p.activite_liee_id === seance.id));
+
+/** Le choix actuel pour cette sortie : une séance prévue reliée à la main, « aucune », ou « auto ». */
+export function choixLien(prevues: PrevueAvecLien[], seance: Pick<Seance, 'id' | 'sport' | 'start_date_local'>): ChoixLien {
+  const main = prevues.find((p) => p.activite_liee_id === seance.id);
+  if (main) return main.id;
+  const memes = memeJourMemeSport(prevues, seance);
+  return memes.length > 0 && memes.every((p) => p.liee_aucune) ? LIEN_AUCUNE : LIEN_AUTO;
+}
+
+/** Ce qu'il faut écrire pour passer au choix demandé : seulement les séances prévues dont une colonne change. */
+export function changementsLien(prevues: PrevueAvecLien[], seance: Pick<Seance, 'id' | 'sport' | 'start_date_local'>, choix: ChoixLien): ChangementLien[] {
+  const voulu = new Map<string, { activite_liee_id: string | null; liee_aucune: boolean }>();
+  // Tout lien à la main vers cette sortie disparaît d'abord (sauf celui qu'on choisit)
+  for (const p of prevues) if (p.activite_liee_id === seance.id) voulu.set(p.id, { activite_liee_id: null, liee_aucune: false });
+  for (const p of memeJourMemeSport(prevues, seance)) {
+    if (choix === LIEN_AUCUNE) voulu.set(p.id, { activite_liee_id: null, liee_aucune: true });
+    else if (choix === LIEN_AUTO) voulu.set(p.id, { activite_liee_id: null, liee_aucune: false });
+  }
+  if (choix !== LIEN_AUCUNE && choix !== LIEN_AUTO) {
+    const cible = prevues.find((p) => p.id === choix);
+    if (cible) voulu.set(cible.id, { activite_liee_id: seance.id, liee_aucune: false });
+  }
+  const changes: ChangementLien[] = [];
+  for (const [id, v] of voulu) {
+    const avant = prevues.find((p) => p.id === id);
+    if (avant && (avant.activite_liee_id ?? null) === v.activite_liee_id && Boolean(avant.liee_aucune) === v.liee_aucune) continue;
+    changes.push({ id, ...v });
+  }
+  // On défait les liens avant d'en poser un (un index unique : une sortie ne va qu'avec une seule prévue)
+  return changes.sort((a, b) => Number(b.activite_liee_id === null) - Number(a.activite_liee_id === null));
+}
