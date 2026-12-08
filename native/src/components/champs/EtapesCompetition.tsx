@@ -28,7 +28,7 @@ export function EtapesCompetition({ etapes, onChange }: { etapes: EtapeForm[]; o
                 <View style={[styles.pastille, { backgroundColor: p.sportNeutre }]} />
                 <Text style={[typo.petit, { color: p.texteDoux }]}>{nom}</Text>
               </View>
-              <ChampTemps compact etiquette={nom} valeur={{ heures: e.heures, minutes: e.minutes, secondes: e.secondes }} onChange={(t) => change(i, t)} />
+              <ChampTemps compact sansHeures etiquette={nom} valeur={{ heures: e.heures, minutes: e.minutes, secondes: e.secondes }} onChange={(t) => change(i, t)} />
             </View>
           );
         }
@@ -41,16 +41,22 @@ export function EtapesCompetition({ etapes, onChange }: { etapes: EtapeForm[]; o
               <View style={[styles.pastille, { backgroundColor: couleurSportType(p, sport) }]} />
               <Text style={[typo.micro, { color: p.texteDoux }]}>{(nom + numero).toUpperCase()}</Text>
             </View>
-            <ChampTexte
-              sur="surface"
-              etiquette={metres ? 'Distance (m)' : 'Distance (km)'}
-              value={e.distance}
-              onChangeText={(t) => change(i, { distance: t })}
-              keyboardType="decimal-pad"
-              maxLength={7}
-              accessibilityLabel={`${nom}${numero}, distance en ${metres ? 'mètres' : 'kilomètres'}`}
-            />
-            <ChampTemps etiquette="Temps cible" valeur={{ heures: e.heures, minutes: e.minutes, secondes: e.secondes }} onChange={(t) => change(i, t)} />
+            <View style={styles.champs}>
+              <View style={{ flex: 1 }}>
+                <ChampTexte
+                  sur="surface"
+                  etiquette={metres ? 'Distance (m)' : 'Distance (km)'}
+                  value={e.distance}
+                  onChangeText={(t) => change(i, { distance: t })}
+                  keyboardType="decimal-pad"
+                  maxLength={7}
+                  accessibilityLabel={`${nom}${numero}, distance en ${metres ? 'mètres' : 'kilomètres'}`}
+                />
+              </View>
+              <View style={{ flexShrink: 0 }}>
+                <ChampTemps etiquette="Temps cible" valeur={{ heures: e.heures, minutes: e.minutes, secondes: e.secondes }} onChange={(t) => change(i, t)} />
+              </View>
+            </View>
             {allure ? (
               <Text accessibilityLabel={`${allure.libelle} ${allure.valeur}`} style={[typo.corps, { color: p.texteDoux }]}>
                 {allure.libelle} <Text style={{ fontFamily: police.texte600, color: p.texte }}>{allure.valeur}</Text>
@@ -73,6 +79,7 @@ export function EtapesCompetition({ etapes, onChange }: { etapes: EtapeForm[]; o
 const styles = StyleSheet.create({
   carte: { borderRadius: rayon.bloc, padding: espace.e4, gap: espace.e3 },
   titre: { flexDirection: 'row', alignItems: 'center', gap: espace.e2 },
+  champs: { flexDirection: 'row', gap: espace.e2, alignItems: 'flex-end' },
   pastille: { width: 8, height: 8, borderRadius: 4 },
   transition: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: espace.e4, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderStyle: 'dashed' },
   total: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: espace.e4 },

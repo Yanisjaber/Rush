@@ -11,8 +11,8 @@ export interface ValeurTemps {
 }
 
 // Un temps en trois cases dans une seule pastille : « [ 1 ] h [ 12 ] min [ 30 ] s ». Clavier numérique ; au-delà de 59, minutes et secondes sont ramenées à 59.
-// `compact` : sans étiquette au-dessus et plus bas, pour une ligne (les transitions).
-export function ChampTemps({ etiquette, valeur, onChange, compact = false }: { etiquette: string; valeur: ValeurTemps; onChange: (suite: ValeurTemps) => void; compact?: boolean }) {
+// `compact` : sans étiquette au-dessus et plus bas, pour une ligne (les transitions). `sansHeures` : seulement minutes et secondes.
+export function ChampTemps({ etiquette, valeur, onChange, compact = false, sansHeures = false }: { etiquette: string; valeur: ValeurTemps; onChange: (suite: ValeurTemps) => void; compact?: boolean; sansHeures?: boolean }) {
   const p = usePalette();
   const [actif, setActif] = useState(false);
   const chiffres = (t: string, max59 = false) => {
@@ -40,7 +40,7 @@ export function ChampTemps({ etiquette, valeur, onChange, compact = false }: { e
     <View style={{ gap: 6 }}>
       {compact ? null : <Text style={[typo.petit, styles.etiquette, { color: p.texteDoux }]}>{etiquette}</Text>}
       <View style={[styles.champ, { height: compact ? 40 : 48, backgroundColor: p.surface2, borderColor: actif ? p.texte : 'transparent' }]}>
-        {case_('heures', 'h', false, '0')}
+        {sansHeures ? null : case_('heures', 'h', false, '0')}
         {case_('minutes', 'min', true, '00')}
         {case_('secondes', 's', true, '00')}
       </View>
