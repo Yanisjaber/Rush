@@ -4,6 +4,7 @@ import { PodiumEfforts } from '@/components/bilan/PodiumEfforts';
 import { TuilesRecords } from '@/components/bilan/TuilesRecords';
 import { Bloc } from '@/components/feuilles/Bloc';
 import { CourbeEfforts, type AxeCourbe } from '@/components/graphes/CourbeEfforts';
+import { LectureEffort } from '@/components/graphes/LectureEffort';
 import { MenuMesure } from '@/components/menus/MenuMesure';
 import { activitesAnnee, type ActiviteBilan } from '@/data/bilan/bilan';
 import { indexDureeProche, type EntreeCourbe } from '@/data/bilan/records';
@@ -115,13 +116,14 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
 
       {exercice && courbe.length ? (
         <Bloc>
-          <Text accessibilityRole="header" numberOfLines={1} style={[typo.titre3, { color: p.texte }]}>
-            Meilleurs efforts
-          </Text>
-          <View style={styles.menus}>
+          {/* Même présentation que les Meilleurs efforts du vélo : titre et menu sur une ligne, la valeur en grand, puis la courbe */}
+          <View style={styles.entete}>
+            <Text accessibilityRole="header" numberOfLines={1} style={[typo.titre3, { color: p.texte, flex: 1 }]}>
+              Meilleurs efforts
+            </Text>
             <MenuMesure etiquette="Exercice" valeur={exercice.cle} options={exercices.map((e) => ({ cle: e.cle, nom: e.nom }))} onChoisir={(c) => setExerciceChoisi(c)} />
           </View>
-          <Text style={[typo.petit, styles.explication, { color: p.texteMuet }]}>{exercice.nom} : la charge la plus lourde tenue pour au moins ce nombre de répétitions.</Text>
+          {point && meilleurPoint ? <LectureEffort nom={`${point.duree} rép. ou plus`} valeur={texteRecordSimple(meilleurPoint.valeur, 'kg')} couleur={couleur} /> : null}
           <CourbeEfforts
             courbe={courbe}
             autre={portee === 'annee' && courbeAutre.length ? courbeAutre : undefined}
