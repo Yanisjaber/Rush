@@ -55,9 +55,9 @@ export function ToursInteractifs({ tours, sport, couleur, altitude, brut, charge
   const aFc = mesures.fc.some((m) => m != null);
   const aWatts = mesures.watts.some((m) => m != null);
   const options = [
-    { cle: 'rythme', libelle: famille === 'velo' ? 'Vitesse' : 'Allure' },
-    ...(aFc ? [{ cle: 'fc', libelle: 'Cœur' }] : []),
     ...(aWatts ? [{ cle: 'watts', libelle: 'Puissance' }] : []),
+    ...(aFc ? [{ cle: 'fc', libelle: 'Cœur' }] : []),
+    { cle: 'rythme', libelle: famille === 'velo' ? 'Vitesse' : 'Allure' },
   ];
   // La donnée choisie n'existe plus (autre sortie) : retour à l'allure
   const actuelle: Donnee = (donnee === 'fc' && !aFc) || (donnee === 'watts' && !aWatts) ? 'rythme' : donnee;
