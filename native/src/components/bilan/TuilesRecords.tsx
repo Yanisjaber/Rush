@@ -44,7 +44,8 @@ export function TuilesRecords({ records, recordsAutre, portee, annee, maintenant
       return a >= b - 1e-9 ? { texte: 'Ton record absolu', ok: true } : { texte: `Record absolu : ${texteRecordSimple(b, unite)}`, ok: false };
     }
     if (b == null) return { texte: `Rien ${enAnnee(annee, maintenant)}`, ok: false };
-    return Math.abs(a - b) < 1e-9 ? { texte: `Fait ${enAnnee(annee, maintenant)}`, ok: true } : { texte: `${EnAnnee(annee, maintenant)} : ${texteRecordSimple(b, unite)}`, ok: false };
+    if (Math.abs(a - b) < 1e-9) return null; // en « Tout », pas de « Fait cette année » quand c'est le même record
+    return { texte: `${EnAnnee(annee, maintenant)} : ${texteRecordSimple(b, unite)}`, ok: false };
   };
 
   const r = records.find((x) => x.cle === ouvert);

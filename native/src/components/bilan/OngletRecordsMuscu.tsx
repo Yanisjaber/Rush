@@ -111,7 +111,8 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
       return a >= b - 1e-9 ? { texte: 'Ton record absolu', ok: true } : { texte: `Record absolu : ${texteRecordSimple(b, unite)}`, ok: false };
     }
     if (b == null) return { texte: `Rien ${enAnnee(annee, maintenant)}`, ok: false };
-    return Math.abs(a - b) < 1e-9 ? { texte: `Fait ${enAnnee(annee, maintenant)}`, ok: true } : { texte: `${EnAnnee(annee, maintenant)} : ${texteRecordSimple(b, unite)}`, ok: false };
+    if (Math.abs(a - b) < 1e-9) return null; // en « Tout », pas de « Fait cette année » quand c'est le même record
+    return { texte: `${EnAnnee(annee, maintenant)} : ${texteRecordSimple(b, unite)}`, ok: false };
   };
   const cmp = record?.top[0] ? comparaison(record.top[0].valeur, recordAutre?.top[0]?.valeur, record.unite) : null;
   const cmpPoint = meilleurPoint ? comparaison(meilleurPoint.valeur, pointAutre?.top[0]?.valeur, 'kg') : null;

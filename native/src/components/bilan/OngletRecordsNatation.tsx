@@ -65,7 +65,8 @@ export function OngletRecordsNatation({ portee, toutes, annee, maintenant, onOuv
       return a >= b - 1e-9 ? { texte: 'Ton record absolu', ok: true } : { texte: `Record absolu : ${texteRecordSimple(b, 'allure100')}`, ok: false };
     }
     if (b == null) return { texte: `Rien ${enAnnee(annee, maintenant)}`, ok: false };
-    return Math.abs(a - b) < 1e-9 ? { texte: `Fait ${enAnnee(annee, maintenant)}`, ok: true } : { texte: `${EnAnnee(annee, maintenant)} : ${texteRecordSimple(b, 'allure100')}`, ok: false };
+    if (Math.abs(a - b) < 1e-9) return null; // en « Tout », pas de « Fait cette année » quand c'est le même record
+    return { texte: `${EnAnnee(annee, maintenant)} : ${texteRecordSimple(b, 'allure100')}`, ok: false };
   };
   const cmp = meilleur ? comparaison(meilleur.valeur, pointAutre?.top[0]?.valeur) : null;
   const formater = (v: number): string => texteRecordSimple(v, 'allure100');
