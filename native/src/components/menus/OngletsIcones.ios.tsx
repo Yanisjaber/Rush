@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { clair } from '@/theme/couleurs';
 import { usePalette } from '@/theme/usePalette';
 import { OngletsIconesJs } from './OngletsIconesJs';
@@ -22,19 +22,25 @@ function chargerNatif(): Natif | null {
 }
 const NATIF = chargerNatif();
 const HAUTEUR = 32; // la hauteur d'un contrôle segmenté Apple
+// Taille fixe : en largeur « naturelle » (mesurée par SwiftUI après coup), la rangée glissait sous les tuiles dès que le menu d'année changeait de largeur (« Tout »).
+// 64 pt par segment : « Résumé », « Records » et « Progrès » y tiennent en entier ; sur un petit écran, on rogne pour laisser 96 pt au menu d'année.
+const LARGEUR_SEGMENT = 64;
+const PLACE_MENU_ANNEE = 96;
+const MARGES_PAGE = 32;
 
 export function OngletsIcones<T extends string>(props: PropsOngletsIcones<T>) {
   const p = usePalette();
+  const ecran = useWindowDimensions().width;
   if (!NATIF) return <OngletsIconesJs {...props} />;
   const { Host, Picker, Text } = NATIF.ui;
   const { pickerStyle, tag } = NATIF.modifs;
   const { onglets, actuel, onChoisir, etiquette } = props;
+  const largeur = Math.min(onglets.length * LARGEUR_SEGMENT, ecran - MARGES_PAGE - PLACE_MENU_ANNEE);
   const rang = Math.max(0, onglets.findIndex((o) => o.cle === actuel));
   return (
-    <View accessibilityLabel={etiquette} style={{ height: HAUTEUR }}>
-      {/* Le thème de l'app (clair ou sombre) s'impose au contrôle, pas celui du téléphone. Seule la largeur suit le contenu : la hauteur est fixe, car SwiftUI la mesurait parfois à 0
-          (le menu disparaissait ou passait derrière les tuiles) après un retour sur l'écran ou un rechargement */}
-      <Host matchContents={{ horizontal: true, vertical: false }} style={{ height: HAUTEUR }} colorScheme={p.fond === clair.fond ? 'light' : 'dark'}>
+    <View accessibilityLabel={etiquette} style={{ height: HAUTEUR, width: largeur }}>
+      {/* Le thème de l'app (clair ou sombre) s'impose au contrôle, pas celui du téléphone. Taille fixe : voir plus haut */}
+      <Host style={{ height: HAUTEUR, width: largeur }} colorScheme={p.fond === clair.fond ? 'light' : 'dark'}>
         <Picker
           selection={rang}
           onSelectionChange={(i: number) => {
