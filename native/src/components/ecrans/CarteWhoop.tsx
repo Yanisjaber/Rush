@@ -4,6 +4,7 @@ import { Bouton } from '@/components/ui/Bouton';
 import { ouvrirAutorisation } from '@/data/acces/ouvrir-autorisation';
 import { deconnecterWhoop, preparerConnexionWhoop, synchroniserWhoop, type ConnexionWhoop } from '@/data/acces/api';
 import { RETOUR_APP_WHOOP, lireRetourWhoop, messageErreurWhoop } from '@/data/acces/whoop-oauth';
+import { useHistoriqueSource } from '@/hooks/useHistoriqueSource';
 import { chargerMesures } from '@/stores/mesures-sante';
 import { useToastErreur } from '@/stores/toast';
 import { espace } from '@/theme/couleurs';
@@ -31,6 +32,8 @@ export function CarteWhoop({ whoop, userId, onChange }: Props) {
   useToastErreur(info, 'info');
   const [erreur, setErreur] = useState('');
   useToastErreur(erreur);
+  // Tout l'historique : proposé après la première synchro, puis à la demande (bouton « Réimporter »)
+  const historique = useHistoriqueSource('whoop', userId, onChange);
 
   const surChangement = useRef(onChange);
   surChangement.current = onChange;
@@ -83,6 +86,7 @@ export function CarteWhoop({ whoop, userId, onChange }: Props) {
     setInfo(r.data.jours > 0 ? `${r.data.jours} jour${r.data.jours > 1 ? 's' : ''} de sommeil et de récupération importé${r.data.jours > 1 ? 's' : ''}.` : "Whoop n'a aucune nuit récente.");
     if (userId) void chargerMesures(userId);
     onChange();
+    await historique.lancerSiPasFait();
   };
 
   const deconnecter = async () => {
@@ -100,18 +104,22 @@ export function CarteWhoop({ whoop, userId, onChange }: Props) {
   return (
     <View style={{ gap: espace.e3 }}>
       {whoop ? <Text style={[typo.petit, { color: whoop.last_sync_status === 'error' ? p.danger : p.texteMuet }]}>{whoop.last_sync_status === 'error' ? 'Dernière synchro en erreur' : whoop.last_sync_at ? `Dernière synchro : ${texteDate(whoop.last_sync_at)}` : 'Pas encore synchronisé'}</Text> : null}
-      {enCours ? <ActivityIndicator color={p.texteDoux} /> : null}
+      {historique.progres ? <Text style={[typo.petit, { color: p.texteDoux }]}>{historique.progres}</Text> : null}
+      {enCours || historique.enCours ? <ActivityIndicator color={p.texteDoux} /> : null}
       {whoop ? (
         <>
-          <Bouton onPress={() => void synchroniser()} disabled={enCours}>
+          <Bouton onPress={() => void synchroniser()} disabled={enCours || historique.enCours}>
             Synchroniser
           </Bouton>
-          <Bouton variante="discret" onPress={() => void deconnecter()} disabled={enCours}>
+          <Bouton variante="discret" onPress={() => void historique.lancer(true)} disabled={enCours || historique.enCours}>
+            Réimporter tout l'historique
+          </Bouton>
+          <Bouton variante="discret" onPress={() => void deconnecter()} disabled={enCours || historique.enCours}>
             Déconnecter
           </Bouton>
         </>
       ) : (
-        <Bouton onPress={() => void connecter()} disabled={enCours}>
+        <Bouton onPress={() => void connecter()} disabled={enCours || historique.enCours}>
           Connecter
         </Bouton>
       )}

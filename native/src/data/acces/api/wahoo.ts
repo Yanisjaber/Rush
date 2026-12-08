@@ -49,10 +49,13 @@ export interface ResultatSynchroWahoo {
   lus: number;
   ajoutees: number;
   doublons: number;
+  /** Historique seulement : reste-t-il des séances plus anciennes, et à quelle page reprendre. */
+  suite?: boolean;
+  page?: number;
 }
 
-/** Importe les séances Wahoo récentes, sans doubler une sortie déjà dans Rush. */
-export async function synchroniserWahoo(): Promise<Resultat<ResultatSynchroWahoo>> {
+/** Importe les séances Wahoo récentes, sans doubler une sortie déjà dans Rush. `page` : une page de tout l'historique (30 séances, de la plus récente à la plus ancienne). */
+export async function synchroniserWahoo(page?: number): Promise<Resultat<ResultatSynchroWahoo>> {
   const echec = { data: null, erreur: 'Impossible de synchroniser Wahoo. Réessaie dans un instant.' };
   const j = await jeton();
   if (!j) return echec;
@@ -60,13 +63,13 @@ export async function synchroniserWahoo(): Promise<Resultat<ResultatSynchroWahoo
     const res = await fetch(`${SUPABASE_URL}/functions/v1/wahoo-sync`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${j}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'sync' }),
+      body: JSON.stringify({ action: 'sync', ...(page ? { page } : {}) }),
     });
-    const corps = (await res.json().catch(() => null)) as { error?: string; lus?: number; ajoutees?: number; doublons?: number } | null;
+    const corps = (await res.json().catch(() => null)) as { error?: string; lus?: number; ajoutees?: number; doublons?: number; suite?: boolean; page?: number } | null;
     if (res.status === 409) return { data: null, erreur: 'Wahoo ne répond plus à Rush. Déconnecte puis reconnecte Wahoo.' };
     if (res.status === 429) return { data: null, erreur: 'Wahoo demande de patienter un peu. Réessaie dans quelques minutes.' };
     if (!res.ok || !corps || corps.error) return echec;
-    return { data: { lus: corps.lus ?? 0, ajoutees: corps.ajoutees ?? 0, doublons: corps.doublons ?? 0 }, erreur: '' };
+    return { data: { lus: corps.lus ?? 0, ajoutees: corps.ajoutees ?? 0, doublons: corps.doublons ?? 0, suite: corps.suite, page: corps.page }, erreur: '' };
   } catch {
     return echec;
   }

@@ -4,6 +4,7 @@ import { Bouton } from '@/components/ui/Bouton';
 import { ouvrirAutorisation } from '@/data/acces/ouvrir-autorisation';
 import { deconnecterIntervals, preparerConnexionIntervals, synchroniserIntervals, type ConnexionIntervals } from '@/data/acces/api';
 import { RETOUR_APP_INTERVALS, lireRetourIntervals, messageErreurIntervals } from '@/data/acces/intervals-oauth';
+import { useHistoriqueSource } from '@/hooks/useHistoriqueSource';
 import { chargerMesures } from '@/stores/mesures-sante';
 import { useToastErreur } from '@/stores/toast';
 import { espace } from '@/theme/couleurs';
@@ -31,6 +32,8 @@ export function CarteIntervals({ intervals, userId, onChange }: Props) {
   useToastErreur(info, 'info');
   const [erreur, setErreur] = useState('');
   useToastErreur(erreur);
+  // Tout l'historique : proposé après la première synchro, puis à la demande (bouton « Réimporter »)
+  const historique = useHistoriqueSource('intervals', userId, onChange);
 
   const surChangement = useRef(onChange);
   surChangement.current = onChange;
@@ -89,6 +92,7 @@ export function CarteIntervals({ intervals, userId, onChange }: Props) {
     setInfo(morceaux.length ? `Importé : ${morceaux.join(', ')}.` : "Rien de nouveau chez Intervals.icu. Les activités reçues de Strava ne sont pas lisibles : Rush les prend directement chez Strava.");
     if (userId) void chargerMesures(userId);
     onChange();
+    await historique.lancerSiPasFait();
   };
 
   const deconnecter = async () => {
@@ -106,18 +110,22 @@ export function CarteIntervals({ intervals, userId, onChange }: Props) {
   return (
     <View style={{ gap: espace.e3 }}>
       {intervals ? <Text style={[typo.petit, { color: intervals.last_sync_status === 'error' ? p.danger : p.texteMuet }]}>{intervals.last_sync_status === 'error' ? 'Dernière synchro en erreur' : intervals.last_sync_at ? `Dernière synchro : ${texteDate(intervals.last_sync_at)}` : 'Pas encore synchronisé'}</Text> : null}
-      {enCours ? <ActivityIndicator color={p.texteDoux} /> : null}
+      {historique.progres ? <Text style={[typo.petit, { color: p.texteDoux }]}>{historique.progres}</Text> : null}
+      {enCours || historique.enCours ? <ActivityIndicator color={p.texteDoux} /> : null}
       {intervals ? (
         <>
-          <Bouton onPress={() => void synchroniser()} disabled={enCours}>
+          <Bouton onPress={() => void synchroniser()} disabled={enCours || historique.enCours}>
             Synchroniser
           </Bouton>
-          <Bouton variante="discret" onPress={() => void deconnecter()} disabled={enCours}>
+          <Bouton variante="discret" onPress={() => void historique.lancer(true)} disabled={enCours || historique.enCours}>
+            Réimporter tout l'historique
+          </Bouton>
+          <Bouton variante="discret" onPress={() => void deconnecter()} disabled={enCours || historique.enCours}>
             Déconnecter
           </Bouton>
         </>
       ) : (
-        <Bouton onPress={() => void connecter()} disabled={enCours}>
+        <Bouton onPress={() => void connecter()} disabled={enCours || historique.enCours}>
           Connecter
         </Bouton>
       )}

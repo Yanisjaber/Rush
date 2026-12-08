@@ -50,8 +50,9 @@ export interface ResultatSynchroWhoop {
   jours: number;
 }
 
-/** Importe les nuits et la récupération (HRV, FC de repos, SpO₂) des 30 derniers jours de Whoop. */
-export async function synchroniserWhoop(): Promise<Resultat<ResultatSynchroWhoop>> {
+/** Importe les nuits et la récupération (HRV, FC de repos, SpO₂) des 30 derniers jours de Whoop.
+ * `annee` : toute cette année civile à la place des derniers jours (l'import de tout l'historique l'appelle année par année). */
+export async function synchroniserWhoop(annee?: number): Promise<Resultat<ResultatSynchroWhoop>> {
   const echec = { data: null, erreur: 'Impossible de synchroniser Whoop. Réessaie dans un instant.' };
   const j = await jeton();
   if (!j) return echec;
@@ -59,7 +60,7 @@ export async function synchroniserWhoop(): Promise<Resultat<ResultatSynchroWhoop
     const res = await fetch(`${SUPABASE_URL}/functions/v1/whoop-sync`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${j}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'sync' }),
+      body: JSON.stringify({ action: 'sync', ...(annee ? { annee } : {}) }),
     });
     const corps = (await res.json().catch(() => null)) as { error?: string; lignes?: number; jours?: number } | null;
     if (res.status === 409) return { data: null, erreur: 'Whoop ne répond plus à Rush. Déconnecte puis reconnecte Whoop.' };

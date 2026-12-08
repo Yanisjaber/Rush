@@ -3,6 +3,8 @@
 //
 // Appelée par l'app (POST, JWT Supabase) :
 //   { "action": "sync" }        → importe dans `activities` (source « wahoo ») les séances terminées récentes
+//   { "action": "sync", "page": 3 } → importe la page 3 de TOUT l'historique (30 séances par page, de la plus récente à la plus ancienne) et dit s'il y a une suite :
+//                                  { suite: true, page } (l'app rappelle avec cette page). Wahoo ne filtre pas par date, et limite le rythme : on avance page par page.
 //   { "action": "disconnect" }  → révoque l'accès chez Wahoo, retire la connexion et les séances venues de Wahoo
 //
 // Le jeton d'accès Wahoo dure 2 heures : il est renouvelé ici, et le NOUVEAU jeton de renouvellement remplace l'ancien
@@ -25,6 +27,7 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const API = "https://api.wahooligan.com/v1";
 const TOKEN_URL = "https://api.wahooligan.com/oauth/token";
 const MAX_DETAILS = 12;
+const PAR_PAGE = 30;
 
 class JetonRefuse extends Error {}
 class TropDeRequetes extends Error {}
@@ -64,7 +67,11 @@ Deno.serve(async (req) => {
     const jwt = (req.headers.get("Authorization") || "").replace("Bearer ", "").trim();
     const { data: { user }, error: authErr } = await createClient(SUPABASE_URL, SUPABASE_ANON_KEY).auth.getUser(jwt);
     if (authErr || !user) return json({ error: "unauthorized" }, 401);
-    const action = String((await req.json().catch(() => ({})))?.action || "sync");
+    const corps = await req.json().catch(() => ({}));
+    const action = String(corps?.action || "sync");
+    // `page` : l'historique complet, une page de 30 séances à la fois (au lieu des 60 derniers jours)
+    const pageBrute = Number(corps?.page);
+    const pageHistorique = Number.isInteger(pageBrute) && pageBrute >= 1 && pageBrute <= 1000 ? pageBrute : null;
 
     const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
     const { data: conn } = await sb.from("connexions_app").select("id, expires_at").eq("user_id", user.id).eq("app", "wahoo").maybeSingle();
@@ -92,18 +99,31 @@ Deno.serve(async (req) => {
     // Jeton absent ou proche de la fin (moins de 2 minutes) : on le renouvelle avant de s'en servir
     if (!access || !conn.expires_at || new Date(conn.expires_at).getTime() - Date.now() < 2 * 60_000) access = await renouveler(sb, user.id, jetons.refresh_token);
 
-    const depuis = new Date(Date.now() - 70 * 86_400_000).toISOString();
-    const { data: existantes, error: errLecture } = await sb.from("activities").select("start_date_local, elapsed_time, moving_time, client_id, source").eq("user_id", user.id).gte("start_date_local", depuis).limit(5000);
-    if (errLecture) return json({ error: "read_activities_failed" }, 500);
-    const dejaImportes = new Set((existantes ?? []).filter((x: any) => x.source === "wahoo" && x.client_id).map((x: any) => x.client_id as string));
+    // Ce que « lancer » apprend en plus des séances (historique : y a-t-il une suite ?)
+    let suiteHistorique: { suite: boolean; page: number } | null = null;
+    let existantes: any[] = [];
+    let dejaImportes = new Set<string>();
 
     const lancer = async (jeton: string): Promise<any[]> => {
-      // Les 30 dernières séances (la liste est triée de la plus récente à la plus ancienne), sur les 60 derniers jours
-      const liste = await lire("/workouts", jeton, { page: "1", per_page: "30" });
-      const limite = Date.now() - 60 * 86_400_000;
-      const recentes = (Array.isArray(liste.workouts) ? liste.workouts : []).filter((w: any) => Date.parse(String(w?.starts)) >= limite && sportDepuisWahoo(w?.workout_type_id));
+      // Normal : les 30 dernières séances (la liste est triée de la plus récente à la plus ancienne), sur les 60 derniers jours.
+      // Historique : la page demandée, sans limite de date.
+      const liste = await lire("/workouts", jeton, { page: String(pageHistorique ?? 1), per_page: String(PAR_PAGE) });
+      const toutes: any[] = Array.isArray(liste.workouts) ? liste.workouts : [];
+      const limite = pageHistorique ? 0 : Date.now() - 60 * 86_400_000;
+      const recentes = toutes.filter((w: any) => Date.parse(String(w?.starts)) >= limite && sportDepuisWahoo(w?.workout_type_id));
+
+      // Les sorties déjà dans Rush autour de cette période (pour ne rien doubler)
+      const dates = recentes.map((w: any) => Date.parse(String(w?.starts))).filter((t: number) => Number.isFinite(t));
+      const depuis = pageHistorique ? new Date((dates.length ? Math.min(...dates) : Date.now()) - 3 * 86_400_000).toISOString() : new Date(Date.now() - 70 * 86_400_000).toISOString();
+      const jusqua = pageHistorique ? new Date((dates.length ? Math.max(...dates) : Date.now()) + 3 * 86_400_000).toISOString() : new Date(Date.now() + 10 * 86_400_000).toISOString();
+      const { data, error: errLecture } = await sb.from("activities").select("start_date_local, elapsed_time, moving_time, client_id, source").eq("user_id", user.id).gte("start_date_local", depuis).lte("start_date_local", jusqua).limit(5000);
+      if (errLecture) throw new Error("read_activities_failed");
+      existantes = data ?? [];
+      dejaImportes = new Set(existantes.filter((x: any) => x.source === "wahoo" && x.client_id).map((x: any) => x.client_id as string));
+
       const completes: any[] = [];
       let details = 0;
+      let reste = 0;
       for (const w of recentes) {
         if (dejaImportes.has(`wahoo-${w?.id}`)) continue;
         if (w?.workout_summary) {
@@ -112,7 +132,15 @@ Deno.serve(async (req) => {
           // La liste ne donne pas toujours le résumé : on le demande séance par séance (seulement pour les nouvelles)
           details++;
           completes.push(await lire(`/workouts/${encodeURIComponent(String(w?.id))}`, jeton));
+        } else {
+          reste++;
         }
+      }
+      if (pageHistorique) {
+        // Des séances de cette page attendent encore leur détail (limite de rythme de Wahoo) : on rappelle la même page, les faites seront sautées.
+        if (reste > 0) suiteHistorique = { suite: true, page: pageHistorique };
+        else if (toutes.length >= PAR_PAGE) suiteHistorique = { suite: true, page: pageHistorique + 1 };
+        else suiteHistorique = { suite: false, page: pageHistorique };
       }
       return completes;
     };
@@ -120,6 +148,7 @@ Deno.serve(async (req) => {
     try {
       seances = await lancer(access);
     } catch (e) {
+      if ((e as Error)?.message === "read_activities_failed") return json({ error: "read_activities_failed" }, 500);
       if (!(e instanceof JetonRefuse)) throw e;
       // Jeton refusé malgré tout : un seul renouvellement, puis on abandonne (accès retiré chez Wahoo)
       seances = await lancer(await renouveler(sb, user.id, jetons.refresh_token));
@@ -136,7 +165,7 @@ Deno.serve(async (req) => {
       }
     }
     await sb.from("connexions_app").update({ last_sync_at: new Date().toISOString(), last_sync_status: "ok" }).eq("id", conn.id);
-    return json({ ok: true, lus: seances.length, ajoutees: lignes.length, doublons, ignorees });
+    return json({ ok: true, lus: seances.length, ajoutees: lignes.length, doublons, ignorees, ...((suiteHistorique as { suite: boolean; page: number } | null) ?? {}) });
   } catch (e) {
     if (e instanceof JetonRefuse) return json({ error: "wahoo_unauthorized" }, 409);
     if (e instanceof TropDeRequetes) return json({ error: "rate_limited" }, 429);
