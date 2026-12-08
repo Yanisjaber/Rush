@@ -43,7 +43,7 @@ export function SelecteurExercice({ options, valeur, onChoisir, etiquette, coule
   const bas = useSafeAreaInsets().bottom;
   const [ouvert, setOuvert] = useState(false);
   const [recherche, setRecherche] = useState('');
-  const { Host, Button, HStack, Image, Text: NativeTexte } = (NATIF?.ui ?? {}) as NonNullable<Natif>['ui'];
+  const { Host, Button, Text: NativeTexte } = (NATIF?.ui ?? {}) as NonNullable<Natif>['ui'];
   const choisi = options.find((o) => o.cle === valeur) ?? options[0];
   const filtrees = useMemo(() => {
     const q = simple(recherche.trim());
@@ -64,10 +64,7 @@ export function SelecteurExercice({ options, valeur, onChoisir, etiquette, coule
               onPress={() => setOuvert(true)}
               modifiers={[NATIF.modifs.buttonStyle(NATIF.verre ? 'glass' : 'bordered'), NATIF.modifs.buttonBorderShape('capsule'), NATIF.modifs.contentTransition('identity'), NATIF.modifs.foregroundStyle(p.texte)]}
             >
-              <HStack spacing={6}>
-                <NativeTexte>{choisi?.nom ?? ''}</NativeTexte>
-                <Image systemName="chevron.down" size={11} />
-              </HStack>
+              <NativeTexte modifiers={[NATIF.modifs.font({ size: 13 }), NATIF.modifs.lineLimit(1), NATIF.modifs.frame({ maxWidth: 180 })]}>{choisi?.nom ?? ''}</NativeTexte>
             </Button>
           </Host>
         </View>
