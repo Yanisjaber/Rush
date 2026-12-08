@@ -880,7 +880,7 @@ export default function Bilan() {
                 </>
               ) : (
                 <Bloc titre="Niveau">
-                  <Text style={[typo.corps, { color: p.texteDoux }]}>
+                  <Text style={[typo.corps, { color: p.texteDoux, textAlign: 'center' }]}>
                     {filtre === 'autre'
                       ? "Pas de niveau pour « Autres » : ce groupe réunit des sports très différents (ski, randonnée…), on ne peut pas les comparer entre eux. Choisis un sport précis dans le filtre."
                       : !modeTout && courbesNiveau.length
