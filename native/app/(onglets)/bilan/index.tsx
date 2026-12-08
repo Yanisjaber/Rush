@@ -383,6 +383,11 @@ export default function Bilan() {
     setSelNiveau(null);
     setSelForme(null);
   }, [filtre, onglet]);
+  const blocForme = semainesForme.length > 1 ? (
+    <Bloc titre="Forme">
+      <CourbeFormeLongue parMois={!modeTout} annee={annee} visibles={modeTout ? undefined : Math.max(2, semainesForme.length)} titreDernier={!modeTout && annee < anneeCourante ? "Fin de l'année" : undefined} semaines={semainesForme} selection={selForme} onSelection={setSelForme} couleur={filtre === 'tout' ? undefined : couleurSport(p, filtre)} />
+    </Bloc>
+  ) : null;
 
   const bandeauStats = (
     <View style={styles.bandeauRythme}>
@@ -873,14 +878,11 @@ export default function Bilan() {
                       <CourbesNiveau parMois={!modeTout} visibles={modeTout ? undefined : 4} trimestres={vueNiveau.trimestres} courbes={vueNiveau.courbes} couleurs={couleursNiveau} selection={selNiveau} onSelection={setSelNiveau} />
                     </View>
                   </Bloc>
-                  {semainesForme.length > 1 ? (
-                    <Bloc titre="Forme">
-                      <CourbeFormeLongue parMois={!modeTout} annee={annee} visibles={modeTout ? undefined : Math.max(2, semainesForme.length)} titreDernier={!modeTout && annee < anneeCourante ? "Fin de l'année" : undefined} semaines={semainesForme} selection={selForme} onSelection={setSelForme} couleur={filtre === 'tout' ? undefined : couleurSport(p, filtre)} />
-                    </Bloc>
-                  ) : null}
+                  {blocForme}
                 </>
               ) : (
-                <View style={[styles.messageCentre, { minHeight: Math.round(hauteurEcran * 0.5) }]}>
+                <>
+                <View style={[styles.messageCentre, { minHeight: Math.round(hauteurEcran * (filtre === 'autre' && blocForme ? 0.25 : 0.5)) }]}>
                   <Text accessibilityRole="header" style={[typo.titre3, { color: p.texte, textAlign: 'center' }]}>
                     Niveau
                   </Text>
@@ -892,6 +894,8 @@ export default function Bilan() {
                         : "Pas encore d'heures d'entraînement pour ce filtre."}
                   </Text>
                 </View>
+                {filtre === 'autre' ? blocForme : null}
+                </>
               )
             ) : null}
           </>
