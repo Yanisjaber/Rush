@@ -130,8 +130,6 @@ export default function Seance() {
   const quatre = familleSortie === 'muscu' && chiffresForce.length
     ? [...chiffres.filter((c) => c.cle === 'duree'), ...chiffresForce].slice(0, 4)
     : quatreChiffres(chiffres, seance.sport);
-  // Les chiffres de la page 1 ne sont pas répétés sur la page 2
-  const dejaVus = quatre.map((c) => c.cle);
   // Début des zones cardio Z3, Z4 et Z5a, recalculées depuis le profil (jamais stockées) : sans FC max ni seuil, pas de fond coloré
   const refCardio = referenceCardio(profil);
   const zonesCardio = zonesDuProfil('cardio', profil);
@@ -208,7 +206,6 @@ export default function Seance() {
   const detailsSortie = (onGlisse?: (actif: boolean) => void) => (
       <PageDetailsSortie
         chiffres={chiffres}
-        dejaVus={dejaVus}
         ecarte={(cle) => chiffreEcarte(seance, cle)}
         altitude={trace && trace.altitudeMin != null && trace.altitudeMax != null ? { min: trace.altitudeMin, max: trace.altitudeMax } : null}
         couleur={couleur}

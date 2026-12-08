@@ -10,8 +10,6 @@ import { usePalette } from '@/theme/usePalette';
 // Une rubrique sans aucune ligne n'est pas affichée. Pas de chiffre inventé : tout vient de la sortie.
 interface Props {
   chiffres: ChiffreSeance[];
-  /** Les clés des chiffres déjà montrés sur la page 1 : on ne les répète pas. */
-  dejaVus: string[];
   /** La donnée est écartée des calculs (chiffre barré). */
   ecarte: (cle: string) => boolean;
   altitude: { min: number; max: number } | null;
@@ -29,15 +27,14 @@ interface Ligne {
   ecarte?: boolean;
 }
 
-export function PageDetailsSortie({ chiffres, dejaVus, ecarte, altitude, couleur, records, children }: Props) {
+export function PageDetailsSortie({ chiffres, ecarte, altitude, couleur, records, children }: Props) {
   const p = usePalette();
   const parCle = (cle: string) => chiffres.find((c) => c.cle === cle);
   const ligne = (cle: string, libelle?: string): Ligne[] => {
     const c = parCle(cle);
     return c ? [{ cle, libelle: libelle ?? c.libelle, valeur: c.valeur, unite: c.unite, ecarte: ecarte(cle) }] : [];
   };
-  // Les chiffres de la page 1 ne reviennent pas ici
-  const ligneSi = (cle: string, libelle?: string): Ligne[] => (dejaVus.includes(cle) ? [] : ligne(cle, libelle));
+  // Les quatre chiffres de la page 1 reviennent aussi dans ce tableau : il est complet, on n'a pas à chercher ailleurs
   // Une note « max 188 » (cœur) ou « normalisée 241 » (puissance) devient une ligne à part
   const chiffreNote = (cle: string, libelle: string, unite: string): Ligne[] => {
     const v = /(\d+)/.exec(parCle(cle)?.note ?? '')?.[1];
@@ -48,20 +45,20 @@ export function PageDetailsSortie({ chiffres, dejaVus, ecarte, altitude, couleur
 
   // Quatre rubriques seulement (le temps écoulé va avec l'effort ; le rythme et le relief vont ensemble) : moins de titres, donc moins de hauteur
   const rubriques: { titre: string; lignes: Ligne[] }[] = [
-    { titre: 'SORTIE', lignes: [...ligneSi('duree'), ...(tempsTotal ? [{ cle: 'ecoule', libelle: 'Temps écoulé', valeur: tempsTotal }] : []), ...ligneSi('distance'), ...ligneSi('denivele', 'Dénivelé +'), ...ligneSi('descendu', 'Dénivelé descendu'), ...ligneSi('descentes'), ...ligneSi('vmax', 'Vitesse max')] },
-    { titre: 'EFFORT', lignes: [...ligneSi('charge'), ...ligne('if', 'Intensité (IF)'), ...ligneSi('rpe', 'Effort ressenti'), ...ligne('type')] },
-    { titre: 'CŒUR', lignes: [...ligneSi('fc', 'FC moyenne'), ...chiffreNote('fc', 'FC max', 'bpm'), ...ligne('derive', 'Dérive'), ...ligne('ef', 'Efficacité P/FC'), ...ligne('trimp', 'TRIMP')] },
+    { titre: 'SORTIE', lignes: [...ligne('duree'), ...(tempsTotal ? [{ cle: 'ecoule', libelle: 'Temps écoulé', valeur: tempsTotal }] : []), ...ligne('distance'), ...ligne('denivele', 'Dénivelé +'), ...ligne('descendu', 'Dénivelé descendu'), ...ligne('descentes'), ...ligne('vmax', 'Vitesse max')] },
+    { titre: 'EFFORT', lignes: [...ligne('charge'), ...ligne('if', 'Intensité (IF)'), ...ligne('rpe', 'Effort ressenti'), ...ligne('type')] },
+    { titre: 'CŒUR', lignes: [...ligne('fc', 'FC moyenne'), ...chiffreNote('fc', 'FC max', 'bpm'), ...ligne('derive', 'Dérive'), ...ligne('ef', 'Efficacité P/FC'), ...ligne('trimp', 'TRIMP')] },
     {
       titre: 'RYTHME ET RELIEF',
       lignes: [
-        ...ligneSi('allure'),
-        ...ligneSi('vitesse'),
-        ...ligneSi('cadence'),
+        ...ligne('allure'),
+        ...ligne('vitesse'),
+        ...ligne('cadence'),
         ...(altitude ? [{ cle: 'haut', libelle: 'Plus haut', valeur: String(Math.round(altitude.max)), unite: 'm' }, { cle: 'bas', libelle: 'Plus bas', valeur: String(Math.round(altitude.min)), unite: 'm' }] : []),
-        ...ligneSi('temperature'),
+        ...ligne('temperature'),
       ],
     },
-    { titre: 'ÉNERGIE', lignes: [...ligneSi('watts', 'Puiss. moyenne'), ...chiffreNote('watts', 'Puiss. normalisée', 'W'), ...ligne('pmax', 'Puiss. max'), ...ligneSi('energie', 'Travail'), ...ligne('kjftp', 'Dont > FTP'), ...ligneSi('calories'), ...ligne('cho')] },
+    { titre: 'ÉNERGIE', lignes: [...ligne('watts', 'Puiss. moyenne'), ...chiffreNote('watts', 'Puiss. normalisée', 'W'), ...ligne('pmax', 'Puiss. max'), ...ligne('energie', 'Travail'), ...ligne('kjftp', 'Dont > FTP'), ...ligne('calories'), ...ligne('cho')] },
   ].filter((r) => r.lignes.length > 0);
   const rpe = parCle('rpe');
   // Les titres de rubrique dans la couleur du sport en thème sombre ; en thème clair elle manque de contraste en petit texte (voir IDENTITE.md), on garde le texte
