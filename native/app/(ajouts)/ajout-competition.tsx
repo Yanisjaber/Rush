@@ -97,9 +97,9 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
 
   // Un sport sans distance (Hyrox, foot…) n'a pas d'onglet Parcours : son temps cible passe dans l'onglet Objectif
   const avecParcours = aUneDistance(f.type);
-  // Triathlon et duathlon : un onglet Étapes ; la distance et le temps cible totaux viennent des étapes, donc ces deux champs quittent l'onglet Parcours
+  // Triathlon et duathlon : un onglet Étapes à la place de Parcours ; la distance et le temps cible totaux viennent des étapes
   const parEtapes = avecEtapes(f.type);
-  const ongletsAffiches = ONGLETS.filter((o) => (o.cle !== 'parcours' || avecParcours) && (o.cle !== 'etapes' || parEtapes));
+  const ongletsAffiches = ONGLETS.filter((o) => (o.cle !== 'parcours' || (avecParcours && !parEtapes)) && (o.cle !== 'etapes' || parEtapes));
   const ongletAffiche: Onglet = ongletsAffiches.some((o) => o.cle === onglet) ? onglet : 'objectif';
   const champCible = <ChampTexte etiquette="Temps cible" value={f.cible} onChangeText={(t) => change({ ...f, cible: t })} maxLength={8} placeholder="3h45" autoCapitalize="none" accessibilityLabel="Temps cible, par exemple 3h45" />;
   const cible = lireTempsCible(f.cible);
@@ -169,16 +169,14 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
 
         {ongletAffiche === 'parcours' ? (
           <>
-            {parEtapes ? null : (
-              <View style={styles.ligne}>
-                <View style={{ flex: 1 }}>
-                  <ChampTexte etiquette="Temps cible" value={f.cible} onChangeText={(t) => change({ ...f, cible: t })} maxLength={8} placeholder="3h45" autoCapitalize="none" accessibilityLabel="Temps cible, par exemple 3h45" />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <ChampTexte etiquette={distanceEnMetres(f.type) ? 'Distance (m)' : 'Distance (km)'} value={f.distance} onChangeText={(t) => change({ ...f, distance: t })} keyboardType="decimal-pad" maxLength={8} accessibilityLabel={distanceEnMetres(f.type) ? 'Distance en mètres' : 'Distance en kilomètres'} />
-                </View>
+            <View style={styles.ligne}>
+              <View style={{ flex: 1 }}>
+                <ChampTexte etiquette="Temps cible" value={f.cible} onChangeText={(t) => change({ ...f, cible: t })} maxLength={8} placeholder="3h45" autoCapitalize="none" accessibilityLabel="Temps cible, par exemple 3h45" />
               </View>
-            )}
+              <View style={{ flex: 1 }}>
+                <ChampTexte etiquette={distanceEnMetres(f.type) ? 'Distance (m)' : 'Distance (km)'} value={f.distance} onChangeText={(t) => change({ ...f, distance: t })} keyboardType="decimal-pad" maxLength={8} accessibilityLabel={distanceEnMetres(f.type) ? 'Distance en mètres' : 'Distance en kilomètres'} />
+              </View>
+            </View>
             <View style={styles.ligne}>
               <View style={{ flex: 1 }}>
                 {aUnDenivele(f.type) ? <ChampTexte etiquette="Dénivelé + (m)" value={f.dplus} onChangeText={(t) => change({ ...f, dplus: t })} keyboardType="number-pad" maxLength={5} accessibilityLabel="Dénivelé positif en mètres" /> : null}
@@ -202,10 +200,10 @@ function FormulaireCompetition({ prevue }: { prevue: PrevueComplete | null }) {
               onChange={(choisi) => {
                 // Choisir (ou rechoisir) un parcours : sa distance remplace celle du champ ; ce qu'on modifie ensuite est gardé jusqu'au prochain choix
                 setParcours(choisi);
-                if (choisi && !parEtapes) change({ ...f, distance: champDistanceDepuisKm(choisi.resume.distanceKm, f.type) });
+                if (choisi) change({ ...f, distance: champDistanceDepuisKm(choisi.resume.distanceKm, f.type) });
               }}
               onErreur={setErreur}
-              onReprendre={({ distanceKm, denivele }) => change({ ...f, distance: parEtapes ? f.distance : champDistanceDepuisKm(distanceKm, f.type), dplus: denivele != null ? String(denivele) : f.dplus })}
+              onReprendre={({ distanceKm, denivele }) => change({ ...f, distance: champDistanceDepuisKm(distanceKm, f.type), dplus: denivele != null ? String(denivele) : f.dplus })}
             />
           </>
         ) : null}
