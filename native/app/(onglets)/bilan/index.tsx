@@ -1,7 +1,7 @@
 import { FondDegrade } from '@/components/ui/FondDegrade';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EnteteOnglet } from '@/components/menus/EnteteOnglet';
 import { BarresEmpilees } from '@/components/graphes/BarresEmpilees';
@@ -113,6 +113,7 @@ export default function Bilan() {
     return () => abonnement.remove();
   }, [actualiserDate]);
   // Le menu d'année (une année, ou « Tout » : tout l'historique) est gardé tant que l'app n'est pas fermée, voir stores/periode-bilan
+  const hauteurEcran = useWindowDimensions().height;
   const periode = usePeriodeBilan();
   const anneeCourante = maintenant.getFullYear();
   const anneeChoisie = periode.annee ?? anneeCourante;
@@ -879,7 +880,10 @@ export default function Bilan() {
                   ) : null}
                 </>
               ) : (
-                <Bloc titre="Niveau">
+                <View style={[styles.messageCentre, { minHeight: Math.round(hauteurEcran * 0.5) }]}>
+                  <Text accessibilityRole="header" style={[typo.titre3, { color: p.texte, textAlign: 'center' }]}>
+                    Niveau
+                  </Text>
                   <Text style={[typo.corps, { color: p.texteDoux, textAlign: 'center' }]}>
                     {filtre === 'autre'
                       ? "Pas de niveau pour « Autres » : ce groupe réunit des sports très différents (ski, randonnée…), on ne peut pas les comparer entre eux. Choisis un sport précis dans le filtre."
@@ -887,7 +891,7 @@ export default function Bilan() {
                         ? `Pas d'entraînement en ${annee} pour ce filtre. Choisis une autre année, ou « Tout ».`
                         : "Pas encore d'heures d'entraînement pour ce filtre."}
                   </Text>
-                </Bloc>
+                </View>
               )
             ) : null}
           </>
@@ -906,6 +910,7 @@ const styles = StyleSheet.create({
   page: { flex: 1 },
   contenu: { paddingHorizontal: MARGE_PAGE, paddingTop: HAUT_PAGE, gap: espace.e4 },
   attente: { alignItems: 'center', paddingVertical: espace.e7 },
+  messageCentre: { alignItems: 'center', justifyContent: 'center', gap: espace.e3, paddingHorizontal: espace.e4 },
   avis: { gap: espace.e2, borderRadius: rayon.base, borderLeftWidth: 4, paddingHorizontal: 14, paddingVertical: 12 },
   separateurChiffre: { marginTop: -espace.e2 },
   colonnesChiffre: { flexDirection: 'row', paddingTop: espace.e2 },
