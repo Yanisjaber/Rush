@@ -55,6 +55,40 @@ export function estimerTss(dureeMin: number, effort = 5): number {
   return Math.round((dureeMin / 60) * intensite * intensite * 100);
 }
 
+/** Les références qui rendent la charge exacte : la FTP (watts) et le seuil cardio (bpm) du profil. Absentes : on retombe sur l'estimation par l'effort ressenti. */
+export interface RefCharge {
+  ftp?: number | null;
+  lthr?: number | null;
+}
+
+/** Les références du profil (FTP, seuil cardio saisi, FC max) au format de la charge : le seuil cardio est déduit de la FC max (92 %) quand il n'est pas saisi, comme sur le serveur. */
+export function refChargeDe(ref: { ftp?: number | null; hrMax?: number | null; lthr?: number | null } | null | undefined): RefCharge {
+  const lthr = Number(ref?.lthr) > 0 ? Number(ref?.lthr) : Number(ref?.hrMax) > 0 ? Math.round(Number(ref?.hrMax) * 0.92) : null;
+  return { ftp: Number(ref?.ftp) > 0 ? Number(ref?.ftp) : null, lthr };
+}
+
+/** Les vélos où la puissance sert à la charge (pas les électriques) : même liste que le serveur (`_shared/charge.ts`). */
+const TYPES_VELO_PUISSANCE = new Set(['Ride', 'GravelRide', 'MountainBikeRide', 'VirtualRide']);
+/** Une intensité (puissance ÷ FTP) de plus de 1,5 n'existe pas : c'est une FTP absurde ou une puissance fausse, on ne s'en sert pas. */
+const INTENSITE_MAX = 1.5;
+
+/**
+ * La vraie charge (TSS) d'une activité faite, avec la même règle que le serveur pour les sorties Strava :
+ * puissance (vélo, puissance normalisée ÷ FTP), sinon cardio (FC moyenne ÷ seuil), sinon null (l'appelant estime avec l'effort ressenti).
+ * TSS = heures × intensité² × 100.
+ */
+export function chargeDepuisMesures(m: { type: string; dureeMin: number; np?: number | null; fcMoy?: number | null }, ref?: RefCharge | null): number | null {
+  if (!(m.dureeMin > 0)) return null;
+  const heures = m.dureeMin / 60;
+  const np = Number(m.np);
+  const ftp = Number(ref?.ftp);
+  if (TYPES_VELO_PUISSANCE.has(m.type) && np > 0 && ftp > 0 && np / ftp <= INTENSITE_MAX) return Math.round(heures * (np / ftp) ** 2 * 100);
+  const fc = Number(m.fcMoy);
+  const lthr = Number(ref?.lthr);
+  if (fc > 0 && lthr > 0) return Math.round(heures * (fc / lthr) ** 2 * 100);
+  return null;
+}
+
 /** La distance saisie (mètres en natation, kilomètres sinon) en kilomètres, ou null si vide. NaN si illisible. */
 function distanceEnKm(saisie: unknown, type: string): number | null {
   const v = nombreOuNull(saisie);
@@ -398,13 +432,18 @@ export interface FormulaireSortie {
 
 export const formulaireSortieVide = (filtre?: string, familles?: string[]): FormulaireSortie => ({ nom: '', type: typeInitial(filtre, familles), heure: '', heures: '0', minutes: '45', distance: '', dplus: '', fc: '', fcMax: '', watts: '', wattsMax: '', np: '', cadence: '', calories: '', kj: '', sensation: null, rpe: null, tss: '', notes: '' });
 
-/** La charge (points) estimée d'une activité déjà faite, d'après sa durée et son effort ressenti (5 par défaut), pour l'afficher avant d'enregistrer. Null si la durée n'est pas lisible. */
-export function chargeEstimeeSortie(f: Pick<FormulaireSortie, 'heures' | 'minutes' | 'rpe'>): number | null {
+/**
+ * La charge (points) d'une activité déjà faite, pour l'afficher avant d'enregistrer : exacte quand la puissance (vélo) ou la FC est remplie et que le profil a de quoi la lire,
+ * sinon estimée d'après sa durée et son effort ressenti (5 par défaut). Null si la durée n'est pas lisible.
+ */
+export function chargeEstimeeSortie(f: Pick<FormulaireSortie, 'heures' | 'minutes' | 'rpe'> & Partial<Pick<FormulaireSortie, 'type' | 'np' | 'fc'>>, ref?: RefCharge | null): number | null {
   const h = nombreOuNull(f.heures) ?? 0;
   const m = nombreOuNull(f.minutes) ?? 0;
   if (!Number.isInteger(h) || !Number.isInteger(m) || h < 0 || m < 0 || m > 59) return null;
   const duree = h * 60 + m;
-  return duree >= 1 && duree <= 1440 ? estimerTss(duree, f.rpe ?? 5) : null;
+  if (duree < 1 || duree > 1440) return null;
+  const exacte = f.type ? chargeDepuisMesures({ type: f.type, dureeMin: duree, np: nombreOuNull(f.np), fcMoy: nombreOuNull(f.fc) }, ref) : null;
+  return exacte ?? estimerTss(duree, f.rpe ?? 5);
 }
 
 /** Ligne à écrire dans activities (sans user_id ni client_id : ajoutés par l'API depuis la session). */
@@ -432,8 +471,8 @@ function statEntiere(texte: string, nom: string, min: number, max: number): { ok
   return { ok: true, valeur: n };
 }
 
-/** Vérifie une activité déjà faite : le jour ne peut pas être dans le futur (`aujourdhui`, AAAA-MM-JJ). La charge est estimée d'après la durée et l'effort. */
-export function validerSortie(f: FormulaireSortie, date: string, aujourdhui: string, nomParDefaut: string, importe?: DonneesImport | null): Resultat<LigneSortie> {
+/** Vérifie une activité déjà faite : le jour ne peut pas être dans le futur (`aujourdhui`, AAAA-MM-JJ). La charge : celle saisie, sinon la vraie (puissance ou cardio, si `ref` donne la FTP et le seuil), sinon estimée d'après la durée et l'effort. */
+export function validerSortie(f: FormulaireSortie, date: string, aujourdhui: string, nomParDefaut: string, importe?: DonneesImport | null, ref?: RefCharge | null): Resultat<LigneSortie> {
   if (!dateValide(date)) return { ok: false, erreur: 'Choisis une date valide.' };
   if (date > aujourdhui) return { ok: false, erreur: "Une activité déjà faite ne peut pas être dans le futur : utilise « Séance prévue »." };
   const nom = (String(f.nom ?? '').trim() || nomParDefaut).replace(/\s+/g, ' ');
@@ -486,7 +525,8 @@ export function validerSortie(f: FormulaireSortie, date: string, aujourdhui: str
       start_date_local: `${date}T${heure}:00`,
       sport: f.type,
       moving_time: duree * 60,
-      tss: tssSaisi != null ? Math.round(tssSaisi) : estimerTss(duree, f.rpe ?? 5),
+      // La charge : celle tapée à la main d'abord ; sinon la vraie (puissance ou cardio, avec la FTP et le seuil du profil) ; sinon l'estimation par l'effort ressenti
+      tss: tssSaisi != null ? Math.round(tssSaisi) : (chargeDepuisMesures({ type: f.type, dureeMin: duree, np: v(stats.np, 'np'), fcMoy: fc }, ref) ?? estimerTss(duree, f.rpe ?? 5)),
       rpe: f.rpe,
       sensation: f.sensation,
       distance_km: km == null ? null : Math.round(km * 1000) / 1000,

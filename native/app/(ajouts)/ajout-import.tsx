@@ -5,11 +5,12 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { EcranAjout } from '@/components/ecrans/EcranAjout';
 import { apercuImport, type ApercuImport as Apercu } from '@/data/calendrier/apercu-import';
 import { nomDuType } from '@/data/sports/catalogue-sports';
-import { formulaireSortieVide, validerSortie } from '@/data/calendrier/ajouts';
+import { formulaireSortieVide, refChargeDe, validerSortie } from '@/data/calendrier/ajouts';
 import { formatDateCourte, dateIsoLocale } from '@/data/outils/format';
 import { donneesAEcrire, lireActivite, TAILLE_MAX_IMPORT, versChamps, type ActiviteImportee, type ChampsImport, type DonneesImport } from '@/data/calendrier/import-activite';
 import { nomDeFichier } from '@/data/outils/gpx';
 import { useAjouts } from '@/hooks/useAjouts';
+import { useReferences } from '@/hooks/useReferences';
 import { garderImport, viderImport } from '@/stores/import-en-attente';
 import { useMenu } from '@/stores/menu';
 import { useDateAjout } from '@/hooks/useDateAjout';
@@ -24,6 +25,7 @@ export default function EcranAjoutImport() {
   const dateDepart = useDateAjout();
   const { creerSortie } = useAjouts();
   const { filtre, familles } = useMenu();
+  const references = useReferences(); // la FTP et le seuil cardio du profil : la charge de l'activité importée se calcule avec
   const [erreur, setErreur] = useState('');
   const [enCours, setEnCours] = useState(false);
   // Le fichier lu, en attente d'un choix dans la fenêtre d'aperçu (Enregistrer, Modifier ou Annuler)
@@ -68,7 +70,7 @@ export default function EcranAjoutImport() {
   async function enregistrer() {
     if (!lu || enregistrement) return;
     const formulaire = { ...formulaireSortieVide(filtre, familles), ...lu.champs, type: lu.type };
-    const r = validerSortie(formulaire, lu.date, dateIsoLocale(new Date()), nomSport(lu.type), lu.donnees);
+    const r = validerSortie(formulaire, lu.date, dateIsoLocale(new Date()), nomSport(lu.type), lu.donnees, refChargeDe(references));
     if (!r.ok) return setErreurApercu(r.erreur);
     setEnregistrement(true);
     const e = await creerSortie(r.ligne);

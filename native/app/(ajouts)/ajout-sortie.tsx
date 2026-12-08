@@ -15,10 +15,11 @@ import { pucesEcart } from '@/data/calendrier/donnees-ecartees';
 import { couleurSport } from '@/theme/sports';
 import { aUnDenivele, aUneDistance, statsDuSport, uniteCadence, type CleStat } from '@/data/sports/capacites';
 import { OngletsSegment } from '@/components/menus/OngletsSegment';
-import { chargeEstimeeSortie, distanceEnMetres, formulaireDepuisSortie, formulaireSortieVide, ligneDeModification, sortieSupprimable, SPORTS_AJOUT, validerSortie } from '@/data/calendrier/ajouts';
+import { chargeEstimeeSortie, distanceEnMetres, formulaireDepuisSortie, formulaireSortieVide, ligneDeModification, refChargeDe, sortieSupprimable, SPORTS_AJOUT, validerSortie } from '@/data/calendrier/ajouts';
 import { champsValides } from '@/data/calendrier/import-activite';
 import { dateIsoLocale } from '@/data/outils/format';
 import { useAjouts } from '@/hooks/useAjouts';
+import { useReferences } from '@/hooks/useReferences';
 import { useDateAjout } from '@/hooks/useDateAjout';
 import { useSeance, type RetourSeance } from '@/hooks/useSeance';
 import { useGardeSortie } from '@/hooks/useGardeSortie';
@@ -62,6 +63,7 @@ function FormulaireSortie({ seance, basculerDonnee }: { seance: Seance | null; b
   const p = usePalette();
   const router = useRouter();
   const { creerSortie, modifierSortie, supprimerSortie } = useAjouts();
+  const references = useReferences();
   const { filtre, familles } = useMenu(); // le sport où l'on était (ou le premier de la barre sur « Tous ») est pré-sélectionné
   const aujourdhui = dateIsoLocale(new Date());
   const depart = useDateAjout();
@@ -83,11 +85,14 @@ function FormulaireSortie({ seance, basculerDonnee }: { seance: Seance | null; b
     setF(suite);
     setErreur('');
   };
-  const charge = chargeEstimeeSortie(f); // l'estimation, avant même d'enregistrer
+  // La charge à la création : exacte (puissance ou cardio avec la FTP et le seuil du profil) quand c'est possible, sinon estimée. À la modification d'une activité existante, on ne
+  // recalcule pas avec la FTP d'aujourd'hui : la charge d'origine est gardée (voir ligneDeModification).
+  const refCharge = seance ? null : refChargeDe(references);
+  const charge = chargeEstimeeSortie(f, refCharge); // avant même d'enregistrer
   const nomSport = nomDuType;
 
   async function enregistrer(): Promise<boolean> {
-    const r = validerSortie(f, date, aujourdhui, nomSport(f.type), importe);
+    const r = validerSortie(f, date, aujourdhui, nomSport(f.type), importe, refCharge);
     if (!r.ok) {
       setErreur(r.erreur);
       return false;

@@ -138,6 +138,8 @@ export const profilStructure = (blocs: Bloc[]): { min: number; zone: number }[] 
 export interface Reference {
   ftp?: number | null;
   hrMax?: number | null;
+  /** Le seuil cardio saisi dans le profil (bpm) ; sinon on le déduit de la FC max. */
+  lthr?: number | null;
   allureBase?: number | null;
   /** Le poids (kg) du profil : pour estimer les calories d'une course. */
   poidsKg?: number | null;
