@@ -108,6 +108,18 @@ export async function chargerTours(id: string): Promise<Resultat<Tour[]>> {
   }
 }
 
+/**
+ * Les tours d'une activité importée d'un fichier (colonne `lap_details`, écrite à l'import) : déjà dans la base, rien à demander à Strava.
+ * Un contenu qu'on ne croit pas sur parole : mêmes bornes que les tours de Strava. Aucun tour lisible : data null (l'écran garde son message).
+ */
+export async function chargerToursImportes(userId: string, id: string): Promise<Resultat<Tour[]>> {
+  if (!UUID.test(String(id))) return { data: null, erreur: 'Séance introuvable.' };
+  const r = await sb.from('activities').select('lap_details').eq('user_id', userId).eq('id', id).maybeSingle();
+  if (r.error) return { data: null, erreur: 'Impossible de charger les tours.' };
+  const tours = toursValides((r.data as { lap_details?: unknown } | null)?.lap_details);
+  return { data: tours.length > 0 ? tours : null, erreur: '' };
+}
+
 const LIMITE_SEANCES = 1000; // le maximum que l'API renvoie en une requête
 
 /** Séances réalisées entre deux dates ISO incluses (le calendrier d'un mois). */

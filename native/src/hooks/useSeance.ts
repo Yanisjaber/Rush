@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { changerDonneeEcartee, chargerSeance, chargerTours, chargerTrace } from '@/data/acces/api';
+import { changerDonneeEcartee, chargerSeance, chargerTours, chargerToursImportes, chargerTrace } from '@/data/acces/api';
 import { apercuDeTrace } from '@/data/calendrier/apercu-import';
 import type { ColonneEcart } from '@/data/calendrier/donnees-ecartees';
 import { useVersionAjouts } from '@/stores/ajouts';
@@ -61,9 +61,12 @@ export function useSeance(id: string): RetourSeance {
         const apercu = t.data ? apercuDeTrace(t.data) : null;
         setEtat((e) => ({ ...e, chargementTrace: false, trace: apercu, courbes: t.courbes, erreurTrace: t.erreur }));
       });
-      // Pas de tours pour une séance saisie à la main : rien à demander à Strava
+      // Pas de Strava : une activité importée d'un fichier a ses tours dans la base (lap_details) ; une saisie à la main n'en a pas
       if (!s.strava_id) {
-        setEtat({ ...initial, seance: s, chargement: false, chargementTrace: true, erreurTours: "Cette séance ne vient pas de Strava : ses tours ne sont pas disponibles." });
+        setEtat({ ...initial, seance: s, chargement: false, chargementTours: true, chargementTrace: true });
+        const importes = await chargerToursImportes(userId, id);
+        if (annule) return;
+        setEtat((e) => ({ ...e, chargementTours: false, tours: importes.data, erreurTours: importes.data ? '' : importes.erreur || "Cette séance ne vient pas de Strava : ses tours ne sont pas disponibles." }));
         return void (await traceDemandee);
       }
       setEtat({ ...initial, seance: s, chargement: false, chargementTours: true, chargementTrace: true });
