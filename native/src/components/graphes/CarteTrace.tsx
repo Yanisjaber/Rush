@@ -59,6 +59,18 @@ function CarteNative({ trace, region, couleur, curseur, marges, plein, distanceK
     carte.current.fitToCoordinates(trace, { edgePadding: { top: marges.haut + 24, bottom: marges.bas + 24, left: 32, right: 32 }, animated: false });
   };
   useEffect(ajuster, [trace, marges?.haut, marges?.bas, cartes]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Au chargement, la carte et la feuille du bas n'ont pas encore leur taille définitive (le profil arrive après) : un premier cadrage trop tôt laissait la trace décentrée ou cachée.
+  // On recadre donc quand la mise en page s'est posée, tant que la personne n'a pas touché la carte.
+  const touchee = useRef(false);
+  useEffect(() => {
+    if (!marges || !cartes) return;
+    const minuteurs = [150, 500, 1200].map((ms) =>
+      setTimeout(() => {
+        if (!touchee.current) ajuster();
+      }, ms),
+    );
+    return () => minuteurs.forEach(clearTimeout);
+  }, [trace, marges?.haut, marges?.bas, cartes]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     let vivant = true;
     import('react-native-maps').then(
@@ -79,6 +91,12 @@ function CarteNative({ trace, region, couleur, curseur, marges, plein, distanceK
         carte.current = m as typeof carte.current;
       }}
       onMapReady={ajuster}
+      onLayout={() => {
+        if (!touchee.current) ajuster();
+      }}
+      onPanDrag={() => {
+        touchee.current = true;
+      }}
       onRegionChangeComplete={(r) => setZone({ latitude: r.latitude, longitude: r.longitude, latitudeDelta: r.latitudeDelta, longitudeDelta: r.longitudeDelta })}
       style={StyleSheet.absoluteFill}
       initialRegion={region}
