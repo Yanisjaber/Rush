@@ -69,10 +69,9 @@ function CarteNative({ trace, region, couleur, curseur, marges, plein }: Props) 
       style={StyleSheet.absoluteFill}
       initialRegion={region}
       userInterfaceStyle={sombre ? 'dark' : 'light'}
-      // Carte plein écran : la trace est déjà cadrée, et la carte ne se déplace pas. Sinon un balayage depuis le bord gauche (pour revenir en arrière) la faisait glisser, et une bande blanche
-      // (tuiles pas encore chargées) apparaissait à gauche.
-      scrollEnabled={!plein}
-      zoomEnabled={!plein}
+      // La carte se déplace et se zoome au doigt (la trace est cadrée au départ). Le retour en arrière se fait par le bord gauche de l'écran, géré par iOS avant la carte.
+      scrollEnabled
+      zoomEnabled
       rotateEnabled={false}
       pitchEnabled={false}
       showsUserLocation={false}
