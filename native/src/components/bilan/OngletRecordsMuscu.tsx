@@ -157,7 +157,7 @@ export function OngletRecordsMuscu({ portee, toutes, series, chargement, annee, 
           {point && meilleurPoint ? (
             <View accessible accessibilityLabel={`${point.duree} répétitions : ${texteRecordSimple(meilleurPoint.valeur, 'kg')}, ${meilleurPoint.nom}, ${dateAnnee(meilleurPoint.iso)}`} style={styles.lectureCourbe}>
               <Text numberOfLines={2} style={[typo.petit, { color: p.texteDoux, textAlign: 'center' }]}>
-                {meilleurPoint.nom} · {dateAnnee(meilleurPoint.iso)}
+                {dateAnnee(meilleurPoint.iso)}
               </Text>
               {cmpPoint ? (
                 <Text style={[typo.petit, { color: cmpPoint.ok ? p.texte : p.texteMuet, textAlign: 'center' }]}>
