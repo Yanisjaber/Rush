@@ -23,9 +23,9 @@ function chargerNatif(): Natif | null {
 const NATIF = chargerNatif();
 const HAUTEUR = 32; // la hauteur d'un contrôle segmenté Apple
 // Taille fixe : en largeur « naturelle » (mesurée par SwiftUI après coup), la rangée glissait sous les tuiles dès que le menu d'année changeait de largeur (« Tout »).
-// 64 pt par segment : « Résumé », « Records » et « Progrès » y tiennent en entier ; sur un petit écran, on rogne pour laisser 96 pt au menu d'année.
-const LARGEUR_SEGMENT = 64;
-const PLACE_MENU_ANNEE = 96;
+// 70 pt par segment : « Résumé », « Records » et « Progrès » y tiennent en entier ; sur un petit écran, on rogne pour laisser 80 pt au menu d'année.
+const LARGEUR_SEGMENT = 70;
+const PLACE_MENU_ANNEE = 80;
 const MARGES_PAGE = 32;
 
 export function OngletsIcones<T extends string>(props: PropsOngletsIcones<T>) {
