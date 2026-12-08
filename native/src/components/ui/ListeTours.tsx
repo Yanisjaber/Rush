@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
 import type { LigneTour } from '@/data/calendrier/seance-detail';
 import { avecAlpha, espace } from '@/theme/couleurs';
 import { police, typo } from '@/theme/typo';
@@ -17,8 +18,17 @@ interface Props {
   valeurs?: string[];
 }
 
+/** La liste montre 5 tours à la fois : au-delà, elle défile dans son cadre. */
+const TOURS_VISIBLES = 5;
+const HAUT_TOUR = 56;
+
 export function ListeTours({ lignes, chargement, erreur, selection = null, onSelect, couleur, valeurs }: Props) {
   const p = usePalette();
+  const defile = useRef<ScrollViewInstance>(null);
+  // Un tour touché sur le graphe : la liste le ramène dans la fenêtre (en deuxième position quand c'est possible)
+  useEffect(() => {
+    if (selection != null) defile.current?.scrollTo({ y: Math.max(0, (selection - 1) * HAUT_TOUR), animated: true });
+  }, [selection]);
   if (chargement) {
     return (
       <View accessible accessibilityLabel="Chargement des tours" style={styles.attente}>
@@ -31,6 +41,7 @@ export function ListeTours({ lignes, chargement, erreur, selection = null, onSel
   if (!lignes.length) return <Text style={[typo.corps, { color: p.texteDoux }]}>Pas de tour sur cette séance. Ils apparaissent quand ta montre en marque (bouton « lap »).</Text>;
   return (
     <View style={[styles.liste, { backgroundColor: p.surface }]}>
+      <ScrollView ref={defile} nestedScrollEnabled style={lignes.length > TOURS_VISIBLES ? { height: TOURS_VISIBLES * HAUT_TOUR } : undefined} showsVerticalScrollIndicator={lignes.length > TOURS_VISIBLES}>
       {lignes.map((l, i) => {
         const choisi = selection === i;
         const droite = valeurs ? valeurs[i] : l.rythme;
@@ -56,6 +67,7 @@ export function ListeTours({ lignes, chargement, erreur, selection = null, onSel
           </Pressable>
         );
       })}
+      </ScrollView>
     </View>
   );
 }
@@ -63,7 +75,7 @@ export function ListeTours({ lignes, chargement, erreur, selection = null, onSel
 const styles = StyleSheet.create({
   attente: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   liste: { borderRadius: 14, paddingHorizontal: espace.e3 },
-  tour: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, minHeight: 52, paddingVertical: 6 },
+  tour: { flexDirection: 'row', alignItems: 'center', gap: espace.e3, height: HAUT_TOUR, paddingVertical: 6 },
   numero: { width: 24, fontFamily: police.texte600, fontVariant: ['tabular-nums'] },
   duree: { fontFamily: police.titre700, fontSize: 18, lineHeight: 22, fontVariant: ['tabular-nums'] },
 });
