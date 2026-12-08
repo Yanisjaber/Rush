@@ -52,7 +52,7 @@ export function chiffresSeance(s: Seance): ChiffreSeance[] {
   if (spk && (famille === 'course' || famille === 'hyrox')) liste.push({ cle: 'allure', libelle: 'Allure', valeur: formatAllure(spk).replace('/km', ''), unite: '/km' });
   else if (spk && famille === 'natation') liste.push({ cle: 'allure', libelle: 'Allure', valeur: formatAllureDepuisKmh(s.distance_km! / (s.moving_time / 3600), true), unite: '/100 m' });
   else if (spk && (famille === 'velo' || SKI_DE_FOND.includes(s.sport))) liste.push({ cle: 'vitesse', libelle: 'Vitesse', valeur: formatKm(positif(s.avg_speed_kmh) ? s.avg_speed_kmh : s.distance_km! / (s.moving_time / 3600)), unite: 'km/h' });
-  if (positif(s.total_elevation_gain)) liste.push({ cle: 'denivele', libelle: 'Dénivelé', valeur: formatNombre(Math.round(s.total_elevation_gain)), unite: 'm' });
+  if (famille !== 'natation' && positif(s.total_elevation_gain)) liste.push({ cle: 'denivele', libelle: 'Dénivelé', valeur: formatNombre(Math.round(s.total_elevation_gain)), unite: 'm' });
   if (positif(s.avg_heartrate)) liste.push({ cle: 'fc', libelle: 'Cardio moyen', valeur: String(Math.round(s.avg_heartrate)), unite: 'bpm', note: positif(s.max_heartrate) ? `max ${Math.round(s.max_heartrate)}` : undefined });
   if (positif(s.avg_watts) && !wattsEstimes(s)) liste.push({ cle: 'watts', libelle: 'Puissance moyenne', valeur: String(Math.round(s.avg_watts)), unite: 'W', note: positif(s.np) ? `normalisée ${Math.round(s.np)}` : undefined });
   if (positif(s.avg_cadence)) liste.push({ cle: 'cadence', libelle: 'Cadence', valeur: String(Math.round(s.avg_cadence)), unite: famille === 'velo' ? 'tr/min' : 'ppm' });

@@ -22,6 +22,8 @@ interface Props {
   /** Course : l'allure ; vélo : la vitesse. */
   rythme: 'allure' | 'vitesse';
   couleur: string;
+  /** Natation : pas de relief (l'eau n'a pas d'altitude, la montre en invente) : ni silhouette grise derrière les courbes, ni pente ni D+. */
+  sansRelief?: boolean;
   /** La durée de la sortie (s), pour le laps de temps d'une portion quand les flux n'ont pas de temps. */
   dureeS?: number | null;
   /** La hauteur disponible pour tout le bloc (barre du haut, courbes, axe) : les courbes s'y adaptent. */
@@ -114,7 +116,7 @@ const TraceSerie = memo(function TraceSerie({ f, valeurs, ia, ib, de, a, largeur
   );
 });
 
-export function GraphesSynchro({ courbes, km, rythme, couleur, dureeS, hauteur, bandes, onGlisse }: Props) {
+export function GraphesSynchro({ courbes, km, rythme, couleur, sansRelief = false, dureeS, hauteur, bandes, onGlisse }: Props) {
   const p = usePalette();
   const [largeur, setLargeur] = useState(0);
   const [fraction, setFraction] = useState<number | null>(null); // le curseur à un doigt, dans la vue
@@ -130,7 +132,10 @@ export function GraphesSynchro({ courbes, km, rythme, couleur, dureeS, hauteur, 
   const petitMin = portionMin(distance);
 
   // Les courbes seconde par seconde (ou, sans flux point par point, celles par tranches)
-  const fin = useMemo(() => courbes.fin ?? finDepuisTranches(courbes), [courbes]);
+  const fin = useMemo(() => {
+    const brute = courbes.fin ?? finDepuisTranches(courbes);
+    return sansRelief ? { ...brute, altitude: undefined } : brute;
+  }, [courbes, sansRelief]);
   const f = fin.f;
 
   const series = useMemo(() => {

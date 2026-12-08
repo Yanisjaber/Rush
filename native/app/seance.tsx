@@ -217,7 +217,7 @@ export default function Seance() {
       <PageDetailsSortie
         chiffres={chiffres}
         ecarte={(cle) => chiffreEcarte(seance, cle)}
-        altitude={trace && trace.altitudeMin != null && trace.altitudeMax != null ? { min: trace.altitudeMin, max: trace.altitudeMax } : null}
+        altitude={familleSortie !== 'natation' && trace && trace.altitudeMin != null && trace.altitudeMax != null ? { min: trace.altitudeMin, max: trace.altitudeMax } : null}
         couleur={couleur}
         records={familleSortie === 'course' || familleSortie === 'velo' ? <RecordsSortie brut={courbes?.brut} famille={familleSortie} iso={String(seance.start_date_local).slice(0, 10)} couleur={couleur} onGlisse={onGlisse} /> : undefined}
       >
@@ -268,7 +268,7 @@ export default function Seance() {
         tours={(onGlisse) => (
           <View style={{ gap: espace.e2 }}>
             <Text style={[typo.micro, { color: p.texteDoux }]}>TOURS</Text>
-            <ToursInteractifs tours={tours ?? null} sport={seance.sport} couleur={couleur} altitude={courbes?.altitude ?? null} brut={courbes?.brut} chargement={chargementTours} erreur={erreurTours} onGlisse={onGlisse} bandes={bandesZones} />
+            <ToursInteractifs tours={tours ?? null} sport={seance.sport} couleur={couleur} altitude={familleSortie === 'natation' ? null : (courbes?.altitude ?? null)} brut={courbes?.brut} chargement={chargementTours} erreur={erreurTours} onGlisse={onGlisse} bandes={bandesZones} />
           </View>
         )}
         avecPageCourbes={!!courbes || mesuresZones.length > 0 || !!(tours && tours.length > 0)}
@@ -276,7 +276,7 @@ export default function Seance() {
         tableau={familleSortie === 'muscu' ? detailsSortie() : undefined}
         nomPageCourbes={familleSortie === 'muscu' ? (courbes || mesuresZones.length > 0 ? 'Chiffres et courbes' : 'Chiffres') : undefined}
         repartitions={mesuresZones.length ? <RepartitionSortie mesures={mesuresZones} couleur={couleur} /> : undefined}
-        graphesHaut={courbes ? (hauteur, onGlisse) => <GraphesSynchro courbes={courbes} km={seance.distance_km ?? null} rythme={familleAffichage(seance.sport) === 'velo' ? 'vitesse' : 'allure'} couleur={couleur} dureeS={seance.moving_time ?? null} hauteur={hauteur} bandes={bandesZones} onGlisse={onGlisse} /> : undefined}
+        graphesHaut={courbes ? (hauteur, onGlisse) => <GraphesSynchro courbes={courbes} km={seance.distance_km ?? null} rythme={familleAffichage(seance.sport) === 'velo' ? 'vitesse' : 'allure'} couleur={couleur} sansRelief={familleSortie === 'natation'} dureeS={seance.moving_time ?? null} hauteur={hauteur} bandes={bandesZones} onGlisse={onGlisse} /> : undefined}
         pageCoach={avecPageCoach && analyse ? <PageAnalyseSortie couleur={couleur} analyse={analyse} nomPlan={liee.prevue ? liee.prevue.name || 'séance du calendrier' : null} /> : undefined}
         pageDetails={(onGlisse) => (
           <>
