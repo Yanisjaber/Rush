@@ -54,10 +54,11 @@ export function RegulariteSemaines({ lignes, selection, onSelection, etiquette }
 }
 
 const styles = StyleSheet.create({
-  liste: { gap: 4 },
+  liste: { gap: 6 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   annee: { width: 22, textAlign: 'left' }, // « 17 » à « 26 » sur une seule ligne
   semaines: { flex: 1, flexDirection: 'row', gap: 1 },
-  case: { flex: 1, aspectRatio: 1, borderRadius: 1.5 },
+  // Plus hautes que larges : 53 semaines tiennent à peine sur la largeur, mais la hauteur est libre
+  case: { flex: 1, aspectRatio: 0.5, borderRadius: 1.5 },
   nombre: { width: 38, textAlign: 'right', fontVariant: ['tabular-nums'], fontFamily: police.texte600 },
 });
