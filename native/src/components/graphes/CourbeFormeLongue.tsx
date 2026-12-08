@@ -96,10 +96,11 @@ export function CourbeFormeLongue({ semaines, selection, onSelection, couleur, v
         <ScrollView
           ref={defilement}
           horizontal
+          scrollEnabled={!parMois} // une année tient en entier dans la largeur : rien à faire défiler
           showsHorizontalScrollIndicator={false}
           style={{ flex: 1 }}
           onContentSizeChange={() => defilement.current?.scrollToEnd({ animated: false })}
-          accessibilityHint="Fais glisser vers la droite pour voir les années précédentes"
+          accessibilityHint={parMois ? undefined : "Fais glisser vers la droite pour voir les années précédentes"}
         >
           {/* Un appui sur la courbe lit la semaine touchée ; le glissement du doigt fait défiler */}
           <Pressable

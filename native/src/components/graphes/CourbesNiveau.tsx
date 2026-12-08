@@ -78,10 +78,11 @@ export function CourbesNiveau({ trimestres, courbes, couleurs, selection, onSele
         <ScrollView
           ref={defilement}
           horizontal
+          scrollEnabled={!parMois} // une année tient en entier dans la largeur : rien à faire défiler
           showsHorizontalScrollIndicator={false}
           style={{ flex: 1 }}
           onContentSizeChange={() => defilement.current?.scrollToEnd({ animated: false })}
-          accessibilityHint="Fais glisser vers la droite pour voir les années précédentes"
+          accessibilityHint={parMois ? undefined : "Fais glisser vers la droite pour voir les années précédentes"}
         >
           <Svg accessible accessibilityRole="image" accessibilityLabel={etiquette} width={contenu} height={HAUTEUR}>
             {[0, 50, 100].map((v) => (
