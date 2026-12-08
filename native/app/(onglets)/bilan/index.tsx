@@ -1,6 +1,6 @@
 import { FondDegrade } from '@/components/ui/FondDegrade';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EnteteOnglet } from '@/components/menus/EnteteOnglet';
@@ -133,9 +133,11 @@ export default function Bilan() {
   const [selJour, setSelJour] = useState<{ mois: number; jour: number } | null>(null);
   const mesureRepartition = mesures.repartition;
   const { brutes, objectifs, chargement, erreur, pret, actualisation, recharger } = useDonneesBilan();
-  const annee = anneeChoisie;
+  // Le menu d'année répond tout de suite (anneeChoisie) ; le contenu du bilan (cumul, barres, régularité…) suit en différé : recalculer et redessiner tout d'un coup bloquait l'écran
+  const annee = useDeferredValue(anneeChoisie);
+  const toutDiffere = useDeferredValue(toutTemps);
   // « Tout » (menu de l'année) : le Résumé et le Rythme lisent tout l'historique au lieu d'une année ; ailleurs (Progrès), l'année choisie reste celle du menu
-  const modeTout = toutTemps && (onglet === 'resume' || onglet === 'rythme' || onglet === 'records');
+  const modeTout = toutDiffere && (onglet === 'resume' || onglet === 'rythme' || onglet === 'records');
   const deLaVue = (acts: ActiviteBilan[]): ActiviteBilan[] => (modeTout ? activitesTout(acts, maintenant) : activitesAnnee(acts, annee, maintenant));
   // Progrès : l'historique long et le carnet de force ne se chargent qu'à la première ouverture de l'onglet
   // L'ancien Progrès (niveaux par année, formules maison) est remplacé par le niveau mois par mois, factuel (14 nov.) : ses calculs ne se lancent plus.
@@ -411,7 +413,7 @@ export default function Bilan() {
               gras
               petite
               etiquette="Année"
-              valeur={modeTout ? 'tout' : String(annee)}
+              valeur={toutTemps && (onglet === 'resume' || onglet === 'rythme' || onglet === 'records') ? 'tout' : String(anneeChoisie)}
               options={[...(onglet === 'resume' || onglet === 'rythme' || onglet === 'records' ? [{ cle: 'tout', nom: 'Tout' }] /* court : « Tous temps » pousserait le sélecteur d'onglets hors de l'écran */ : []), ...annees.map((a) => ({ cle: String(a), nom: String(a) }))]}
               onChoisir={(c) => {
                 setToutTemps(c === 'tout');
