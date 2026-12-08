@@ -1,3 +1,4 @@
+import { courbesFinesDepuisListes, type CourbesFines } from './courbes-fines.ts';
 import { decoderStreams, valeursDuFlux } from './trace-sortie.ts';
 
 // Les courbes d'une sortie (vitesse, cœur, altitude, cadence, puissance) en fonction de la distance, prêtes à dessiner : une valeur par tranche de distance, toutes alignées.
@@ -19,6 +20,8 @@ export interface FluxBruts {
 export interface CourbesSortie {
   /** Les flux point par point, quand ils existent. */
   brut?: FluxBruts;
+  /** Les mêmes courbes seconde par seconde, sans moyenne : ce que dessinent les graphes synchronisés (les courbes ci-dessous, par tranche de distance, servent aux autres écrans). */
+  fin?: CourbesFines;
   /** Nombre de points de chaque courbe. */
   n: number;
   /** Distance totale (km) lue dans les flux, ou null sans flux de distance (l'axe est alors celui de la distance de la sortie). */
@@ -101,6 +104,8 @@ export function courbesDepuisFlux(flux: unknown, n = N): CourbesSortie | null {
   if (vv) brut.vitesse = vv;
   if (aa) brut.altitude = aa;
   if (dd) brut.distance = dd;
+  const fin = courbesFinesDepuisListes(liste);
+  if (fin) courbes.fin = fin;
   if (Object.keys(brut).length) courbes.brut = brut;
   if (vitesse) courbes.vitesse = vitesse;
   if (fc) courbes.fc = fc;
