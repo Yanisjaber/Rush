@@ -197,10 +197,11 @@ export function GrapheTours({ tours, couleur, altitude, valeurs, format, selecti
   // il est signalé par une barre posée sous lui.
   const teinte = (valeur: number, plein: boolean): string => {
     if (zones && zones.length) {
-      const a = 0.25 + (indiceZone(valeur, zones) * 0.75) / zones.length;
+      // Jamais tout à fait opaque (88 % au plus) : on voit le profil du relief à travers la barre la plus soutenue
+      const a = Math.min(0.88, 0.25 + (indiceZone(valeur, zones) * 0.75) / zones.length);
       return couleur + Math.round(a * 255).toString(16).padStart(2, '0');
     }
-    return plein ? couleur : couleur + '99';
+    return plein ? couleur + 'E0' : couleur + '99';
   };
 
   // Un toucher : la barre sous le doigt (ou la plus proche, les tours courts sont très fins). Retoucher la barre choisie la désélectionne.
