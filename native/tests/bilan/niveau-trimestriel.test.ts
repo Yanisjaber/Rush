@@ -107,6 +107,11 @@ test('fenetreAnnee : les 4 trimestres d\'une année, la note reste celle de tout
   assert.deepEqual(v.trimestres, ['2025-T1', '2025-T2', '2025-T3', '2025-T4']);
   assert.equal(v.courbes.find((c) => c.famille === 'course')?.points.length, 4);
   assert.equal(v.courbes.find((c) => c.famille === 'velo')?.points.length, 1); // le vélo ne commence qu'au T4
+  // La courbe arrive du trimestre d'avant et repart vers celui d'après (hors de l'année, pour le dessin)
+  const course25 = v.courbes.find((c) => c.famille === 'course');
+  assert.equal(course25?.avant?.trimestre, '2024-T4');
+  assert.equal(course25?.apres?.trimestre, '2026-T1');
+  assert.equal(fenetreAnnee(courbes, 2024, maintenant).courbes[0].avant, undefined); // rien avant la première séance
   assert.deepEqual(fenetreAnnee(courbes, 2026, maintenant).trimestres, ['2026-T1', '2026-T2']); // l\'année en cours s\'arrête au trimestre en cours
   assert.deepEqual(fenetreAnnee(courbes, 2020, maintenant).courbes, []);
 });

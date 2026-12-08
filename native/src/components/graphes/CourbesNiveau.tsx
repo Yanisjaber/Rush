@@ -1,6 +1,6 @@
 import { Fragment, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
-import Svg, { Circle, Line, Path, Rect, Text as TexteSvg } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, G as Groupe, Line, Path, Rect, Text as TexteSvg } from 'react-native-svg';
 import { moisDuTrimestre, nomTrimestre, type CourbeSport } from '@/data/bilan/niveau-trimestriel';
 import { texteHM } from '@/data/outils/format';
 import { espace } from '@/theme/couleurs';
@@ -114,16 +114,23 @@ export function CourbesNiveau({ trimestres, courbes, couleurs, selection, onSele
               </TexteSvg>
             ))}
             {selection != null ? <Line x1={x(selection)} x2={x(selection)} y1={H} y2={HAUTEUR - B} stroke={p.texteMuet} strokeWidth={1} strokeDasharray="3 3" /> : null}
+            {/* Une année : le dessin est coupé aux bords de jan et de déc (les trimestres voisins dépassent) */}
+            {parMois ? (
+              <Defs>
+                <ClipPath id="annee">
+                  <Rect x={MARGE} y={0} width={visibles * pas} height={HAUTEUR} />
+                </ClipPath>
+              </Defs>
+            ) : null}
+            <Groupe clipPath={parMois ? 'url(#annee)' : undefined}>
             {courbes.map((c) => {
               const couleur = couleurs[c.famille] ?? p.sportNeutre;
               const pts = c.points.filter((pt) => rang.has(pt.trimestre));
-              // Une année : la note vaut pour les trois mois du trimestre, donc la courbe se prolonge à plat d'un mois avant son premier point (janvier pour T1) et après son dernier (décembre pour T4)
+              // Une année : la courbe arrive du trimestre d'avant et repart vers celui d'après, même s'ils sont hors du graphique (le dessin est coupé aux bords, de jan à déc)
               const suite = pts.map((pt) => ({ px: x(rang.get(pt.trimestre) as number), py: y(pt.note) }));
               if (parMois && suite.length) {
-                const premier = suite[0];
-                const dernier = suite[suite.length - 1];
-                suite.unshift({ px: premier.px - pas / 3, py: premier.py });
-                suite.push({ px: dernier.px + pas / 3, py: dernier.py });
+                if (c.avant) suite.unshift({ px: x(-1), py: y(c.avant.note) });
+                if (c.apres) suite.push({ px: x(n), py: y(c.apres.note) });
               }
               const d = suite.map((pt, k) => `${k ? 'L' : 'M'}${pt.px.toFixed(1)} ${pt.py.toFixed(1)}`).join(' ');
               const meilleur = rang.has(c.meilleur.trimestre) ? c.meilleur : null;
@@ -138,6 +145,7 @@ export function CourbesNiveau({ trimestres, courbes, couleurs, selection, onSele
                 </Fragment>
               );
             })}
+            </Groupe>
             {/* Les zones à toucher : une colonne par trimestre. Un appui choisit le trimestre, un second appui le désélectionne ; le glissement du doigt fait défiler. */}
             {trimestres.map((t, i) => (
               <Rect key={`zone-${t}`} x={x(i) - pas / 2} y={0} width={pas} height={HAUTEUR} fill="transparent" onPress={() => onSelection(selection === i ? null : i)} />

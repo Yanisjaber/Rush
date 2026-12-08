@@ -33,6 +33,9 @@ export interface CourbeSport {
   meilleur: PointTrimestre;
   /** Les heures de tout l'historique de ce sport (sert à ranger les sports) */
   totalHeures: number;
+  /** Vue d'une seule année (fenetreAnnee) : le dernier trimestre d'avant l'année et le premier d'après, pour que la courbe arrive du T4 précédent et parte vers le T1 suivant (coupée aux bords du graphique). */
+  avant?: PointTrimestre;
+  apres?: PointTrimestre;
 }
 
 /** Le trimestre d'une date ISO (« 2026-03-15 » → « 2026-T1 »). */
@@ -114,7 +117,14 @@ export function fenetreAnnee(courbes: readonly CourbeSport[], annee: number, mai
   const tout = fenetre(courbes, null, maintenant);
   const trimestres = tout.trimestres.filter((t) => t.startsWith(`${annee}-`));
   const garde = new Set(trimestres);
-  return { trimestres, courbes: tout.courbes.map((c) => ({ ...c, points: c.points.filter((p) => garde.has(p.trimestre)) })).filter((c) => c.points.length > 0) };
+  const veille = `${annee - 1}-T4`;
+  const lendemain = `${annee + 1}-T1`;
+  return {
+    trimestres,
+    courbes: tout.courbes
+      .map((c) => ({ ...c, points: c.points.filter((p) => garde.has(p.trimestre)), avant: c.points.find((p) => p.trimestre === veille), apres: c.points.find((p) => p.trimestre === lendemain) }))
+      .filter((c) => c.points.length > 0),
+  };
 }
 
 const MOIS_DU_TRIMESTRE = ['janv. – mars', 'avril – juin', 'juil. – sept.', 'oct. – déc.'];
